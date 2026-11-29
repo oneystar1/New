@@ -151,3 +151,11 @@ Same shape as iOS, no Mac and no Fastlane. One-time on your side:
 
 `tools/android-manifest.sh` sets the AdMob app id in the generated
 manifest; the version code is the GitHub run number.
+
+## 8. Media
+
+`npm run preview:video` records a 28-second 1080×1920 H.264 App Preview
+(`docs/store/app-preview.mp4`) by driving the game in headless Chromium:
+launch splash, taps, buying a run, camping the line into dawn, the
+doors, the haul, the Shelf. `npm run shots:feature` renders the Play
+feature graphic. Both need a built `dist/` and ffmpeg.

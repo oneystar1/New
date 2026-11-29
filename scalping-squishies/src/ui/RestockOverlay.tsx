@@ -6,7 +6,7 @@ import { SEASON_BY_ID } from '../engine/data/seasons';
 import { ITEM_BY_ID, RARITY_LABEL, VARIANT_LABEL } from '../engine/data/items';
 import { encounterDef, DOORS_SECONDS, CAMP_SECONDS, SKIP_CAMP_PENALTY, neighborName, hasChair, campClock } from '../engine/restock';
 import { CampScene } from './CampScene';
-import { ambience } from './sfx';
+import { ambience, sfx } from './sfx';
 import { computeModifiers, incomePerSecond } from '../engine/sim';
 import { formatCash } from '../engine/math';
 import { Sprite } from '../art/Sprite';
@@ -38,6 +38,8 @@ export function RestockOverlay() {
   }, [phase]);
   const campLeft = run?.phase === 'camp' ? run.campLeft : null;
   useEffect(() => { if (campLeft !== null) ambience.dawn(1 - campLeft / CAMP_SECONDS); }, [campLeft]);
+  const encounterId = run?.encounter ?? null;
+  useEffect(() => { if (encounterId === 'camp_ticket') sfx.ticket(); }, [encounterId]);
 
   if (result) {
     return (

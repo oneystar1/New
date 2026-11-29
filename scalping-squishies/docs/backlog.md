@@ -12,16 +12,19 @@ Mark done with the date. Add anything noticed during a cycle.
 
 
 
-| 33 | retention | Player-type simulations: casual, collector and whale bots run a simulated week each and report stall points, first paywall, and whether a free player can finish a seasonal set | day | 2026-11-28 |
-| 34 | polish | Sound for the doors, the haul, the Marketplace and the Relocate from the synth system | half day | 2026-11-28 |
-| 35 | launch | App Preview video: Playwright capture cut with ffmpeg (camp at dawn, grab, flip a dupe, open a pull), 15 to 30 s, portrait | half day | 2026-11-28 |
 | 36 | launch | Remote config endpoint and client hook: multipliers, event cadence, ad kill switch without a release | half day | 2026-11-28 |
 | 37 | launch | Landing page on the Pages site with trailer, screenshots, store badges; press kit | half day | 2026-11-28 |
+
+| 38 | retention | Casual profile reaches tier 4 of the pass in a week: add pass XP to restock runs and trades so a 2-session player sees the track move | small | 2026-11-29 |
+| 39 | polish | App Preview: add on-screen captions (3 words each) over the capture with ffmpeg drawtext, and a 1-second end card with the icon | small | 2026-11-29 |
 
 ## Done
 
 | # | Area | Item | Done |
 | --- | --- | --- | --- |
+| 35 | launch | App Preview video: Playwright capture cut with ffmpeg (camp at dawn, grab, flip a dupe, open a pull), 15 to 30 s, portrait | 2026-11-29 |
+| 34 | polish | Sound for the doors, the haul, the Marketplace and the Relocate from the synth system | 2026-11-29 |
+| 33 | retention | Player-type simulations: casual, collector and whale bots run a simulated week each and report stall points, first paywall, and whether a free player can finish a seasonal set | 2026-11-29 |
 | 32 | launch | Play Store listing pack: short/full description (4000), feature graphic 1024x500 script, data safety form answers mirroring the iOS privacy label | 2026-11-28 |
 | 31 | polish | Android: RevenueCat key is passed through the iOS env name; add VITE_RC_ANDROID_KEY and pick by platform in config | 2026-11-28 |
 | 30 | retention | Con Weekend: a "beat {handle}" mini-goal card on the Hunt tab with the units gap to the next leaderboard rank | 2026-11-28 |

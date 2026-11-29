@@ -425,3 +425,17 @@ banner on the Hunt tab names the next leaderboard row above you and the
 units gap to pass them ("beat DeadstockDrew · 7 more units this weekend
 passes DeadstockDrew for #3"), computed from the board snapshot pulled
 with the cloud save.
+
+**More sound.** From the synth system: a register drawer and coin at
+checkout after a restock, a soft thud on a declined offer, two clicks on
+a counter, a buzz on a scam chargeback, the cargo van pulling away on
+Relocate, and urgent beeps when the ticket hand-out starts.
+
+**Player-type simulations.** `npm run players` runs three bots through
+a simulated week in sessions with offline earnings between them: casual
+(2 × 4 min a day), collector (4 × 8 min, spends Clout on pulls, trades),
+whale (collector plus starter pack, VIP, Clout packs). The report lists
+the first wall (20+ greedy checks with nothing affordable), minutes
+stuck, first Relocate, pass tier, seasonal set progress, shelf slots,
+trades, restocks, and whether a free collector finishes the set. CI
+prints it on every push.

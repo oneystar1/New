@@ -135,6 +135,8 @@ interface GameStore {
 }
 
 setSeasonOverride(CONFIG.forceSeason || null);
+// Screenshot and capture scripts (?quiet=1) may drive the store directly.
+if (CONFIG.quiet && typeof window !== 'undefined') (window as unknown as { __ss?: unknown }).__ss = () => useGame;
 
 let toastSeq = 1;
 let rand = Math.random;
@@ -493,6 +495,7 @@ export const useGame = create<GameStore>((set, get) => {
         s.interstitialSeenAt = now;
         await p.ads.showInterstitial('interstitial_prestige');
       }
+      sfx.truck();
       prestige(s, now, cityId);
       toast(`Moved to ${CITY_BY_ID[s.city]?.name ?? 'a new city'}! +${gained} Street Cred`, '🚚', 'rare');
       sfx.grail();
@@ -691,7 +694,7 @@ export const useGame = create<GameStore>((set, get) => {
       if (!st.run || st.run.phase !== 'done') return;
       const s = st.s;
       const res = finishRun(s, st.run, Date.now(), rand);
-      if (res.banned) { sfx.bad(); fx({ kind: 'shake' }); } else pullFx(res.items);
+      if (res.banned) { sfx.bad(); fx({ kind: 'shake' }); } else { sfx.haul(); pullFx(res.items); }
       track('restock_done', { storeId: st.run.storeId, grabbed: st.run.grabbed, banned: res.banned });
       set({ s: { ...s }, run: null, runResult: { ...res, grabbed: st.run.grabbed } });
       get().save();
@@ -713,18 +716,18 @@ export const useGame = create<GameStore>((set, get) => {
     dealAccept: (id) => {
       const st = get();
       const r = acceptOffer(st.s, id, Date.now(), rand);
-      if (r) { toast(r.text, r.icon, r.kind); if (r.kind === 'good') sfx.deal(); else if (r.kind === 'bad') sfx.bad(); }
+      if (r) { toast(r.text, r.icon, r.kind); if (r.kind === 'good') sfx.deal(); else if (r.kind === 'bad') (r.text.includes('Chargeback') ? sfx.scam() : sfx.bad()); }
       track('deal', { action: 'accept' });
       set({ s: { ...st.s }, ...(r?.item ? { lastPulls: [r.item] } : {}) });
     },
     dealCounter: (id) => {
       const st = get();
       const r = counterOffer(st.s, id, Date.now(), rand);
-      if (r) { toast(r.text, r.icon, r.kind); if (r.kind === 'good') sfx.deal(); else if (r.kind === 'bad') sfx.bad(); }
+      if (r) { toast(r.text, r.icon, r.kind); if (r.kind === 'good') sfx.deal(); else if (r.kind === 'bad') sfx.bad(); else sfx.counter(); }
       track('deal', { action: 'counter' });
       set({ s: { ...st.s }, ...(r?.item ? { lastPulls: [r.item] } : {}) });
     },
-    dealDecline: (id) => mutate((s) => { const r = declineOffer(s, id); if (r) toast(r.text, r.icon, r.kind); }),
+    dealDecline: (id) => { sfx.decline(); mutate((s) => { const r = declineOffer(s, id); if (r) toast(r.text, r.icon, r.kind); }) },
     apologize: () => mutate((s) => { if (apologize(s)) toast('Apology video posted. Heat reset.', '📝', 'good'); else toast('Not enough Clout', '💠', 'bad'); }),
     fakeToss: (idx) => mutate((s) => { tossFake(s, idx); toast('Tossed. Integrity intact.', '🗑️'); }),
     fakeFlip: (idx) => mutate((s) => { const v = flipFake(s, idx, Date.now()); if (v > 0) toast('Sold a fake as real. +8 heat.', '😬', 'bad'); }),

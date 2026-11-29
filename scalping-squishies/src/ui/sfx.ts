@@ -64,6 +64,18 @@ export const sfx = {
   achievement: () => { [784, 988, 1175].forEach((f, i) => tone(f, 0.14, 'triangle', 0.1, 0, i * 0.08)); },
   message: () => { tone(1200, 0.06, 'sine', 0.07); tone(1600, 0.08, 'sine', 0.07, 0, 0.07); },
   deal: () => { tone(660, 0.08, 'triangle', 0.09); tone(880, 0.08, 'triangle', 0.09, 0, 0.08); tone(1320, 0.14, 'triangle', 0.09, 0, 0.16); },
+  /** Declining an offer: a soft thud, nothing lost. */
+  decline: () => { tone(180, 0.09, 'sine', 0.07, -60); },
+  /** Countering: two quick clicks, like typing a number. */
+  counter: () => { tone(900, 0.03, 'square', 0.04); tone(1100, 0.03, 'square', 0.04, 0, 0.06); },
+  /** Checkout after a restock: register drawer and a coin. */
+  haul: () => { noise(0.08, 0.05); tone(1568, 0.08, 'square', 0.06, 0, 0.05); tone(2093, 0.18, 'triangle', 0.08, 0, 0.12); tone(2637, 0.22, 'triangle', 0.06, 0, 0.2); },
+  /** Relocate: the cargo van pulls away. Low rumble, a horn, a whoosh. */
+  truck: () => { tone(70, 0.6, 'sawtooth', 0.07, 20); tone(330, 0.25, 'square', 0.06, 0, 0.25); tone(392, 0.25, 'square', 0.06, 0, 0.25); noise(0.5, 0.06, 0.45); },
+  /** Ticket hand-out: urgent beeps, you have seconds. */
+  ticket: () => { [0, 0.14, 0.28].forEach((d) => tone(1760, 0.07, 'square', 0.07, 0, d)); },
+  /** Call-out / ban: already covered by bad(); this is the register "no sale" buzz for a scam. */
+  scam: () => { tone(140, 0.3, 'sawtooth', 0.08, -40); tone(140, 0.3, 'sawtooth', 0.08, -40, 0.35); },
 };
 
 // ---------------------------------------------------------------------------

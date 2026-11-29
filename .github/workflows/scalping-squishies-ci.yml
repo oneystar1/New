@@ -37,6 +37,8 @@ jobs:
       - run: npm run test:server
       - name: Balance guardrails (8h greedy bot)
         run: npm run balance -- 8 --check
+      - name: Player simulations (7 days, report only)
+        run: npm run players
       - name: Release preflight (report only)
         env:
           VITE_SUPPORT_EMAIL: ${{ vars.SS_SUPPORT_EMAIL }}

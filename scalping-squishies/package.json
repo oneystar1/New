@@ -22,7 +22,9 @@
     "preflight": "node tools/preflight.mjs",
     "asc:products": "node tools/asc-products.mjs",
     "smoke:season": "node tests/smoke-season.mjs",
-    "shots:feature": "node tools/feature-graphic.mjs"
+    "shots:feature": "node tools/feature-graphic.mjs",
+    "players": "tsx tools/players.ts",
+    "preview:video": "node tools/app-preview.mjs"
   },
   "license": "MIT",
   "dependencies": {

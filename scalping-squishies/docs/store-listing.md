@@ -142,3 +142,10 @@ names are parodies; no real brands appear.
 Run it after `npm run smoke` so the captures are current. App Store
 Connect also accepts the same images for 6.5-inch; the 5.5-inch set can
 be skipped for iPhone-only apps that target iOS 16+.
+
+## App Preview
+
+`docs/store/app-preview.mp4`, 28 s, 1080×1920, 30 fps, H.264 with a
+silent AAC track, from `npm run preview:video`. Upload it as the first
+item in the 6.5-inch screenshot set; App Store Connect lets you pick the
+poster frame (use the dawn camp around 0:14).
