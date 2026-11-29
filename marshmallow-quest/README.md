@@ -131,6 +131,15 @@ opens a chest with the OVEN MITT: lava and burning trails toast Puff half
 as fast, and the toast meter grows. The pause map marks regions whose boss
 still stands with a small flame.
 
+Puff faces eight ways: moving on a diagonal shows a three-quarter view
+with the face slid toward the near edge, or a sliver of eye when he walks
+away. Attacks and interactions still use four directions. Every enemy
+family has its own death: flames shrink into steam, ice shatters into
+shards, gulls tumble and shed feathers, jellies go flat, crabs and snails
+flip over, bosses ring out. Lightning flashes during rain (dimmed under
+the FLASH option) with a thunder roll, and puddles linger and dry out for
+a while after the rain stops.
+
 WEATHER. Some days a storm rolls in (rolled at midnight, noon and when
 you sleep). In Sugarfield and on the Caramel Coast it rains: puddles form
 on open ground and leave Puff soggy and cool for a while, fire monsters
