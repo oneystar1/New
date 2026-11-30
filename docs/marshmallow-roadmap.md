@@ -30,7 +30,8 @@ up next to the SNES classics. Single HTML file, no build step, phone-first.
 - [x] Toppings: three equipment slots (crust, glaze, sprinkle) with stat charms bought, found and crafted at the Baker (Nov 20)
 - [x] Quest log on the pause screen with main and side quests, markers on the map (Nov 21)
 - [x] Badges wall in Puff's home: 16 badges, banner on earn, paged list, kept in NG+ (Nov 24)
-- [ ] Save slots (3) and a stats page per slot
+- [x] Save slots (3) with a details page; slot 1 keeps the original key (Nov 30)
+- [ ] Copy a slot, and name slots
 - [x] Easy mode (Nov 22); assist toggles still open
 
 ### C. Presentation
@@ -40,7 +41,7 @@ up next to the SNES classics. Single HTML file, no build step, phone-first.
 - [x] Ambient sound beds per area (Nov 23)
 - [x] Weather: storm days roll at midnight, noon and sleep; rain with puddles, tint, sulking fire monsters in the lowlands; blizzard with faster cold on the Peaks (Nov 28)
 - [x] Lightning with thunder, dimmed under FLASH; puddles linger 15 s and dry (Nov 29)
-- [ ] Rain on the sky map as a stronger gust day
+- [x] Storm in the sky: rain plus gusts that never fully lull (Nov 30)
 - [x] Eight-direction Puff (three-quarter faces on diagonals) and death animations per enemy family: douse, shatter, feathers, deflate, flip, boss (Nov 29)
 - [ ] Walk cycle with more frames and a proper run for the roll; enemy attack telegraph frames
 - [ ] Title attract mode
@@ -70,6 +71,7 @@ up next to the SNES classics. Single HTML file, no build step, phone-first.
 - Bosses that must respawn on re-entry use a trigger with a `*Met` flag (taunt once) and are skipped in loadMap.
 - Counters live in G.stats via bump(k); badge conditions read them through stat(k). checkBadges() awards one badge per call so banners never pile up.
 - New save fields: add a default in migrateSave() and bump SAVE_VER.
+- Saves: saveKey() resolves the current slot from G.opts.slot; tests that read SAVE_KEY directly still work because slot 1 maps to it. Menu items that appear and vanish shift G.menu, so re-find the item after a change.
 - Facing: P.dir stays four-way for gameplay; P.dir8 and P.dir8For hold the diagonal for drawing, and faceDir() ignores it when P.dir changed or an attack is out. drawMallow takes dirs 0..7.
 - Death animations route through deathStyle(e); a new enemy kind needs a family there or it falls back to douse.
 - Weather lives in G.weather ('clear'|'storm') and is saved (SAVE_VER 5). rainHere()/blizzardHere() gate every effect by map; puddles are seeded per map from a fixed seed and only exist while it rains.
@@ -79,6 +81,7 @@ up next to the SNES classics. Single HTML file, no build step, phone-first.
 - In Puff's home, tile (8,1) faces the bed when looking down; tests must face up (dir 1) to hit the wall.
 
 ## Log
+- Nov 30: three save slots with a details page, slot on the pause line, storm in the sky
 - Nov 29: eight-direction Puff, per-family death animations, lightning and thunder, lingering puddles
 - Nov 28: weather (rain, puddles, blizzard), Oven Lord gauntlet wave, Elder and Granny lines, Storm label
 - Nov 27: Oven Lord boss and the Great Oven arena, Oven Mitt, Baker's Dozen badge, boss flame markers on the pause map, Baker line

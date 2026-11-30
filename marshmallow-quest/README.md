@@ -158,7 +158,13 @@ Badges carry into New Game+. Saves carry a version and migrate forward.
 Difficulty cycles Normal, Hard, Easy (70% heat, cooling never pauses, one
 free save from melting per area). Villagers comment on your latest milestone.
 
-Progress saves to the browser automatically.
+Progress saves to the browser automatically, into one of three SAVE SLOTS.
+The title menu shows the current slot with buddies freed and play time;
+pick SLOT to cycle slots, and SLOT DETAILS for a page of every slot's
+buddies, seals, bosses, badges, time, difficulty and melts. Continue, New
+Game, Erase and New Game+ all act on the chosen slot, and the pause
+screen names it. A storm in the sky rains and keeps the gusts from ever
+fully dying down.
 
 ## Tests
 
