@@ -70,3 +70,9 @@ export async function deleteCloudData(): Promise<boolean> {
   if (r?.status === 200) { token = null; return true; }
   return false;
 }
+
+/** Live-ops dials from the backend; null when offline or unconfigured. */
+export async function fetchRemoteConfig(): Promise<Record<string, unknown> | null> {
+  const r = await call<{ config: Record<string, unknown> }>('/v1/config');
+  return r?.status === 200 ? r.body.config : null;
+}

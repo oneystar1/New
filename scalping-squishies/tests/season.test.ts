@@ -141,6 +141,7 @@ describe('season play', () => {
     run.phase = 'done';
     const r = finishRun(s, run, at(2026, 12, 1), makeRng(5));
     expect(r.tokens).toBe(4 * SEASON_TOKENS.restockUnit + 4 * SEASON_TOKENS.pull);
+    expect(s.pass.xp).toBe(16); // 4 units × 4 pass XP
     expect(s.season.tokens).toBe(r.tokens);
     const kidCry = ENCOUNTERS.find((e) => e.id === 'kid_cry')!;
     expect(kidCry.minGrabbed).toBe(3);

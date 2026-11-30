@@ -6,6 +6,7 @@
 import type { GameState, ItemDef, PullView, Rarity, Variant } from './types';
 import { ITEMS, ITEM_BY_ID, RARITY_ORDER, VARIANTS, shelfKey, parseShelfKey } from './data/items';
 import { todayKey } from './math';
+import { PASS_XP_PER_TRADE } from './data/pass';
 
 export interface TradeOffer {
   id: number;
@@ -129,6 +130,7 @@ export function acceptTrade(s: GameState, id: number): PullView | null {
   s.shelf[getKey] = (s.shelf[getKey] ?? 0) + 1;
   s.trades.done.push(id);
   s.stats.tradesDone += 1;
+  s.pass.xp += PASS_XP_PER_TRADE;
   if (s.trades.wanted?.itemId === o.getItemId) { s.trades.wanted = null; s.stats.wantedFulfilled += 1; }
   return { item: ITEM_BY_ID[o.getItemId], variant: o.getVariant };
 }

@@ -3,6 +3,9 @@ import type { PassTier } from '../types';
 export const PASS_SEASON = 1;
 export const PASS_SEASON_NAME = 'Season 1: Kube Fever';
 export const PASS_XP_PER_TIER = 100;
+/** Pass XP outside missions, so a two-session player sees the track move. */
+export const PASS_XP_PER_RESTOCK_UNIT = 4;
+export const PASS_XP_PER_TRADE = 15;
 
 // Pass seasons run two calendar months each from the launch epoch and
 // rotate forever: the theme list repeats, the season number keeps counting.

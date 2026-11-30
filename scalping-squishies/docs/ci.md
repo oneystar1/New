@@ -159,3 +159,20 @@ manifest; the version code is the GitHub run number.
 launch splash, taps, buying a run, camping the line into dawn, the
 doors, the haul, the Shelf. `npm run shots:feature` renders the Play
 feature graphic. Both need a built `dist/` and ffmpeg.
+
+## 9. Live-ops dials
+
+With the backend deployed and `SS_ADMIN_TOKEN` set:
+
+```sh
+curl -X PUT "$SS_API_URL/v1/admin/config" -H "authorization: Bearer $SS_ADMIN_TOKEN" \
+  -H "content-type: application/json" \
+  -d '{"profitMult":1.5,"eventEveryMinutesMult":0.5,"adsEnabled":true,"interstitialsEnabled":false,"message":"Double-speed weekend is on"}'
+```
+
+Keys and bounds are in `server/index.mjs` (`CONFIG_KEYS`); unknown keys
+are dropped and numbers are clamped. Clients pick the change up on their
+next launch. `GET /v1/config` is public.
+
+`npm run preview:captions` overlays timed captions and a one-second end
+card on the App Preview (`docs/store/app-preview-captioned.mp4`).

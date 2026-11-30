@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { createApp, computeStats } from './index.mjs';
+import { createApp, computeStats, sanitizeConfig } from './index.mjs';
 
 async function boot() {
   const app = createApp({ secret: 's', rcWebhookSecret: 'rc', adminToken: 'adm' });
@@ -120,5 +120,19 @@ test('admin stats: gated by SS_ADMIN_TOKEN, computes retention and conversion', 
   assert.equal(day1.rewarded, 2);
   assert.equal(day1.rewardedPerDau, 1);
   assert.equal(s.platforms.ios, 3);
+  await t.close();
+});
+
+test('remote config: public read, admin write, whitelisted and bounded', async () => {
+  const t = await boot();
+  assert.deepEqual((await t.call('/v1/config')).body.config, {});
+  assert.equal((await t.call('/v1/admin/config', { method: 'PUT', body: JSON.stringify({ profitMult: 2 }) })).status, 404);
+  const put = await t.call('/v1/admin/config', { method: 'PUT', body: JSON.stringify({ profitMult: 9, adsEnabled: false, message: 'Dohlidays bonus on', bogus: 1, speedMult: 'abc' }) }, 'adm');
+  assert.equal(put.status, 200);
+  assert.deepEqual(put.body.config, { profitMult: 4, adsEnabled: false, message: 'Dohlidays bonus on' });
+  const got = await t.call('/v1/config');
+  assert.deepEqual(got.body.config, { profitMult: 4, adsEnabled: false, message: 'Dohlidays bonus on' });
+  assert.ok(got.body.updatedAt > 0);
+  assert.deepEqual(sanitizeConfig({ interstitialsEnabled: 'yes', offerRateMult: 0.01 }), { offerRateMult: 0.25 });
   await t.close();
 });

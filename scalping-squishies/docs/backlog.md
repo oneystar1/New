@@ -12,16 +12,19 @@ Mark done with the date. Add anything noticed during a cycle.
 
 
 
-| 36 | launch | Remote config endpoint and client hook: multipliers, event cadence, ad kill switch without a release | half day | 2026-11-28 |
 | 37 | launch | Landing page on the Pages site with trailer, screenshots, store badges; press kit | half day | 2026-11-28 |
 
-| 38 | retention | Casual profile reaches tier 4 of the pass in a week: add pass XP to restock runs and trades so a 2-session player sees the track move | small | 2026-11-29 |
-| 39 | polish | App Preview: add on-screen captions (3 words each) over the capture with ffmpeg drawtext, and a 1-second end card with the icon | small | 2026-11-29 |
+
+| 40 | launch | Remote config admin page: a tiny HTML form on the Pages site (admin token in a field, never stored) that PUTs /v1/admin/config, so dials can be changed from a phone | small | 2026-11-30 |
+| 41 | retention | Remote "message" banner: show it in the header for the session, not only as a toast, with a dismiss | small | 2026-11-30 |
 
 ## Done
 
 | # | Area | Item | Done |
 | --- | --- | --- | --- |
+| 39 | polish | App Preview: add on-screen captions (3 words each) over the capture with ffmpeg drawtext, and a 1-second end card with the icon | 2026-11-30 |
+| 38 | retention | Casual profile reaches tier 4 of the pass in a week: add pass XP to restock runs and trades so a 2-session player sees the track move | 2026-11-30 |
+| 36 | launch | Remote config endpoint and client hook: multipliers, event cadence, ad kill switch without a release | 2026-11-30 |
 | 35 | launch | App Preview video: Playwright capture cut with ffmpeg (camp at dawn, grab, flip a dupe, open a pull), 15 to 30 s, portrait | 2026-11-29 |
 | 34 | polish | Sound for the doors, the haul, the Marketplace and the Relocate from the synth system | 2026-11-29 |
 | 33 | retention | Player-type simulations: casual, collector and whale bots run a simulated week each and report stall points, first paywall, and whether a free player can finish a seasonal set | 2026-11-29 |

@@ -7,13 +7,13 @@ import { TUTORIAL } from './data/tutorial';
 import { RANKED_RIVALS } from './data/rivals';
 import { CITY_BY_ID } from './data/cities';
 import { storage, haptic } from '../platform/native';
-import { pushSave, pullSave, fetchGrants, claimGrant, submitScore, cloudEnabled, deleteCloudData, fetchLeaderboard } from '../net/api';
+import { pushSave, pullSave, fetchGrants, claimGrant, submitScore, cloudEnabled, deleteCloudData, fetchLeaderboard, fetchRemoteConfig } from '../net/api';
 import { ITEM_BY_ID } from './data/items';
 import { initialState, deserialize, serialize, SAVE_KEY } from './state';
 import {
   tick, computeModifiers, applyOfflineOnLoad, claimOffline, claimComeback, storeUnlocked, startCycle, earn, tapValue,
   pullItem, highestUnlockedStore, sellDuplicate, prestige, credForRun, rollMissions, claimMission,
-  claimDaily, claimPassTier, addBoost, timeSkip, grantReward, bumpMission, isVip, isAdFree, interstitialDue, rollCityOffer, unpull,
+  claimDaily, claimPassTier, addBoost, timeSkip, grantReward, bumpMission, isVip, isAdFree, interstitialDue, setRemoteConfig, remoteConfig, rollCityOffer, unpull,
 } from './sim';
 import { STORE_BY_ID } from './data/stores';
 import { MANAGER_BY_STORE } from './data/managers';
@@ -250,6 +250,8 @@ export const useGame = create<GameStore>((set, get) => {
         get().adoptSave(cs.json);
         toast('Cloud save loaded', '☁️', 'good');
       }
+      const cfg = await fetchRemoteConfig();
+      if (cfg) { const r = setRemoteConfig(cfg as Partial<import('./sim').RemoteConfig>); if (r.message) toast(r.message, '📣', 'info'); }
       const lb = await fetchLeaderboard();
       if (lb) set({ onlineRivals: lb.top.filter((r) => !r.you && r.name && r.name !== 'Anonymous Scalper').slice(0, 5).map((r) => r.name), onlineBoard: { top: lb.top.map((r) => ({ name: r.name, score: r.score, you: r.you })), yourRank: lb.yourRank } });
     },
@@ -540,7 +542,8 @@ export const useGame = create<GameStore>((set, get) => {
       const p = st.provider;
       if (!p) return;
       // No-ads owners and VIPs claim rewarded placements instantly.
-      let rewarded = isAdFree(s, now);
+      // Ad-free owners, VIPs, and everyone while the remote ad kill switch is off: instant claim.
+      let rewarded = isAdFree(s, now) || !remoteConfig().adsEnabled;
       if (!rewarded) {
         const r = await p.ads.showRewarded(placement);
         rewarded = r.rewarded;

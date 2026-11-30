@@ -53,6 +53,35 @@ export const BASE_OFFLINE_CAP_HOURS = 2;
 export const BASE_OFFLINE_RATE = 0.5;
 export const CRED_PER_POINT = 0.02;
 
+/**
+ * Remote config: live-ops dials fetched from the backend on boot. Defaults
+ * are neutral so the game is identical with no backend. Bounds match the
+ * server's whitelist.
+ */
+export interface RemoteConfig {
+  profitMult: number;
+  speedMult: number;
+  offerRateMult: number;
+  eventEveryMinutesMult: number;
+  adsEnabled: boolean;
+  interstitialsEnabled: boolean;
+  message: string;
+}
+export const DEFAULT_REMOTE: RemoteConfig = { profitMult: 1, speedMult: 1, offerRateMult: 1, eventEveryMinutesMult: 1, adsEnabled: true, interstitialsEnabled: true, message: '' };
+let remote: RemoteConfig = { ...DEFAULT_REMOTE };
+export function setRemoteConfig(partial: Partial<RemoteConfig> | null): RemoteConfig {
+  const clampN = (v: unknown, d: number) => (typeof v === 'number' && Number.isFinite(v) ? Math.min(4, Math.max(0.25, v)) : d);
+  const p = partial ?? {};
+  remote = {
+    profitMult: clampN(p.profitMult, 1), speedMult: clampN(p.speedMult, 1), offerRateMult: clampN(p.offerRateMult, 1), eventEveryMinutesMult: clampN(p.eventEveryMinutesMult, 1),
+    adsEnabled: typeof p.adsEnabled === 'boolean' ? p.adsEnabled : true,
+    interstitialsEnabled: typeof p.interstitialsEnabled === 'boolean' ? p.interstitialsEnabled : true,
+    message: typeof p.message === 'string' ? p.message.slice(0, 200) : '',
+  };
+  return remote;
+}
+export const remoteConfig = (): RemoteConfig => remote;
+
 export function isVip(s: GameState, now: number): boolean {
   return s.iap.vipUntil > now;
 }
@@ -64,6 +93,7 @@ export function isVip(s: GameState, now: number): boolean {
  * post-restock placement waits until the player has a few restocks behind them.
  */
 export function interstitialDue(s: GameState, now: number, placement: 'prestige' | 'restock'): boolean {
+  if (!remote.adsEnabled || !remote.interstitialsEnabled) return false;
   if (isAdFree(s, now)) return false;
   if (now - s.interstitialSeenAt < AD_RULES.interstitialMinGap * 1000) return false;
   if (placement === 'restock' && s.stats.restocks < AD_RULES.interstitialAfterRestocks) return false;
@@ -147,6 +177,10 @@ export function computeModifiers(s: GameState, now: number): Modifiers {
   }
   // Timed boosts (rewarded ads, IAP, pass rewards) stack multiplicatively.
   for (const b of s.boosts) if (b.endsAt > now) m.boostMult *= b.mult;
+  // Live-ops dials.
+  m.globalProfit *= remote.profitMult;
+  m.globalSpeed *= remote.speedMult;
+  m.offerRate *= remote.offerRateMult;
   if (m.vip) {
     m.globalProfit *= VIP.profitMult;
     m.offlineCapHours += VIP.offlineCapHours;
@@ -293,7 +327,7 @@ export function tick(s: GameState, dt: number, now: number, rand: () => number =
   if (!s.event && now >= s.nextEventAt) {
     const kind = weightedPick(EVENT_WEIGHTS, rand);
     s.event = { kind, endsAt: now + EVENTS[kind].durationSeconds * 1000 };
-    s.nextEventAt = now + (6 + rand() * 6) * 60_000;
+    s.nextEventAt = now + (6 + rand() * 6) * 60_000 * remote.eventEveryMinutesMult;
     res.eventStarted = kind;
   }
 

@@ -21,6 +21,7 @@ export function createApp(opts = {}) {
     CREATE TABLE IF NOT EXISTS events (id INTEGER PRIMARY KEY AUTOINCREMENT, user_id TEXT, platform TEXT, event TEXT, props TEXT, at INTEGER);
     CREATE TABLE IF NOT EXISTS scores (week TEXT, user_id TEXT, name TEXT, score REAL, updated_at INTEGER, PRIMARY KEY (week, user_id));
     CREATE TABLE IF NOT EXISTS grants (id TEXT PRIMARY KEY, user_id TEXT, product_id TEXT, kind TEXT, expires_at INTEGER, created_at INTEGER, claimed_at INTEGER);
+    CREATE TABLE IF NOT EXISTS kv (key TEXT PRIMARY KEY, json TEXT, updated_at INTEGER);
     CREATE INDEX IF NOT EXISTS grants_user ON grants(user_id, claimed_at);
     CREATE INDEX IF NOT EXISTS events_at ON events(at);
   `);
@@ -92,6 +93,19 @@ export function createApp(opts = {}) {
     const path = url.pathname;
     try {
       if (path === '/v1/health') return json(res, 200, { ok: true, week: weekKey() });
+
+      // Remote config: public read, admin write. Whitelisted keys only so a typo cannot break clients.
+      if (path === '/v1/config' && req.method === 'GET') {
+        const row = db.prepare("SELECT json, updated_at FROM kv WHERE key = 'config'").get();
+        return json(res, 200, { config: row ? JSON.parse(row.json) : {}, updatedAt: row?.updated_at ?? 0 });
+      }
+      if (path === '/v1/admin/config' && req.method === 'PUT') {
+        if (!adminToken || auth !== adminToken) return json(res, 404, { error: 'not_found' });
+        const body = await readBody(req, 20_000);
+        const cfg = sanitizeConfig(body);
+        db.prepare("INSERT INTO kv (key, json, updated_at) VALUES ('config', ?, ?) ON CONFLICT(key) DO UPDATE SET json = excluded.json, updated_at = excluded.updated_at").run(JSON.stringify(cfg), Date.now());
+        return json(res, 200, { config: cfg });
+      }
 
       // Soft-launch dashboard numbers. Only exists when SS_ADMIN_TOKEN is set.
       if (path === '/v1/admin/stats' && req.method === 'GET') {
@@ -227,6 +241,30 @@ export function computeStats(db, days, now = Date.now()) {
     starter: { eligible: starterEligible.length, converted: starterConverted, rate: starterEligible.length ? starterConverted / starterEligible.length : null },
     daily, grantsByProduct, platforms,
   };
+}
+
+/** Remote config keys the client honors, with bounds. Anything else is dropped. */
+export const CONFIG_KEYS = {
+  profitMult: { min: 0.25, max: 4 },
+  speedMult: { min: 0.25, max: 4 },
+  offerRateMult: { min: 0.25, max: 4 },
+  eventEveryMinutesMult: { min: 0.25, max: 4 },
+  adsEnabled: { bool: true },
+  interstitialsEnabled: { bool: true },
+  message: { string: 200 },
+};
+export function sanitizeConfig(body) {
+  const out = {};
+  if (!body || typeof body !== 'object') return out;
+  for (const [k, rule] of Object.entries(CONFIG_KEYS)) {
+    const v = body[k];
+    if (v === undefined || v === null) continue;
+    if (rule.bool) { if (typeof v === 'boolean') out[k] = v; continue; }
+    if (rule.string) { if (typeof v === 'string') out[k] = v.slice(0, rule.string); continue; }
+    const n = Number(v);
+    if (Number.isFinite(n)) out[k] = Math.min(rule.max, Math.max(rule.min, n));
+  }
+  return out;
 }
 
 /** Consumable product ids (Clout packs, bundles) vs lifetime/subscription. */

@@ -362,3 +362,26 @@ describe('achievements for the newer systems', () => {
     expect(new Set(ACHIEVEMENTS.map((a) => a.id)).size).toBe(ACHIEVEMENTS.length);
   });
 });
+
+describe('remote config', () => {
+  it('neutral by default, bounded, and the ad kill switch stops interstitials', async () => {
+    const { setRemoteConfig, remoteConfig, DEFAULT_REMOTE } = await import('../src/engine/sim');
+    const s = initialState(T0);
+    expect(remoteConfig()).toEqual(DEFAULT_REMOTE);
+    const base = computeModifiers(s, T0).globalProfit;
+    setRemoteConfig({ profitMult: 2, speedMult: 99, offerRateMult: 0.5, message: 'x'.repeat(300) });
+    const m = computeModifiers(s, T0);
+    expect(m.globalProfit).toBeCloseTo(base * 2);
+    expect(m.globalSpeed).toBeCloseTo(4); // clamped
+    expect(m.offerRate).toBeCloseTo(0.5);
+    expect(remoteConfig().message.length).toBe(200);
+    s.stats.restocks = 5;
+    setRemoteConfig({ profitMult: 2 });
+    expect(interstitialDue(s, T0, 'restock')).toBe(true);
+    setRemoteConfig({ interstitialsEnabled: false });
+    expect(interstitialDue(s, T0, 'restock')).toBe(false);
+    setRemoteConfig(null);
+    expect(remoteConfig()).toEqual(DEFAULT_REMOTE);
+    expect(computeModifiers(s, T0).globalProfit).toBeCloseTo(base);
+  });
+});

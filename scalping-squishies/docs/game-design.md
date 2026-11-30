@@ -439,3 +439,15 @@ the first wall (20+ greedy checks with nothing affordable), minutes
 stuck, first Relocate, pass tier, seasonal set progress, shelf slots,
 trades, restocks, and whether a free collector finishes the set. CI
 prints it on every push.
+
+**Remote config.** On boot with a backend configured the client fetches
+`/v1/config`: profit, speed, offer-rate and market-event cadence
+multipliers (each 0.25 to 4), two switches (rewarded ads, interstitials)
+and a message shown once as a toast. Defaults are neutral so the game is
+identical offline. The server stores one whitelisted, bounded JSON blob
+written through `PUT /v1/admin/config` with the admin token. With ads
+off, rewarded placements become instant claims and interstitials stop.
+
+**Pass XP outside missions.** Each restock unit grabbed is 4 pass XP and
+each trade board swap is 15, so a two-session-a-day player sees the
+track move without finishing missions.

@@ -47,6 +47,7 @@ describe('trade board', () => {
     expect(s.shelf.doh_kube).toBe(3 - o.giveQty);
     expect(s.shelf[shelfKey(o.getItemId, o.getVariant)]).toBe(1);
     expect(s.stats.tradesDone).toBe(1);
+    expect(s.pass.xp).toBe(15);
     expect(acceptTrade(s, o.id)).toBeNull();
     const s2 = initialState(T0);
     s2.shelf.doh_kube = 3;

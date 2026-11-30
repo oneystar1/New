@@ -1,4 +1,5 @@
 import type { GameState, RestockRun, Rival, RivalKind, PullView } from './types';
+import { PASS_XP_PER_RESTOCK_UNIT } from './data/pass';
 import { activeSeason, SEASON_TOKENS } from './data/seasons';
 import { earnTokens } from './season';
 import { STORE_BY_ID } from './data/stores';
@@ -454,6 +455,7 @@ export function finishRun(s: GameState, run: RestockRun, now: number, rand: () =
   s.stats.ticketsGrabbed += run.ticketsGrabbed;
   s.stats.spotsSold += run.spotsSold;
   s.stats.restockUnits += run.grabbed;
+  s.pass.xp += run.grabbed * PASS_XP_PER_RESTOCK_UNIT;
   if (isConWeekend(now)) {
     const wk = weekKey(now);
     if (s.conWeek.week !== wk) s.conWeek = { week: wk, units: 0 };
