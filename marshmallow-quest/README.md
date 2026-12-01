@@ -131,6 +131,14 @@ opens a chest with the OVEN MITT: lava and burning trails toast Puff half
 as fast, and the toast meter grows. The pause map marks regions whose boss
 still stands with a small flame.
 
+THE THRONE ROOM FINALE. The boss door seals the moment the Pyre Lord
+rises. In his second half he sets the outer floor of the throne room
+alight, so the arena shrinks to the inner carpet and the lava pits, two
+Embers join him, and cinders fall from the ceiling: a dark mark appears
+under Puff, a fireball lands a second later and scorches the floor. Beat
+him and the floor cools and the door opens. Enemies that wind up an attack
+show a pulsing ring at their feet.
+
 Puff faces eight ways: moving on a diagonal shows a three-quarter view
 with the face slid toward the near edge, or a sliver of eye when he walks
 away. Attacks and interactions still use four directions. Every enemy

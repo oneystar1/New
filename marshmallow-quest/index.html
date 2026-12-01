@@ -783,7 +783,7 @@ const G={scene:'title',map:null,mapName:'',cam:{x:0,y:0},t:0,fade:0,fadeTo:null,
   flags:{},freed:{},opened:{},q:{},taken:{},lastHome:{map:'house0',x:5,y:7},
   msg:null,msgQ:[],msgChar:0,msgCb:null,ents:[],fx:[],shots:[],amb:[],patches:[],shake:0,hitstop:0,win:false,paused:false,deaths:0,
   goal:'',banner:null,diff:'normal',trans:null,menu:0,hasSave:false,introPhase:0,introT:0,endT:0,bossPhase:0,visited:{},
-  coins:0,items:{frost:0,lamp:false,swordLv:1},seals:0,follower:null,F:null,steam:[],goo:[],frozen:{},ash:[],dayT:2600,opts:{timer:false,cooling:'normal'},playT:0,cleared:false,ngplus:false,gauntlet:null,best:null,choice:null};
+  coins:0,items:{frost:0,lamp:false,swordLv:1},seals:0,follower:null,F:null,steam:[],goo:[],meteors:[],frozen:{},ash:[],dayT:2600,opts:{timer:false,cooling:'normal'},playT:0,cleared:false,ngplus:false,gauntlet:null,best:null,choice:null};
 const BUDDIES=['fluff','mallo','squish','dot','bibi','king'];
 function freedCount(){return BUDDIES.filter(b=>G.freed[b]).length;}
 function reduced(){return G.opts.flash==='reduced'||(G.opts.flash!=='normal'&&matchMedia('(prefers-reduced-motion: reduce)').matches);}
@@ -816,8 +816,18 @@ function mkEnemy(e){const base={type:'enemy',kind:e.kind,x:e.x*T+3,y:e.y*T+3,w:1
     case 'toad':Object.assign(base,{hp:8+(hard()?3:0),speed:1.3,heat:1.2,radius:36,flame:false,mini:true,w:20,h:16,x:e.x*T-2,y:e.y*T+4});break;
     case 'boss':Object.assign(base,{hp:9+(hard()?3:0),maxhp:9+(hard()?3:0),speed:0.9,heat:1.6,radius:46,w:22,h:22,x:e.x*T-3,y:e.y*T+2,boss:true,flame:true,phase:0,spit:0});break;}
   base.baseSpeed=base.speed;base.maxhp=base.maxhp||base.hp;return base;}
-function loadMap(name,tx,ty,dir){const m=MAPS[name];G.map=m;G.mapName=name;G.visited[name]=true;
-  m.objs=m.objs.filter(o=>!o.drop);G.ents=[];G.shots=[];G.fx=[];G.amb=[];G.patches=[];G.steam=[];G.goo=[];G.frozen={};G.ash=[];P.spearOut=null;P.carried=null;P.vault=0;P.hop=null;P.squeeze=null;P.dotUsed=false;P.slide=null;P.falling=0;
+// ---------- throne room finale: in his second half the Pyre Lord sets the outer floor alight ----------
+function throneRing(on){const m=MAPS.castle;if(!m.ring){m.ring=[];for(let x=14;x<=25;x++){m.ring.push([x,2,m.t[2][x]],[x,12,m.t[12][x]]);}for(let y=3;y<=11;y++){m.ring.push([14,y,m.t[y][14]],[25,y,m.t[y][25]]);}}
+  for(const[x,y,orig]of m.ring){m.t[y][x]=on?'L':orig;}m.ringOn=on;
+  if(G.map===m){refreshSolids();if(on&&hitsWall(P.x,P.y,P.w,P.h)){const t=nearestFree(Math.floor((P.x+5)/T),Math.floor((P.y+5)/T));P.x=t.i*T+3;P.y=t.j*T+3;P.hurt=40;P.slide=null;audio.sfx('hop');}}}
+function updateMeteors(){for(const mt of G.meteors){mt.t--;if(mt.t===0){G.shake=Math.max(G.shake,6);audio.sfx('kill');puff(mt.x,mt.y,'#ff8c1a',12);const ti=Math.floor(mt.x/T),tj=Math.floor(mt.y/T);
+    for(const[a,b]of[[0,0],[1,0],[-1,0],[0,1],[0,-1]]){const ch=G.map.t[tj+b]?.[ti+a];if(ch==='_'||ch==='c')G.patches.push({x:ti+a,y:tj+b,ttl:140});}
+    if(Math.hypot(P.x+5-mt.x,P.y+5-mt.y)<14)hurtPlayer(0.25,null,4,'falling cinder');}}G.meteors=G.meteors.filter(m=>m.t>0);}
+function drawMeteors(cx,cy,f){for(const mt of G.meteors){const k=1-mt.t/55;const x=Math.round(mt.x-cx),y=Math.round(mt.y-cy);ctx.fillStyle='rgba(40,0,0,'+(0.25+0.45*k)+')';ctx.beginPath();ctx.ellipse(x,y+2,4+10*k,2+5*k,0,0,7);ctx.fill();
+    if(k>0.15){ctx.strokeStyle='rgba(255,140,26,'+(0.4+0.5*k)+')';ctx.lineWidth=1;ctx.beginPath();ctx.ellipse(x,y+2,4+10*k,2+5*k,0,0,7);ctx.stroke();}
+    const fy=y-mt.t*3-3;ctx.drawImage(FIREBALL[f],x-3,fy);ctx.drawImage(FIREBALL[f^1],x-2,fy-6);lights.push({x,y:fy+3,r:16+8*k});}}
+function loadMap(name,tx,ty,dir){const m=MAPS[name];G.map=m;if(name==='castle'&&m.ringOn)throneRing(false);G.mapName=name;G.visited[name]=true;
+  m.objs=m.objs.filter(o=>!o.drop);G.ents=[];G.shots=[];G.fx=[];G.amb=[];G.patches=[];G.steam=[];G.goo=[];G.meteors=[];G.frozen={};G.ash=[];P.spearOut=null;P.carried=null;P.vault=0;P.hop=null;P.squeeze=null;P.dotUsed=false;P.slide=null;P.falling=0;
   if(G.gauntlet&&name!=='castle')G.gauntlet=null;
   if(G.ngplus&&m.ngplus){for(const e of m.ngplus)m.enemies.includes(e)||0;}
   if(G.ngplus&&m.ngPatches)for(const[x,y]of m.ngPatches)G.patches.push({x,y,ttl:1e9});
@@ -849,7 +859,7 @@ function refreshSolids(){const m=G.map;const s={};const add=(x,y,w=1)=>{for(let 
     case 'bush':if(!o.cut)add(o.x,o.y);break;
     case 'firegate':if(!G.flags[o.id])add(o.x,o.y,o.w);break;
     case 'tide':if(tideHigh())add(o.x,o.y);break;
-    case 'bossdoor':if(freedCount()<5)add(o.x,o.y,o.w);break;
+    case 'bossdoor':if(freedCount()<5||G.flags.bossFight)add(o.x,o.y,o.w);break;
     case 'pdoor':if(!G.flags[o.id+'Door'])add(o.x,o.y,o.w);break;}}
   m.solidObj=s;}
 function solidAt(px,py){const m=G.map;const i=Math.floor(px/T),j=Math.floor(py/T);if(i<0||j<0||i>=m.w||j>=m.h)return true;const ch=m.t[j][i];
@@ -1126,8 +1136,8 @@ function drawCut(){const c=G.cut;if(!c||c.t<c.panIn+8||c.t>c.panIn+c.hold)return
   ctx.font='16px "Press Start 2P", monospace';ctx.textAlign='center';ctx.textBaseline='top';ctx.fillStyle='#1a0d12';ctx.fillText(c.card.name,W/2+2,68);ctx.fillStyle='#ffd23f';ctx.fillText(c.card.name,W/2,66);text(c.card.sub,W/2,90,'#e9d6c4','center');}
 function fireTrigger(id){
   if(id==='taunt'){const e=G.map.enemies.find(x=>x.kind==='boss');if(G.flags.bossDead||G.ents.some(x=>x.boss))return;
-    if(G.flags.taunt){G.flags.bossFight=true;G.ents.push(mkEnemy(e));audio.play('boss');audio.sfx('boss');G.shake=10;G.banner={title:'PYRE LORD',text:'"Back for seconds, soft one?"',t:150};return;}
-    G.flags.taunt=true;bossIntro('PYRE LORD','Keeper of the Ember',e.x+1,e.y+1,()=>say(["So. The little white one who douses my fires.","Your friends made FINE kindling, Puff. Come closer. Let me see how you toast!"],()=>{G.flags.bossFight=true;G.ents.push(mkEnemy(e));audio.play('boss');audio.sfx('boss');G.shake=10;saveGame();},'Pyre Lord'));}
+    if(G.flags.taunt){G.flags.bossFight=true;G.ents.push(mkEnemy(e));refreshSolids();audio.play('boss');audio.sfx('boss');G.shake=10;G.banner={title:'PYRE LORD',text:'"Back for seconds, soft one?"',t:150};return;}
+    G.flags.taunt=true;bossIntro('PYRE LORD','Keeper of the Ember',e.x+1,e.y+1,()=>say(["So. The little white one who douses my fires.","Your friends made FINE kindling, Puff. Come closer. Let me see how you toast!"],()=>{G.flags.bossFight=true;G.ents.push(mkEnemy(e));refreshSolids();audio.play('boss');audio.sfx('boss');G.shake=10;saveGame();},'Pyre Lord'));}
   if(id==='toad'){const t=G.ents.find(x=>x.kind==='toad');if(t)bossIntro('MAGMA TOAD','Warden of the Spear',Math.floor(t.x/T)+1,Math.floor(t.y/T),()=>say(["A great wet croak echoes off the stone. The MAGMA TOAD guards the spear!"]));else say(["A great wet croak echoes off the stone. The MAGMA TOAD guards the spear!"]);}
   if(id==='kraken'){if(G.flags.krakenDead||G.ents.some(x=>x.boss3))return;const e=G.map.enemies.find(x=>x.kind==='kraken');const go=()=>{G.flags.bossFight=true;G.ents.push(mkEnemy(e));audio.play('boss');audio.sfx('boss');G.shake=8;};
     if(G.flags.krakenMet){go();G.banner={title:'KRAKEN',text:'The water churns. It remembers you.',t:150};return;}G.flags.krakenMet=true;
@@ -1141,7 +1151,7 @@ function fireTrigger(id){
 function douseAt(x,y){if(P.soggy){G.steam.push({x,y,r:34,ttl:180});audio.sfx('steam');}}
 function damageEnemy(e,dmg,spear){if(e.boss3&&e.sub){audio.sfx('hit');puff(e.x+11,e.y+10,'#8fc0ff',3);return;}
   if(e.boss){if(!spear){audio.sfx('hit');puff(e.x+11,e.y+11,'#ff8c1a',4);return;}e.hp-=1;e.hurt=30;e.flash=6;G.hitstop=5;audio.sfx('douse');puff(e.x+11,e.y+11,'#9cc8ff',10);G.shake=8;P.bossCool=90;G.steam.push({x:e.x+11,y:e.y+11,r:30,ttl:90});audio.sfx('steam');
-    if(e.hp<=0){e.dead=70;if(G.gauntlet){G.gauntlet.stage=4;G.gauntlet.spawnT=G.t+90;}else{G.flags.bossDead=true;G.flags.bossFight=false;audio.sfx('win');audio.play('keep');}}return;}
+    if(e.hp<=0){e.dead=70;G.meteors=[];if(G.gauntlet){G.gauntlet.stage=4;G.gauntlet.spawnT=G.t+90;}else{G.flags.bossDead=true;G.flags.bossFight=false;if(G.mapName==='castle')throneRing(false);G.patches=[];for(const x of G.ents)if(x.kind==='ember'&&!x.dead)x.dead=20;audio.sfx('win');audio.play('keep');}}return;}
   if(e.mini){e.hp-=dmg;e.hurt=18;e.flash=5+Math.round(4*(1-e.hp/e.maxhp));G.hitstop=4;audio.sfx(e.hp<=0?'kill':'hit',e);puff(e.x+10,e.y+8,'#ffd23f',e.hp<=0?16:6);G.shake=e.hp<=0?8:4;const a=Math.atan2(e.y-P.y,e.x-P.x);e.vx=Math.cos(a)*1.5;e.vy=Math.sin(a)*1.5;
     if(e.hp<=0){e.dead=50;if(e.boss3){G.flags.krakenDead=true;G.flags.bossFight=false;audio.play('cave');say(["The Kraken lets out a long caramel sigh and sinks for good. The captain's chest creaks open at the bow."]);saveGame();}
       else if(e.boss4&&G.gauntlet){G.gauntlet.stage=3;}
@@ -1277,6 +1287,8 @@ function updateEnemy(e){const tg=target(e);const d=dist(e,tg);e.st++;const calm=
       if(e.phase%180<100){chase(e,sp,tg);}
       else{moveEnt(e,Math.cos(a+Math.PI/2)*sp,Math.sin(a+Math.PI/2)*sp);
         if(e.phase%30===0&&!calm){for(let k=-1;k<=1;k++){const b=a+k*0.35;G.shots.push({x:e.x+8,y:e.y+8,vx:Math.cos(b)*1.6,vy:Math.sin(b)*1.6,life:120});}audio.sfx('boss',e);}}
+      if(p2&&!e.p2Started){e.p2Started=true;if(!G.gauntlet&&G.mapName==='castle'){throneRing(true);G.banner={title:'PYRE LORD',text:'"ENOUGH. Let the floor itself burn!"',t:180};G.shake=12;audio.sfx('boss');for(const[x,y]of[[15,3],[24,3]])G.ents.push(mkEnemy({kind:'ember',x,y}));}}
+      if(p2&&e.phase%150===0&&!calm){G.meteors.push({x:P.x+5,y:P.y+5,t:55});audio.sfx('charge',e);}
       if(p2){if(e.phase%120===0){for(let k=0;k<8;k++){const b=k*Math.PI/4+e.phase/50;G.shots.push({x:e.x+8,y:e.y+8,vx:Math.cos(b)*1.3,vy:Math.sin(b)*1.3,life:140});}audio.sfx('boss');G.shake=6;}
         if(e.phase%240===0&&G.ents.filter(x=>x.kind==='ember'&&!x.dead).length<3){G.ents.push(mkEnemy({kind:'ember',x:Math.floor(e.x/T),y:Math.floor(e.y/T)+1}));}}
       break;}
@@ -1313,7 +1325,7 @@ function updateEnemies(){
     if(o.type==='vent'){o.on=((G.t+o.phase)%120)<70;o.warn=!o.on&&((G.t+o.phase)%120)>=100;if(o.on&&overlap({x:o.x*T+2,y:o.y*T+2,w:12,h:12},P))hurtPlayer(0.16,null,3.5,'fire vent');}
     if(o.type==='curtain'&&toastRatio()<0.5&&overlap({x:o.x*T,y:o.y*T-4,w:o.w*T,h:20},P))hurtPlayer(0.12,{x:o.x*T+o.w*8-5,y:o.y*T-5,w:10,h:10},3,'flame curtain');}
   for(const p of G.patches){p.ttl--;if(p.ttl>0&&overlap({x:p.x*T+3,y:p.y*T+3,w:10,h:10},P))hurtPlayer((hasFollower('fluff')?0.05:0.1)*(G.items.mitt?0.5:1),null,1.5,'burning trail');}
-  G.patches=G.patches.filter(p=>p.ttl>0);
+  G.patches=G.patches.filter(p=>p.ttl>0);updateMeteors();
   for(const s of G.shots){s.x+=s.vx;s.y+=s.vy;s.life--;const sch=G.map.t[Math.floor((s.y+3)/T)]?.[Math.floor((s.x+3)/T)];if(solidAt(s.x+3,s.y+3)&&!G.map.solidObj[Math.floor((s.x+3)/T)+','+Math.floor((s.y+3)/T)]&&!(s.ink&&sch==='~'))s.life=0; // ink flies over the Kraken's pool
     const sb={x:s.x,y:s.y,w:6,h:6};
     if(P.atk&&P.atkType==='spear'&&overlap(attackBox(),sb)){s.life=0;puff(s.x+3,s.y+3,'#9cc8ff',4);audio.sfx('douse');continue;}
@@ -1442,6 +1454,7 @@ function updateMechanics(){
   for(const o of G.map.objs){if(o.type!=='block')continue;const onPlate=G.map.t[o.y]?.[o.x]==='o';const free=[[1,0],[-1,0],[0,1],[0,-1]].filter(([a,b])=>tileFree(o.x+a,o.y+b)).length;
     const dead=!onPlate&&free<4; // against any wall it can never be pushed back toward the plate
     o.stuckT=dead?(o.stuckT||0)+1:0;if(o.stuckT>180&&(o.x!==o.ox||o.y!==o.oy)){o.ax=(o.x-o.ox)*16;o.ay=(o.y-o.oy)*16;o.x=o.ox;o.y=o.oy;o.stuckT=0;refreshSolids();audio.sfx('push');G.banner={title:'BLOCK',text:'The block grinds back to where it started.',t:150};}}
+  if(G.flags.bossFight!==G.lastFight){G.lastFight=G.flags.bossFight;refreshSolids();}
   const th=tideHigh();if(th!==G.lastTide){G.lastTide=th;if(G.map.objs.some(o=>o.type==='tide')){refreshSolids();if(th&&hitsWall(P.x,P.y,P.w,P.h)){const t=nearestFree(Math.floor((P.x+5)/T),Math.floor((P.y+5)/T));hopTo(t.i,t.j,12,true);P.soggy=600;audio.sfx('splash');}G.banner={title:'TIDE',text:th?'The tide is coming in. The pools are deep water now.':'The tide is going out. The pools are shallow again.',t:150};}}
   if(G.gauntlet)updateGauntlet();}
 function startGauntlet(){G.gauntlet={stage:1,t:0,spawnT:G.t+60};G.ents=G.ents.filter(e=>!e.boss&&!e.mini);say(["The plinths glow. Something heavy lands behind you..."]);}
@@ -1499,7 +1512,7 @@ function drawMap(){const m=G.map,cx=Math.round(G.cam.x),cy=Math.round(G.cam.y);c
       case 'block':{if(o.ax)o.ax*=0.7;if(o.ay)o.ay*=0.7;if(Math.abs(o.ax)<0.5)o.ax=0;if(Math.abs(o.ay)<0.5)o.ay=0;ctx.drawImage(BLOCK,Math.round(ox+o.ax),Math.round(oy+o.ay));break;}
       case 'pdoor':if(!G.flags[o.id+'Door']){for(let i=0;i<o.w;i++){ctx.fillStyle='#1e1a26';ctx.fillRect(ox+i*T,oy,16,16);ctx.fillStyle='#5e5e78';ctx.fillRect(ox+i*T+1,oy+1,14,14);ctx.fillStyle='#3c3c52';ctx.fillRect(ox+i*T+3,oy+3,10,10);ctx.fillStyle='#a8a8c4';ctx.fillRect(ox+i*T+2,oy+2,12,1);ctx.fillStyle='#d6a63a';ctx.fillRect(ox+i*T+6,oy+7,4,3);}}break;
       case 'firegate':if(!G.flags[o.id]){for(let i=0;i<o.w;i++)drawFlame(ox+i*T+2,oy-5,12,(f+i)&1);}break;
-      case 'bossdoor':if(freedCount()<5){for(let i=0;i<o.w;i++){ctx.fillStyle='#1e1a26';ctx.fillRect(ox+i*T,oy,16,16);ctx.fillStyle='#d6a63a';ctx.fillRect(ox+i*T+1,oy+1,14,14);ctx.fillStyle='#a8701a';ctx.fillRect(ox+i*T+3,oy+3,10,10);ctx.fillStyle='#f4d26a';ctx.fillRect(ox+i*T+2,oy+2,12,1);ctx.fillStyle='#5a0a14';ctx.fillRect(ox+i*T+6,oy+6,4,4);}}break;
+      case 'bossdoor':if(freedCount()<5||G.flags.bossFight){for(let i=0;i<o.w;i++){ctx.fillStyle='#1e1a26';ctx.fillRect(ox+i*T,oy,16,16);ctx.fillStyle='#d6a63a';ctx.fillRect(ox+i*T+1,oy+1,14,14);ctx.fillStyle='#a8701a';ctx.fillRect(ox+i*T+3,oy+3,10,10);ctx.fillStyle='#f4d26a';ctx.fillRect(ox+i*T+2,oy+2,12,1);ctx.fillStyle='#5a0a14';ctx.fillRect(ox+i*T+6,oy+6,4,4);}}break;
       case 'npc':if(npcVisible(o)){drawShadow(ox+8,oy+16,12);const sq=Math.sin(G.t/14+o.x)*1.2;if(o.small){ctx.save();ctx.translate(ox+8,oy+16);ctx.scale(0.8,0.8);ctx.translate(-ox-8,-oy-16);}drawMallow(ox,oy+2,0,(G.t>>5)&1?0:2,o.style,'happy',sq);if(o.small)ctx.restore();}break;
       case 'buddy':{const w=o.w||1;
         if(G.freed[o.id]){const dy=Math.sin(G.t/8)*2;drawShadow(ox+8*w,oy+16,12);if(w===2){drawCrown(ox+10,oy-6+dy);drawMallow(ox+8,oy+2+dy,0,(G.t>>4)&1?0:2,0,'happy');}else drawMallow(ox,oy+2+dy,0,(G.t>>4)&1?0:2,0,'happy');}
@@ -1592,6 +1605,7 @@ function drawEnts(){const cx=Math.round(G.cam.x),cy=Math.round(G.cam.y);const f=
       if(P.soggy&&G.t%12===0)G.fx.push({x:P.x+Math.random()*10,y:P.y+12,vx:0,vy:0.3,life:10,col:'#8fc0ff'});continue;}
     if(e.dead){drawDeath(e,x,y,f);continue;}
     if(e.hurt&&(G.t&2)&&!e.flash&&!reduced())continue;
+    if(e.state==='windup'&&!e.boss){const k=(e.st%24)/24;ctx.strokeStyle='rgba(255,210,63,'+(0.8-k*0.6)+')';ctx.lineWidth=1;ctx.beginPath();ctx.ellipse(x+e.w/2,y+e.h+1,3+k*7,1.5+k*3,0,0,7);ctx.stroke();}
     drawEnemy(e,x,y,f);
     if(P.carried===e){drawMallow(x-2,y+8,0,0,P.toast,'hurt',0,P.soggy?'soggy':undefined);}
     if(e.boss3){ctx.fillStyle='#1a0d12';ctx.fillRect(x-7,y-18,36,4);ctx.fillStyle=e.sub?'#5a4a8a':'#c98ad8';ctx.fillRect(x-6,y-17,Math.round(34*e.hp/e.maxhp),2);}
@@ -1599,6 +1613,7 @@ function drawEnts(){const cx=Math.round(G.cam.x),cy=Math.round(G.cam.y);const f=
     if(e.boss2){ctx.fillStyle='#1a0d12';ctx.fillRect(x-7,y-18,36,4);ctx.fillStyle='#bfefff';ctx.fillRect(x-6,y-17,Math.round(34*e.hp/e.maxhp),2);}
     if(e.boss){ctx.fillStyle='#1a0d12';ctx.fillRect(x-7,y-16,36,4);ctx.fillStyle=G.bossPhase===2?'#ff3b1f':'#ffd23f';ctx.fillRect(x-6,y-15,Math.round(34*e.hp/e.maxhp),2);}}
   if(P.prompt&&!G.msg&&!P.atk&&!P.roll&&!G.choice){const bx=Math.round(P.prompt.x-cx)-6,by=Math.round(P.prompt.y-cy)-16+Math.round(Math.sin(G.t/9)*1.5);ctx.fillStyle='#1a0d12';ctx.fillRect(bx-1,by-1,14,13);ctx.fillRect(bx+4,by+12,4,2);ctx.fillStyle=P.prompt.push?'#c9a0ff':'#ffb347';ctx.fillRect(bx,by,12,11);ctx.fillStyle='#1a0d12';ctx.font='8px "Press Start 2P", monospace';ctx.textAlign='center';ctx.textBaseline='top';ctx.fillText(P.prompt.push?'>':'A',bx+6,by+2);}
+  drawMeteors(cx,cy,f);
   for(const s of G.shots){const sx=Math.round(s.x-cx),sy=Math.round(s.y-cy);if(s.ink){ctx.fillStyle='#2a1040';ctx.fillRect(sx,sy+1,6,4);ctx.fillRect(sx+1,sy,4,6);ctx.fillStyle='#5a3a7a';ctx.fillRect(sx+2,sy+2,2,2);}else if(s.ice){ctx.fillStyle='#1a2a5a';ctx.fillRect(sx+2,sy,2,8);ctx.fillRect(sx+1,sy+1,4,5);ctx.fillStyle='#bfefff';ctx.fillRect(sx+2,sy+1,2,5);ctx.fillStyle='#ffffff';ctx.fillRect(sx+2,sy+1,1,2);}else{ctx.drawImage(FIREBALL[f],sx,sy);lights.push({x:s.x+3-cx,y:s.y+3-cy,r:14});}}
   if(G.F){const F=G.F;const fx=Math.round(F.x-cx),fy=Math.round(F.y-cy);drawShadow(fx+5,fy+13,10);const moving=Math.hypot(P.x-F.x,P.y-F.y)>16&&!F.parked;drawMallow(fx-3,fy-3,P.dir,moving?(F.frame>>3)&3:0,F.toast,F.heating?'sad':'happy',moving?0:Math.sin(F.frame/16)*1.2);
     if(F.toast>0.05){ctx.fillStyle='#1a0d12';ctx.fillRect(fx-3,fy-8,16,3);ctx.fillStyle=F.toast>0.7?'#ff3b1f':'#deaa5a';ctx.fillRect(fx-2,fy-7,Math.round(14*F.toast),1);}}

@@ -23,7 +23,8 @@ up next to the SNES classics. Single HTML file, no build step, phone-first.
 - [x] Gauntlet third wave: the Oven Lord joins after the Pyre Lord; best times will be slower than before (Nov 28)
 - [x] Elder and Granny lines about the sky and the oven (Nov 28)
 - [x] The Great Oven: Oven Lord boss (bake fan, stomp trail, coil rows in phase 2) in a brick arena with coil walls, name card, Oven Mitt reward (Nov 27)
-- [ ] Rewritten throne room finale with a two-stage Pyre Lord arena
+- [x] Throne room finale: sealed door, outer floor ignites in phase 2, ember reinforcements, falling cinders with a ground mark (Dec 1)
+- [ ] Finale follow-ups: the king reacts mid-fight, a short victory cutscene before the ending
 
 ### B. Systems
 - [x] Toast as health, soggy, steam, squeeze, vault, bat ride, followers, spear moves, frost jars, currency and shops, day/night, NG+, gauntlet
@@ -43,7 +44,8 @@ up next to the SNES classics. Single HTML file, no build step, phone-first.
 - [x] Lightning with thunder, dimmed under FLASH; puddles linger 15 s and dry (Nov 29)
 - [x] Storm in the sky: rain plus gusts that never fully lull (Nov 30)
 - [x] Eight-direction Puff (three-quarter faces on diagonals) and death animations per enemy family: douse, shatter, feathers, deflate, flip, boss (Nov 29)
-- [ ] Walk cycle with more frames and a proper run for the roll; enemy attack telegraph frames
+- [x] Attack telegraph: a pulsing ring under any enemy in its windup state (Dec 1)
+- [ ] Walk cycle with more frames and a proper run for the roll
 - [ ] Title attract mode
 - [ ] Badge rewards: a cosmetic topping or home decoration at 9 and 18 badges
 - [ ] Cloud tiles are flat; add puffier edges and a second cloud variant
@@ -71,6 +73,8 @@ up next to the SNES classics. Single HTML file, no build step, phone-first.
 - Bosses that must respawn on re-entry use a trigger with a `*Met` flag (taunt once) and are skipped in loadMap.
 - Counters live in G.stats via bump(k); badge conditions read them through stat(k). checkBadges() awards one badge per call so banners never pile up.
 - New save fields: add a default in migrateSave() and bump SAVE_VER.
+- Throne ring: throneRing(on) swaps the outer tiles of the throne room (stored with their originals in MAPS.castle.ring); loadMap restores it, the kill restores it, the gauntlet never uses it. Solids refresh when G.flags.bossFight flips.
+- Meteors live in G.meteors ({x,y,t}); updateMeteors() lands them into patches, drawMeteors() draws the mark and the falling fireball.
 - Saves: saveKey() resolves the current slot from G.opts.slot; tests that read SAVE_KEY directly still work because slot 1 maps to it. Menu items that appear and vanish shift G.menu, so re-find the item after a change.
 - Facing: P.dir stays four-way for gameplay; P.dir8 and P.dir8For hold the diagonal for drawing, and faceDir() ignores it when P.dir changed or an attack is out. drawMallow takes dirs 0..7.
 - Death animations route through deathStyle(e); a new enemy kind needs a family there or it falls back to douse.
@@ -81,6 +85,7 @@ up next to the SNES classics. Single HTML file, no build step, phone-first.
 - In Puff's home, tile (8,1) faces the bed when looking down; tests must face up (dir 1) to hit the wall.
 
 ## Log
+- Dec 1: throne room finale (sealed door, burning ring, reinforcements, falling cinders), attack telegraph rings
 - Nov 30: three save slots with a details page, slot on the pause line, storm in the sky
 - Nov 29: eight-direction Puff, per-family death animations, lightning and thunder, lingering puddles
 - Nov 28: weather (rain, puddles, blizzard), Oven Lord gauntlet wave, Elder and Granny lines, Storm label
