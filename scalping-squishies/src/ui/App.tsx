@@ -106,13 +106,13 @@ export function App() {
         digest: st.s.stats.playSeconds >= 600 ? collectorDigest(st.s, now, live ? Math.max(0, Math.ceil((seasonEndsAt(live, now) - now - 7 * 86_400_000) / 86_400_000)) : null) : '',
       });
     };
-    const offState = onAppStateChange((active) => { if (!active) goBackground(); else frame(Date.now()); });
+    const offState = onAppStateChange((active) => { if (!active) goBackground(); else { frame(Date.now()); void useGame.getState().refreshRemoteConfig(); } });
     const loop = setInterval(() => frame(Date.now()), 100);
     const saver = setInterval(() => save(), 10_000);
     const cloud = setInterval(() => void useGame.getState().cloudPush(), 60_000);
     const onVis = () => {
       if (document.visibilityState === 'hidden') goBackground();
-      else frame(Date.now());
+      else { frame(Date.now()); void useGame.getState().refreshRemoteConfig(); }
     };
     document.addEventListener('visibilitychange', onVis);
     window.addEventListener('pagehide', save);

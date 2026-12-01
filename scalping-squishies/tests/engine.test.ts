@@ -384,4 +384,23 @@ describe('remote config', () => {
     expect(remoteConfig()).toEqual(DEFAULT_REMOTE);
     expect(computeModifiers(s, T0).globalProfit).toBeCloseTo(base);
   });
+
+  it('header message hides once dismissed and reappears when the text changes; refresh is rate limited', async () => {
+    const { setRemoteConfig, remoteMessageToShow, remoteRefreshDue, REMOTE_REFRESH_MS } = await import('../src/engine/sim');
+    const s = initialState(T0);
+    expect(s.remoteMessageSeen).toBe('');
+    expect(migrate({ cash: 1 }, T0).remoteMessageSeen).toBe('');
+    setRemoteConfig({ message: '  Double-speed weekend is on  ' });
+    expect(remoteMessageToShow(s)).toBe('Double-speed weekend is on');
+    s.remoteMessageSeen = 'Double-speed weekend is on';
+    expect(remoteMessageToShow(s)).toBe('');
+    setRemoteConfig({ message: 'Servers back to normal' });
+    expect(remoteMessageToShow(s)).toBe('Servers back to normal');
+    setRemoteConfig({ message: '   ' });
+    expect(remoteMessageToShow(s)).toBe('');
+    setRemoteConfig(null);
+    expect(remoteRefreshDue(0, T0)).toBe(true);
+    expect(remoteRefreshDue(T0, T0 + REMOTE_REFRESH_MS - 1)).toBe(false);
+    expect(remoteRefreshDue(T0, T0 + REMOTE_REFRESH_MS)).toBe(true);
+  });
 });

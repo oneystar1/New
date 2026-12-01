@@ -172,7 +172,16 @@ curl -X PUT "$SS_API_URL/v1/admin/config" -H "authorization: Bearer $SS_ADMIN_TO
 
 Keys and bounds are in `server/index.mjs` (`CONFIG_KEYS`); unknown keys
 are dropped and numbers are clamped. Clients pick the change up on their
-next launch. `GET /v1/config` is public.
+next launch and whenever they return to the foreground (at most every
+10 minutes). `GET /v1/config` is public.
+
+From a phone, open `<site>/admin.html` (for example
+`https://oneystar1.github.io/New/admin.html?api=https://<app>.fly.dev`):
+it loads the live dials, lets you move them with sliders, flips the ad
+switches, edits the header message, and saves with the admin token typed
+into a password field that is never stored. The API address is remembered
+in that browser only. The page is a static file, so it works on Pages
+with no backend of its own; a wrong token shows the server's 404.
 
 `npm run preview:captions` overlays timed captions and a one-second end
 card on the App Preview (`docs/store/app-preview-captioned.mp4`).

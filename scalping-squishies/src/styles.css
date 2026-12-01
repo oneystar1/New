@@ -39,6 +39,9 @@ button:disabled { opacity: 0.45; cursor: default; }
 .banner.bad { background: #4a2a3a; border: 1px solid var(--red); }
 .banner .t { flex: 1; }
 .banner b { display: block; }
+.banner.notice { background: linear-gradient(90deg, #1f3a5e, #233f6e); border: 1px solid #7fb6ff; }
+.banner-x { background: rgba(255,255,255,0.12); color: inherit; border: 0; border-radius: 8px; width: 30px; height: 30px; font-size: 14px; cursor: pointer; flex: none; }
+.banner-x:active { background: rgba(255,255,255,0.25); }
 .chips { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
 .chip { font-size: 11px; background: var(--card2); border-radius: 999px; padding: 3px 8px; color: var(--gold); font-weight: 700; }
 

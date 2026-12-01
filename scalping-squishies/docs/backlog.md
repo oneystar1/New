@@ -8,21 +8,18 @@ Mark done with the date. Add anything noticed during a cycle.
 
 | # | Area | Item | Size | Added |
 | --- | --- | --- | --- | --- |
-
-
-
-
 | 37 | launch | Landing page on the Pages site with trailer, screenshots, store badges; press kit | half day | 2026-11-28 |
-
-
-| 40 | launch | Remote config admin page: a tiny HTML form on the Pages site (admin token in a field, never stored) that PUTs /v1/admin/config, so dials can be changed from a phone | small | 2026-11-30 |
-| 41 | retention | Remote "message" banner: show it in the header for the session, not only as a toast, with a dismiss | small | 2026-11-30 |
+| 42 | polish | Header can stack four banners (message, market event, season, boosts) on small phones; collapse to a single rotating strip when more than two are live | small | 2026-12-01 |
+| 43 | launch | Admin page: show the last 7 days from /v1/admin/stats under the dials so the token entry does double duty | small | 2026-12-01 |
 
 ## Done
 
 | # | Area | Item | Done |
 | --- | --- | --- | --- |
 | 39 | polish | App Preview: add on-screen captions (3 words each) over the capture with ffmpeg drawtext, and a 1-second end card with the icon | 2026-11-30 |
+| 41 | retention | Remote message shows as a dismissible header banner (dismiss remembered per text, in the save) instead of a one-shot toast | 2026-12-01 |
+| 40 | launch | Live-ops admin page at /admin.html on the Pages site: loads /v1/config, PUTs /v1/admin/config with a token that is never stored | 2026-12-01 |
+| — | polish | Remote config refetched when the app returns to the foreground (10-minute minimum gap), so the ad kill switch and dials land mid-session | 2026-12-01 |
 | 38 | retention | Casual profile reaches tier 4 of the pass in a week: add pass XP to restock runs and trades so a 2-session player sees the track move | 2026-11-30 |
 | 36 | launch | Remote config endpoint and client hook: multipliers, event cadence, ad kill switch without a release | 2026-11-30 |
 | 35 | launch | App Preview video: Playwright capture cut with ffmpeg (camp at dawn, grab, flip a dupe, open a pull), 15 to 30 s, portrait | 2026-11-29 |

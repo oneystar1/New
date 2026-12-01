@@ -81,6 +81,17 @@ export function setRemoteConfig(partial: Partial<RemoteConfig> | null): RemoteCo
   return remote;
 }
 export const remoteConfig = (): RemoteConfig => remote;
+/** Minimum gap between remote config fetches when the app comes back to the foreground. */
+export const REMOTE_REFRESH_MS = 10 * 60_000;
+/** True when the config is stale enough to refetch (never fetched, or older than REMOTE_REFRESH_MS). */
+export function remoteRefreshDue(lastFetchedAt: number, now: number): boolean {
+  return lastFetchedAt <= 0 || now - lastFetchedAt >= REMOTE_REFRESH_MS;
+}
+/** The live-ops message to show in the header, or '' when there is none or the player dismissed this exact text. */
+export function remoteMessageToShow(s: GameState): string {
+  const msg = remote.message.trim();
+  return msg && msg !== s.remoteMessageSeen ? msg : '';
+}
 
 export function isVip(s: GameState, now: number): boolean {
   return s.iap.vipUntil > now;

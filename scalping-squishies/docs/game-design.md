@@ -451,3 +451,16 @@ off, rewarded placements become instant claims and interstitials stop.
 **Pass XP outside missions.** Each restock unit grabbed is 4 pass XP and
 each trade board swap is 15, so a two-session-a-day player sees the
 track move without finishing missions.
+
+
+## Live-ops message and refresh (Dec 1)
+
+- The remote `message` is a header banner ("From the Scalping Squishies
+  team") with a dismiss button, not a one-shot toast. Dismissing stores the
+  exact text in the save (`remoteMessageSeen`), so the banner stays hidden
+  across launches until the text changes. Blank or whitespace hides it.
+- Remote config is fetched on boot and again whenever the app returns to the
+  foreground, with a 10-minute minimum gap (`REMOTE_REFRESH_MS`), so an ad
+  kill switch or a weekend multiplier reaches players inside a session.
+- `public/admin.html` is the phone-friendly editor for the dials (see
+  `docs/ci.md` section 9).

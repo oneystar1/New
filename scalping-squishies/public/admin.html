@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Live-ops · Scalping Squishies</title>
+<link rel="icon" href="./icon.svg" type="image/svg+xml">
+<style>
+  :root { color-scheme: dark; }
+  body { margin: 0; background: #1a1030; color: #f3eefc; font: 16px/1.5 -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+  main { max-width: 520px; margin: 0 auto; padding: 24px 16px 64px; }
+  h1 { font-size: 24px; margin: 0 0 4px; }
+  .sub { color: #b9aed8; font-size: 14px; margin-bottom: 20px; }
+  a { color: #ff9ad6; }
+  fieldset { border: 1px solid #3a2a5a; border-radius: 12px; padding: 12px 14px; margin: 0 0 14px; }
+  legend { color: #ff9ad6; font-weight: 600; padding: 0 6px; }
+  label { display: block; margin: 10px 0 4px; font-size: 14px; color: #d9cff2; }
+  input[type=text], input[type=url], input[type=password], textarea { width: 100%; box-sizing: border-box; background: #120a24; color: #f3eefc; border: 1px solid #4a3a6a; border-radius: 8px; padding: 10px; font: inherit; }
+  textarea { min-height: 72px; resize: vertical; }
+  .dial { display: grid; grid-template-columns: 1fr 64px; gap: 10px; align-items: center; }
+  input[type=range] { width: 100%; accent-color: #ff9ad6; }
+  .val { text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; }
+  .row { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 10px 0; }
+  .row label { margin: 0; }
+  .switch { width: 48px; height: 28px; accent-color: #7cf29a; }
+  .btns { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 8px; }
+  button { font: inherit; font-weight: 700; border: 0; border-radius: 10px; padding: 12px 16px; cursor: pointer; }
+  .primary { background: #ff9ad6; color: #1a1030; flex: 1; }
+  .ghost { background: #2a1f45; color: #f3eefc; }
+  #status { margin-top: 12px; padding: 10px 12px; border-radius: 10px; font-size: 14px; display: none; white-space: pre-wrap; }
+  #status.ok { display: block; background: #1f4a2f; }
+  #status.bad { display: block; background: #4a2a3a; }
+  .hint { font-size: 12px; color: #9d90c2; }
+  .count { font-size: 12px; color: #9d90c2; text-align: right; }
+</style>
+</head>
+<body>
+<main>
+  <a href="./">← Back to the game</a>
+  <h1>Live-ops dials</h1>
+  <div class="sub">Changes reach players on their next launch or when they return to the app (at most every 10 minutes). The admin token is never stored; the API address is remembered on this device only.</div>
+
+  <form id="f" autocomplete="off">
+    <fieldset>
+      <legend>Server</legend>
+      <label for="api">API address</label>
+      <input id="api" type="url" placeholder="https://your-app.fly.dev" required>
+      <label for="tok">Admin token (SS_ADMIN_TOKEN)</label>
+      <input id="tok" type="password" placeholder="paste, it is not saved" required>
+      <div class="btns"><button type="button" class="ghost" id="load">Load current</button></div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Economy</legend>
+      <div id="dials"></div>
+      <p class="hint">1.00 is neutral. Bounds are 0.25 to 4, the same as the server and the client enforce.</p>
+    </fieldset>
+
+    <fieldset>
+      <legend>Ads</legend>
+      <div class="row"><label for="adsEnabled">Rewarded ads on <span class="hint">(off = players claim rewards instantly)</span></label><input class="switch" type="checkbox" id="adsEnabled" checked></div>
+      <div class="row"><label for="interstitialsEnabled">Interstitials on</label><input class="switch" type="checkbox" id="interstitialsEnabled" checked></div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Message</legend>
+      <label for="message">Header banner text (blank hides it; players can dismiss it until the text changes)</label>
+      <textarea id="message" maxlength="200" placeholder="Double-speed weekend is on"></textarea>
+      <div class="count"><span id="mcount">0</span>/200</div>
+    </fieldset>
+
+    <div class="btns">
+      <button type="submit" class="primary" id="save">Save to server</button>
+      <button type="button" class="ghost" id="reset">Reset dials to neutral</button>
+    </div>
+    <div id="status"></div>
+  </form>
+</main>
+<script>
+(function () {
+  var DIALS = [
+    ['profitMult', 'Profit multiplier'],
+    ['speedMult', 'Speed multiplier'],
+    ['offerRateMult', 'Deal offer rate'],
+    ['eventEveryMinutesMult', 'Market event gap (lower = more events)'],
+  ];
+  var $ = function (id) { return document.getElementById(id); };
+  var dials = $('dials');
+  DIALS.forEach(function (d) {
+    var wrap = document.createElement('div');
+    wrap.innerHTML = '<label for="' + d[0] + '">' + d[1] + '</label><div class="dial"><input type="range" id="' + d[0] + '" min="0.25" max="4" step="0.05" value="1"><span class="val" id="' + d[0] + '_v">1.00</span></div>';
+    dials.appendChild(wrap);
+    var r = $(d[0]);
+    r.addEventListener('input', function () { $(d[0] + '_v').textContent = Number(r.value).toFixed(2); });
+  });
+  var msg = $('message');
+  msg.addEventListener('input', function () { $('mcount').textContent = String(msg.value.length); });
+
+  try {
+    var q = new URLSearchParams(location.search).get('api');
+    $('api').value = q || localStorage.getItem('ss_admin_api') || '';
+  } catch (e) { /* storage blocked */ }
+
+  function base() {
+    var v = $('api').value.trim().replace(/\/+$/, '');
+    try { localStorage.setItem('ss_admin_api', v); } catch (e) { /* ignore */ }
+    return v;
+  }
+  function status(kind, text) { var s = $('status'); s.className = kind; s.textContent = text; }
+  function fill(cfg) {
+    DIALS.forEach(function (d) { var v = typeof cfg[d[0]] === 'number' ? cfg[d[0]] : 1; $(d[0]).value = v; $(d[0] + '_v').textContent = Number(v).toFixed(2); });
+    $('adsEnabled').checked = cfg.adsEnabled !== false;
+    $('interstitialsEnabled').checked = cfg.interstitialsEnabled !== false;
+    msg.value = typeof cfg.message === 'string' ? cfg.message : '';
+    $('mcount').textContent = String(msg.value.length);
+  }
+  function collect() {
+    var out = {};
+    DIALS.forEach(function (d) { out[d[0]] = Number($(d[0]).value); });
+    out.adsEnabled = $('adsEnabled').checked;
+    out.interstitialsEnabled = $('interstitialsEnabled').checked;
+    out.message = msg.value.trim();
+    return out;
+  }
+
+  $('load').addEventListener('click', function () {
+    var b = base(); if (!b) return status('bad', 'Enter the API address first.');
+    status('ok', 'Loading…');
+    fetch(b + '/v1/config').then(function (r) { return r.json(); }).then(function (j) {
+      fill(j.config || {});
+      status('ok', 'Loaded. Last changed ' + (j.updatedAt ? new Date(j.updatedAt).toLocaleString() : 'never') + '.');
+    }).catch(function (e) { status('bad', 'Could not load: ' + e.message); });
+  });
+  $('reset').addEventListener('click', function () { fill({ message: msg.value }); });
+  $('f').addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    var b = base(); var tok = $('tok').value.trim();
+    if (!b || !tok) return status('bad', 'API address and admin token are both needed.');
+    var body = collect();
+    status('ok', 'Saving…');
+    fetch(b + '/v1/admin/config', { method: 'PUT', headers: { 'content-type': 'application/json', authorization: 'Bearer ' + tok }, body: JSON.stringify(body) })
+      .then(function (r) { return r.json().then(function (j) { return { s: r.status, j: j }; }); })
+      .then(function (x) {
+        if (x.s === 200) { fill(x.j.config || {}); status('ok', 'Saved. Live config is now:\n' + JSON.stringify(x.j.config, null, 2)); }
+        else if (x.s === 404) status('bad', 'Rejected: wrong token, or SS_ADMIN_TOKEN is not set on the server.');
+        else status('bad', 'Server said ' + x.s + ': ' + JSON.stringify(x.j));
+      })
+      .catch(function (e) { status('bad', 'Could not save: ' + e.message); });
+  });
+})();
+</script>
+</body>
+</html>

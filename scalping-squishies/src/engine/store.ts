@@ -13,7 +13,7 @@ import { initialState, deserialize, serialize, SAVE_KEY } from './state';
 import {
   tick, computeModifiers, applyOfflineOnLoad, claimOffline, claimComeback, storeUnlocked, startCycle, earn, tapValue,
   pullItem, highestUnlockedStore, sellDuplicate, prestige, credForRun, rollMissions, claimMission,
-  claimDaily, claimPassTier, addBoost, timeSkip, grantReward, bumpMission, isVip, isAdFree, interstitialDue, setRemoteConfig, remoteConfig, rollCityOffer, unpull,
+  claimDaily, claimPassTier, addBoost, timeSkip, grantReward, bumpMission, isVip, isAdFree, interstitialDue, setRemoteConfig, remoteConfig, remoteRefreshDue, rollCityOffer, unpull,
 } from './sim';
 import { STORE_BY_ID } from './data/stores';
 import { MANAGER_BY_STORE } from './data/managers';
@@ -95,6 +95,11 @@ interface GameStore {
   onlineBoard: { top: { name: string; score: number; you: boolean }[]; yourRank: number | null } | null;
   tabRequest: TabId | null;
   requestTab: (t: TabId | null) => void;
+  /** When remote config was last fetched (0 = never). */
+  remoteFetchedAt: number;
+  /** Fetch live-ops dials; `force` skips the staleness check. */
+  refreshRemoteConfig: (force?: boolean) => Promise<void>;
+  dismissRemoteMessage: () => void;
   claimOfflineNormal: () => void;
   claimOfflineDouble: () => Promise<void>;
   watchAd: (placement: AdPlacement) => Promise<void>;
@@ -137,6 +142,7 @@ interface GameStore {
 setSeasonOverride(CONFIG.forceSeason || null);
 // Screenshot and capture scripts (?quiet=1) may drive the store directly.
 if (CONFIG.quiet && typeof window !== 'undefined') (window as unknown as { __ss?: unknown }).__ss = () => useGame;
+if (CONFIG.quiet && typeof window !== 'undefined') (window as unknown as { __ssRemote?: unknown }).__ssRemote = setRemoteConfig;
 
 let toastSeq = 1;
 let rand = Math.random;
@@ -209,6 +215,7 @@ export const useGame = create<GameStore>((set, get) => {
     onlineBoard: null,
     tabRequest: null,
     requestTab: (t) => set({ tabRequest: t }),
+    remoteFetchedAt: 0,
     provider: null,
     buyAmount: 1,
 
@@ -250,11 +257,19 @@ export const useGame = create<GameStore>((set, get) => {
         get().adoptSave(cs.json);
         toast('Cloud save loaded', '☁️', 'good');
       }
-      const cfg = await fetchRemoteConfig();
-      if (cfg) { const r = setRemoteConfig(cfg as Partial<import('./sim').RemoteConfig>); if (r.message) toast(r.message, '📣', 'info'); }
+      await get().refreshRemoteConfig(true);
       const lb = await fetchLeaderboard();
       if (lb) set({ onlineRivals: lb.top.filter((r) => !r.you && r.name && r.name !== 'Anonymous Scalper').slice(0, 5).map((r) => r.name), onlineBoard: { top: lb.top.map((r) => ({ name: r.name, score: r.score, you: r.you })), yourRank: lb.yourRank } });
     },
+    refreshRemoteConfig: async (force = false) => {
+      if (!cloudEnabled()) return;
+      const now = Date.now();
+      if (!force && !remoteRefreshDue(get().remoteFetchedAt, now)) return;
+      set({ remoteFetchedAt: now });
+      const cfg = await fetchRemoteConfig();
+      if (cfg) setRemoteConfig(cfg as Partial<import('./sim').RemoteConfig>);
+    },
+    dismissRemoteMessage: () => { const msg = remoteConfig().message.trim(); mutate((s) => { s.remoteMessageSeen = msg; }); get().save(); },
     cloudPush: async () => {
       if (!cloudEnabled()) return;
       const s = get().s;

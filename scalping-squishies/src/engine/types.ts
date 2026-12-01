@@ -363,6 +363,8 @@ export interface GameState {
   lastDailyClaim: string; // YYYY-MM-DD
   /** Day the streak shield last covered a missed day (one per 7 days). */
   streakShieldUsedOn: string;
+  /** Remote message text the player already dismissed (banner hides until the text changes). */
+  remoteMessageSeen: string;
   /** Shown once when a Hustle Pass season rotates. */
   pendingPassRecap: { season: number; tier: number; claimedFree: number; claimedPremium: number; premium: boolean; newSeason: number } | null;
   /** Welcome-back crate waiting to be claimed after 2+ days away. */

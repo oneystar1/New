@@ -1,5 +1,5 @@
 import { useGame } from '../engine/store';
-import { computeModifiers, incomePerSecond } from '../engine/sim';
+import { computeModifiers, incomePerSecond, remoteMessageToShow } from '../engine/sim';
 import { EVENTS } from '../engine/data/events';
 import { formatCash, formatNumber, formatDuration } from '../engine/math';
 import { CITY_BY_ID } from '../engine/data/cities';
@@ -15,6 +15,8 @@ export function Header() {
   const hypeS = s.hype.squish;
   const hypeD = s.hype.doh;
   const season = s.season.id ? SEASON_BY_ID[s.season.id] : null;
+  const notice = remoteMessageToShow(s);
+  const dismissRemoteMessage = useGame((g) => g.dismissRemoteMessage);
 
   return (
     <header className="header">
@@ -27,6 +29,16 @@ export function Header() {
         {s.cred > 0 && <span className="pill cred">⭐ {formatNumber(s.cred)}</span>}
         {s.heat >= 40 && <span className="pill" style={{ color: s.heat >= 75 ? 'var(--red)' : 'var(--gold)' }}>🔥 {Math.floor(s.heat)}</span>}
       </div>
+      {notice && (
+        <div className="banner notice" role="status">
+          <span style={{ fontSize: 22 }}>📣</span>
+          <div className="t">
+            <b>From the Scalping Squishies team</b>
+            <span className="small">{notice}</span>
+          </div>
+          <button className="banner-x" aria-label="Dismiss message" onClick={dismissRemoteMessage}>✕</button>
+        </div>
+      )}
       {ev && (
         <div className={`banner ${ev.profitMult >= 1 && ev.speedMult >= 1 ? 'good' : 'bad'}`}>
           <span style={{ fontSize: 22 }}>{ev.icon}</span>
