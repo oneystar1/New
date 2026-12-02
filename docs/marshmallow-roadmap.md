@@ -24,7 +24,9 @@ up next to the SNES classics. Single HTML file, no build step, phone-first.
 - [x] Elder and Granny lines about the sky and the oven (Nov 28)
 - [x] The Great Oven: Oven Lord boss (bake fan, stomp trail, coil rows in phase 2) in a brick arena with coil walls, name card, Oven Mitt reward (Nov 27)
 - [x] Throne room finale: sealed door, outer floor ignites in phase 2, ember reinforcements, falling cinders with a ground mark (Dec 1)
-- [ ] Finale follow-ups: the king reacts mid-fight, a short victory cutscene before the ending
+- [x] Victory cutscene after the King is freed, built on a general scripted cutscene system (Dec 2)
+- [ ] The king reacts mid-fight
+- [ ] Use playScript() for the Peaks and Coast arrivals and the Sky updraft
 
 ### B. Systems
 - [x] Toast as health, soggy, steam, squeeze, vault, bat ride, followers, spear moves, frost jars, currency and shops, day/night, NG+, gauntlet
@@ -32,13 +34,14 @@ up next to the SNES classics. Single HTML file, no build step, phone-first.
 - [x] Quest log on the pause screen with main and side quests, markers on the map (Nov 21)
 - [x] Badges wall in Puff's home: 16 badges, banner on earn, paged list, kept in NG+ (Nov 24)
 - [x] Save slots (3) with a details page; slot 1 keeps the original key (Nov 30)
-- [ ] Copy a slot, and name slots
+- [x] Copy a slot (Dec 2)
+- [ ] Name slots
 - [x] Easy mode (Nov 22); assist toggles still open
 
 ### C. Presentation
 - [x] Auto-tiled terrain, outlined sprites, fire glow, room camera, reactive music, spatial sfx
 - [x] Character portraits in dialog, expressions (Nov 23)
-- [x] Boss entrances (camera pan, name card) via bossIntro(); a general cutscene step list is still open (Nov 23)
+- [x] Boss entrances (camera pan, name card) via bossIntro() (Nov 23); general cutscene step list via playScript() (Dec 2)
 - [x] Ambient sound beds per area (Nov 23)
 - [x] Weather: storm days roll at midnight, noon and sleep; rain with puddles, tint, sulking fire monsters in the lowlands; blizzard with faster cold on the Peaks (Nov 28)
 - [x] Lightning with thunder, dimmed under FLASH; puddles linger 15 s and dry (Nov 29)
@@ -73,6 +76,7 @@ up next to the SNES classics. Single HTML file, no build step, phone-first.
 - Bosses that must respawn on re-entry use a trigger with a `*Met` flag (taunt once) and are skipped in loadMap.
 - Counters live in G.stats via bump(k); badge conditions read them through stat(k). checkBadges() awards one badge per call so banners never pile up.
 - New save fields: add a default in migrateSave() and bump SAVE_VER.
+- Cutscenes: playScript(steps, after) runs steps in order (say, actor, walk, pan, wait, card, sfx, shake, fn); walk steps with bg:true start a tween and continue. While a say step is open the normal dialog handler runs, so A advances; START ends the script. Actors are drawn by drawActors() between entities and ambience.
 - Throne ring: throneRing(on) swaps the outer tiles of the throne room (stored with their originals in MAPS.castle.ring); loadMap restores it, the kill restores it, the gauntlet never uses it. Solids refresh when G.flags.bossFight flips.
 - Meteors live in G.meteors ({x,y,t}); updateMeteors() lands them into patches, drawMeteors() draws the mark and the falling fireball.
 - Saves: saveKey() resolves the current slot from G.opts.slot; tests that read SAVE_KEY directly still work because slot 1 maps to it. Menu items that appear and vanish shift G.menu, so re-find the item after a change.
@@ -85,6 +89,7 @@ up next to the SNES classics. Single HTML file, no build step, phone-first.
 - In Puff's home, tile (8,1) faces the bed when looking down; tests must face up (dir 1) to hit the wall.
 
 ## Log
+- Dec 2: scripted cutscene system and the victory scene, cutscene skip hint, copy slot
 - Dec 1: throne room finale (sealed door, burning ring, reinforcements, falling cinders), attack telegraph rings
 - Nov 30: three save slots with a details page, slot on the pause line, storm in the sky
 - Nov 29: eight-direction Puff, per-family death animations, lightning and thunder, lingering puddles

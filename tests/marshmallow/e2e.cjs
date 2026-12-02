@@ -40,7 +40,7 @@ log.bossFight=await ev(()=>({fight:G.flags.bossFight,boss:G.ents.some(e=>e.boss)
 await ev(()=>{const bo=G.ents.find(e=>e.boss);bo.hp=4;});await wait(1500);await shot('boss2');
 log.phase2=await ev(()=>({phase:G.bossPhase,shots:G.shots.length}));
 await ev(()=>{const bo=G.ents.find(e=>e.boss);bo.hp=1;bo.hurt=0;bo.x=P.x+16;bo.y=P.y-6;P.dir=3;P.atk=0;P.hurt=60;});await key('KeyX',300);await wait(1500);
-log.bossDead=await ev(()=>G.flags.bossDead);await ev(()=>{P.x=19*16+3;P.y=6*16+3;P.dir=1;P.atk=0;});await key('KeyX',400);for(let i=0;i<3;i++)await key('KeyZ',300);
+log.bossDead=await ev(()=>G.flags.bossDead);await ev(()=>{P.x=19*16+3;P.y=6*16+3;P.dir=1;P.atk=0;});await key('KeyX',400);for(let i=0;i<3;i++)await key('KeyZ',300);log.victory=await ev(()=>!!G.cut&&!!G.cut.script);await key('Enter',300);await wait(200);
 log.ending=await ev(()=>G.scene);await wait(1500);await shot('ending');await ev(()=>{G.endT=700;});await wait(600);await shot('credits');
 // save/continue
 await ev(()=>{G.scene='title';checkSave();G.flags={sword:true,spear:true};G.freed={fluff:1};G.lastHome={map:'house1',x:5,y:7};G.map=MAPS.house1;G.mapName='house1';saveGame();checkSave();});

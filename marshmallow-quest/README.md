@@ -131,6 +131,13 @@ opens a chest with the OVEN MITT: lava and burning trails toast Puff half
 as fast, and the toast meter grows. The pause map marks regions whose boss
 still stands with a small flame.
 
+VICTORY. Freeing the King after the Pyre Lord falls plays a short
+scripted scene: the King speaks, the five buddies rush in from the door
+and gather at the throne while the camera pans up, Fluff and Squish get
+a word in, and an EMBER KEEP card closes it before the credits roll.
+Enter (START) skips any cutscene, and a hint says so. On the title, COPY
+TO SLOT n appears whenever another slot is empty.
+
 THE THRONE ROOM FINALE. The boss door seals the moment the Pyre Lord
 rises. In his second half he sets the outer floor of the throne room
 alight, so the arena shrinks to the inner carpet and the lava pits, two
