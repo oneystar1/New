@@ -173,6 +173,9 @@ Badges carry into New Game+. Saves carry a version and migrate forward.
 Difficulty cycles Normal, Hard, Easy (70% heat, cooling never pauses, one
 free save from melting per area). Villagers comment on your latest milestone.
 
+A reads signs only when the coast is clear: with a monster close by or a boss
+fight on, it always swings the sword.
+
 Progress saves to the browser automatically, into one of three SAVE SLOTS.
 The title menu shows the current slot with buddies freed and play time;
 pick SLOT to cycle slots, and SLOT DETAILS for a page of every slot's

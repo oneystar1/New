@@ -68,6 +68,7 @@ up next to the SNES classics. Single HTML file, no build step, phone-first.
 
 ## Open bugs
 - none known
+- Fixed Dec 2: the Magma Toad sign sat in the fight lane and A read it mid-fight. Signs now step aside while a boss fight is on or an enemy is within 72 px, and the sign moved to the corridor mouth.
 
 ## Notes for the next passes
 - Sliding state must reset on map change (fixed Nov 20); any new movement state needs the same reset in loadMap.
@@ -89,6 +90,7 @@ up next to the SNES classics. Single HTML file, no build step, phone-first.
 - In Puff's home, tile (8,1) faces the bed when looking down; tests must face up (dir 1) to hit the wall.
 
 ## Log
+- Dec 2 (fix): A no longer reads signs during combat; toad sign moved out of the arena
 - Dec 2: scripted cutscene system and the victory scene, cutscene skip hint, copy slot
 - Dec 1: throne room finale (sealed door, burning ring, reinforcements, falling cinders), attack telegraph rings
 - Nov 30: three save slots with a details page, slot on the pause line, storm in the sky
