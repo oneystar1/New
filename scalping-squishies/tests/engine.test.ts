@@ -191,6 +191,7 @@ describe('daily systems', () => {
     expect(claimDaily(s, T0)?.day).toBe(1);
     expect(claimDaily(s, T0)).toBeNull();
     expect(claimDaily(s, T0 + 86400_000)?.day).toBe(2);
+    expect(claimDaily(s, T0 + 86400_000)).toBeNull();
     expect(claimDaily(s, T0 + 5 * 86400_000)?.day).toBe(1);
   });
   it('season pass tiers unlock by xp and premium gating works', () => {
@@ -360,6 +361,38 @@ describe('achievements for the newer systems', () => {
     expect(by('a_seasonset').check(s)).toBe(false);
     s.stats.seasonSetsDone = 1; expect(by('a_seasonset').check(s)).toBe(true);
     expect(new Set(ACHIEVEMENTS.map((a) => a.id)).size).toBe(ACHIEVEMENTS.length);
+  });
+});
+
+describe('streak milestones', () => {
+  it('pays a bonus at 7, 14, 30 and every 30 after, and hints at the next one', async () => {
+    const { streakMilestone, nextStreakMilestone, STREAK_MILESTONES, rewardLabel } = await import('../src/engine/sim');
+    expect(streakMilestone(6)).toBeNull();
+    expect(streakMilestone(7)?.reward).toEqual({ kind: 'pulls', amount: 3 });
+    expect(streakMilestone(14)?.reward).toEqual({ kind: 'clout', amount: 60 });
+    expect(streakMilestone(30)?.reward).toEqual(STREAK_MILESTONES[2].reward);
+    expect(streakMilestone(45)).toBeNull();
+    expect(streakMilestone(60)?.label).toBe('60 days straight');
+    expect(nextStreakMilestone(0).streak).toBe(7);
+    expect(nextStreakMilestone(7).streak).toBe(14);
+    expect(nextStreakMilestone(30).streak).toBe(60);
+    expect(nextStreakMilestone(61).streak).toBe(90);
+    expect(rewardLabel({ kind: 'pulls', amount: 3 })).toBe('3 free pulls');
+  });
+
+  it('claimDaily grants the milestone on day 7 and counts it', () => {
+    const s = initialState(T0);
+    s.stores.dollar = { units: 1, progress: 0, manager: false };
+    const DAY = 86_400_000;
+    let r: ReturnType<typeof claimDaily> = null;
+    for (let d = 0; d < 7; d++) r = claimDaily(s, T0 + d * DAY, () => 0.5);
+    expect(s.dailyStreak).toBe(7);
+    expect(r?.milestone?.reward).toEqual({ kind: 'pulls', amount: 3 });
+    expect(r?.milestone?.pulled.length).toBe(3);
+    expect(s.stats.streakMilestones).toBe(1);
+    expect(Object.values(s.shelf).reduce((a, b) => a + b, 0)).toBeGreaterThanOrEqual(3);
+    expect(claimDaily(s, T0 + 7 * DAY, () => 0.5)?.milestone).toBeNull();
+    expect(migrate({ cash: 1 }, T0).stats.streakMilestones).toBe(0);
   });
 });
 

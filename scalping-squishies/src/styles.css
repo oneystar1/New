@@ -42,6 +42,11 @@ button:disabled { opacity: 0.45; cursor: default; }
 .banner.notice { background: linear-gradient(90deg, #1f3a5e, #233f6e); border: 1px solid #7fb6ff; }
 .banner-x { background: rgba(255,255,255,0.12); color: inherit; border: 0; border-radius: 8px; width: 30px; height: 30px; font-size: 14px; cursor: pointer; flex: none; }
 .banner-x:active { background: rgba(255,255,255,0.25); }
+.banner.strip .t { min-width: 0; }
+.banner.strip .t b, .banner.strip .t .small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; }
+.dots { display: flex; gap: 4px; flex: none; }
+.dots i { width: 6px; height: 6px; border-radius: 50%; background: rgba(255,255,255,0.25); }
+.dots i.on { background: #fff; }
 .chips { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
 .chip { font-size: 11px; background: var(--card2); border-radius: 999px; padding: 3px 8px; color: var(--gold); font-weight: 700; }
 

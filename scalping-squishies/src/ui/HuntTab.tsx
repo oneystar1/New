@@ -1,6 +1,6 @@
 import { useState, useCallback } from 'react';
 import { useGame } from '../engine/store';
-import { computeModifiers, tapValue, dailyAvailable, DAILY_REWARDS, highestUnlockedStore, streakShieldReady } from '../engine/sim';
+import { computeModifiers, tapValue, dailyAvailable, DAILY_REWARDS, highestUnlockedStore, streakShieldReady, nextStreakMilestone, rewardLabel } from '../engine/sim';
 import { MISSION_POOL } from '../engine/data/missions';
 import { STORE_BY_ID, STORES } from '../engine/data/stores';
 import { restockReady, isBanned } from '../engine/restock';
@@ -14,17 +14,6 @@ import { Leaderboard } from './Leaderboard';
 import { SeasonCard } from './SeasonCard';
 import { ITEMS } from '../engine/data/items';
 import { formatCash } from '../engine/math';
-import type { Reward } from '../engine/types';
-
-function rewardLabel(r: Reward): string {
-  switch (r.kind) {
-    case 'cash': return `${r.minutesOfIncome}m of income`;
-    case 'clout': return `${r.amount} Clout`;
-    case 'boost': return `x${r.mult} for ${r.minutes}m`;
-    case 'pulls': return `${r.amount} free pull${r.amount > 1 ? 's' : ''}`;
-    case 'item': return 'Exclusive item';
-  }
-}
 
 export function HuntTab() {
   const s = useGame((g) => g.s);
@@ -124,6 +113,7 @@ export function HuntTab() {
         <div className="grow">
           <h3>Day {daily ? nextDay : ((s.dailyStreak - 1) % DAILY_REWARDS.length) + 1} · streak {s.dailyStreak}</h3>
           <div className="sub">{daily ? `Today: ${rewardLabel(DAILY_REWARDS[nextDay - 1])}` : 'Claimed. Come back tomorrow for more.'}{streakShieldReady(s, now) ? ' · 🛡️ one missed day is forgiven' : ' · 🛡️ shield recharging'}</div>
+          {(() => { const nm = nextStreakMilestone(s.dailyStreak); const left = nm.streak - s.dailyStreak; return <div className="sub" style={{ color: 'var(--gold)' }}>🏆 {left === 1 ? 'Tomorrow' : `${left} days`} to "{nm.label}": +{rewardLabel(nm.reward)}</div>; })()}
         </div>
         <button className="btn mint sm" disabled={!daily} onClick={claimDailyReward}>{daily ? 'Claim' : '✓'}</button>
       </div>

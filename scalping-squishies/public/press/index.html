@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scalping Squishies · Idle flip tycoon</title>
+<meta name="description" content="You are a fidget-toy scalper. Tap the shelf, camp the restock line at 6am, flip to a Marketplace that never sleeps. Free idle tycoon for web, iOS and Android.">
+<meta property="og:title" content="Scalping Squishies">
+<meta property="og:description" content="Idle flip tycoon. Camp. Hoard. Flip. Relocate when the community finds you.">
+<meta property="og:image" content="./feature-graphic.png">
+<meta property="og:type" content="website">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<style>
+  :root { color-scheme: dark; --bg: #1a1030; --card: #241744; --ink: #f3eefc; --sub: #b9aed8; --pink: #ff9ad6; --mint: #7cf29a; --gold: #ffd166; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.55 -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+  a { color: var(--pink); }
+  main { max-width: 960px; margin: 0 auto; padding: 0 16px 72px; }
+  .hero { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 28px; align-items: center; padding: 40px 0 24px; }
+  .hero h1 { font-size: clamp(34px, 6vw, 56px); line-height: 1.05; margin: 12px 0 8px; letter-spacing: -0.02em; }
+  .hero h1 span { color: var(--pink); }
+  .tag { color: var(--sub); font-size: 18px; margin: 0 0 20px; }
+  .brand { display: flex; align-items: center; gap: 10px; color: var(--sub); font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; font-size: 12px; }
+  .brand img { width: 36px; height: 36px; border-radius: 9px; }
+  .badges { display: flex; gap: 10px; flex-wrap: wrap; }
+  .badge { display: inline-flex; align-items: center; gap: 8px; background: #000; color: #fff; border: 1px solid #555; border-radius: 10px; padding: 9px 14px; text-decoration: none; font-weight: 600; line-height: 1.1; }
+  .badge small { display: block; font-weight: 400; font-size: 10px; color: #bbb; }
+  .badge.play { background: var(--pink); color: #1a1030; border-color: var(--pink); }
+  .badge.soon { opacity: 0.6; cursor: default; }
+  .phone { position: relative; margin: 0 auto; width: min(300px, 80vw); aspect-ratio: 9/16; border-radius: 28px; overflow: hidden; border: 6px solid #2f2350; background: #000; box-shadow: 0 30px 60px rgba(0,0,0,0.5); }
+  .phone video { width: 100%; height: 100%; object-fit: cover; display: block; }
+  section { margin-top: 44px; }
+  h2 { font-size: 24px; margin: 0 0 6px; }
+  .lead { color: var(--sub); margin: 0 0 18px; }
+  .pillars { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; }
+  .pillar { background: var(--card); border-radius: 14px; padding: 16px; }
+  .pillar .ico { font-size: 28px; }
+  .pillar h3 { margin: 6px 0 4px; font-size: 17px; }
+  .pillar p { margin: 0; color: var(--sub); font-size: 14px; }
+  .shots { display: flex; gap: 12px; overflow-x: auto; padding: 4px 0 12px; scroll-snap-type: x mandatory; }
+  .shots img { width: 200px; flex: none; border-radius: 16px; scroll-snap-align: start; border: 1px solid #3a2a5a; }
+  .facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px 24px; margin: 0; }
+  .facts div { border-bottom: 1px solid #3a2a5a; padding: 8px 0; }
+  .facts dt { font-size: 12px; color: var(--sub); text-transform: uppercase; letter-spacing: 0.05em; }
+  .facts dd { margin: 0; }
+  .kit { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; }
+  .kit a { display: block; background: var(--card); border-radius: 12px; padding: 12px; text-decoration: none; color: var(--ink); }
+  .kit a img { width: 100%; border-radius: 8px; display: block; margin-bottom: 8px; background: #000; }
+  .kit a span { font-size: 13px; color: var(--sub); }
+  footer { margin-top: 48px; color: var(--sub); font-size: 13px; }
+  @media (max-width: 720px) { .hero { grid-template-columns: 1fr; padding-top: 24px; } .phone { order: -1; } }
+</style>
+</head>
+<body>
+<main>
+  <div class="hero">
+    <div>
+      <div class="brand"><img src="../icons/icon-192.png" alt="" width="36" height="36"> Scalping Squishies</div>
+      <h1>You are a fidget-toy scalper.<br><span>Not proud of it. Very good at it.</span></h1>
+      <p class="tag">Idle flip tycoon. Tap the shelf, camp the 6am restock line, flip to a Marketplace that never sleeps, and relocate when the community finds you.</p>
+      <div class="badges">
+        <a class="badge play" href="../">▶ Play free in your browser</a>
+        <span class="badge soon" title="Coming soon"><span>Coming to the<br><small>App Store</small></span></span>
+        <span class="badge soon" title="Coming soon"><span>Coming to<br><small>Google Play</small></span></span>
+      </div>
+    </div>
+    <div class="phone">
+      <video src="./trailer.mp4" poster="./poster.jpg" autoplay muted loop playsinline controls preload="metadata"></video>
+    </div>
+  </div>
+
+  <section>
+    <h2>Camp the line. Grab what the moms leave.</h2>
+    <p class="lead">Hold your spot through bathroom breaks, coffee runs, rain and a mall cop who wants the tents down. Doors open at seven.</p>
+    <div class="pillars">
+      <div class="pillar"><div class="ico">🧸</div><h3>Collect</h3><p>87 parody squishies and dohs, four variants each, from Off-Brand Dough Ball to the One-of-One Rainbow Kube. Odds shown up front, counterfeits included.</p></div>
+      <div class="pillar"><div class="ico">⛺</div><h3>Camp</h3><p>A real line with real people in it, animated from night to sunrise. Tickets, spot sales, naps, group-chat intel, and the ethics of stepping around a sleeping child.</p></div>
+      <div class="pillar"><div class="ico">💬</div><h3>Flip</h3><p>Fair buyers, lowballers, ghosts, scammers and Karens. Price fair and sleep well. Price insane and watch the community heat climb.</p></div>
+      <div class="pillar"><div class="ico">🚚</div><h3>Grow</h3><p>Ten stores from the Dollar Dohjo to the Factory Back Door. Relocate with your Street Cred to a new city with a new perk. Seasons, a pass, Con Weekend leaderboards.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Screenshots</h2>
+    <div class="shots">
+      <img src="./01-camp.png" alt="Camping the restock line at dawn" loading="lazy">
+      <img src="./02-flip.png" alt="Flipping on the Marketplace" loading="lazy">
+      <img src="./03-stores.png" alt="Buying out stores on the Routes tab" loading="lazy">
+      <img src="./04-deals.png" alt="Negotiating with buyers" loading="lazy">
+      <img src="./05-collect.png" alt="The collection shelf" loading="lazy">
+      <img src="./06-grow.png" alt="Relocating to a new city" loading="lazy">
+    </div>
+  </section>
+
+  <section id="press">
+    <h2>Press kit</h2>
+    <p class="lead">Everything below is free to use in coverage. Right-click to save, or grab the files from the links.</p>
+    <dl class="facts">
+      <div><dt>Title</dt><dd>Scalping Squishies</dd></div>
+      <div><dt>Genre</dt><dd>Idle / incremental tycoon with a collection layer</dd></div>
+      <div><dt>Platforms</dt><dd>Web (play now), iOS and Android (coming)</dd></div>
+      <div><dt>Price</dt><dd>Free, optional purchases and rewarded ads, one-time ad removal</dd></div>
+      <div><dt>Players</dt><dd>Single player, weekly Con Weekend leaderboard</dd></div>
+      <div><dt>Sessions</dt><dd>Two minutes or two hours; progress continues offline</dd></div>
+      <div><dt>Contact</dt><dd><a href="../support.html">Support page</a></dd></div>
+      <div><dt>Privacy</dt><dd><a href="../privacy.html">Privacy policy</a></dd></div>
+    </dl>
+    <h3>Assets</h3>
+    <div class="kit">
+      <a href="../icons/icon-1024.png" download><img src="../icons/icon-192.png" alt="App icon">Icon<br><span>1024 × 1024 PNG</span></a>
+      <a href="./feature-graphic.png" download><img src="./feature-graphic.png" alt="Feature graphic">Feature graphic<br><span>1024 × 500 PNG</span></a>
+      <a href="./trailer.mp4" download><img src="./poster.jpg" alt="Trailer poster">Trailer<br><span>29 s, 1080 × 1920 H.264</span></a>
+      <a href="./01-camp.png" download><img src="./01-camp.png" alt="">Screenshots<br><span>Six phone frames, 540 × 1170</span></a>
+    </div>
+    <h3>One-paragraph description</h3>
+    <p>Scalping Squishies is an idle tycoon about the least respectable job in the fidget-toy economy. Tap the shelf, buy out ten stores, hire runners to flip while you sleep, then camp a 6am restock line in a parking lot with a Kube Mom, a kid with birthday money and three sneaker bros. Grab what the moms leave, sell it on a Marketplace that never sleeps, and relocate to a new city with your Street Cred when the community heat finds you. Eighty-seven parody squishies and dohs, four variants each, seasonal sets, a season pass and weekly Con Weekend leaderboards.</p>
+  </section>
+
+  <footer>Scalping Squishies is a parody. No real toy brand is affiliated with or endorses it. · <a href="../">Play</a> · <a href="../support.html">Support</a> · <a href="../privacy.html">Privacy</a></footer>
+</main>
+</body>
+</html>

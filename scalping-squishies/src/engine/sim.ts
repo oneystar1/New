@@ -705,8 +705,42 @@ export function streakShieldReady(s: GameState, now: number): boolean {
   return now - Date.parse(`${s.streakShieldUsedOn}T00:00:00Z`) >= STREAK_SHIELD_DAYS * 86_400_000;
 }
 
+/** Short human label for a reward (daily card, milestone toast). */
+export function rewardLabel(r: Reward): string {
+  switch (r.kind) {
+    case 'cash': return `${r.minutesOfIncome}m of income`;
+    case 'clout': return `${r.amount} Clout`;
+    case 'boost': return `x${r.mult} for ${r.minutes}m`;
+    case 'pulls': return `${r.amount} free pull${r.amount > 1 ? 's' : ''}`;
+    case 'item': return 'Exclusive item';
+  }
+}
+
+/** Extra rewards on top of the daily login at streak milestones. After the last one, it repeats every `STREAK_REPEAT_EVERY` days. */
+export const STREAK_MILESTONES: { streak: number; label: string; reward: Reward }[] = [
+  { streak: 7, label: 'One week straight', reward: { kind: 'pulls', amount: 3 } },
+  { streak: 14, label: 'Two weeks straight', reward: { kind: 'clout', amount: 60 } },
+  { streak: 30, label: 'Thirty days straight', reward: { kind: 'pulls', amount: 5 } },
+];
+export const STREAK_REPEAT_EVERY = 30;
+export function streakMilestone(streak: number): { streak: number; label: string; reward: Reward } | null {
+  const hit = STREAK_MILESTONES.find((m) => m.streak === streak);
+  if (hit) return hit;
+  const last = STREAK_MILESTONES[STREAK_MILESTONES.length - 1];
+  if (streak > last.streak && (streak - last.streak) % STREAK_REPEAT_EVERY === 0) return { streak, label: `${streak} days straight`, reward: last.reward };
+  return null;
+}
+/** The next milestone above the current streak (for the "N days to go" hint). */
+export function nextStreakMilestone(streak: number): { streak: number; label: string; reward: Reward } {
+  const up = STREAK_MILESTONES.find((m) => m.streak > streak);
+  if (up) return up;
+  const last = STREAK_MILESTONES[STREAK_MILESTONES.length - 1];
+  const next = last.streak + STREAK_REPEAT_EVERY * (Math.floor((streak - last.streak) / STREAK_REPEAT_EVERY) + 1);
+  return { streak: next, label: `${next} days straight`, reward: last.reward };
+}
+
 /** Claims today's login reward; returns the reward or null. `shielded` means a missed day was forgiven. */
-export function claimDaily(s: GameState, now: number): { reward: Reward; day: number; shielded: boolean } | null {
+export function claimDaily(s: GameState, now: number, rand: () => number = Math.random): { reward: Reward; day: number; shielded: boolean; milestone: { label: string; reward: Reward; pulled: PullView[] } | null } | null {
   if (!dailyAvailable(s, now)) return null;
   let shielded = false;
   if (s.lastDailyClaim === yesterdayKey(now)) s.dailyStreak += 1;
@@ -719,9 +753,12 @@ export function claimDaily(s: GameState, now: number): { reward: Reward; day: nu
   s.lastDailyClaim = todayKey(now);
   const day = ((s.dailyStreak - 1) % DAILY_REWARDS.length) + 1;
   const reward = DAILY_REWARDS[day - 1];
-  grantReward(s, reward, now);
+  grantReward(s, reward, now, rand);
   earnTokens(s, SEASON_TOKENS.daily);
-  return { reward, day, shielded };
+  const ms = streakMilestone(s.dailyStreak);
+  const milestone = ms ? { label: ms.label, reward: ms.reward, pulled: grantReward(s, ms.reward, now, rand) } : null;
+  if (milestone) s.stats.streakMilestones += 1;
+  return { reward, day, shielded, milestone };
 }
 
 export function grantReward(s: GameState, r: Reward, now: number, rand: () => number = Math.random): PullView[] {

@@ -17,6 +17,12 @@ export function Header() {
   const season = s.season.id ? SEASON_BY_ID[s.season.id] : null;
   const notice = remoteMessageToShow(s);
   const dismissRemoteMessage = useGame((g) => g.dismissRemoteMessage);
+  // Live banners, in priority order. More than two collapse into one strip that rotates every 5 seconds.
+  const banners: { key: string; cls: string; icon: string; title: string; sub: string }[] = [];
+  if (notice) banners.push({ key: 'notice', cls: 'notice', icon: '📣', title: 'From the Scalping Squishies team', sub: notice });
+  if (ev) banners.push({ key: 'event', cls: ev.profitMult >= 1 && ev.speedMult >= 1 ? 'good' : 'bad', icon: ev.icon, title: `${ev.name} · ${formatDuration((s.event!.endsAt - now) / 1000)} left`, sub: ev.blurb });
+  if (season) banners.push({ key: 'season', cls: 'good', icon: season.icon, title: `${season.name} · ${formatDuration((seasonEndsAt(season, now) - now) / 1000)} left · ${season.tokenIcon} ${s.season.tokens}`, sub: `Seasonal set is dropping. Spend ${season.tokenName} on the Hunt tab.` });
+  if (boosts.length > 0 || m.vip) banners.push({ key: 'boosts', cls: 'good', icon: '⚡', title: [m.vip ? '👑 VIP x2' : '', ...boosts.map((b) => `${b.label} · ${formatDuration((b.endsAt - now) / 1000)}`)].filter(Boolean).join(' · '), sub: 'Boosts running' });
 
   return (
     <header className="header">
@@ -29,35 +35,33 @@ export function Header() {
         {s.cred > 0 && <span className="pill cred">⭐ {formatNumber(s.cred)}</span>}
         {s.heat >= 40 && <span className="pill" style={{ color: s.heat >= 75 ? 'var(--red)' : 'var(--gold)' }}>🔥 {Math.floor(s.heat)}</span>}
       </div>
-      {notice && (
-        <div className="banner notice" role="status">
-          <span style={{ fontSize: 22 }}>📣</span>
+      {banners.length > 2 ? (
+        (() => {
+          const idx = Math.floor(now / 5000) % banners.length;
+          const b = banners[idx];
+          return (
+            <div className={`banner ${b.cls} strip`} role="status" key={b.key}>
+              <span style={{ fontSize: 22 }}>{b.icon}</span>
+              <div className="t">
+                <b>{b.title}</b>
+                <span className="small">{b.sub}</span>
+              </div>
+              <span className="dots" aria-label={`${idx + 1} of ${banners.length}`}>{banners.map((x, i) => <i key={x.key} className={i === idx ? 'on' : ''} />)}</span>
+              {b.key === 'notice' && <button className="banner-x" aria-label="Dismiss message" onClick={dismissRemoteMessage}>✕</button>}
+            </div>
+          );
+        })()
+      ) : banners.filter((b) => b.key !== 'boosts').map((b) => (
+        <div className={`banner ${b.cls}`} role={b.key === 'notice' ? 'status' : undefined} key={b.key} style={b.key === 'season' ? { borderColor: 'var(--gold)' } : undefined}>
+          <span style={{ fontSize: 22 }}>{b.icon}</span>
           <div className="t">
-            <b>From the Scalping Squishies team</b>
-            <span className="small">{notice}</span>
+            <b>{b.title}</b>
+            <span className="small">{b.sub}</span>
           </div>
-          <button className="banner-x" aria-label="Dismiss message" onClick={dismissRemoteMessage}>✕</button>
+          {b.key === 'notice' && <button className="banner-x" aria-label="Dismiss message" onClick={dismissRemoteMessage}>✕</button>}
         </div>
-      )}
-      {ev && (
-        <div className={`banner ${ev.profitMult >= 1 && ev.speedMult >= 1 ? 'good' : 'bad'}`}>
-          <span style={{ fontSize: 22 }}>{ev.icon}</span>
-          <div className="t">
-            <b>{ev.name} · {formatDuration((s.event!.endsAt - now) / 1000)} left</b>
-            <span className="small">{ev.blurb}</span>
-          </div>
-        </div>
-      )}
-      {season && (
-        <div className="banner good" style={{ borderColor: 'var(--gold)' }}>
-          <span style={{ fontSize: 22 }}>{season.icon}</span>
-          <div className="t">
-            <b>{season.name} · {formatDuration((seasonEndsAt(season, now) - now) / 1000)} left · {season.tokenIcon} {s.season.tokens}</b>
-            <span className="small">Seasonal set is dropping. Spend {season.tokenName} on the Hunt tab.</span>
-          </div>
-        </div>
-      )}
-      {(boosts.length > 0 || m.vip) && (
+      ))}
+      {banners.length <= 2 && (boosts.length > 0 || m.vip) && (
         <div className="chips">
           {m.vip && <span className="chip">👑 VIP x{2}</span>}
           {boosts.map((b) => (

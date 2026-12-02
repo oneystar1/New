@@ -13,7 +13,7 @@ import { initialState, deserialize, serialize, SAVE_KEY } from './state';
 import {
   tick, computeModifiers, applyOfflineOnLoad, claimOffline, claimComeback, storeUnlocked, startCycle, earn, tapValue,
   pullItem, highestUnlockedStore, sellDuplicate, prestige, credForRun, rollMissions, claimMission,
-  claimDaily, claimPassTier, addBoost, timeSkip, grantReward, bumpMission, isVip, isAdFree, interstitialDue, setRemoteConfig, remoteConfig, remoteRefreshDue, rollCityOffer, unpull,
+  claimDaily, claimPassTier, addBoost, timeSkip, grantReward, bumpMission, isVip, isAdFree, interstitialDue, setRemoteConfig, remoteConfig, remoteRefreshDue, rewardLabel, rollCityOffer, unpull,
 } from './sim';
 import { STORE_BY_ID } from './data/stores';
 import { MANAGER_BY_STORE } from './data/managers';
@@ -585,9 +585,13 @@ export const useGame = create<GameStore>((set, get) => {
 
     claimDailyReward: () => {
       const s = get().s;
-      const r = claimDaily(s, Date.now());
+      const r = claimDaily(s, Date.now(), rand);
       if (r) toast(r.shielded ? `Streak shield used. Day ${r.day}, streak intact.` : `Day ${r.day} reward claimed!`, r.shielded ? '🛡️' : '📅', 'good');
-      set({ s: { ...s } });
+      if (r?.milestone) {
+        toast(`${r.milestone.label}! Bonus: ${rewardLabel(r.milestone.reward)}`, '🏆', 'good');
+        sfx.haul();
+      }
+      set({ s: { ...s }, ...(r?.milestone?.pulled.length ? { lastPulls: r.milestone.pulled } : {}) });
     },
     claimComebackCrate: () => {
       const s = get().s;

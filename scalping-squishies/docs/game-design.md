@@ -464,3 +464,18 @@ track move without finishing missions.
   kill switch or a weekend multiplier reaches players inside a session.
 - `public/admin.html` is the phone-friendly editor for the dials (see
   `docs/ci.md` section 9).
+
+
+## Streak milestones (Dec 2)
+
+- On top of the 7-day daily reward loop, the login streak pays a bonus at
+  7 days (3 free pulls), 14 (60 Clout), 30 (5 pulls) and then every 30 days
+  (`STREAK_MILESTONES`, `STREAK_REPEAT_EVERY`). The streak shield still
+  protects the count. The Hunt daily card shows "N days to <milestone>" so
+  the next bonus is always visible; `stats.streakMilestones` counts them.
+- Header banners (team message, market event, season, boosts) collapse into
+  one strip that rotates every 5 seconds with dots when more than two are
+  live, so the Hunt shelf stays on screen on small phones.
+- `public/press/` is the public landing page and press kit (trailer,
+  screenshots, fact sheet, asset downloads). Store badges are placeholders
+  until the listings exist (backlog #44).

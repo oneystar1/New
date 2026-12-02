@@ -333,6 +333,7 @@ export interface Stats {
   wantedFulfilled: number;
   /** Times the streak shield saved a streak. */
   shieldSaves: number;
+  streakMilestones: number;
   /** Seasonal sets completed (any season). */
   seasonSetsDone: number;
 }

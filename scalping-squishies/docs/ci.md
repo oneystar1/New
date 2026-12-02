@@ -160,6 +160,9 @@ launch splash, taps, buying a run, camping the line into dawn, the
 doors, the haul, the Shelf. `npm run shots:feature` renders the Play
 feature graphic. Both need a built `dist/` and ffmpeg.
 
+The Pages site also serves `press/` (landing page and press kit) and
+`admin.html` (live-ops dials). Both are static files under `public/`.
+
 ## 9. Live-ops dials
 
 With the backend deployed and `SS_ADMIN_TOKEN` set:
