@@ -740,7 +740,7 @@ export function nextStreakMilestone(streak: number): { streak: number; label: st
 }
 
 /** Claims today's login reward; returns the reward or null. `shielded` means a missed day was forgiven. */
-export function claimDaily(s: GameState, now: number, rand: () => number = Math.random): { reward: Reward; day: number; shielded: boolean; milestone: { label: string; reward: Reward; pulled: PullView[] } | null } | null {
+export function claimDaily(s: GameState, now: number, rand: () => number = Math.random): { reward: Reward; day: number; shielded: boolean; pulled: PullView[]; milestone: { label: string; reward: Reward; pulled: PullView[] } | null } | null {
   if (!dailyAvailable(s, now)) return null;
   let shielded = false;
   if (s.lastDailyClaim === yesterdayKey(now)) s.dailyStreak += 1;
@@ -753,12 +753,13 @@ export function claimDaily(s: GameState, now: number, rand: () => number = Math.
   s.lastDailyClaim = todayKey(now);
   const day = ((s.dailyStreak - 1) % DAILY_REWARDS.length) + 1;
   const reward = DAILY_REWARDS[day - 1];
-  grantReward(s, reward, now, rand);
+  const pulled = grantReward(s, reward, now, rand);
   earnTokens(s, SEASON_TOKENS.daily);
   const ms = streakMilestone(s.dailyStreak);
   const milestone = ms ? { label: ms.label, reward: ms.reward, pulled: grantReward(s, ms.reward, now, rand) } : null;
   if (milestone) s.stats.streakMilestones += 1;
-  return { reward, day, shielded, milestone };
+  // Every pull from today's claim (daily reward and milestone bonus) is revealed together.
+  return { reward, day, shielded, pulled: [...pulled, ...(milestone?.pulled ?? [])], milestone };
 }
 
 export function grantReward(s: GameState, r: Reward, now: number, rand: () => number = Math.random): PullView[] {

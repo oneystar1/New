@@ -479,3 +479,16 @@ track move without finishing missions.
 - `public/press/` is the public landing page and press kit (trailer,
   screenshots, fact sheet, asset downloads). Store badges are placeholders
   until the listings exist (backlog #44).
+
+
+## Daily pulls reveal and live-ops stats (Dec 3)
+
+- `claimDaily` returns every pull it granted (the day-3 and day-6 free
+  pulls plus any milestone bonus) and the store opens the usual reveal
+  overlay for them, so a login reward never lands silently on the shelf.
+- The admin page has a "Last 7 days" panel backed by `/v1/admin/stats`:
+  players, installs, D1/D7, starter-pack conversion, a per-day table
+  (installs, DAU, rewarded ads per DAU, restocks, purchases), grants and
+  platforms. Same token field as the dials; nothing is stored.
+- The press page trailer is served as WebM first with the H.264 file as
+  fallback.

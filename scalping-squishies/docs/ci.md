@@ -184,7 +184,9 @@ it loads the live dials, lets you move them with sliders, flips the ad
 switches, edits the header message, and saves with the admin token typed
 into a password field that is never stored. The API address is remembered
 in that browser only. The page is a static file, so it works on Pages
-with no backend of its own; a wrong token shows the server's 404.
+with no backend of its own; a wrong token shows the server's 404. The
+"Last 7 days" panel on the same page reads `/v1/admin/stats` with the
+same token.
 
 `npm run preview:captions` overlays timed captions and a one-second end
 card on the App Preview (`docs/store/app-preview-captioned.mp4`).

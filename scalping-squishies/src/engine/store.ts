@@ -591,7 +591,7 @@ export const useGame = create<GameStore>((set, get) => {
         toast(`${r.milestone.label}! Bonus: ${rewardLabel(r.milestone.reward)}`, '🏆', 'good');
         sfx.haul();
       }
-      set({ s: { ...s }, ...(r?.milestone?.pulled.length ? { lastPulls: r.milestone.pulled } : {}) });
+      set({ s: { ...s }, ...(r?.pulled.length ? { lastPulls: r.pulled } : {}) });
     },
     claimComebackCrate: () => {
       const s = get().s;

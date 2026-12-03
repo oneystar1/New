@@ -389,9 +389,16 @@ describe('streak milestones', () => {
     expect(s.dailyStreak).toBe(7);
     expect(r?.milestone?.reward).toEqual({ kind: 'pulls', amount: 3 });
     expect(r?.milestone?.pulled.length).toBe(3);
+    expect(r?.pulled.length).toBe(3); // day-7 reward is Clout, so only the milestone pulls are revealed
     expect(s.stats.streakMilestones).toBe(1);
     expect(Object.values(s.shelf).reduce((a, b) => a + b, 0)).toBeGreaterThanOrEqual(3);
     expect(claimDaily(s, T0 + 7 * DAY, () => 0.5)?.milestone).toBeNull();
+    const s2 = initialState(T0);
+    s2.stores.dollar = { units: 1, progress: 0, manager: false };
+    let r2: ReturnType<typeof claimDaily> = null;
+    for (let d = 0; d < 3; d++) r2 = claimDaily(s2, T0 + d * DAY, () => 0.5);
+    expect(r2?.reward).toEqual({ kind: 'pulls', amount: 1 });
+    expect(r2?.pulled.length).toBe(1); // the day-3 free pull is revealed, not dropped silently on the shelf
     expect(migrate({ cash: 1 }, T0).stats.streakMilestones).toBe(0);
   });
 });
