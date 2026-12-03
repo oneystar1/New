@@ -6,7 +6,7 @@ import { useGame } from '../engine/store';
 import { UPGRADES } from '../engine/data/upgrades';
 import { ACHIEVEMENTS } from '../engine/data/achievements';
 import { STORE_BY_ID } from '../engine/data/stores';
-import { credForRun, PRESTIGE_MIN_EARNED, CRED_PER_POINT } from '../engine/sim';
+import { credForRun, PRESTIGE_MIN_EARNED, CRED_PER_POINT, weeklyReport } from '../engine/sim';
 import { CITY_BY_ID } from '../engine/data/cities';
 import { RANKED_RIVALS } from '../engine/data/rivals';
 import { formatCash, formatNumber } from '../engine/math';
@@ -18,6 +18,9 @@ export function BoostTab() {
   const s = useGame((g) => g.s);
   const buyUpgrade = useGame((g) => g.buyUpgrade);
   const openRelocate = useGame((g) => g.openRelocate);
+  const shareReport = useGame((g) => g.shareReport);
+  const now = useGame((g) => g.now);
+  const report = weeklyReport(s, now);
   const [view, setView] = useState<'cash' | 'sketchy' | 'clout' | 'cred' | 'ach' | 'settings'>('cash');
   const gain = credForRun(s.stats.totalCashEarned);
 
@@ -44,6 +47,24 @@ export function BoostTab() {
 
   return (
     <div>
+      <div className="card report">
+        <div className="row">
+          <div className="ico-lg">📰</div>
+          <div className="grow">
+            <h3>Scalper's Report · last 7 days</h3>
+            <div className="sub">{report.verdict}</div>
+          </div>
+          <button className="btn sm" onClick={() => void shareReport()} aria-label="Share report">Share</button>
+        </div>
+        <div className="report-grid">
+          <div><b>{formatNumber(report.restocks)}</b><span>restocks</span></div>
+          <div><b>{formatNumber(report.grabbed)}</b><span>units</span></div>
+          <div><b>{formatNumber(report.flips)}</b><span>flips</span></div>
+          <div><b>{formatCash(report.bestHaul, s.settings.notation)}</b><span>best haul</span></div>
+          <div><b>{formatCash(report.flipCash, s.settings.notation)}</b><span>flip cash</span></div>
+          <div><b>{report.activeDays}/7</b><span>days active</span></div>
+        </div>
+      </div>
       <div className="card" style={{ borderColor: 'var(--gold)' }}>
         <div className="row">
           <div className="ico-lg">🚚</div>

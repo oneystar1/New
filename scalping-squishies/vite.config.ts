@@ -3,20 +3,22 @@ import react from '@vitejs/plugin-react';
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import path from 'node:path';
 
-/** Fills {{SUPPORT_CONTACT}} in the static privacy/support pages after the build. */
+/** Fills {{SUPPORT_CONTACT}} in the static privacy/support pages and {{SITE_URL}} in the press page after the build. */
 function legalPages(mode: string): Plugin {
   const env = loadEnv(mode, process.cwd(), 'VITE_');
   const email = env.VITE_SUPPORT_EMAIL || process.env.VITE_SUPPORT_EMAIL || '';
   const contact = email
     ? `Email <a href="mailto:${email}">${email}</a>. We answer within two business days.`
     : 'Use the <b>Send feedback</b> button in the game (Boost tab → ⚙️ Settings). A support email will be listed here before the App Store release.';
+  // Absolute site URL for Open Graph tags (social previews need a full URL, not a relative one).
+  const siteUrl = (env.VITE_SITE_URL || process.env.VITE_SITE_URL || 'https://oneystar1.github.io/New/').replace(/\/?$/, '/');
   return {
     name: 'ss-legal-pages',
     apply: 'build',
     closeBundle() {
-      for (const f of ['privacy.html', 'support.html']) {
+      for (const f of ['privacy.html', 'support.html', 'press/index.html']) {
         const p = path.resolve('dist', f);
-        if (existsSync(p)) writeFileSync(p, readFileSync(p, 'utf8').replace(/\{\{SUPPORT_CONTACT\}\}/g, contact));
+        if (existsSync(p)) writeFileSync(p, readFileSync(p, 'utf8').replace(/\{\{SUPPORT_CONTACT\}\}/g, contact).replace(/\{\{SITE_URL\}\}/g, siteUrl));
       }
     },
   };

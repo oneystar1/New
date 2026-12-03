@@ -1,4 +1,4 @@
-import type { GameState, ItemFamily, MarketEventKind, Rarity, Reward, Offer, UpgradeEffect, Variant, PullView } from './types';
+import type { GameState, ItemFamily, MarketEventKind, Rarity, Reward, Offer, UpgradeEffect, Variant, PullView, DayLog } from './types';
 import { tickOffers, tickHeat } from './deals';
 import { STORES, STORE_BY_ID } from './data/stores';
 import { UPGRADE_BY_ID } from './data/upgrades';
@@ -12,7 +12,7 @@ import { AD_RULES } from '../monetization/provider';
 import { CITY_BY_ID, CITIES } from './data/cities';
 import { RANKED_RIVALS } from './data/rivals';
 import { TUTORIAL } from './data/tutorial';
-import { milestoneMult, todayKey, weightedPick, clamp } from './math';
+import { milestoneMult, todayKey, weightedPick, clamp, formatCash } from './math';
 import { tickSeason, bumpSeasonMissions, earnTokens, rollSeasonItem, seasonSets } from './season';
 import { rollTrades } from './trades';
 import { SEASON_PULL_CHANCE, SEASON_TOKENS } from './data/seasons';
@@ -569,6 +569,7 @@ export function sellDuplicate(s: GameState, key: string, now: number): number {
   const val = dupeSaleValue(s, key, now);
   s.shelf[key] = owned - 1;
   earn(s, val);
+  logFlip(s, now, val);
   return val;
 }
 
@@ -703,6 +704,57 @@ export const STREAK_SHIELD_DAYS = 7;
 export function streakShieldReady(s: GameState, now: number): boolean {
   if (!s.streakShieldUsedOn) return true;
   return now - Date.parse(`${s.streakShieldUsedOn}T00:00:00Z`) >= STREAK_SHIELD_DAYS * 86_400_000;
+}
+
+// ---------------------------------------------------------------------------
+// Day log and the weekly Scalper's Report
+// ---------------------------------------------------------------------------
+
+export const LOG_KEEP_DAYS = 8;
+/** Today's log entry, created on first use; entries older than LOG_KEEP_DAYS are dropped. */
+export function dayLog(s: GameState, now: number): DayLog {
+  const key = todayKey(now);
+  if (!s.log[key]) {
+    s.log[key] = { restocks: 0, grabbed: 0, bestHaul: 0, haulCash: 0, flips: 0, flipCash: 0 };
+    const keys = Object.keys(s.log).sort();
+    while (keys.length > LOG_KEEP_DAYS) delete s.log[keys.shift()!];
+  }
+  return s.log[key];
+}
+export function logFlip(s: GameState, now: number, amount: number): void {
+  const d = dayLog(s, now);
+  d.flips += 1;
+  d.flipCash += amount;
+}
+export function logHaul(s: GameState, now: number, grabbed: number, cash: number): void {
+  const d = dayLog(s, now);
+  d.restocks += 1;
+  d.grabbed += grabbed;
+  d.haulCash += cash;
+  if (cash > d.bestHaul) d.bestHaul = cash;
+}
+export interface WeeklyReport { restocks: number; grabbed: number; bestHaul: number; flips: number; flipCash: number; activeDays: number; verdict: string }
+/** Totals for today and the six days before it, plus a one-line verdict. */
+export function weeklyReport(s: GameState, now: number): WeeklyReport {
+  const r: WeeklyReport = { restocks: 0, grabbed: 0, bestHaul: 0, flips: 0, flipCash: 0, activeDays: 0, verdict: '' };
+  for (let i = 0; i < 7; i++) {
+    const d = s.log[todayKey(now - i * 86_400_000)];
+    if (!d) continue;
+    if (d.restocks + d.flips > 0) r.activeDays += 1;
+    r.restocks += d.restocks; r.grabbed += d.grabbed; r.flips += d.flips; r.flipCash += d.flipCash;
+    if (d.bestHaul > r.bestHaul) r.bestHaul = d.bestHaul;
+  }
+  if (r.restocks + r.flips === 0) r.verdict = 'Quiet week. The line misses you.';
+  else if (r.restocks >= 10 && r.flips >= 10) r.verdict = 'Full-time scalper. Your mom is worried.';
+  else if (r.restocks >= 10) r.verdict = 'Professional camper. Own a chair, own the lot.';
+  else if (r.flips >= 15) r.verdict = 'Marketplace shark. The buyers talk about you.';
+  else if (r.activeDays >= 5) r.verdict = 'Steady hustle. Showed up most days.';
+  else r.verdict = 'Weekend warrior. The restocks are still there on Tuesday.';
+  return r;
+}
+/** Share text for the report (Web Share or clipboard). */
+export function weeklyReportText(r: WeeklyReport): string {
+  return `My week in Scalping Squishies: ${r.restocks} restock${r.restocks === 1 ? '' : 's'}, ${r.grabbed} units, ${r.flips} flip${r.flips === 1 ? '' : 's'}, best haul ${formatCash(r.bestHaul)}. Verdict: ${r.verdict}`;
 }
 
 /** Short human label for a reward (daily card, milestone toast). */

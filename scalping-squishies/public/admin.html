@@ -33,6 +33,10 @@
   #status.bad { display: block; background: #4a2a3a; }
   .hint { font-size: 12px; color: #9d90c2; }
   .count { font-size: 12px; color: #9d90c2; text-align: right; }
+  .seg { display: inline-flex; gap: 4px; }
+  .seg button { padding: 10px 12px; opacity: 0.6; }
+  .seg button.on { opacity: 1; outline: 2px solid #ff9ad6; }
+  .spark { display: block; width: 100%; height: 48px; margin: 6px 0 2px; }
   .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(100px, 1fr)); gap: 8px; margin: 10px 0; }
   .tile { background: #120a24; border: 1px solid #3a2a5a; border-radius: 10px; padding: 8px 10px; }
   .tile b { display: block; font-size: 20px; }
@@ -86,8 +90,11 @@
   </form>
 
   <fieldset id="statsbox">
-    <legend>Last 7 days</legend>
-    <div class="btns"><button type="button" class="ghost" id="loadstats">Load stats</button></div>
+    <legend id="statsleg">Last 7 days</legend>
+    <div class="btns">
+      <button type="button" class="ghost" id="loadstats">Load stats</button>
+      <span class="seg" role="group" aria-label="Range"><button type="button" class="ghost on" data-days="7">7d</button><button type="button" class="ghost" data-days="14">14d</button><button type="button" class="ghost" data-days="30">30d</button></span>
+    </div>
     <div id="stats" class="hint" style="margin-top:8px">Uses the same API address and admin token as above.</div>
   </fieldset>
 </main>
@@ -150,15 +157,36 @@
 
   function pct(r) { return r && r.rate !== null && r.rate !== undefined ? Math.round(r.rate * 100) + '%' : '–'; }
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  var statDays = 7;
+  Array.prototype.forEach.call(document.querySelectorAll('.seg button'), function (b) {
+    b.addEventListener('click', function () {
+      statDays = Number(b.getAttribute('data-days'));
+      Array.prototype.forEach.call(document.querySelectorAll('.seg button'), function (x) { x.className = x === b ? 'ghost on' : 'ghost'; });
+      $('statsleg').textContent = 'Last ' + statDays + ' days';
+      $('loadstats').click();
+    });
+  });
+  function sparkline(days) {
+    var vals = days.map(function (d) { return d.dau || 0; });
+    if (vals.length < 2) return '';
+    var max = Math.max.apply(null, vals) || 1; var w = 300, h = 48, pad = 4;
+    var pts = vals.map(function (v, i) { return (pad + i * (w - 2 * pad) / (vals.length - 1)).toFixed(1) + ',' + (h - pad - (v / max) * (h - 2 * pad)).toFixed(1); });
+    var last = pts[pts.length - 1].split(',');
+    return '<svg class="spark" viewBox="0 0 ' + w + ' ' + h + '" preserveAspectRatio="none" aria-label="Daily active players, ' + vals.join(', ') + '">' +
+      '<polyline fill="none" stroke="#ff9ad6" stroke-width="2" points="' + pts.join(' ') + '"/>' +
+      '<circle cx="' + last[0] + '" cy="' + last[1] + '" r="3" fill="#ff9ad6"/></svg>' +
+      '<div class="hint">DAU, oldest to newest · peak ' + max + '</div>';
+  }
   function renderStats(st) {
     var tiles = [
-      [st.totalUsers, 'players total'], [st.installs, 'installs, 7d'],
+      [st.totalUsers, 'players total'], [st.installs, 'installs, ' + st.days + 'd'],
       [pct(st.d1), 'D1 (' + st.d1.eligible + ' eligible)'], [pct(st.d7), 'D7 (' + st.d7.eligible + ' eligible)'],
       [pct(st.starter), 'starter pack'],
     ];
     var h = '<div class="tiles">' + tiles.map(function (t) { return '<div class="tile"><b>' + esc(t[0]) + '</b><span>' + esc(t[1]) + '</span></div>'; }).join('') + '</div>';
+    h += sparkline(st.daily || []);
     h += '<table><tr><th>Day</th><th>Inst</th><th>DAU</th><th>Ads/DAU</th><th>Restocks</th><th>Buys</th></tr>';
-    (st.daily || []).slice(-7).forEach(function (d) {
+    (st.daily || []).slice(-statDays).forEach(function (d) {
       h += '<tr><td>' + esc(d.day.slice(5)) + '</td><td>' + esc(d.installs) + '</td><td>' + esc(d.dau) + '</td><td>' + esc(Number(d.rewardedPerDau || 0).toFixed(1)) + '</td><td>' + esc(d.restocks || 0) + '</td><td>' + esc(d.purchases || 0) + '</td></tr>';
     });
     h += '</table>';
@@ -172,7 +200,7 @@
     var b = base(); var tok = $('tok').value.trim();
     if (!b || !tok) { $('stats').textContent = 'API address and admin token are both needed.'; return; }
     $('stats').textContent = 'Loading…';
-    fetch(b + '/v1/admin/stats?days=7', { headers: { authorization: 'Bearer ' + tok } })
+    fetch(b + '/v1/admin/stats?days=' + statDays, { headers: { authorization: 'Bearer ' + tok } })
       .then(function (r) { if (r.status === 404) throw new Error('wrong token, or SS_ADMIN_TOKEN is not set'); if (!r.ok) throw new Error('server said ' + r.status); return r.json(); })
       .then(renderStats)
       .catch(function (e) { $('stats').textContent = 'Could not load stats: ' + e.message; });

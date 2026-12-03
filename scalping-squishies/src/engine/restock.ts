@@ -4,7 +4,7 @@ import { activeSeason, SEASON_TOKENS } from './data/seasons';
 import { earnTokens } from './season';
 import { STORE_BY_ID } from './data/stores';
 import { RIVALS, ENCOUNTERS, LINE_FLAVOR, INTEL_LINES, type EncounterDef } from './data/restock';
-import { computeModifiers, storeCycleProfit, storeCycleSeconds, pullItem, unpull, earn, bumpMission, isConWeekend, weekKey, incomePerSecond, type Modifiers } from './sim';
+import { computeModifiers, storeCycleProfit, storeCycleSeconds, pullItem, unpull, earn, bumpMission, isConWeekend, weekKey, incomePerSecond, type Modifiers, logHaul } from './sim';
 import { fakeRoll } from './deals';
 import { weightedPick, formatCash } from './math';
 
@@ -446,6 +446,7 @@ export function finishRun(s: GameState, run: RestockRun, now: number, rand: () =
   const storeIps = storeCycleProfit(s, run.storeId, m) / storeCycleSeconds(s, run.storeId, m);
   const cash = storeIps * 30 * run.grabbed + STORE_BY_ID[run.storeId].baseProfit * run.grabbed;
   earn(s, cash);
+  logHaul(s, now, run.grabbed, cash);
   s.heat = Math.max(0, Math.min(100, s.heat + run.heat));
   s.restockReadyAt[run.storeId] = now + RESTOCK_COOLDOWN_SECONDS * 1000;
   if (run.banned) s.bannedUntil[run.storeId] = now + BAN_SECONDS * 1000;

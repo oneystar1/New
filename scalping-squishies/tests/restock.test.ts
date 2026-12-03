@@ -1,3 +1,4 @@
+import { weeklyReport } from '../src/engine/sim';
 import { describe, it, expect } from 'vitest';
 import { initialState } from '../src/engine/state';
 import { computeModifiers, tick } from '../src/engine/sim';
@@ -149,6 +150,8 @@ describe('restock runs', () => {
     expect(s.bannedUntil.bullseye).toBe(T0 + BAN_SECONDS * 1000);
     expect(isBanned(s, 'bullseye', T0 + 1)).toBe(true);
     expect(s.stats.restocks).toBe(1);
+    const wr = weeklyReport(s, T0);
+    expect(wr.restocks).toBe(1); expect(wr.grabbed).toBe(run.grabbed); expect(wr.bestHaul).toBeGreaterThan(0);
     expect(s.stats.bans).toBe(1);
     expect(s.stats.bestRestock).toBe(run.grabbed);
   });

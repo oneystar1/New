@@ -13,7 +13,7 @@ import { initialState, deserialize, serialize, SAVE_KEY } from './state';
 import {
   tick, computeModifiers, applyOfflineOnLoad, claimOffline, claimComeback, storeUnlocked, startCycle, earn, tapValue,
   pullItem, highestUnlockedStore, sellDuplicate, prestige, credForRun, rollMissions, claimMission,
-  claimDaily, claimPassTier, addBoost, timeSkip, grantReward, bumpMission, isVip, isAdFree, interstitialDue, setRemoteConfig, remoteConfig, remoteRefreshDue, rewardLabel, rollCityOffer, unpull,
+  claimDaily, claimPassTier, addBoost, timeSkip, grantReward, bumpMission, isVip, isAdFree, interstitialDue, setRemoteConfig, remoteConfig, remoteRefreshDue, rewardLabel, weeklyReport, weeklyReportText, rollCityOffer, unpull,
 } from './sim';
 import { STORE_BY_ID } from './data/stores';
 import { MANAGER_BY_STORE } from './data/managers';
@@ -100,6 +100,8 @@ interface GameStore {
   /** Fetch live-ops dials; `force` skips the staleness check. */
   refreshRemoteConfig: (force?: boolean) => Promise<void>;
   dismissRemoteMessage: () => void;
+  /** Share the weekly report via Web Share, else copy it to the clipboard. */
+  shareReport: () => Promise<void>;
   claimOfflineNormal: () => void;
   claimOfflineDouble: () => Promise<void>;
   watchAd: (placement: AdPlacement) => Promise<void>;
@@ -268,6 +270,15 @@ export const useGame = create<GameStore>((set, get) => {
       set({ remoteFetchedAt: now });
       const cfg = await fetchRemoteConfig();
       if (cfg) setRemoteConfig(cfg as Partial<import('./sim').RemoteConfig>);
+    },
+    shareReport: async () => {
+      const text = weeklyReportText(weeklyReport(get().s, Date.now()));
+      const url = CONFIG.siteUrl;
+      try {
+        if (typeof navigator !== 'undefined' && navigator.share) { await navigator.share({ text, url }); return; }
+        if (typeof navigator !== 'undefined' && navigator.clipboard) { await navigator.clipboard.writeText(`${text} ${url}`); toast('Report copied. Paste it anywhere.', '📋', 'good'); return; }
+      } catch { /* user cancelled the share sheet */ return; }
+      toast('Sharing is not available here.', '📋', 'info');
     },
     dismissRemoteMessage: () => { const msg = remoteConfig().message.trim(); mutate((s) => { s.remoteMessageSeen = msg; }); get().save(); },
     cloudPush: async () => {

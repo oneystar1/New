@@ -4,7 +4,7 @@ import { earnTokens } from './season';
 import { ITEMS, ITEM_BY_ID, itemsForStore } from './data/items';
 import { STORES } from './data/stores';
 import { BUYER_NAMES, OFFER_TEMPLATES } from './data/offers';
-import { computeModifiers, incomePerSecond, earn, bumpMission, pullItem, highestUnlockedStore, type Modifiers } from './sim';
+import { computeModifiers, incomePerSecond, earn, bumpMission, pullItem, highestUnlockedStore, type Modifiers, logFlip } from './sim';
 import { formatCash, weightedPick } from './math';
 
 // The Deals feed: a Facebook-Marketplace-style stream of buyers for the
@@ -140,7 +140,7 @@ export function acceptOffer(s: GameState, id: number, now: number, rand: () => n
   switch (o.kind) {
     case 'fair':
     case 'lowball': {
-      earn(s, o.amount);
+      earn(s, o.amount); logFlip(s, now, o.amount);
       s.stats.offersAccepted += 1; earnTokens(s, SEASON_TOKENS.deal);
       if (o.kind === 'lowball') s.stats.lowballsAccepted += 1;
       bumpMission(s, 'deals', 1);
@@ -151,7 +151,7 @@ export function acceptOffer(s: GameState, id: number, now: number, rand: () => n
         s.stats.ghosted += 1;
         return { text: `${o.buyer} said "omw" and never showed. Listing bumped.`, icon: '👻', kind: 'bad' };
       }
-      earn(s, o.amount);
+      earn(s, o.amount); logFlip(s, now, o.amount);
       s.stats.offersAccepted += 1; earnTokens(s, SEASON_TOKENS.deal);
       bumpMission(s, 'deals', 1);
       return { text: `${o.buyer} actually showed up! ${formatCash(o.amount)} in hand.`, icon: '🤝', kind: 'good' };
@@ -176,7 +176,7 @@ export function acceptOffer(s: GameState, id: number, now: number, rand: () => n
     case 'sneakerbro': {
       // Pays hype prices, but backs out when the chart dips.
       if (rand() < 0.6) {
-        earn(s, o.amount);
+        earn(s, o.amount); logFlip(s, now, o.amount);
         s.stats.offersAccepted += 1; earnTokens(s, SEASON_TOKENS.deal);
         s.stats.broDeals += 1;
         bumpMission(s, 'deals', 1);
@@ -204,7 +204,7 @@ export function counterOffer(s: GameState, id: number, now: number, rand: () => 
     // Haggling is his native language.
     if (rand() < 0.6) {
       const v = o.amount * 1.2;
-      earn(s, v);
+      earn(s, v); logFlip(s, now, v);
       s.stats.offersAccepted += 1; earnTokens(s, SEASON_TOKENS.deal);
       s.stats.broDeals += 1;
       bumpMission(s, 'deals', 1);
@@ -219,7 +219,7 @@ export function counterOffer(s: GameState, id: number, now: number, rand: () => 
   }
   const countered = o.amount * (o.kind === 'lowball' ? 2.2 : 1.35);
   if (rand() < 0.5) {
-    earn(s, countered);
+    earn(s, countered); logFlip(s, now, countered);
     s.stats.offersAccepted += 1; earnTokens(s, SEASON_TOKENS.deal);
     bumpMission(s, 'deals', 1);
     return { text: `${o.buyer} took your counter: ${formatCash(countered)}.`, icon: '💰', kind: 'good' };
@@ -290,7 +290,7 @@ export function flipFake(s: GameState, idx: number, now: number): number {
   const m = computeModifiers(s, now);
   const ips = Math.max(1, incomePerSecond(s, m, true));
   const v = Math.max(it.retail, ips * 20);
-  earn(s, v);
+  earn(s, v); logFlip(s, now, v);
   s.heat = Math.min(100, s.heat + 8);
   s.stats.fakesFlipped += 1;
   return v;

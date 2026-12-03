@@ -403,6 +403,39 @@ describe('streak milestones', () => {
   });
 });
 
+describe('weekly report', () => {
+  it('logs hauls and flips per day, keeps 8 days, and sums the last 7 with a verdict', async () => {
+    const { dayLog, logFlip, logHaul, weeklyReport, weeklyReportText, LOG_KEEP_DAYS } = await import('../src/engine/sim');
+    const s = initialState(T0);
+    const DAY = 86_400_000;
+    expect(weeklyReport(s, T0).verdict).toMatch(/Quiet week/);
+    for (let d = 0; d < 12; d++) { logHaul(s, T0 + d * DAY, 4, 100 + d); logFlip(s, T0 + d * DAY, 10); }
+    expect(Object.keys(s.log).length).toBe(LOG_KEEP_DAYS);
+    const now = T0 + 11 * DAY;
+    const r = weeklyReport(s, now);
+    expect(r.restocks).toBe(7); expect(r.grabbed).toBe(28); expect(r.flips).toBe(7); expect(r.flipCash).toBe(70);
+    expect(r.bestHaul).toBe(111); expect(r.activeDays).toBe(7);
+    expect(r.verdict).toMatch(/Steady hustle/);
+    expect(weeklyReport(s, now + 30 * DAY).restocks).toBe(0);
+    for (let i = 0; i < 10; i++) { logHaul(s, now, 1, 5); logFlip(s, now, 1); }
+    expect(weeklyReport(s, now).verdict).toMatch(/Full-time scalper/);
+    expect(weeklyReportText(weeklyReport(s, now))).toMatch(/^My week in Scalping Squishies: 17 restocks, 38 units, 17 flips, best haul/);
+    expect(dayLog(s, now).restocks).toBe(11);
+    expect(migrate({ cash: 1 }, T0).log).toEqual({});
+  });
+
+  it('restock runs and deals feed the log', () => {
+    const s = initialState(T0);
+    s.stores.dollar = { units: 1, progress: 0, manager: false };
+    const p = pullItem(s, 'dollar', 0, () => 0.01);
+    const key = p.variant === 'standard' ? p.item.id : `${p.item.id}:${p.variant}`;
+    s.shelf[key] = 3;
+    const v = sellDuplicate(s, key, T0);
+    expect(v).toBeGreaterThan(0);
+    expect(s.log[Object.keys(s.log)[0]].flips).toBe(1);
+  });
+});
+
 describe('remote config', () => {
   it('neutral by default, bounded, and the ad kill switch stops interstitials', async () => {
     const { setRemoteConfig, remoteConfig, DEFAULT_REMOTE } = await import('../src/engine/sim');

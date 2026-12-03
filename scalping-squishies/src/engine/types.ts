@@ -338,6 +338,9 @@ export interface Stats {
   seasonSetsDone: number;
 }
 
+/** Per-day activity, kept for the last 8 days and summarised by the weekly Scalper's Report. */
+export interface DayLog { restocks: number; grabbed: number; bestHaul: number; haulCash: number; flips: number; flipCash: number }
+
 export interface GameState {
   version: number;
   createdAt: number;
@@ -366,6 +369,8 @@ export interface GameState {
   streakShieldUsedOn: string;
   /** Remote message text the player already dismissed (banner hides until the text changes). */
   remoteMessageSeen: string;
+  /** Date key -> that day's activity (see DayLog). */
+  log: Record<string, DayLog>;
   /** Shown once when a Hustle Pass season rotates. */
   pendingPassRecap: { season: number; tier: number; claimedFree: number; claimedPremium: number; premium: boolean; newSeason: number } | null;
   /** Welcome-back crate waiting to be claimed after 2+ days away. */

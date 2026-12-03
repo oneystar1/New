@@ -492,3 +492,18 @@ track move without finishing missions.
   platforms. Same token field as the dials; nothing is stored.
 - The press page trailer is served as WebM first with the H.264 file as
   fallback.
+
+
+## Scalper's Report (Dec 3, second round)
+
+- The save keeps a per-day log (`log[date]`: restocks, units grabbed, best
+  haul, haul cash, flips, flip cash) for the last 8 days. Restock runs,
+  accepted and countered deals, duplicate sales and fake flips feed it.
+- `weeklyReport(s, now)` sums today and the six days before and picks a
+  verdict: quiet week, full-time scalper (10+ restocks and 10+ flips),
+  professional camper (10+ restocks), marketplace shark (15+ flips), steady
+  hustle (5+ active days), else weekend warrior.
+- The Hustle tab shows it at the top with a Share button: Web Share where
+  available, otherwise the text and the site link go to the clipboard.
+- Admin stats panel: 7/14/30-day range and a DAU sparkline. The press page
+  Open Graph tags carry absolute URLs from `VITE_SITE_URL`.

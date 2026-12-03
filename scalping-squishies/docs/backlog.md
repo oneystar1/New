@@ -8,9 +8,9 @@ Mark done with the date. Add anything noticed during a cycle.
 
 | # | Area | Item | Size | Added |
 | --- | --- | --- | --- | --- |
-| 47 | retention | Weekly "Scalper's Report" card on the Hustle tab: last 7 days of restocks, flips, best haul, and a one-line verdict, with a share button | medium | 2026-12-03 |
-| 48 | polish | Admin stats: a 14/30-day toggle and a tiny DAU sparkline | small | 2026-12-03 |
-| 49 | launch | Open Graph preview check for /press/ (absolute og:image URL needs VITE_SITE_URL at build time) | tiny | 2026-12-03 |
+| 50 | retention | Scalper's Report: render a shareable 1080×1080 image (canvas) with the week's numbers for the share sheet | medium | 2026-12-03 |
+| 51 | polish | Day log: count pulls and Clout earned per day so the report can show them | small | 2026-12-03 |
+| 52 | launch | Press page: add a "What's new" line fed from the pass season name so the page never looks stale | tiny | 2026-12-03 |
 | 44 | launch | Landing page store badges: swap the "Coming to" placeholders for real App Store and Google Play links once the listings exist (public/press/index.html) | tiny | 2026-12-02 |
 
 ## Done
@@ -18,6 +18,9 @@ Mark done with the date. Add anything noticed during a cycle.
 | # | Area | Item | Done |
 | --- | --- | --- | --- |
 | 39 | polish | App Preview: add on-screen captions (3 words each) over the capture with ffmpeg drawtext, and a 1-second end card with the icon | 2026-11-30 |
+| 47 | retention | Scalper's Report card on the Hustle tab: 7-day restocks, units, flips, best haul, flip cash, days active, a verdict line and Share (Web Share, clipboard fallback) | 2026-12-03 |
+| 48 | polish | Admin stats: 7/14/30-day toggle and a DAU sparkline | 2026-12-03 |
+| 49 | launch | Press page og:image and og:url are absolute, filled from VITE_SITE_URL at build time | 2026-12-03 |
 | 43 | launch | Admin page shows the last 7 days from /v1/admin/stats (players, installs, D1/D7, starter conversion, daily table, grants, platforms) | 2026-12-03 |
 | 45 | retention | Daily login pulls (day 3, day 6) and streak milestone pulls open the reveal overlay instead of landing silently | 2026-12-03 |
 | 46 | polish | Press page trailer served as WebM (2.1 MB) with H.264 fallback, poster shrunk to 27 KB | 2026-12-03 |
