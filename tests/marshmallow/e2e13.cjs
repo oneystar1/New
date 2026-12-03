@@ -23,7 +23,7 @@ const log=await pg.evaluate(()=>{const out={};const run=n=>{for(let i=0;i<n;i++)
     P.x=10*16+3;P.y=3*16+3;P.dir=1;interact();out.compass=G.items.compass===true;G.msg=null;G.msgQ=[];}
   // 5. compass arrow draws in the overworld; easy mode numbers; progress lines; vents
   loadMap('overworld',24,52,1);G.msg=null;G.items.compass=true;render();out.compassCode=/AREA_POS/.test(drawHUD.toString());
-  G.diff='easy';out.easyLabel=menuItems().find(i=>i.id==='diff').label;P.dotUsed=false;G.F=null;G.follower=null;P.toast=P.cap;run(1);out.easySave=P.melting===0&&P.toast<P.cap;G.diff='normal';
+  G.diff='easy';G.menuPage='opts';out.easyLabel=menuItems().find(i=>i.id==='diff').label;G.menuPage='main';P.dotUsed=false;G.F=null;G.follower=null;P.toast=P.cap;run(1);out.easySave=P.melting===0&&P.toast<P.cap;G.diff='normal';
   G.flags.spear=true;loadMap('house0',6,4,1);G.msg=null;const el=G.map.objs.find(o=>o.type==='npc');el.talked=true;talk(el);out.progressLine=G.msg&&/Granny will be insufferable/.test(G.msg.lines.join(' '));G.msg=null;G.msgQ=[];G.choice=null;
   out.ventOn=/%120\)<70/.test(updateEnemies.toString());
   return out;});

@@ -3,11 +3,11 @@ const {chromium,devices}=require('playwright');const fs=require('fs');const os=r
 const html='<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head><body>'+fs.readFileSync(process.argv[2]||path.join(__dirname,'../../marshmallow-quest/index.html'),'utf8')+'</body></html>';
 fs.writeFileSync(TMP,html);const b=await chromium.launch();const pg=await b.newPage({viewport:{width:820,height:760}});const errs=[];pg.on('pageerror',e=>errs.push('PAGE '+e.message));pg.on('console',m=>{if(m.type()==='error')errs.push('CON '+m.text());});
 await pg.goto('file://'+TMP);await pg.waitForTimeout(400);
-const log=await pg.evaluate(()=>{const out={};const run=n=>{for(let i=0;i<n;i++)step();};const press=k=>{pressed[k]=1;pressedT[k]=performance.now();};
+const log=await pg.evaluate(()=>{const out={};const run=n=>{for(let i=0;i<n;i++)step();};const press=k=>{pressed[k]=1;pressedT[k]=performance.now();};const mi=window.mi=id=>{G.menuPage=['slot','slots','copy','name','erase','back'].includes(id)?'slots':['diff','timer','flash','cool','bsize','hand','swipe'].includes(id)?'opts':'main';return menuItems().findIndex(i=>i.id===id);};
   // title: erase save with confirm, new game warning
   try{localStorage.setItem(SAVE_KEY,JSON.stringify({flags:{sword:true},freed:{},opened:{},q:{},taken:{},lastHome:{map:'home',x:5,y:7},map:'home',tx:5,ty:7}));}catch(e){}checkSave();loadOpts();
-  out.eraseInMenu=menuItems().some(i=>i.id==='erase');G.menu=menuItems().findIndex(i=>i.id==='erase');press('a');run(1);out.eraseChoice=G.choice&&G.choice.opts.join('/');G.choice.idx=1;press('a');run(1);out.saveGoneAfterErase=!G.hasSave&&!localStorage.getItem(SAVE_KEY);
-  try{localStorage.setItem(SAVE_KEY,JSON.stringify({flags:{},freed:{},opened:{},q:{},taken:{},lastHome:{map:'home',x:5,y:7},map:'home',tx:5,ty:7}));}catch(e){}checkSave();G.menu=menuItems().findIndex(i=>i.id==='new');press('a');run(1);out.newGameWarns=G.choice&&/replaced/.test(G.choice.title);G.choice.idx=1;press('a');run(1);out.introAfterConfirm=G.scene==='intro';
+  G.menuPage='slots';out.eraseInMenu=menuItems().some(i=>i.id==='erase');G.menu=mi('erase');press('a');run(1);out.eraseChoice=G.choice&&G.choice.opts.join('/');G.choice.idx=1;press('a');run(1);out.saveGoneAfterErase=!G.hasSave&&!localStorage.getItem(SAVE_KEY);
+  try{localStorage.setItem(SAVE_KEY,JSON.stringify({flags:{},freed:{},opened:{},q:{},taken:{},lastHome:{map:'home',x:5,y:7},map:'home',tx:5,ty:7}));}catch(e){}checkSave();G.menu=mi('new');press('a');run(1);out.newGameWarns=G.choice&&/replaced/.test(G.choice.title);G.choice.idx=1;press('a');run(1);out.introAfterConfirm=G.scene==='intro';
   // start playing
   newGame();G.flags.sword=true;G.flags.spear=true;G.msg=null;
   // prompt bubble appears facing a sign and a chest, not facing grass

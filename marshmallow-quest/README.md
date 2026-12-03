@@ -182,9 +182,11 @@ A reads signs only when the coast is clear: with a monster close by or a boss
 fight on, it always swings the sword.
 
 Progress saves to the browser automatically, into one of three SAVE SLOTS.
-The title menu shows the current slot with buddies freed and play time;
-pick SLOT to cycle slots, and SLOT DETAILS for a page of every slot's
-buddies, seals, bosses, badges, time, difficulty and melts. Continue, New
+The title menu is short: Continue, New Game, New Game+, Save Slots,
+Options, How to Play. SAVE SLOTS opens a page to cycle the slot, see
+SLOT DETAILS (buddies, seals, bosses, badges, time, difficulty, melts),
+copy, name or erase a slot; OPTIONS holds difficulty, timer, flash,
+cooling and the touch settings. B or BACK returns. Continue, New
 Game, Erase and New Game+ all act on the chosen slot, and the pause
 screen names it. A storm in the sky rains and keeps the gusts from ever
 fully dying down.

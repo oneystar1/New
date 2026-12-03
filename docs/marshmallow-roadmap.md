@@ -82,6 +82,7 @@ up next to the SNES classics. Single HTML file, no build step, phone-first.
 - Cutscenes: playScript(steps, after) runs steps in order (say, actor, walk, pan, wait, card, sfx, shake, fn); walk steps with bg:true start a tween and continue. While a say step is open the normal dialog handler runs, so A advances; START ends the script. Actors are drawn by drawActors() between entities and ambience.
 - Throne ring: throneRing(on) swaps the outer tiles of the throne room (stored with their originals in MAPS.castle.ring); loadMap restores it, the kill restores it, the gauntlet never uses it. Solids refresh when G.flags.bossFight flips.
 - Meteors live in G.meteors ({x,y,t}); updateMeteors() lands them into patches, drawMeteors() draws the mark and the falling fireball.
+- Title menu pages live in G.menuPage ('main'|'slots'|'opts'); menuItems() returns the current page; tests look items up with a page-aware helper.
 - Saves: saveKey() resolves the current slot from G.opts.slot; tests that read SAVE_KEY directly still work because slot 1 maps to it. Menu items that appear and vanish shift G.menu, so re-find the item after a change.
 - Facing: P.dir stays four-way for gameplay; P.dir8 and P.dir8For hold the diagonal for drawing, and faceDir() ignores it when P.dir changed or an attack is out. drawMallow takes dirs 0..7.
 - Death animations route through deathStyle(e); a new enemy kind needs a family there or it falls back to douse.
@@ -92,6 +93,7 @@ up next to the SNES classics. Single HTML file, no build step, phone-first.
 - In Puff's home, tile (8,1) faces the bed when looking down; tests must face up (dir 1) to hit the wall.
 
 ## Log
+- Dec 3 (fix): title menu split into main, Save Slots and Options pages after feedback that it was busy
 - Dec 3: arrival scenes for every region, King's mid-fight lines, named slots
 - Dec 2 (fix): A no longer reads signs during combat; toad sign moved out of the arena
 - Dec 2: scripted cutscene system and the victory scene, cutscene skip hint, copy slot
