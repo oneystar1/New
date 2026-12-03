@@ -131,6 +131,11 @@ opens a chest with the OVEN MITT: lava and burning trails toast Puff half
 as fast, and the toast meter grows. The pause map marks regions whose boss
 still stands with a small flame.
 
+ARRIVALS. The first time you walk into a region the camera glides out to
+show it off under a name card, then returns. Enter skips it. During the
+throne room's second half the King shouts encouragement from his cage.
+Slots can be named from the title (NAME SLOT, up to eight letters).
+
 VICTORY. Freeing the King after the Pyre Lord falls plays a short
 scripted scene: the King speaks, the five buddies rush in from the door
 and gather at the throne while the camera pans up, Fluff and Squish get

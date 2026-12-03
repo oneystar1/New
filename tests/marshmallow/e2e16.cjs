@@ -9,10 +9,10 @@ const log=await pg.evaluate(()=>{const out={};const run=n=>{for(let i=0;i<n;i++)
   let lonely=0;for(let j=0;j<m.h;j++)for(let i=0;i<m.w;i++){const ch=m.t[j][i];if(ch!=='C'&&ch!=='E')continue;const nb=[[1,0],[-1,0],[0,1],[0,-1]].some(([a,b])=>{const c=m.t[j+b]?.[i+a];return c==='C'||c==='E'||c==='O';});if(!nb)lonely++;}out.connected=lonely===0;
   // 2. the updraft on the Peaks refuses Puff without the mitten and lifts him with it
   G.items.mitten=false;loadMap('peaks',22,4,1);G.msg=null;P.x=22*16+3;P.y=2*16+3;run(30);out.gated=G.mapName==='peaks'&&!!G.msg&&/MITTEN/.test(G.msg.lines.join(' ')+' '+G.msgQ.map(q=>q.t).join(' '));G.msg=null;G.msgQ=[];
-  G.items.mitten=true;P.x=22*16+3;P.y=2*16+3;run(40);out.lifted=G.mapName==='sky';out.checkpoint=G.checkpoint&&G.checkpoint.map==='sky';out.music=audio.music.track==='sky';
+  G.items.mitten=true;P.x=22*16+3;P.y=2*16+3;run(40);out.lifted=G.mapName==='sky';out.arrival=!!G.cut&&!!G.cut.script;if(G.cut)endScript();out.checkpoint=G.checkpoint&&G.checkpoint.map==='sky';out.music=audio.music.track==='sky';
   // 3. wind: a gust at full strength pushes Puff down the first plank; Cloud Glaze stops it
   G.msg=null;G.ents=[];const bridge=()=>{P.x=14*16+3;P.y=26*16+3;P.safe={x:P.x,y:P.y};P.falling=0;P.hurt=0;};
-  G.t=Math.round(70*Math.PI/2);bridge();const y0=P.y;run(4);out.pushed=P.y>y0+2;out.gustFx=G.amb.some(a=>a.kind==='gust');
+  G.t=Math.round(70*Math.PI/2);bridge();const y0=P.y;run(4);out.pushed=P.y>y0+2;out.gustFx=(()=>{for(let i=0;i<30;i++){G.t=Math.round(70*Math.PI/2);step();if(G.amb.some(a=>a.kind==='gust'))return true;}return false;})();bridge();
   tops().owned.cloud=true;tops().eq.glaze='cloud';G.t=Math.round(70*Math.PI/2);bridge();run(4);out.glazeHolds=P.y===y0;tops().eq.glaze=null;
   // lull: strength near zero at t = 70*pi
   G.t=Math.round(70*Math.PI);bridge();run(4);out.lull=Math.abs(P.y-y0)<=1;

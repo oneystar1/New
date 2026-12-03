@@ -25,8 +25,9 @@ up next to the SNES classics. Single HTML file, no build step, phone-first.
 - [x] The Great Oven: Oven Lord boss (bake fan, stomp trail, coil rows in phase 2) in a brick arena with coil walls, name card, Oven Mitt reward (Nov 27)
 - [x] Throne room finale: sealed door, outer floor ignites in phase 2, ember reinforcements, falling cinders with a ground mark (Dec 1)
 - [x] Victory cutscene after the King is freed, built on a general scripted cutscene system (Dec 2)
-- [ ] The king reacts mid-fight
-- [ ] Use playScript() for the Peaks and Coast arrivals and the Sky updraft
+- [x] The King cheers from his cage in phase two (Dec 3)
+- [x] Arrival scenes for all eight regions on first entry through a warp, via playScript() (Dec 3)
+- [ ] Arrival vistas could use a slow zoom; the Keep's could pan up the carpet to the boss door
 
 ### B. Systems
 - [x] Toast as health, soggy, steam, squeeze, vault, bat ride, followers, spear moves, frost jars, currency and shops, day/night, NG+, gauntlet
@@ -35,7 +36,7 @@ up next to the SNES classics. Single HTML file, no build step, phone-first.
 - [x] Badges wall in Puff's home: 16 badges, banner on earn, paged list, kept in NG+ (Nov 24)
 - [x] Save slots (3) with a details page; slot 1 keeps the original key (Nov 30)
 - [x] Copy a slot (Dec 2)
-- [ ] Name slots
+- [x] Name slots (Dec 3)
 - [x] Easy mode (Nov 22); assist toggles still open
 
 ### C. Presentation
@@ -77,6 +78,7 @@ up next to the SNES classics. Single HTML file, no build step, phone-first.
 - Bosses that must respawn on re-entry use a trigger with a `*Met` flag (taunt once) and are skipped in loadMap.
 - Counters live in G.stats via bump(k); badge conditions read them through stat(k). checkBadges() awards one badge per call so banners never pile up.
 - New save fields: add a default in migrateSave() and bump SAVE_VER.
+- Arrivals fire only from the warp handler on a first visit (tests that call loadMap directly never see one); a test that walks through a warp on a first visit should endScript() or press Enter.
 - Cutscenes: playScript(steps, after) runs steps in order (say, actor, walk, pan, wait, card, sfx, shake, fn); walk steps with bg:true start a tween and continue. While a say step is open the normal dialog handler runs, so A advances; START ends the script. Actors are drawn by drawActors() between entities and ambience.
 - Throne ring: throneRing(on) swaps the outer tiles of the throne room (stored with their originals in MAPS.castle.ring); loadMap restores it, the kill restores it, the gauntlet never uses it. Solids refresh when G.flags.bossFight flips.
 - Meteors live in G.meteors ({x,y,t}); updateMeteors() lands them into patches, drawMeteors() draws the mark and the falling fireball.
@@ -90,6 +92,7 @@ up next to the SNES classics. Single HTML file, no build step, phone-first.
 - In Puff's home, tile (8,1) faces the bed when looking down; tests must face up (dir 1) to hit the wall.
 
 ## Log
+- Dec 3: arrival scenes for every region, King's mid-fight lines, named slots
 - Dec 2 (fix): A no longer reads signs during combat; toad sign moved out of the arena
 - Dec 2: scripted cutscene system and the victory scene, cutscene skip hint, copy slot
 - Dec 1: throne room finale (sealed door, burning ring, reinforcements, falling cinders), attack telegraph rings
