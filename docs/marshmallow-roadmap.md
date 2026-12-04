@@ -27,7 +27,8 @@ up next to the SNES classics. Single HTML file, no build step, phone-first.
 - [x] Victory cutscene after the King is freed, built on a general scripted cutscene system (Dec 2)
 - [x] The King cheers from his cage in phase two (Dec 3)
 - [x] Arrival scenes for all eight regions on first entry through a warp, via playScript() (Dec 3)
-- [ ] Arrival vistas could use a slow zoom; the Keep's could pan up the carpet to the boss door
+- [x] Arrival vistas zoom in 25% and back (Dec 4)
+- [ ] The Keep's arrival could pan up the carpet to the boss door
 
 ### B. Systems
 - [x] Toast as health, soggy, steam, squeeze, vault, bat ride, followers, spear moves, frost jars, currency and shops, day/night, NG+, gauntlet
@@ -50,7 +51,8 @@ up next to the SNES classics. Single HTML file, no build step, phone-first.
 - [x] Eight-direction Puff (three-quarter faces on diagonals) and death animations per enemy family: douse, shatter, feathers, deflate, flip, boss (Nov 29)
 - [x] Attack telegraph: a pulsing ring under any enemy in its windup state (Dec 1)
 - [ ] Walk cycle with more frames and a proper run for the roll
-- [ ] Title attract mode
+- [x] Title attract mode: five scripted vignettes after 12 s idle, any input ends it, saves and dialog are muted, option to disable (Dec 4)
+- [ ] Attract follow-ups: a sixth vignette for the Coast or the Oven, and a short 'what is this game' caption per vignette
 - [ ] Badge rewards: a cosmetic topping or home decoration at 9 and 18 badges
 - [ ] Cloud tiles are flat; add puffier edges and a second cloud variant
 - [ ] Followers in the sky should stay on clouds or wait at the plank
@@ -78,6 +80,8 @@ up next to the SNES classics. Single HTML file, no build step, phone-first.
 - Bosses that must respawn on re-entry use a trigger with a `*Met` flag (taunt once) and are skipped in loadMap.
 - Counters live in G.stats via bump(k); badge conditions read them through stat(k). checkBadges() awards one badge per call so banners never pile up.
 - New save fields: add a default in migrateSave() and bump SAVE_VER.
+- Attract: G.demoOn flips say/ask/saveGame/checkBadges/tip into no-ops; demoStep() drives keys from VIGNETTES[i].drive(t) and ends on real input (G.lastInput, set by the three input handlers). endDemo() resets the world and returns to the title.
+- G.zoom scales the scene around the viewport centre in drawScene; script steps of type zoom tween it and endScript resets it.
 - Arrivals fire only from the warp handler on a first visit (tests that call loadMap directly never see one); a test that walks through a warp on a first visit should endScript() or press Enter.
 - Cutscenes: playScript(steps, after) runs steps in order (say, actor, walk, pan, wait, card, sfx, shake, fn); walk steps with bg:true start a tween and continue. While a say step is open the normal dialog handler runs, so A advances; START ends the script. Actors are drawn by drawActors() between entities and ambience.
 - Throne ring: throneRing(on) swaps the outer tiles of the throne room (stored with their originals in MAPS.castle.ring); loadMap restores it, the kill restores it, the gauntlet never uses it. Solids refresh when G.flags.bossFight flips.
@@ -93,6 +97,7 @@ up next to the SNES classics. Single HTML file, no build step, phone-first.
 - In Puff's home, tile (8,1) faces the bed when looking down; tests must face up (dir 1) to hit the wall.
 
 ## Log
+- Dec 4: title attract mode with five vignettes and an option, arrival zoom
 - Dec 3 (fix): title menu split into main, Save Slots and Options pages after feedback that it was busy
 - Dec 3: arrival scenes for every region, King's mid-fight lines, named slots
 - Dec 2 (fix): A no longer reads signs during combat; toad sign moved out of the arena

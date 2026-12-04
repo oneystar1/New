@@ -131,6 +131,13 @@ opens a chest with the OVEN MITT: lava and burning trails toast Puff half
 as fast, and the toast meter grows. The pause map marks regions whose boss
 still stands with a small flame.
 
+TITLE DEMO. Leave the title alone for twelve seconds and the game plays
+itself: a walk through the woods, spear work in Cinder Cave, a blizzard on
+the Peaks, a plank crossing in the sky, and the second half of the Pyre
+Lord fight, then back to the title. Any button ends it. It never touches
+your save, and OPTIONS can turn it off. Arrival vistas now zoom in a
+little as the camera glides out.
+
 ARRIVALS. The first time you walk into a region the camera glides out to
 show it off under a name card, then returns. Enter skips it. During the
 throne room's second half the King shouts encouragement from his cage.
