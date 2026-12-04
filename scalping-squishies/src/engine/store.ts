@@ -2,6 +2,7 @@ import { create } from 'zustand';
 import type { GameState, MarketEventKind, Reward, RestockRun, Pricing, PullView } from './types';
 import { startRun, openDoors, grab, tickRun, choose, finishRun, chooseCamp, chooseSkip, tickCamp, campChoose, phoneAction } from './restock';
 import { sfx, setSfxEnabled } from '../ui/sfx';
+import { renderReportImage } from '../ui/reportImage';
 import { fx } from '../ui/fxbus';
 import { TUTORIAL } from './data/tutorial';
 import { RANKED_RIVALS } from './data/rivals';
@@ -272,13 +273,31 @@ export const useGame = create<GameStore>((set, get) => {
       if (cfg) setRemoteConfig(cfg as Partial<import('./sim').RemoteConfig>);
     },
     shareReport: async () => {
-      const text = weeklyReportText(weeklyReport(get().s, Date.now()));
+      const s = get().s;
+      const report = weeklyReport(s, Date.now());
+      const text = weeklyReportText(report);
       const url = CONFIG.siteUrl;
+      const nav = typeof navigator !== 'undefined' ? navigator : null;
+      let file: File | null = null;
       try {
-        if (typeof navigator !== 'undefined' && navigator.share) { await navigator.share({ text, url }); return; }
-        if (typeof navigator !== 'undefined' && navigator.clipboard) { await navigator.clipboard.writeText(`${text} ${url}`); toast('Report copied. Paste it anywhere.', '📋', 'good'); return; }
+        const blob = await renderReportImage(report, s.settings.notation);
+        if (blob) file = new File([blob], 'scalper-report.png', { type: 'image/png' });
+      } catch { /* image is optional */ }
+      try {
+        if (nav?.share) {
+          if (file && nav.canShare?.({ files: [file] })) { await nav.share({ text, url, files: [file] }); return; }
+          await nav.share({ text, url });
+          return;
+        }
       } catch { /* user cancelled the share sheet */ return; }
-      toast('Sharing is not available here.', '📋', 'info');
+      // No share sheet (desktop): save the image and copy the text.
+      if (file && typeof document !== 'undefined') {
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(file); a.download = file.name; a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 10_000);
+      }
+      try { if (nav?.clipboard) { await nav.clipboard.writeText(`${text} ${url}`); toast(file ? 'Report image saved and text copied.' : 'Report copied. Paste it anywhere.', '📋', 'good'); return; } } catch { /* clipboard blocked */ }
+      toast(file ? 'Report image saved.' : 'Sharing is not available here.', '📋', 'info');
     },
     dismissRemoteMessage: () => { const msg = remoteConfig().message.trim(); mutate((s) => { s.remoteMessageSeen = msg; }); get().save(); },
     cloudPush: async () => {

@@ -1,0 +1,89 @@
+import type { WeeklyReport } from '../engine/sim';
+import { formatCash, formatNumber } from '../engine/math';
+
+/**
+ * Draws the weekly Scalper's Report as a 1080x1080 PNG for the share sheet.
+ * Pure canvas, no fonts loaded: system sans and emoji only. Resolves null
+ * where canvas is unavailable (tests, very old WebViews).
+ */
+export async function renderReportImage(r: WeeklyReport, notation: 'short' | 'scientific' = 'short', iconUrl = './icons/icon-192.png'): Promise<Blob | null> {
+  if (typeof document === 'undefined') return null;
+  const W = 1080;
+  const c = document.createElement('canvas');
+  c.width = W; c.height = W;
+  const g = c.getContext('2d');
+  if (!g) return null;
+
+  const bg = g.createLinearGradient(0, 0, W, W);
+  bg.addColorStop(0, '#2a1a4e'); bg.addColorStop(1, '#140a28');
+  g.fillStyle = bg; g.fillRect(0, 0, W, W);
+  // soft blobs
+  for (const [x, y, rad, col] of [[160, 180, 260, 'rgba(255,154,214,0.12)'], [900, 260, 220, 'rgba(124,242,154,0.10)'], [760, 900, 300, 'rgba(255,209,102,0.08)']] as [number, number, number, string][]) {
+    g.fillStyle = col; g.beginPath(); g.arc(x, y, rad, 0, Math.PI * 2); g.fill();
+  }
+
+  const font = (px: number, weight = 700) => `${weight} ${px}px -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif`;
+  const icon = await loadImage(iconUrl).catch(() => null);
+  if (icon) { roundImage(g, icon, 72, 64, 96, 22); }
+  g.fillStyle = '#f3eefc'; g.font = font(38, 800); g.textBaseline = 'middle';
+  g.fillText('Scalping Squishies', icon ? 192 : 72, 112);
+  g.fillStyle = '#b9aed8'; g.font = font(28, 600);
+  g.fillText("Scalper's Report · last 7 days", icon ? 192 : 72, 156);
+
+  // verdict
+  g.fillStyle = '#ff9ad6'; g.font = font(52, 800); g.textBaseline = 'alphabetic';
+  wrapText(g, r.verdict, 72, 290, W - 144, 60, 2);
+
+  // tiles
+  const tiles: [string, string][] = [
+    [formatNumber(r.restocks), 'restocks'], [formatNumber(r.grabbed), 'units grabbed'], [formatNumber(r.flips), 'flips'],
+    [formatCash(r.bestHaul, notation), 'best haul'], [formatNumber(r.pulls), 'pulls'], ['💠 ' + formatNumber(r.clout), 'Clout earned'],
+  ];
+  const cols = 3, tw = (W - 144 - 2 * 24) / cols, th = 200, top = 430;
+  tiles.forEach(([v, l], i) => {
+    const x = 72 + (i % cols) * (tw + 24), y = top + Math.floor(i / cols) * (th + 24);
+    g.fillStyle = 'rgba(255,255,255,0.07)'; roundRect(g, x, y, tw, th, 28); g.fill();
+    g.strokeStyle = 'rgba(255,255,255,0.12)'; g.lineWidth = 2; g.stroke();
+    g.fillStyle = '#ffffff'; g.font = font(v.length > 7 ? 48 : 60, 800); g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillText(v, x + tw / 2, y + 86);
+    g.fillStyle = '#b9aed8'; g.font = font(26, 600); g.fillText(l, x + tw / 2, y + 150);
+    g.textAlign = 'left';
+  });
+
+  g.fillStyle = '#b9aed8'; g.font = font(26, 600); g.textAlign = 'left'; g.textBaseline = 'middle';
+  g.fillText(`${r.activeDays} of 7 days active`, 72, 920);
+  g.fillStyle = '#7cf29a'; g.font = font(30, 800); g.textAlign = 'right';
+  g.fillText('Play free · Camp the line', W - 72, 920);
+  g.fillStyle = 'rgba(255,255,255,0.35)'; g.font = font(22, 600); g.textAlign = 'left';
+  g.fillText('All brands are parodies.', 72, 1010);
+
+  return new Promise((resolve) => c.toBlob((b) => resolve(b), 'image/png'));
+}
+
+function loadImage(src: string): Promise<HTMLImageElement> {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => resolve(img);
+    img.onerror = () => reject(new Error('icon'));
+    img.src = src;
+  });
+}
+function roundRect(g: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number): void {
+  g.beginPath();
+  g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath();
+}
+function roundImage(g: CanvasRenderingContext2D, img: HTMLImageElement, x: number, y: number, size: number, r: number): void {
+  g.save(); roundRect(g, x, y, size, size, r); g.clip(); g.drawImage(img, x, y, size, size); g.restore();
+}
+function wrapText(g: CanvasRenderingContext2D, text: string, x: number, y: number, maxW: number, lh: number, maxLines: number): void {
+  const words = text.split(' ');
+  let line = '', lines = 0;
+  for (const w of words) {
+    const test = line ? `${line} ${w}` : w;
+    if (g.measureText(test).width > maxW && line) {
+      g.fillText(line, x, y + lines * lh); lines += 1; line = w;
+      if (lines >= maxLines - 1) break;
+    } else line = test;
+  }
+  if (line && lines < maxLines) g.fillText(line, x, y + lines * lh);
+}

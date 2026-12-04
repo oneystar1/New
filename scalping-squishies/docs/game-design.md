@@ -507,3 +507,17 @@ track move without finishing missions.
   available, otherwise the text and the site link go to the clipboard.
 - Admin stats panel: 7/14/30-day range and a DAU sparkline. The press page
   Open Graph tags carry absolute URLs from `VITE_SITE_URL`.
+
+
+## Report image, pulls and Clout in the log, live press line (Dec 4)
+
+- `src/ui/reportImage.ts` draws the weekly report as a 1080x1080 PNG
+  (canvas only, system fonts). Share sends it as a file where the share
+  sheet accepts files, otherwise shares the text; on desktop it downloads
+  the PNG and copies the text.
+- The day log also records pulls and Clout gained. The tick compares the
+  pull counter and the Clout balance with `logMark` and credits increases
+  to today; spending Clout never subtracts. Active days count pulls too.
+- The press page carries the pass calendar and seasonal event dates as JSON
+  (`{{LIVE_JSON}}`, filled by the build) and computes the "Now:" line in the
+  browser, so it stays current between builds.

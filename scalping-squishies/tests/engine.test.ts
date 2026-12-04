@@ -419,9 +419,27 @@ describe('weekly report', () => {
     expect(weeklyReport(s, now + 30 * DAY).restocks).toBe(0);
     for (let i = 0; i < 10; i++) { logHaul(s, now, 1, 5); logFlip(s, now, 1); }
     expect(weeklyReport(s, now).verdict).toMatch(/Full-time scalper/);
-    expect(weeklyReportText(weeklyReport(s, now))).toMatch(/^My week in Scalping Squishies: 17 restocks, 38 units, 17 flips, best haul/);
+    expect(weeklyReportText(weeklyReport(s, now))).toMatch(/^My week in Scalping Squishies: 17 restocks, 38 units, 17 flips, 0 pulls, best haul/);
     expect(dayLog(s, now).restocks).toBe(11);
     expect(migrate({ cash: 1 }, T0).log).toEqual({});
+    const old = migrate({ cash: 1, clout: 9, log: { '2026-01-01': { restocks: 1, grabbed: 2, bestHaul: 3, haulCash: 3, flips: 0, flipCash: 0 } } }, T0);
+    expect(old.log['2026-01-01'].pulls).toBe(0);
+    expect(old.logMark).toEqual({ pulls: 0, clout: 9 });
+  });
+
+  it('the tick credits pulls and Clout gains to today, never spending', async () => {
+    const { logTick, weeklyReport, weeklyReportText } = await import('../src/engine/sim');
+    const s = initialState(T0);
+    logTick(s, T0);
+    s.stats.pulls += 2; s.clout += 10;
+    logTick(s, T0);
+    s.clout -= 7; // spent
+    logTick(s, T0);
+    s.clout += 3;
+    logTick(s, T0 + 3600_000);
+    const r = weeklyReport(s, T0 + 3600_000);
+    expect(r.pulls).toBe(2); expect(r.clout).toBe(13); expect(r.activeDays).toBe(1);
+    expect(weeklyReportText(r)).toContain('2 pulls');
   });
 
   it('restock runs and deals feed the log', () => {

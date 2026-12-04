@@ -339,7 +339,7 @@ export interface Stats {
 }
 
 /** Per-day activity, kept for the last 8 days and summarised by the weekly Scalper's Report. */
-export interface DayLog { restocks: number; grabbed: number; bestHaul: number; haulCash: number; flips: number; flipCash: number }
+export interface DayLog { restocks: number; grabbed: number; bestHaul: number; haulCash: number; flips: number; flipCash: number; pulls: number; clout: number }
 
 export interface GameState {
   version: number;
@@ -371,6 +371,8 @@ export interface GameState {
   remoteMessageSeen: string;
   /** Date key -> that day's activity (see DayLog). */
   log: Record<string, DayLog>;
+  /** Last seen pull count and Clout balance, so the tick can credit increases to today's log. */
+  logMark: { pulls: number; clout: number };
   /** Shown once when a Hustle Pass season rotates. */
   pendingPassRecap: { season: number; tier: number; claimedFree: number; claimedPremium: number; premium: boolean; newSeason: number } | null;
   /** Welcome-back crate waiting to be claimed after 2+ days away. */

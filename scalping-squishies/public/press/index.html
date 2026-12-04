@@ -49,6 +49,7 @@
   .kit a { display: block; background: var(--card); border-radius: 12px; padding: 12px; text-decoration: none; color: var(--ink); }
   .kit a img { width: 100%; border-radius: 8px; display: block; margin-bottom: 8px; background: #000; }
   .kit a span { font-size: 13px; color: var(--sub); }
+  .now { display: inline-block; background: #241744; border: 1px solid #ffd166; color: #ffd166; border-radius: 999px; padding: 6px 14px; font-size: 14px; margin: 0 0 14px; }
   footer { margin-top: 48px; color: var(--sub); font-size: 13px; }
   @media (max-width: 720px) { .hero { grid-template-columns: 1fr; padding-top: 24px; } .phone { order: -1; } }
 </style>
@@ -75,6 +76,7 @@
   </div>
 
   <section>
+    <p class="now" id="whatsnew" hidden></p>
     <h2>Camp the line. Grab what the moms leave.</h2>
     <p class="lead">Hold your spot through bathroom breaks, coffee runs, rain and a mall cop who wants the tents down. Doors open at seven.</p>
     <div class="pillars">
@@ -123,5 +125,28 @@
 
   <footer>Scalping Squishies is a parody. No real toy brand is affiliated with or endorses it. · <a href="../">Play</a> · <a href="../support.html">Support</a> · <a href="../privacy.html">Privacy</a></footer>
 </main>
+<script type="application/json" id="live">{{LIVE_JSON}}</script>
+<script>
+(function () {
+  try {
+    var live = JSON.parse(document.getElementById('live').textContent);
+    var now = new Date();
+    var months = (now.getUTCFullYear() - live.passEpoch[0]) * 12 + (now.getUTCMonth() + 1 - live.passEpoch[1]);
+    var idx = Math.max(0, Math.floor(months / live.passMonths));
+    var theme = live.themes[idx % live.themes.length];
+    var parts = [];
+    if (theme) parts.push('Hustle Pass season ' + (idx + 1) + ': ' + theme.name + '. ' + theme.blurb);
+    var m = now.getMonth() + 1, d = now.getDate();
+    for (var i = 0; i < live.seasons.length; i++) {
+      var s = live.seasons[i];
+      var afterStart = m > s.start[0] || (m === s.start[0] && d >= s.start[1]);
+      var beforeEnd = m < s.end[0] || (m === s.end[0] && d <= s.end[1]);
+      var on = s.start[0] <= s.end[0] ? (afterStart && beforeEnd) : (afterStart || beforeEnd);
+      if (on) { parts.push(s.icon + ' ' + s.name + ' is live in the game right now.'); break; }
+    }
+    if (parts.length) { var el = document.getElementById('whatsnew'); el.textContent = '✨ Now: ' + parts.join(' '); el.hidden = false; }
+  } catch (e) { /* static page still reads fine */ }
+})();
+</script>
 </body>
 </html>

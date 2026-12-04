@@ -294,6 +294,7 @@ export function tick(s: GameState, dt: number, now: number, rand: () => number =
   if (dt <= 0) return res;
   const m = computeModifiers(s, now);
   s.stats.playSeconds += dt;
+  logTick(s, now);
 
   for (const st of STORES) {
     const ss = s.stores[st.id];
@@ -715,7 +716,7 @@ export const LOG_KEEP_DAYS = 8;
 export function dayLog(s: GameState, now: number): DayLog {
   const key = todayKey(now);
   if (!s.log[key]) {
-    s.log[key] = { restocks: 0, grabbed: 0, bestHaul: 0, haulCash: 0, flips: 0, flipCash: 0 };
+    s.log[key] = { restocks: 0, grabbed: 0, bestHaul: 0, haulCash: 0, flips: 0, flipCash: 0, pulls: 0, clout: 0 };
     const keys = Object.keys(s.log).sort();
     while (keys.length > LOG_KEEP_DAYS) delete s.log[keys.shift()!];
   }
@@ -733,15 +734,26 @@ export function logHaul(s: GameState, now: number, grabbed: number, cash: number
   d.haulCash += cash;
   if (cash > d.bestHaul) d.bestHaul = cash;
 }
-export interface WeeklyReport { restocks: number; grabbed: number; bestHaul: number; flips: number; flipCash: number; activeDays: number; verdict: string }
+/** Credits pulls made and Clout gained since the last tick to today's log. Spending Clout never subtracts. */
+export function logTick(s: GameState, now: number): void {
+  const dp = s.stats.pulls - s.logMark.pulls;
+  const dc = s.clout - s.logMark.clout;
+  if (dp > 0 || dc > 0) {
+    const d = dayLog(s, now);
+    if (dp > 0) d.pulls += dp;
+    if (dc > 0) d.clout += dc;
+  }
+  s.logMark = { pulls: s.stats.pulls, clout: s.clout };
+}
+export interface WeeklyReport { restocks: number; grabbed: number; bestHaul: number; flips: number; flipCash: number; pulls: number; clout: number; activeDays: number; verdict: string }
 /** Totals for today and the six days before it, plus a one-line verdict. */
 export function weeklyReport(s: GameState, now: number): WeeklyReport {
-  const r: WeeklyReport = { restocks: 0, grabbed: 0, bestHaul: 0, flips: 0, flipCash: 0, activeDays: 0, verdict: '' };
+  const r: WeeklyReport = { restocks: 0, grabbed: 0, bestHaul: 0, flips: 0, flipCash: 0, pulls: 0, clout: 0, activeDays: 0, verdict: '' };
   for (let i = 0; i < 7; i++) {
     const d = s.log[todayKey(now - i * 86_400_000)];
     if (!d) continue;
-    if (d.restocks + d.flips > 0) r.activeDays += 1;
-    r.restocks += d.restocks; r.grabbed += d.grabbed; r.flips += d.flips; r.flipCash += d.flipCash;
+    if (d.restocks + d.flips + d.pulls > 0) r.activeDays += 1;
+    r.restocks += d.restocks; r.grabbed += d.grabbed; r.flips += d.flips; r.flipCash += d.flipCash; r.pulls += d.pulls; r.clout += d.clout;
     if (d.bestHaul > r.bestHaul) r.bestHaul = d.bestHaul;
   }
   if (r.restocks + r.flips === 0) r.verdict = 'Quiet week. The line misses you.';
@@ -754,7 +766,7 @@ export function weeklyReport(s: GameState, now: number): WeeklyReport {
 }
 /** Share text for the report (Web Share or clipboard). */
 export function weeklyReportText(r: WeeklyReport): string {
-  return `My week in Scalping Squishies: ${r.restocks} restock${r.restocks === 1 ? '' : 's'}, ${r.grabbed} units, ${r.flips} flip${r.flips === 1 ? '' : 's'}, best haul ${formatCash(r.bestHaul)}. Verdict: ${r.verdict}`;
+  return `My week in Scalping Squishies: ${r.restocks} restock${r.restocks === 1 ? '' : 's'}, ${r.grabbed} units, ${r.flips} flip${r.flips === 1 ? '' : 's'}, ${r.pulls} pull${r.pulls === 1 ? '' : 's'}, best haul ${formatCash(r.bestHaul)}. Verdict: ${r.verdict}`;
 }
 
 /** Short human label for a reward (daily card, milestone toast). */

@@ -8,9 +8,9 @@ Mark done with the date. Add anything noticed during a cycle.
 
 | # | Area | Item | Size | Added |
 | --- | --- | --- | --- | --- |
-| 50 | retention | Scalper's Report: render a shareable 1080×1080 image (canvas) with the week's numbers for the share sheet | medium | 2026-12-03 |
-| 51 | polish | Day log: count pulls and Clout earned per day so the report can show them | small | 2026-12-03 |
-| 52 | launch | Press page: add a "What's new" line fed from the pass season name so the page never looks stale | tiny | 2026-12-03 |
+| 53 | retention | Weekly report push: on the first open each Monday, show the report as an overlay before the Hunt tab | small | 2026-12-04 |
+| 54 | polish | Share image: pick the day-of-week active dots (7 small circles) instead of the "1 of 7" line | tiny | 2026-12-04 |
+| 55 | launch | Press page: a short FAQ (offline play, purchases, ads, data deletion) mirrored from support.html | small | 2026-12-04 |
 | 44 | launch | Landing page store badges: swap the "Coming to" placeholders for real App Store and Google Play links once the listings exist (public/press/index.html) | tiny | 2026-12-02 |
 
 ## Done
@@ -18,6 +18,9 @@ Mark done with the date. Add anything noticed during a cycle.
 | # | Area | Item | Done |
 | --- | --- | --- | --- |
 | 39 | polish | App Preview: add on-screen captions (3 words each) over the capture with ffmpeg drawtext, and a 1-second end card with the icon | 2026-11-30 |
+| 50 | retention | Share sends a 1080×1080 PNG of the week's numbers through the share sheet (files) with a download fallback on desktop | 2026-12-04 |
+| 51 | polish | Day log counts pulls and Clout gained (tick-based, spending never subtracts); report and share text show them | 2026-12-04 |
+| 52 | launch | Press page "Now:" line computed in the browser from the pass calendar and seasonal events embedded at build time | 2026-12-04 |
 | 47 | retention | Scalper's Report card on the Hustle tab: 7-day restocks, units, flips, best haul, flip cash, days active, a verdict line and Share (Web Share, clipboard fallback) | 2026-12-03 |
 | 48 | polish | Admin stats: 7/14/30-day toggle and a DAU sparkline | 2026-12-03 |
 | 49 | launch | Press page og:image and og:url are absolute, filled from VITE_SITE_URL at build time | 2026-12-03 |
