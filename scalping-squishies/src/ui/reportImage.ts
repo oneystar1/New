@@ -50,8 +50,15 @@ export async function renderReportImage(r: WeeklyReport, notation: 'short' | 'sc
     g.textAlign = 'left';
   });
 
-  g.fillStyle = '#b9aed8'; g.font = font(26, 600); g.textAlign = 'left'; g.textBaseline = 'middle';
-  g.fillText(`${r.activeDays} of 7 days active`, 72, 920);
+  // Day-of-week dots, oldest to today
+  r.activeDots.forEach((on, i) => {
+    const cx = 72 + 26 + i * 60, cy = 920;
+    g.fillStyle = on ? '#7cf29a' : 'rgba(255,255,255,0.10)';
+    g.beginPath(); g.arc(cx, cy, 24, 0, Math.PI * 2); g.fill();
+    g.fillStyle = on ? '#1a1030' : '#b9aed8'; g.font = font(22, 800); g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillText(r.dayLetters[i] ?? '', cx, cy + 1);
+  });
+  g.textAlign = 'left';
   g.fillStyle = '#7cf29a'; g.font = font(30, 800); g.textAlign = 'right';
   g.fillText('Play free · Camp the line', W - 72, 920);
   g.fillStyle = 'rgba(255,255,255,0.35)'; g.font = font(22, 600); g.textAlign = 'left';

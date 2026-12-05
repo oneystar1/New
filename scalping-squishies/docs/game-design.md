@@ -521,3 +521,17 @@ track move without finishing missions.
 - The press page carries the pass calendar and seasonal event dates as JSON
   (`{{LIVE_JSON}}`, filled by the build) and computes the "Now:" line in the
   browser, so it stays current between builds.
+
+
+## Monday report and day dots (Dec 5)
+
+- On the first open of a Monday (local time), players with at least ten
+  minutes of play see the Scalper's Report as an overlay (after offline
+  earnings and comeback crate, before the season splash) with Share and a
+  "New week, let's go" dismiss. `reportShownWeek` in the save limits it to
+  once per week; `weeklyReportDue` and `markReportShown` are the engine
+  side.
+- `WeeklyReport` carries `activeDots` and `dayLetters` (oldest to today),
+  shown as seven lettered circles on the Hustle card, the overlay and the
+  share image.
+- The press page ends with a six-question FAQ.

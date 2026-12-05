@@ -50,6 +50,9 @@
   .kit a img { width: 100%; border-radius: 8px; display: block; margin-bottom: 8px; background: #000; }
   .kit a span { font-size: 13px; color: var(--sub); }
   .now { display: inline-block; background: #241744; border: 1px solid #ffd166; color: #ffd166; border-radius: 999px; padding: 6px 14px; font-size: 14px; margin: 0 0 14px; }
+  details { border: 1px solid #3a2a5a; border-radius: 12px; padding: 10px 14px; margin: 8px 0; background: var(--card); }
+  summary { cursor: pointer; font-weight: 600; }
+  details p { margin: 8px 0 2px; color: var(--sub); font-size: 15px; }
   footer { margin-top: 48px; color: var(--sub); font-size: 13px; }
   @media (max-width: 720px) { .hero { grid-template-columns: 1fr; padding-top: 24px; } .phone { order: -1; } }
 </style>
@@ -121,6 +124,16 @@
     </div>
     <h3>One-paragraph description</h3>
     <p>Scalping Squishies is an idle tycoon about the least respectable job in the fidget-toy economy. Tap the shelf, buy out ten stores, hire runners to flip while you sleep, then camp a 6am restock line in a parking lot with a Kube Mom, a kid with birthday money and three sneaker bros. Grab what the moms leave, sell it on a Marketplace that never sleeps, and relocate to a new city with your Street Cred when the community heat finds you. Eighty-seven parody squishies and dohs, four variants each, seasonal sets, a season pass and weekly Con Weekend leaderboards.</p>
+  </section>
+
+  <section id="faq">
+    <h2>Questions people ask</h2>
+    <details><summary>Does it play offline?</summary><p>Yes. Your stores keep earning while the app is closed, up to a cap that upgrades raise. Restock lines and the Marketplace need you present. The web version installs as an app and opens without a connection.</p></details>
+    <details><summary>What does it cost?</summary><p>Nothing to play. There are optional purchases (Clout packs, a one-time Remove Ads, a weekly VIP, and the premium Hustle Pass track) and optional rewarded ads for boosts. Nothing in the collection is locked behind money; every item drops from stores and restocks.</p></details>
+    <details><summary>Are there ads?</summary><p>The web version has none. On phones, rewarded ads are boosts you choose to watch, and short interstitials play between restock runs unless you own Remove Ads or VIP.</p></details>
+    <details><summary>Can I delete my data?</summary><p>Yes. Settings → Delete cloud data removes everything on our server; clearing the app or site data removes the local save. The <a href="../privacy.html">privacy policy</a> lists what is collected, which is an anonymous device id and gameplay events.</p></details>
+    <details><summary>Is this a real toy brand?</summary><p>No. Every squishy, doh, store and buyer is a parody. No real brand is affiliated with or endorses the game.</p></details>
+    <details><summary>Where do I report a bug?</summary><p>The <a href="../support.html">support page</a> has the contact and the in-game Send feedback button fills in your device id for you.</p></details>
   </section>
 
   <footer>Scalping Squishies is a parody. No real toy brand is affiliated with or endorses it. · <a href="../">Play</a> · <a href="../support.html">Support</a> · <a href="../privacy.html">Privacy</a></footer>

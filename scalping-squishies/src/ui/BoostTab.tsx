@@ -52,7 +52,7 @@ export function BoostTab() {
           <div className="ico-lg">📰</div>
           <div className="grow">
             <h3>Scalper's Report · last 7 days</h3>
-            <div className="sub">{report.verdict} · {report.activeDays}/7 days active</div>
+            <div className="sub">{report.verdict}</div>
           </div>
           <button className="btn sm" onClick={() => void shareReport()} aria-label="Share report">Share</button>
         </div>
@@ -63,6 +63,9 @@ export function BoostTab() {
           <div><b>{formatCash(report.bestHaul, s.settings.notation)}</b><span>best haul</span></div>
           <div><b>{formatNumber(report.pulls)}</b><span>pulls</span></div>
           <div><b>💠 {formatNumber(report.clout)}</b><span>Clout earned</span></div>
+        </div>
+        <div className="daydots" aria-label={`${report.activeDays} of 7 days active`}>
+          {report.activeDots.map((on, i) => <span key={i} className={on ? 'on' : ''}>{report.dayLetters[i]}</span>)}
         </div>
       </div>
       <div className="card" style={{ borderColor: 'var(--gold)' }}>

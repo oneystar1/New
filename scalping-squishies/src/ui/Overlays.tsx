@@ -4,6 +4,7 @@ import { formatCash, formatDuration } from '../engine/math';
 import { RARITY_LABEL, VARIANT_LABEL } from '../engine/data/items';
 import { PRODUCTS } from '../engine/data/shop';
 import { isAdFree } from '../engine/sim';
+import { formatNumber } from '../engine/math';
 import { Sprite } from '../art/Sprite';
 import type { AdPlacement } from '../monetization';
 import { SEASON_BY_ID, SEASON_SHOP_PRICE, SEASON_TOKENS, seasonEndsAt, itemsForSeason } from '../engine/data/seasons';
@@ -27,12 +28,15 @@ export function Overlays() {
   const claimComebackCrate = useGame((g) => g.claimComebackCrate);
   const dismissPassRecap = useGame((g) => g.dismissPassRecap);
   const recap = s.pendingPassRecap;
+  const report = useGame((g) => g.pendingReport);
+  const dismissReport = useGame((g) => g.dismissReport);
+  const shareReport = useGame((g) => g.shareReport);
   const liveSeason = currentPassSeason(Date.now());
   const splashDone = useGame((g) => g.splashDone);
   const noAds = isAdFree(s, Date.now());
   // The season "what's new" card: once per season, after the launch splash and the tutorial choice, never over another overlay.
   const season = s.season.id ? SEASON_BY_ID[s.season.id] : null;
-  const showSeason = Boolean(season && splashDone && !s.seasonSplashSeen.includes(season.id) && (s.tutorialChoice === 'off' || s.tutorialChoice === 'done') && !s.pendingOffline && !s.pendingComeback && !s.pendingPassRecap && !lastPulls);
+  const showSeason = Boolean(season && splashDone && !s.seasonSplashSeen.includes(season.id) && (s.tutorialChoice === 'off' || s.tutorialChoice === 'done') && !s.pendingOffline && !s.pendingComeback && !s.pendingPassRecap && !lastPulls && !report);
 
   return (
     <>
@@ -44,6 +48,30 @@ export function Overlays() {
             <p className="sub">Tier {recap.tier} of 30 · {recap.claimedFree} free reward{recap.claimedFree === 1 ? '' : 's'} claimed{recap.premium ? ` · ${recap.claimedPremium} premium` : ''}{recap.tier >= 30 ? ' · maxed' : ''}</p>
             <p>{liveSeason.name} starts now. Tiers reset, and the premium track ends on the <b>{ITEM_BY_ID[liveSeason.finalItem]?.name ?? PASS_THEMES[0].finalItem}</b>.{recap.premium ? ' Premium is per season; pick it up again in the Shop.' : ''}</p>
             <button className="btn primary block" onClick={() => { dismissPassRecap(); requestTab('shop'); }}>See the new track</button>
+          </div>
+        </div>
+      )}
+      {report && !s.pendingOffline && !s.pendingComeback && !lastPulls && !recap && (
+        <div className="overlay">
+          <div className="modal center">
+            <div className="season-hero">📰</div>
+            <h2>Your Scalper's Report</h2>
+            <p className="sub">Last 7 days · {report.verdict}</p>
+            <div className="report-grid" style={{ textAlign: 'left' }}>
+              <div><b>{formatNumber(report.restocks)}</b><span>restocks</span></div>
+              <div><b>{formatNumber(report.grabbed)}</b><span>units</span></div>
+              <div><b>{formatNumber(report.flips)}</b><span>flips</span></div>
+              <div><b>{formatCash(report.bestHaul, s.settings.notation)}</b><span>best haul</span></div>
+              <div><b>{formatNumber(report.pulls)}</b><span>pulls</span></div>
+              <div><b>💠 {formatNumber(report.clout)}</b><span>Clout earned</span></div>
+            </div>
+            <div className="daydots" aria-label={`${report.activeDays} of 7 days active`}>
+              {report.activeDots.map((on, i) => <span key={i} className={on ? 'on' : ''}>{report.dayLetters[i]}</span>)}
+            </div>
+            <div className="row" style={{ gap: 8, marginTop: 10 }}>
+              <button className="btn block" onClick={() => void shareReport()}>Share</button>
+              <button className="btn primary block" onClick={dismissReport}>New week, let's go</button>
+            </div>
           </div>
         </div>
       )}

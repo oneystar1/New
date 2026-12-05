@@ -745,14 +745,19 @@ export function logTick(s: GameState, now: number): void {
   }
   s.logMark = { pulls: s.stats.pulls, clout: s.clout };
 }
-export interface WeeklyReport { restocks: number; grabbed: number; bestHaul: number; flips: number; flipCash: number; pulls: number; clout: number; activeDays: number; verdict: string }
+export interface WeeklyReport { restocks: number; grabbed: number; bestHaul: number; flips: number; flipCash: number; pulls: number; clout: number; activeDays: number; /** Oldest to today: which of the 7 days had activity. */ activeDots: boolean[]; /** Weekday letters matching activeDots. */ dayLetters: string[]; verdict: string }
 /** Totals for today and the six days before it, plus a one-line verdict. */
 export function weeklyReport(s: GameState, now: number): WeeklyReport {
-  const r: WeeklyReport = { restocks: 0, grabbed: 0, bestHaul: 0, flips: 0, flipCash: 0, pulls: 0, clout: 0, activeDays: 0, verdict: '' };
-  for (let i = 0; i < 7; i++) {
-    const d = s.log[todayKey(now - i * 86_400_000)];
+  const r: WeeklyReport = { restocks: 0, grabbed: 0, bestHaul: 0, flips: 0, flipCash: 0, pulls: 0, clout: 0, activeDays: 0, activeDots: [], dayLetters: [], verdict: '' };
+  const letters = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
+  for (let i = 6; i >= 0; i--) {
+    const at = now - i * 86_400_000;
+    r.dayLetters.push(letters[new Date(at).getDay()]);
+    const d = s.log[todayKey(at)];
+    const active = Boolean(d && d.restocks + d.flips + d.pulls > 0);
+    r.activeDots.push(active);
     if (!d) continue;
-    if (d.restocks + d.flips + d.pulls > 0) r.activeDays += 1;
+    if (active) r.activeDays += 1;
     r.restocks += d.restocks; r.grabbed += d.grabbed; r.flips += d.flips; r.flipCash += d.flipCash; r.pulls += d.pulls; r.clout += d.clout;
     if (d.bestHaul > r.bestHaul) r.bestHaul = d.bestHaul;
   }
@@ -764,6 +769,18 @@ export function weeklyReport(s: GameState, now: number): WeeklyReport {
   else r.verdict = 'Weekend warrior. The restocks are still there on Tuesday.';
   return r;
 }
+/** Minimum play before the Monday report overlay starts appearing. */
+export const REPORT_MIN_PLAY_SECONDS = 600;
+/** True on the first open of a Monday (local time) when the player has not seen this week's report and played enough. */
+export function weeklyReportDue(s: GameState, now: number): boolean {
+  if (new Date(now).getDay() !== 1) return false;
+  if (s.stats.playSeconds < REPORT_MIN_PLAY_SECONDS) return false;
+  return s.reportShownWeek !== weekKey(now);
+}
+export function markReportShown(s: GameState, now: number): void {
+  s.reportShownWeek = weekKey(now);
+}
+
 /** Share text for the report (Web Share or clipboard). */
 export function weeklyReportText(r: WeeklyReport): string {
   return `My week in Scalping Squishies: ${r.restocks} restock${r.restocks === 1 ? '' : 's'}, ${r.grabbed} units, ${r.flips} flip${r.flips === 1 ? '' : 's'}, ${r.pulls} pull${r.pulls === 1 ? '' : 's'}, best haul ${formatCash(r.bestHaul)}. Verdict: ${r.verdict}`;

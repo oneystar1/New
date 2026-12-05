@@ -14,7 +14,7 @@ import { initialState, deserialize, serialize, SAVE_KEY } from './state';
 import {
   tick, computeModifiers, applyOfflineOnLoad, claimOffline, claimComeback, storeUnlocked, startCycle, earn, tapValue,
   pullItem, highestUnlockedStore, sellDuplicate, prestige, credForRun, rollMissions, claimMission,
-  claimDaily, claimPassTier, addBoost, timeSkip, grantReward, bumpMission, isVip, isAdFree, interstitialDue, setRemoteConfig, remoteConfig, remoteRefreshDue, rewardLabel, weeklyReport, weeklyReportText, rollCityOffer, unpull,
+  claimDaily, claimPassTier, addBoost, timeSkip, grantReward, bumpMission, isVip, isAdFree, interstitialDue, setRemoteConfig, remoteConfig, remoteRefreshDue, rewardLabel, weeklyReport, weeklyReportText, weeklyReportDue, markReportShown, rollCityOffer, unpull,
 } from './sim';
 import { STORE_BY_ID } from './data/stores';
 import { MANAGER_BY_STORE } from './data/managers';
@@ -103,6 +103,10 @@ interface GameStore {
   dismissRemoteMessage: () => void;
   /** Share the weekly report via Web Share, else copy it to the clipboard. */
   shareReport: () => Promise<void>;
+  /** Monday overlay with last week's numbers (null when not showing). */
+  pendingReport: import('./sim').WeeklyReport | null;
+  openReport: () => void;
+  dismissReport: () => void;
   claimOfflineNormal: () => void;
   claimOfflineDouble: () => Promise<void>;
   watchAd: (placement: AdPlacement) => Promise<void>;
@@ -219,6 +223,7 @@ export const useGame = create<GameStore>((set, get) => {
     tabRequest: null,
     requestTab: (t) => set({ tabRequest: t }),
     remoteFetchedAt: 0,
+    pendingReport: null,
     provider: null,
     buyAmount: 1,
 
@@ -235,6 +240,7 @@ export const useGame = create<GameStore>((set, get) => {
       }
       applyOfflineOnLoad(s, now);
       rollMissions(s, now, rand);
+      const reportDue = weeklyReportDue(s, now);
       // VIP daily clout stipend
       if (isVip(s, now)) {
         const key = `vip_${todayKey(now)}`;
@@ -244,7 +250,7 @@ export const useGame = create<GameStore>((set, get) => {
         }
       }
       setSfxEnabled(s.settings.sfx);
-      set({ s, now });
+      set({ pendingReport: reportDue ? (markReportShown(s, now), weeklyReport(s, now)) : null, s, now });
       track('session_start', { prestiges: s.stats.prestiges, cash: Math.round(s.cash) });
     },
 
@@ -272,6 +278,8 @@ export const useGame = create<GameStore>((set, get) => {
       const cfg = await fetchRemoteConfig();
       if (cfg) setRemoteConfig(cfg as Partial<import('./sim').RemoteConfig>);
     },
+    openReport: () => { const s = get().s; markReportShown(s, Date.now()); set({ s: { ...s }, pendingReport: weeklyReport(s, Date.now()) }); get().save(); },
+    dismissReport: () => set({ pendingReport: null }),
     shareReport: async () => {
       const s = get().s;
       const report = weeklyReport(s, Date.now());

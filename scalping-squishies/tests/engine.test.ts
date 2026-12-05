@@ -442,6 +442,27 @@ describe('weekly report', () => {
     expect(weeklyReportText(r)).toContain('2 pulls');
   });
 
+  it('marks active days oldest to newest and is due on the first Monday open after enough play', async () => {
+    const { logFlip, weeklyReport, weeklyReportDue, markReportShown, REPORT_MIN_PLAY_SECONDS } = await import('../src/engine/sim');
+    const s = initialState(T0);
+    const DAY = 86_400_000;
+    logFlip(s, T0, 1); logFlip(s, T0 - 2 * DAY, 1);
+    const r = weeklyReport(s, T0);
+    expect(r.activeDots).toEqual([false, false, false, false, true, false, true]);
+    expect(r.dayLetters.length).toBe(7);
+    expect(r.activeDays).toBe(2);
+    // find the next Monday (local time) from T0
+    let mon = T0; while (new Date(mon).getDay() !== 1) mon += DAY;
+    expect(weeklyReportDue(s, mon)).toBe(false); // not enough play yet
+    s.stats.playSeconds = REPORT_MIN_PLAY_SECONDS;
+    expect(weeklyReportDue(s, mon)).toBe(true);
+    expect(weeklyReportDue(s, mon + DAY)).toBe(false); // Tuesday
+    markReportShown(s, mon);
+    expect(weeklyReportDue(s, mon)).toBe(false);
+    expect(weeklyReportDue(s, mon + 7 * DAY)).toBe(true); // next week again
+    expect(migrate({ cash: 1 }, T0).reportShownWeek).toBe('');
+  });
+
   it('restock runs and deals feed the log', () => {
     const s = initialState(T0);
     s.stores.dollar = { units: 1, progress: 0, manager: false };

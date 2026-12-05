@@ -373,6 +373,8 @@ export interface GameState {
   log: Record<string, DayLog>;
   /** Last seen pull count and Clout balance, so the tick can credit increases to today's log. */
   logMark: { pulls: number; clout: number };
+  /** Week key of the last Monday report overlay shown. */
+  reportShownWeek: string;
   /** Shown once when a Hustle Pass season rotates. */
   pendingPassRecap: { season: number; tier: number; claimedFree: number; claimedPremium: number; premium: boolean; newSeason: number } | null;
   /** Welcome-back crate waiting to be claimed after 2+ days away. */

@@ -8,9 +8,9 @@ Mark done with the date. Add anything noticed during a cycle.
 
 | # | Area | Item | Size | Added |
 | --- | --- | --- | --- | --- |
-| 53 | retention | Weekly report push: on the first open each Monday, show the report as an overlay before the Hunt tab | small | 2026-12-04 |
-| 54 | polish | Share image: pick the day-of-week active dots (7 small circles) instead of the "1 of 7" line | tiny | 2026-12-04 |
-| 55 | launch | Press page: a short FAQ (offline play, purchases, ads, data deletion) mirrored from support.html | small | 2026-12-04 |
+| 56 | retention | Monday report: compare with the previous week (arrows up/down per tile) once two weeks of log exist | small | 2026-12-05 |
+| 57 | polish | Report overlay: the Con Weekend banner shows through the dim; raise the overlay z-index above the header strip | tiny | 2026-12-05 |
+| 58 | launch | Press page: add a sitemap.xml and robots.txt to public/ so the landing page indexes once Pages is on | tiny | 2026-12-05 |
 | 44 | launch | Landing page store badges: swap the "Coming to" placeholders for real App Store and Google Play links once the listings exist (public/press/index.html) | tiny | 2026-12-02 |
 
 ## Done
@@ -18,6 +18,9 @@ Mark done with the date. Add anything noticed during a cycle.
 | # | Area | Item | Done |
 | --- | --- | --- | --- |
 | 39 | polish | App Preview: add on-screen captions (3 words each) over the capture with ffmpeg drawtext, and a 1-second end card with the icon | 2026-11-30 |
+| 53 | retention | Monday report overlay: first open each Monday (after 10 minutes of play) shows last week's numbers with Share and a dismiss; once per week | 2026-12-05 |
+| 54 | polish | Day-of-week dots (oldest to today, letters) on the report card, the overlay and the share image | 2026-12-05 |
+| 55 | launch | Press page FAQ: offline play, cost, ads, data deletion, parody, bug reports | 2026-12-05 |
 | 50 | retention | Share sends a 1080×1080 PNG of the week's numbers through the share sheet (files) with a download fallback on desktop | 2026-12-04 |
 | 51 | polish | Day log counts pulls and Clout gained (tick-based, spending never subtracts); report and share text show them | 2026-12-04 |
 | 52 | launch | Press page "Now:" line computed in the browser from the pass calendar and seasonal events embedded at build time | 2026-12-04 |
