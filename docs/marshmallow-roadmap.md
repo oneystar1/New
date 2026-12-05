@@ -28,7 +28,7 @@ up next to the SNES classics. Single HTML file, no build step, phone-first.
 - [x] The King cheers from his cage in phase two (Dec 3)
 - [x] Arrival scenes for all eight regions on first entry through a warp, via playScript() (Dec 3)
 - [x] Arrival vistas zoom in 25% and back (Dec 4)
-- [ ] The Keep's arrival could pan up the carpet to the boss door
+- [x] The Keep's arrival pans up the carpet to the boss door; arrivals take a pans list (Dec 5)
 
 ### B. Systems
 - [x] Toast as health, soggy, steam, squeeze, vault, bat ride, followers, spear moves, frost jars, currency and shops, day/night, NG+, gauntlet
@@ -52,7 +52,8 @@ up next to the SNES classics. Single HTML file, no build step, phone-first.
 - [x] Attack telegraph: a pulsing ring under any enemy in its windup state (Dec 1)
 - [ ] Walk cycle with more frames and a proper run for the roll
 - [x] Title attract mode: five scripted vignettes after 12 s idle, any input ends it, saves and dialog are muted, option to disable (Dec 4)
-- [ ] Attract follow-ups: a sixth vignette for the Coast or the Oven, and a short 'what is this game' caption per vignette
+- [x] Sixth demo vignette on the Coast at low tide (Dec 5)
+- [ ] A short caption per demo vignette
 - [ ] Badge rewards: a cosmetic topping or home decoration at 9 and 18 badges
 - [ ] Cloud tiles are flat; add puffier edges and a second cloud variant
 - [ ] Followers in the sky should stay on clouds or wait at the plank
@@ -65,7 +66,8 @@ up next to the SNES classics. Single HTML file, no build step, phone-first.
 
 ### E. Tech
 - [x] Headless Playwright suites in tests/marshmallow, npm run test:mq (Nov 19)
-- [ ] Split index.html into modules with a tiny concat build that still emits one file
+- [x] Split into marshmallow-quest/src (head, 12 modules, tail) with tools/build_mq.mjs; test runner builds first; check mode for CI (Dec 5)
+- [ ] Move map builders into one file per region; move sprites next to their enemies
 - [ ] Sprite sheet generator script instead of inline row strings
 - [x] Save migration versioning: SAVE_VER and migrateSave() fill new fields on old saves (Nov 24)
 
@@ -74,6 +76,7 @@ up next to the SNES classics. Single HTML file, no build step, phone-first.
 - Fixed Dec 2: the Magma Toad sign sat in the fight lane and A read it mid-fight. Signs now step aside while a boss fight is on or an enemy is within 72 px, and the sign moved to the corridor mouth.
 
 ## Notes for the next passes
+- EDIT src/, NOT index.html. The daily pass patches the module that owns a feature, runs npm run build:mq (or test:mq, which builds), and commits both src and index.html. Patch anchors still work the same way inside the modules.
 - Sliding state must reset on map change (fixed Nov 20); any new movement state needs the same reset in loadMap.
 - Peaks enemies use `cold` instead of `heat`; `chill()` is the cold counterpart of `hurtPlayer()`.
 - Tide objects sit on shallow tiles and become solid at high tide; refreshSolids runs on every tide change and Puff is hopped out if caught.
@@ -97,6 +100,7 @@ up next to the SNES classics. Single HTML file, no build step, phone-first.
 - In Puff's home, tile (8,1) faces the bed when looking down; tests must face up (dir 1) to hit the wall.
 
 ## Log
+- Dec 5: source split into modules with a concat build, coast demo vignette, Keep arrival pans
 - Dec 4: title attract mode with five vignettes and an option, arrival zoom
 - Dec 3 (fix): title menu split into main, Save Slots and Options pages after feedback that it was busy
 - Dec 3: arrival scenes for every region, King's mid-fight lines, named slots

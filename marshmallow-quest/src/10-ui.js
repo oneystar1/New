@@ -1,0 +1,103 @@
+// ---------- text, dialog, HUD ----------
+function text(s,x,y,col='#fffaf0',align='left'){ctx.font='8px "Press Start 2P", monospace';ctx.textAlign=align;ctx.textBaseline='top';ctx.fillStyle='#1a0d12';ctx.fillText(s,x+1,y+1);ctx.fillStyle=col;ctx.fillText(s,x,y);}
+function wrap(s,max=27){const out=[];for(const para of String(s).split('\n')){let line='';for(const w of para.split(' ')){if(w.length>max){if(line)out.push(line);out.push(w.slice(0,max));line=w.slice(max);continue;}
+  if((line+' '+w).trim().length>max){out.push(line);line=w;}else line=line?line+' '+w:w;}out.push(line);}return out;}
+function nextMsg(){if(G.msgQ.length){const m=G.msgQ.shift();const lines=wrap(m.t,facedWho(m.who)?24:27);if(lines.length>3){G.msgQ.unshift({t:lines.slice(3).join(' '),who:m.who});}G.msg={lines:lines.slice(0,3),who:m.who};G.msgChar=0;}
+  else{G.msg=null;const cb=G.msgCb;G.msgCb=null;if(cb)cb();}}
+function msgTotal(){return G.msg.lines.join('').length;}
+function drawBox(x,y,w,h){ctx.fillStyle='rgba(23,17,28,0.94)';ctx.fillRect(x,y,w,h);ctx.fillStyle='#ffb347';ctx.fillRect(x,y,w,1);ctx.fillRect(x,y+h-1,w,1);ctx.fillRect(x,y,1,h);ctx.fillRect(x+w-1,y,1,h);ctx.fillStyle='#7a5a30';ctx.fillRect(x+1,y+1,w-2,1);ctx.fillRect(x+1,y+1,1,h-2);}
+// ---------- portraits ----------
+const PORTRAIT_FACE={Elder:{toast:0.2,hat:'cane'},Baker:{toast:0.05,hat:'chef'},Granny:{toast:0.4,hat:'bun'},Nibs:{toast:0.05,small:true},Fluff:{},Mallo:{},Squish:{},Dot:{},Bibi:{},'King Mallow':{crown:true},Puff:{}};
+function moodFor(text){if(/!|\bthank|love|yay|hooray/i.test(text))return 'happy';if(/\.\.\.|sorry|melt|lost|cold|help/i.test(text))return 'sad';return 'ok';}
+function drawPortrait(who,x,y,mood){const f=PORTRAIT_FACE[who];const sp=who==='Pyre Lord'?BOSS[0]:who==='Frost Marshal'?MARSHAL[0]:who==='Kraken'?KRAKEN[0]:who==='SIGN'?SIGN:who==='CHEST'?CHEST:null;
+  ctx.fillStyle='#1a0d12';ctx.fillRect(x-1,y-1,22,22);ctx.fillStyle='#2a1a2c';ctx.fillRect(x,y,20,20);ctx.save();ctx.beginPath();ctx.rect(x,y,20,20);ctx.clip();
+  if(f){ctx.translate(x+10,y+11);if(f.small)ctx.scale(1.1,1.1);else ctx.scale(1.25,1.25);drawMallow(-8,-8,0,0,f.toast||0,mood);
+    if(f.hat==='chef'){ctx.fillStyle='#fffaf0';ctx.fillRect(-5,-11,10,4);ctx.fillRect(-6,-9,12,2);}else if(f.hat==='bun'){ctx.fillStyle='#d9d9d9';ctx.fillRect(-3,-11,6,3);ctx.fillStyle='#ff5aa5';ctx.fillRect(-1,-12,2,1);}
+    else if(f.hat==='cane'){ctx.fillStyle='#8a5a2a';ctx.fillRect(7,-4,1,10);ctx.fillStyle='#d6a63a';ctx.fillRect(6,-5,3,1);}if(f.crown)drawCrown(-6,-14);}
+  else if(sp===BOSS[0]){ctx.drawImage(sp,0,0,32,18,x-4,y+1,28,16);}else if(sp===MARSHAL[0]){ctx.drawImage(sp,0,0,16,9,x+2,y+2,16,9);ctx.drawImage(sp,0,9,16,7,x+2,y+11,16,7);}else if(sp===KRAKEN[0]){ctx.drawImage(sp,2,0,20,14,x,y+3,20,14);}
+  else if(sp){ctx.drawImage(sp,x+2,y+2);}else{ctx.drawImage(SEAL,x+2,y+2,16,16);}
+  ctx.restore();}
+function facedWho(w){return !!w&&!/^(GATE|NG\+|PEDESTAL|SHELF|TROPHY|PORTRAIT|CAMPFIRE|LAMP|SEAL|GAUNTLET|TIDE|BLOCK|OVEN|Dot)$/.test(w);}
+function drawMsg(){if(!G.msg)return;const bx=8,bh=48,by=H-HUD-bh-4;drawBox(bx,by,W-16,bh);const hasFace=facedWho(G.msg.who);const tx0=hasFace?bx+32:bx+8;
+  if(hasFace)drawPortrait(G.msg.who,bx+6,by+6,moodFor(G.msg.lines.join(' ')));
+  if(G.msg.who){const nw=G.msg.who.length*8+8;ctx.fillStyle='#ffb347';ctx.fillRect(bx+6,by-6,nw,11);ctx.fillStyle='#1a0d12';ctx.fillRect(bx+7,by-5,nw-2,9);text(G.msg.who,bx+10,by-4,'#ffb347');}
+  const total=msgTotal();if(G.msgChar<total){G.msgChar+=1.5;if(G.t%3===0)audio.sfx('text');}let left=G.msgChar;
+  G.msg.lines.forEach((l,i)=>{const n=Math.max(0,Math.min(l.length,Math.round(left)));left-=l.length;text(l.slice(0,n),tx0,by+9+i*12);});
+  if(G.msgChar>=total&&(G.t>>4&1))text('▼',W-22,by+bh-12,'#ffb347');if(G.msgQ.length)text('hold B: skip',W-12,by-13,'#7a5a30','right');}
+function goalText(){if(!G.flags.sword)return'Talk to the ELDER in the pink donut house (west).';
+  if(!G.freed.fluff&&!G.flags.spear)return'Free FLUFF in Toasty Woods (north, then east).';
+  if(!G.flags.toadDead&&!G.flags.spear)return'Beat the MAGMA TOAD in Cinder Cave (east of the woods).';
+  if(!G.flags.spear)return'Open the cooled chest in Cinder Cave to claim the FIRE SPEAR.';
+  if(!G.flags.gate)return'Douse the burning gate of EMBER KEEP (far north) with B.';
+  if(freedCount()<5)return'Free the caged buddies in Ember Keep. '+(5-freedCount())+' to go.';
+  if(!G.flags.bossDead)return'Defeat the PYRE LORD in the throne room. Only the spear hurts him.';
+  if(!G.freed.king)return'Douse King Mallow\'s cage with the spear.';
+  return G.ngplus?'NEW GAME+ cleared! Ember Keep is cool twice over. The GAUNTLET pedestal awaits a faster time.':'Ember Keep is cool. Try the GAUNTLET at the trophy room pedestal, or NEW GAME+ from the title.';}
+// ---------- quest log ----------
+function questList(){const fc=freedCount();const main={id:'main',name:'Free the buddies',area:goalArea(),status:G.freed.king?'done':'active',line:G.goal||goalText()};
+  const q=[main,
+    {id:'donut',name:'Honey Donut delivery',area:'village',status:G.q.donut===2?'done':G.q.donut===1?'active':'new',line:G.q.donut===2?'Granny got her donut. Glaze Charm earned.':G.q.donut===1?'Bring the Baker\'s honey donut to Granny (yellow house).':'Talk to the Baker in the blue donut house.'},
+    {id:'sprinkle',name:'Nibs\' golden sprinkle',area:'woods',status:G.q.sprinkle>=3?'done':G.q.sprinkle?'active':'new',line:G.q.sprinkle>=3?'Returned. Nibs is thrilled.':G.q.sprinkle===2?'Bring the sprinkle back to Nibs by the village path.':G.q.sprinkle===1?'Cut the bushes by the pond, west of the path.':'A kid named Nibs by the village path lost something.'},
+    {id:'seals',name:'Marshmallow Seals',area:G.seals<1?'woods':G.seals<2?'cave':G.seals<4?'keep':G.seals<5?'peaks':'coast',status:G.seals>=6?'done':G.seals?'active':'new',line:G.seals>=6?'All six found. Puff is positively fluffy.':`${G.seals} of 6 found. Behind squeezes, flames, shelves, lava, ice and tides.`},
+    {id:'coast',name:'Caramel Coast',area:'coast',status:G.items.compass?'done':G.visited.coast?'active':'new',line:G.items.compass?'The Kraken sleeps. Captain\'s Compass claimed.':G.visited.coast?'Cross the pools at low tide and board the Sugarplum.':'East of the woods. Hot sand, hotter crabs, and a wreck in the shallows.'},
+    {id:'grotto',name:'Glaze Grotto',area:'grotto',status:G.items.boots?'done':G.visited.grotto?'active':G.flags.spear?'new':'locked',line:G.items.boots?'Sugar Boots claimed.':G.visited.grotto?'Freeze a path to the island for the Sugar Boots.':'A flame seals stairs east of the pond. The spear can douse it.'},
+    {id:'peaks',name:'Frosted Peaks',area:'peaks',status:G.items.mitten?'done':G.visited.peaks?'active':'new',line:G.items.mitten?'The Frost Marshal is sugar dust. Mitten Charm claimed.':G.visited.peaks?'Slide to the plate in Sugar Glacier and face the Frost Marshal.':'West past the pond. Cold enough to stiffen a marshmallow.'},
+    {id:'sky',name:'Sky Bakery',area:'sky',status:G.flags.ovenDead?'done':G.visited.sky?'active':G.items.mitten?'new':'locked',line:G.flags.ovenDead?'The Oven Lord is cold. Oven Mitt claimed.':tops().owned.cloud?'Cloud Glaze claimed. The Great Oven door is hot. Open it.':G.visited.sky?'Cross the planks between gusts. Something glints on the west cloud.':'An updraft on the Peaks, north of the glacier, lifts a warm marshmallow skyward.'},
+    {id:'home',name:'Everyone home',area:'village',status:fc>=5?'done':fc?'active':'new',line:`${Math.min(fc,5)} of 5 buddies back in Donut Village. Visit them, or ask one along.`},
+    {id:'gauntlet',name:'Boss gauntlet',area:'keep',status:G.best!=null?'done':G.cleared?'active':'locked',line:G.best!=null?'Best time '+fmtTime(G.best)+'. Beat it?':G.cleared?'The trophy room pedestal awaits.':'Finish the main quest first.'}];
+  return q.filter(x=>x.status!=='locked');}
+function drawQuests(){ctx.fillStyle='rgba(23,17,28,0.96)';ctx.fillRect(0,0,W,H-HUD);pauseHeader('quests');const qs=questList();const per=4;const pages=Math.max(1,Math.ceil(qs.length/per));G.questPage=Math.min(G.questPage||0,pages-1);let y=28;
+  for(const q of qs.slice(G.questPage*per,G.questPage*per+per)){const col=q.status==='done'?'#7cc47a':q.status==='active'?'#ffd23f':'#b9a5c6';const mark=q.status==='done'?'v':q.status==='active'?'>':'?';text(mark+' '+q.name,8,y,col);y+=10;
+    const ls=wrap(q.line,29).slice(0,q.id==='main'?3:2);for(const l of ls){text(l,16,y,'#e9d6c4');y+=10;}y+=3;}
+  if(pages>1)text('page '+(G.questPage+1)+'/'+pages+'  up/down',W/2,H-HUD-10,'#b9a5c6','center');}
+function goalArea(){if(!G.flags.sword)return'village';if(!G.freed.fluff&&!G.flags.spear)return'woods';if(!G.flags.spear)return'cave';return'keep';}
+function drawBanner(){if(!G.banner)return;G.banner.t--;if(G.banner.t<=0){G.banner=null;return;}const lines=wrap(G.banner.text,27);const h=14+lines.length*11;const y=4-(G.banner.t>190?(G.banner.t-190)*2:0);
+  drawBox(8,y,W-16,h);text(G.banner.title||'NEW GOAL',16,y+4,'#ffb347');lines.forEach((l,i)=>text(l,16,y+14+i*11));}
+function drawHUD(){ctx.fillStyle='#17111c';ctx.fillRect(0,H-HUD,W,HUD);ctx.fillStyle='#4a3756';ctx.fillRect(0,H-HUD,W,1);
+  drawMallow(3,H-21,0,0,P.toast/P.cap,P.toast/P.cap>0.7?'sad':'ok',0,P.soggy?'soggy':undefined);text(P.soggy?'SOGGY':'TOAST',22,H-21,P.soggy?'#8fc0ff':'#b9a5c6');
+  let capV=P.cap,flash=false;if(G.capAnim){const a=G.capAnim;a.t++;const k=Math.min(1,a.t/30);const e=1-Math.pow(1-k,3);capV=a.from+(a.to-a.from)*(e*1.15-(k>0.6?(k-0.6)*0.375:0));flash=a.t<48&&(a.t>>2&1);if(a.t>70)G.capAnim=null;}
+  const bw=Math.round(60+(capV-1)*18);ctx.fillStyle='#2a1a14';ctx.fillRect(22,H-12,bw+2,8);const g=ctx.createLinearGradient(23,0,23+bw,0);g.addColorStop(0,'#fffaf0');g.addColorStop(0.5,'#deaa5a');g.addColorStop(1,'#40160f');
+  ctx.fillStyle=g;ctx.fillRect(23,H-11,Math.round(bw*P.toast/P.cap),6);const warn=P.toast/P.cap>0.75&&(G.t>>3&1);ctx.fillStyle=flash?'#ffffff':warn?'#ff3b1f':'#8a5a2a';ctx.fillRect(22,H-12,bw+2,1);ctx.fillRect(22,H-5,bw+2,1);ctx.fillRect(22,H-12,1,8);ctx.fillRect(23+bw,H-12,1,8);
+  if(P.heating&&(G.t>>3&1))text('HOT!',70,H-21,'#ff5a2b');
+  if(G.map.cold){ctx.fillStyle='#17111c';ctx.fillRect(0,H-23,128,22);drawMallow(3,H-21,0,0,0,P.frozen?'hurt':P.cold>0.6?'sad':'ok',0,P.cold>0.5?'frozen':undefined);text(P.frozen?'FROZEN':'COLD',22,H-21,P.frozen&&(G.t>>3&1)?'#ffffff':'#8fc0ff');
+    ctx.fillStyle='#14203a';ctx.fillRect(22,H-12,72,8);const cg=ctx.createLinearGradient(23,0,93,0);cg.addColorStop(0,'#e6fbff');cg.addColorStop(1,'#3e6fd8');ctx.fillStyle=cg;ctx.fillRect(23,H-11,Math.round(70*P.cold),6);ctx.fillStyle=P.cold>0.75&&(G.t>>3&1)?'#ffffff':'#3e6fd8';ctx.fillRect(22,H-12,72,1);ctx.fillRect(22,H-5,72,1);ctx.fillRect(22,H-12,1,8);ctx.fillRect(93,H-12,1,8);if(G.items.mitten)ctx.drawImage(MITTEN,98,H-22,12,12);}
+  if(G.flags.charm){ctx.fillStyle='#ff5aa5';ctx.fillRect(112,H-21,5,5);ctx.fillStyle='#ffb6d9';ctx.fillRect(113,H-20,2,2);}
+  for(const[ix,lab,col,has,ic]of[[138,'A','#ff5a2b',G.flags.sword,SWORD],[160,'B','#5a7fc6',G.flags.spear&&!P.spearOut,SPEAR],[182,'V','#c9a0ff',G.items.frost>0,FROST]]){ctx.fillStyle='#241a2c';ctx.fillRect(ix,H-22,20,20);ctx.fillStyle='#4a3756';ctx.fillRect(ix,H-22,20,1);ctx.fillRect(ix,H-3,20,1);ctx.fillRect(ix,H-22,1,20);ctx.fillRect(ix+19,H-22,1,20);
+    text(lab,ix+2,H-21,col);if(has)ctx.drawImage(ic,ix+3,H-19);if(ix===182&&G.items.frost>0)text(String(G.items.frost),ix+12,H-10,'#fffaf0');}
+  text('BUDS',208,H-22,'#b9a5c6');for(let i=0;i<6;i++){const id=BUDDIES[i];const bx=206+i*8;ctx.fillStyle='#3a2420';ctx.fillRect(bx,H-12,7,8);ctx.fillStyle=G.freed[id]?'#fffaf0':'#4a3756';ctx.fillRect(bx+1,H-11,5,6);ctx.fillStyle=G.freed[id]?'#1a0d12':'#2a2030';ctx.fillRect(bx+2,H-9,1,1);ctx.fillRect(bx+4,H-9,1,1);if(G.freed[id])ctx.fillRect(bx+2,H-7,3,1);}
+  // top overlay: sprinkles, seals, optional timer
+  ctx.drawImage(COIN[0],W-44,3);text(String(G.coins),W-33,3,'#ffd23f');if(G.seals){ctx.drawImage(SEAL,W-96,0,12,12);text(G.seals+'/6',W-83,3,'#fffaf0');}
+  if(G.opts.timer)text(fmtTime(G.playT),4,3,'#b9a5c6');
+  if(G.items.compass&&G.mapName==='overworld'){const AREA_POS={village:[24,52],woods:[34,28],cave:[42,19],keep:[23,10],grotto:[18,41],peaks:[0,24],coast:[47,30]};const tgt=AREA_POS[goalArea()]||AREA_POS.village;const dx=tgt[0]*T-(P.x+5),dy=tgt[1]*T-(P.y+5);const d=Math.hypot(dx,dy);
+    if(d>96){const a=Math.atan2(dy,dx);const cx=W/2,cy=(H-HUD)/2;const r=Math.min(cx-14,cy-14);const ax=cx+Math.cos(a)*r,ay=cy+Math.sin(a)*r;ctx.save();ctx.translate(ax,ay);ctx.rotate(a);ctx.fillStyle='#1a0d12';ctx.beginPath();ctx.moveTo(8,0);ctx.lineTo(-5,-6);ctx.lineTo(-5,6);ctx.closePath();ctx.fill();ctx.fillStyle='#ffd23f';ctx.beginPath();ctx.moveTo(6,0);ctx.lineTo(-3,-4);ctx.lineTo(-3,4);ctx.closePath();ctx.fill();ctx.restore();}}}
+function drawChoice(){if(!G.choice)return;const c=G.choice;const tl=wrap(c.title,27);const h=12+tl.length*10+c.opts.length*11;const by=H-HUD-h-4;drawBox(8,by,W-16,h);
+  tl.forEach((l,i)=>text(l,16,by+6+i*10,'#ffb347'));c.opts.forEach((o,i)=>text((i===c.idx?'> ':'  ')+o,20,by+8+tl.length*10+i*11,i===c.idx?'#fffaf0':'#b9a5c6'));
+  tapZones=c.opts.map((o,i)=>({x:8,y:by+6+tl.length*10+i*11,w:W-16,h:11,cb:()=>{if(c.idx===i)pressed.a=1;else{c.idx=i;audio.sfx('menu');}}}));}
+function drawStats(){ctx.fillStyle='rgba(23,17,28,0.96)';ctx.fillRect(0,0,W,H);text('MELT REPORT',W/2,6,'#ffb347','center');const st=G.stats||{melts:{},causes:{},time:{}};
+  const top=(o,n)=>Object.entries(o).sort((a,b)=>b[1]-a[1]).slice(0,n);let y=22;
+  text('BY AREA',14,y,'#b9a5c6');text('TIME',150,y,'#b9a5c6');text('MELTS',206,y,'#b9a5c6');y+=12;
+  const areas=Object.keys(Object.assign({},st.time,st.melts));if(!areas.length)text('No melts yet. Stay white!',14,y,'#e9d6c4');
+  for(const a of areas.slice(0,6)){text(a.slice(0,15),14,y,'#fffaf0');text(fmtTime((st.time[a]||0)*60),150,y,'#e9d6c4');text(String(st.melts[a]||0),206,y,'#e9d6c4');y+=11;}
+  y+=6;text('TOP CAUSES',14,y,'#b9a5c6');y+=12;const tc=top(st.causes,5);if(!tc.length)text('-',14,y,'#e9d6c4');for(const[c,n]of tc){text(c.slice(0,22),14,y,'#fffaf0');text(String(n),206,y,'#e9d6c4');y+=11;}
+  text('Total melts '+G.deaths+'  Play time '+fmtTime(G.playT),W/2,H-HUD-14,'#b9a5c6','center');
+  if(G.t>>4&1)text(document.body.classList.contains('touch')?'ITEM OR A TO CLOSE':'V OR A TO CLOSE',W/2,H-16,'#ffb347','center');tapZones=[{x:0,y:0,w:W,h:H,cb:()=>{pressed.a=1;pressedT.a=performance.now();}}];}
+function pauseHeader(tab){const touch=document.body.classList.contains('touch');text(touch?'ITEM:LOG':'V:REPORT',4,6,'#ffb347','left');text(touch?'B:HELP':'X:HELP',W-4,6,'#ffb347','right');
+  text((tab==='map'?'[MAP]':' MAP ')+' '+(tab==='quests'?'[QUESTS]':' QUESTS '),W/2,6,'#fffaf0','center');text((touch?'ROLL':'C')+': TOPPINGS   A: QUIT   <> TABS',W/2,16,'#b9a5c6','center');}
+function drawPause(){ctx.fillStyle='rgba(23,17,28,0.88)';ctx.fillRect(0,0,W,H-HUD);pauseHeader('map');
+  // schematic map of Sugarfield
+  const areas={village:{x:76,y:150,w:104,h:22,n:'Donut Village'},woods:{x:76,y:110,w:104,h:30,n:'Toasty Woods'},cave:{x:184,y:114,w:68,h:22,n:'Cinder Cave'},keep:{x:92,y:66,w:72,h:34,n:'Ember Keep'},grotto:{x:2,y:114,w:72,h:22,n:'Glaze Grotto'},peaks:{x:2,y:66,w:84,h:30,n:'Frosted Peaks'},coast:{x:184,y:150,w:68,h:22,n:'Caramel Coast'},sky:{x:2,y:36,w:84,h:24,n:'Sky Bakery'}};
+  const vis={village:true,woods:G.visited.overworld,cave:G.visited.cave,keep:G.visited.castle,grotto:G.visited.grotto,peaks:G.visited.peaks||G.visited.glacier,coast:G.visited.coast||G.visited.wreck,sky:G.visited.sky};
+  ctx.fillStyle='#4a3756';ctx.fillRect(127,100,2,52);ctx.fillRect(43,60,2,6);ctx.fillRect(180,124,6,2);ctx.fillRect(72,124,4,2);ctx.fillRect(180,160,4,2);
+  for(const k in areas){const a=areas[k];const on=vis[k];ctx.fillStyle=on?'#2e2440':'#1e1826';ctx.fillRect(a.x,a.y,a.w,a.h);ctx.fillStyle=on?'#ffb347':'#4a3756';ctx.fillRect(a.x,a.y,a.w,1);ctx.fillRect(a.x,a.y+a.h-1,a.w,1);ctx.fillRect(a.x,a.y,1,a.h);ctx.fillRect(a.x+a.w-1,a.y,1,a.h);
+    if(on){ctx.font='8px "Press Start 2P", monospace';ctx.textAlign='center';ctx.textBaseline='top';ctx.fillStyle='#e9d6c4';ctx.save();ctx.translate(a.x+a.w/2,a.y+a.h/2-3);ctx.scale(0.75,0.75);ctx.fillText(a.n,0,0);ctx.restore();}
+    else text('?',a.x+a.w/2,a.y+a.h/2-4,'#4a3756','center');
+    const bossLeft={keep:!G.flags.bossDead,cave:!G.flags.toadDead,peaks:!G.flags.marshalDead,coast:!G.flags.krakenDead,sky:!G.flags.ovenDead}[k];if(on&&bossLeft){ctx.fillStyle='#1a0d12';ctx.fillRect(a.x+a.w-9,a.y+a.h-8,7,6);ctx.fillStyle='#ff3b1f';ctx.fillRect(a.x+a.w-8,a.y+a.h-7,5,4);ctx.fillStyle='#ffd23f';ctx.fillRect(a.x+a.w-7,a.y+a.h-6,3,2);}
+    if(goalArea()===k&&(G.t>>4&1)){ctx.fillStyle='#ffd23f';ctx.fillRect(a.x+a.w-7,a.y-3,5,5);ctx.fillStyle='#ff3b1f';ctx.fillRect(a.x+a.w-6,a.y-2,3,3);}
+    const side=questList().filter(q=>q.id!=='main'&&q.area===k&&q.status!=='done');if(side.length&&on){ctx.fillStyle='#1a0d12';ctx.fillRect(a.x+2,a.y-4,8,9);ctx.fillStyle=side.some(q=>q.status==='active')?'#ffd23f':'#8fc0ff';ctx.fillRect(a.x+3,a.y-3,6,7);ctx.fillStyle='#1a0d12';ctx.fillRect(a.x+5,a.y-2,2,3);ctx.fillRect(a.x+5,a.y+2,2,1);}}
+  const here=G.map.interior||(G.mapName==='overworld'&&P.y>40*T)?'village':G.mapName==='overworld'?'woods':G.mapName==='cave'?'cave':G.mapName==='grotto'?'grotto':G.mapName==='sky'?'sky':(G.mapName==='peaks'||G.mapName==='glacier')?'peaks':(G.mapName==='coast'||G.mapName==='wreck')?'coast':'keep';const a=areas[here];
+  drawMallow(a.x+2,a.y+a.h-14,0,0,P.toast/P.cap,'ok');
+  wrap(G.goal,29).slice(0,3).forEach((l,i)=>text(l,W/2,28+i*10,'#fffaf0','center'));
+  text('Buddies '+freedCount()+'/6 Seals '+G.seals+'/6 Melted '+G.deaths+'x',W/2,178,'#b9a5c6','center');
+  text((hard()?'HARD':'NORMAL')+'  '+(nightAmount()>0.5?'Night':'Day')+(stormy()?' Storm':'')+' '+fmtTime(G.playT)+'  Slot '+curSlot()+'  '+(G.follower?'+'+BUDDY_NAMES[G.follower]:'Alone')+(G.ngplus?'  NG+':''),W/2,188,'#b9a5c6','center');
+  }
+

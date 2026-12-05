@@ -198,6 +198,22 @@ Game, Erase and New Game+ all act on the chosen slot, and the pause
 screen names it. A storm in the sky rains and keeps the gusts from ever
 fully dying down.
 
+## Source layout and build
+
+The game ships as one file, `index.html`, but it is built from
+`marshmallow-quest/src/`: `head.html` (markup and CSS), twelve numbered
+JavaScript modules (`00-core.js` input, `01-audio.js`, `02-art.js`,
+`03-tiles.js`, `04-maps.js`, `05-state.js`, `06-player.js`, `07-enemies.js`,
+`08-mechanics.js`, `09-render.js`, `10-ui.js`, `11-scenes.js`) and
+`tail.html`. Edit the modules, then:
+
+```
+npm run build:mq     # writes index.html
+npm run check:mq     # fails if index.html is out of date
+```
+
+`npm run test:mq` builds first, so tests always run the fresh output.
+
 ## Tests
 
 `npm run test:mq` runs the headless Playwright suites in `tests/marshmallow/`

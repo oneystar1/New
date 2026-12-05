@@ -10,7 +10,7 @@ const log=await pg.evaluate(()=>{const out={};const run=n=>{for(let i=0;i<n;i++)
   const y0=P.y;run(60);out.drives=P.y<y0-20;out.noSave=localStorage.getItem(SAVE_KEY)===before;say(['hi']);out.sayIgnored=!G.msg;ask('q',['a','b'],()=>{});out.askIgnored=!G.choice;
   // 3. vignettes advance on their timer and on a melt; the throne vignette has the boss in phase two
   run(VIGNETTES[0].dur);out.second=G.demo.i===1&&G.mapName===VIGNETTES[1].map;P.toast=P.cap;P.melting=1;step();out.meltSkips=G.demo.i===2&&G.mapName===VIGNETTES[2].map&&G.scene==='play';out.stormPeaks=G.weather==='storm'&&blizzardHere();
-  while(G.demoOn&&G.demo.i<4)step();out.throne=G.demoOn&&G.mapName==='castle'&&G.ents.some(e=>e.boss)&&G.flags.bossFight;run(40);render();
+  const TH=VIGNETTES.findIndex(v=>v.map==='castle');while(G.demoOn&&G.demo.i<TH)step();out.throne=G.demoOn&&G.mapName==='castle'&&G.ents.some(e=>e.boss)&&G.flags.bossFight;run(40);render();
   // 4. real input ends the demo and lands on the main title page with the idle timer reset
   G.lastInput=performance.now();step();out.ends=!G.demoOn&&G.scene==='title'&&menuPage()==='main'&&!G.flags.bossFight&&!MAPS.castle.ringOn&&G.ents.length===0;run(3);out.staysOnTitle=!G.demoOn&&G.scene==='title';
   // 5. a full run through every vignette returns to the title by itself
@@ -21,6 +21,6 @@ const log=await pg.evaluate(()=>{const out={};const run=n=>{for(let i=0;i<n;i++)
   // 7. arrival zoom: the script tweens G.zoom up and back to 1 by the end
   G.scene='play';G.items.mitten=true;loadMap('overworld',1,24,2);G.msg=null;run(25);delete G.visited.peaks;P.x=0*16+3;P.y=24*16+3;run(30);let zmax=1;guard=0;while(G.cut&&guard++<400){step();zmax=Math.max(zmax,G.zoom||1);}out.zoomed=zmax>1.2&&Math.abs((G.zoom||1)-1)<0.01;
   localStorage.removeItem(SAVE_KEY);return out;});
-await pg.evaluate(()=>{G.scene='title';G.menuPage='main';checkSave();G.lastInput=performance.now()-ATTRACT_MS-1;step();while(G.demoOn&&G.demo.i<4)step();for(let i=0;i<60;i++)step();render();});await pg.waitForTimeout(60);await pg.screenshot({path:'/tmp/mq_v23_demo.png'});
+await pg.evaluate(()=>{G.scene='title';G.menuPage='main';checkSave();G.lastInput=performance.now()-ATTRACT_MS-1;step();const TH=VIGNETTES.findIndex(v=>v.map==='castle');while(G.demoOn&&G.demo.i<TH)step();for(let i=0;i<60;i++)step();render();});await pg.waitForTimeout(60);await pg.screenshot({path:'/tmp/mq_v23_demo.png'});
 await pg.evaluate(()=>{G.lastInput=performance.now();step();});
 log.errs=errs;console.log(JSON.stringify(log,null,1));await b.close();fs.unlinkSync(TMP);const ok=Object.entries(log).every(([k,v])=>k==='errs'?v.length===0:v===true);if(!ok){console.log('FAILED');process.exit(1);}})().catch(e=>{console.log('FAILED',e.message);process.exit(1);});
