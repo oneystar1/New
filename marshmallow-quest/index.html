@@ -1394,7 +1394,8 @@ function updateEnemies(){
     if(P.cold>=1&&!P.frozen){P.frozen=true;audio.sfx('freeze');tip('frozen','FROZEN STIFF: half speed, no rolling. Get to a campfire to thaw.');}if(P.frozen&&P.cold<0.6)P.frozen=false;}
   else{P.cold=Math.max(0,P.cold-0.02);P.frozen=false;}
   if(heat>0){P.toast=Math.min(P.cap,P.toast+heat*0.0022);P.heating=true;}
-  else{P.heating=false;if(G.opts.cooling!=='jars'||G.map.interior){const rate=G.map.interior?0.004:(G.fireNear&&!easy()?0:0.0003);P.toast=Math.max(0,P.toast-rate*(G.flags.charm?2:1)*(hasTop('honey')?1.5:1));}}
+  else{P.heating=false;if(G.opts.cooling!=='jars'||G.map.interior){ // toast always cools: slowly with fire in view, faster when the screen is clear, fastest indoors; a fresh hit pauses it
+      const recent=P.lastHurt&&G.t-P.lastHurt.t<120;const rate=G.map.interior?0.004:recent?0:(G.fireNear&&!easy()?0.00015:0.0004);P.toast=Math.max(0,P.toast-rate*(G.flags.charm?2:1)*(hasTop('honey')?1.5:1));}}
   if(G.t%10===0)G.fireNear=fireOnScreen();
   audio.sizzle(P.heating?0.4+heat*0.3:0);audio.drone(toastRatio()>0.6?(toastRatio()-0.6)/0.4:0);
   G.alert=G.ents.some(e=>e.type==='enemy'&&!e.dead&&dist(e,P)<110&&(e.boss||e.mini||e.state==='windup'||e.state==='lunge'||e.state==='dive'||e.state==='swing'));

@@ -26,6 +26,9 @@ play the published page.
 
 ## Mechanics
 
+- **Toast recovers on its own.** Away from heat it cools slowly even with a
+  fire on screen, faster when the screen is clear, and fastest indoors. A
+  fresh hit pauses it for two seconds. Jars and water still cool at once.
 - **Toast is a resource.** Above half toast you move slower but take less
   damage, and Embers ignore you. Above 80% you leave sticky goo that slows
   monsters. A well-toasted Puff can push through flame curtains. Campfires
@@ -182,7 +185,8 @@ full toppings, a night's sleep, a no-melt clear, ten melts, the gauntlet,
 New Game+, reaching the sky, the Oven Lord). Earning one shows a banner; face the wall to page through them.
 Badges carry into New Game+. Saves carry a version and migrate forward.
 
-Difficulty cycles Normal, Hard, Easy (70% heat, cooling never pauses, one
+Difficulty cycles Normal, Hard, Easy (70% heat, fire in view never slows
+cooling, one
 free save from melting per area). Villagers comment on your latest milestone.
 
 A reads signs only when the coast is clear: with a monster close by or a boss

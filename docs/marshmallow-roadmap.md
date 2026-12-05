@@ -100,6 +100,7 @@ up next to the SNES classics. Single HTML file, no build step, phone-first.
 - In Puff's home, tile (8,1) faces the bed when looking down; tests must face up (dir 1) to hit the wall.
 
 ## Log
+- Dec 5 (feedback): toast now recovers on its own at three rates (fire in view / clear / indoors) with a 2 s pause after a hit; it used to stop entirely with any fire on screen
 - Dec 5: source split into modules with a concat build, coast demo vignette, Keep arrival pans
 - Dec 4: title attract mode with five vignettes and an option, arrival zoom
 - Dec 3 (fix): title menu split into main, Save Slots and Options pages after feedback that it was busy
