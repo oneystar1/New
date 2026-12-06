@@ -7,6 +7,7 @@ import { UPGRADES } from '../engine/data/upgrades';
 import { ACHIEVEMENTS } from '../engine/data/achievements';
 import { STORE_BY_ID } from '../engine/data/stores';
 import { credForRun, PRESTIGE_MIN_EARNED, CRED_PER_POINT, weeklyReport } from '../engine/sim';
+import { ReportTiles } from './ReportTiles';
 import { CITY_BY_ID } from '../engine/data/cities';
 import { RANKED_RIVALS } from '../engine/data/rivals';
 import { formatCash, formatNumber } from '../engine/math';
@@ -56,17 +57,7 @@ export function BoostTab() {
           </div>
           <button className="btn sm" onClick={() => void shareReport()} aria-label="Share report">Share</button>
         </div>
-        <div className="report-grid">
-          <div><b>{formatNumber(report.restocks)}</b><span>restocks</span></div>
-          <div><b>{formatNumber(report.grabbed)}</b><span>units</span></div>
-          <div><b>{formatNumber(report.flips)}</b><span>flips</span></div>
-          <div><b>{formatCash(report.bestHaul, s.settings.notation)}</b><span>best haul</span></div>
-          <div><b>{formatNumber(report.pulls)}</b><span>pulls</span></div>
-          <div><b>💠 {formatNumber(report.clout)}</b><span>Clout earned</span></div>
-        </div>
-        <div className="daydots" aria-label={`${report.activeDays} of 7 days active`}>
-          {report.activeDots.map((on, i) => <span key={i} className={on ? 'on' : ''}>{report.dayLetters[i]}</span>)}
-        </div>
+        <ReportTiles r={report} notation={s.settings.notation} />
       </div>
       <div className="card" style={{ borderColor: 'var(--gold)' }}>
         <div className="row">

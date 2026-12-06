@@ -20,7 +20,7 @@ function legalPages(mode: string): Plugin {
     name: 'ss-legal-pages',
     apply: 'build',
     closeBundle() {
-      for (const f of ['privacy.html', 'support.html', 'press/index.html']) {
+      for (const f of ['privacy.html', 'support.html', 'press/index.html', 'robots.txt', 'sitemap.xml']) {
         const p = path.resolve('dist', f);
         if (existsSync(p)) writeFileSync(p, readFileSync(p, 'utf8').replace(/\{\{SUPPORT_CONTACT\}\}/g, contact).replace(/\{\{SITE_URL\}\}/g, siteUrl).replace(/\{\{LIVE_JSON\}\}/g, () => liveJson));
       }

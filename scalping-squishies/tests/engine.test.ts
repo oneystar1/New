@@ -410,7 +410,7 @@ describe('weekly report', () => {
     const DAY = 86_400_000;
     expect(weeklyReport(s, T0).verdict).toMatch(/Quiet week/);
     for (let d = 0; d < 12; d++) { logHaul(s, T0 + d * DAY, 4, 100 + d); logFlip(s, T0 + d * DAY, 10); }
-    expect(Object.keys(s.log).length).toBe(LOG_KEEP_DAYS);
+    expect(Object.keys(s.log).length).toBe(Math.min(12, LOG_KEEP_DAYS));
     const now = T0 + 11 * DAY;
     const r = weeklyReport(s, now);
     expect(r.restocks).toBe(7); expect(r.grabbed).toBe(28); expect(r.flips).toBe(7); expect(r.flipCash).toBe(70);
@@ -421,6 +421,11 @@ describe('weekly report', () => {
     expect(weeklyReport(s, now).verdict).toMatch(/Full-time scalper/);
     expect(weeklyReportText(weeklyReport(s, now))).toMatch(/^My week in Scalping Squishies: 17 restocks, 38 units, 17 flips, 0 pulls, best haul/);
     expect(dayLog(s, now).restocks).toBe(11);
+    const wk = weeklyReport(s, now);
+    expect(wk.prev).toEqual({ restocks: 5, grabbed: 20, bestHaul: 104, flips: 5, pulls: 0, clout: 0 }); // days 7..11 back exist, 12 and 13 do not
+    for (let d = 12; d < 24; d++) logFlip(s, T0 + d * DAY, 1);
+    expect(Object.keys(s.log).length).toBe(LOG_KEEP_DAYS);
+    expect(weeklyReport(initialState(T0), T0).prev).toBeNull();
     expect(migrate({ cash: 1 }, T0).log).toEqual({});
     const old = migrate({ cash: 1, clout: 9, log: { '2026-01-01': { restocks: 1, grabbed: 2, bestHaul: 3, haulCash: 3, flips: 0, flipCash: 0 } } }, T0);
     expect(old.log['2026-01-01'].pulls).toBe(0);

@@ -8,9 +8,9 @@ Mark done with the date. Add anything noticed during a cycle.
 
 | # | Area | Item | Size | Added |
 | --- | --- | --- | --- | --- |
-| 56 | retention | Monday report: compare with the previous week (arrows up/down per tile) once two weeks of log exist | small | 2026-12-05 |
-| 57 | polish | Report overlay: the Con Weekend banner shows through the dim; raise the overlay z-index above the header strip | tiny | 2026-12-05 |
-| 58 | launch | Press page: add a sitemap.xml and robots.txt to public/ so the landing page indexes once Pages is on | tiny | 2026-12-05 |
+| 59 | retention | Report verdicts: a "personal best" line when any tile beats the previous week's by 50% or more | tiny | 2026-12-06 |
+| 60 | polish | Share image: arrows crowd the tile on narrow values; move them to the label row | tiny | 2026-12-06 |
+| 61 | launch | Press page: 1200×630 landscape Open Graph image (the feature graphic is 1024×500, which some crawlers crop) | small | 2026-12-06 |
 | 44 | launch | Landing page store badges: swap the "Coming to" placeholders for real App Store and Google Play links once the listings exist (public/press/index.html) | tiny | 2026-12-02 |
 
 ## Done
@@ -18,6 +18,9 @@ Mark done with the date. Add anything noticed during a cycle.
 | # | Area | Item | Done |
 | --- | --- | --- | --- |
 | 39 | polish | App Preview: add on-screen captions (3 words each) over the capture with ffmpeg drawtext, and a 1-second end card with the icon | 2026-11-30 |
+| 56 | retention | Report compares with the week before: up/down arrows per tile on the card, the overlay and the share image; log keeps 15 days | 2026-12-06 |
+| 57 | polish | Overlay dim: checked that the overlay already sits above the header (z 50 vs 20); darkened the dim slightly and added a 3px backdrop blur so the header no longer reads through | 2026-12-06 |
+| 58 | launch | robots.txt (admin page disallowed) and sitemap.xml, absolute URLs filled from VITE_SITE_URL at build | 2026-12-06 |
 | 53 | retention | Monday report overlay: first open each Monday (after 10 minutes of play) shows last week's numbers with Share and a dismiss; once per week | 2026-12-05 |
 | 54 | polish | Day-of-week dots (oldest to today, letters) on the report card, the overlay and the share image | 2026-12-05 |
 | 55 | launch | Press page FAQ: offline play, cost, ads, data deletion, parody, bug reports | 2026-12-05 |

@@ -4,7 +4,7 @@ import { formatCash, formatDuration } from '../engine/math';
 import { RARITY_LABEL, VARIANT_LABEL } from '../engine/data/items';
 import { PRODUCTS } from '../engine/data/shop';
 import { isAdFree } from '../engine/sim';
-import { formatNumber } from '../engine/math';
+import { ReportTiles } from './ReportTiles';
 import { Sprite } from '../art/Sprite';
 import type { AdPlacement } from '../monetization';
 import { SEASON_BY_ID, SEASON_SHOP_PRICE, SEASON_TOKENS, seasonEndsAt, itemsForSeason } from '../engine/data/seasons';
@@ -57,17 +57,7 @@ export function Overlays() {
             <div className="season-hero">📰</div>
             <h2>Your Scalper's Report</h2>
             <p className="sub">Last 7 days · {report.verdict}</p>
-            <div className="report-grid" style={{ textAlign: 'left' }}>
-              <div><b>{formatNumber(report.restocks)}</b><span>restocks</span></div>
-              <div><b>{formatNumber(report.grabbed)}</b><span>units</span></div>
-              <div><b>{formatNumber(report.flips)}</b><span>flips</span></div>
-              <div><b>{formatCash(report.bestHaul, s.settings.notation)}</b><span>best haul</span></div>
-              <div><b>{formatNumber(report.pulls)}</b><span>pulls</span></div>
-              <div><b>💠 {formatNumber(report.clout)}</b><span>Clout earned</span></div>
-            </div>
-            <div className="daydots" aria-label={`${report.activeDays} of 7 days active`}>
-              {report.activeDots.map((on, i) => <span key={i} className={on ? 'on' : ''}>{report.dayLetters[i]}</span>)}
-            </div>
+            <ReportTiles r={report} notation={s.settings.notation} />
             <div className="row" style={{ gap: 8, marginTop: 10 }}>
               <button className="btn block" onClick={() => void shareReport()}>Share</button>
               <button className="btn primary block" onClick={dismissReport}>New week, let's go</button>

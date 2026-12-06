@@ -535,3 +535,15 @@ track move without finishing missions.
   shown as seven lettered circles on the Hustle card, the overlay and the
   share image.
 - The press page ends with a six-question FAQ.
+
+
+## Week-over-week report (Dec 6)
+
+- The day log keeps 15 days so `weeklyReport` can total the week before
+  (`prev`, days 7 to 13 back, null when nothing was logged then). The Hustle
+  card, the Monday overlay and the share image show an up or down arrow per
+  tile against last week; equal shows "=" on the card.
+- `src/ui/ReportTiles.tsx` is the one component for the tiles and day dots.
+- Overlays dim a little more and blur the page behind them.
+- `public/robots.txt` and `public/sitemap.xml` ship with the Pages site; the
+  admin page is disallowed from indexing.

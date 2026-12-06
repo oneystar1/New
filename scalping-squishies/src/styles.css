@@ -47,6 +47,10 @@ button:disabled { opacity: 0.45; cursor: default; }
 .report-grid div { background: var(--card2); border-radius: 10px; padding: 8px 6px; text-align: center; }
 .report-grid b { display: block; font-size: 16px; }
 .report-grid span { font-size: 11px; color: var(--muted, #b9aed8); }
+.delta { font-style: normal; font-size: 11px; margin-left: 4px; vertical-align: middle; }
+.delta.up { color: var(--mint, #7cf29a); }
+.delta.down { color: var(--red, #ff6b81); }
+.delta.flat { color: var(--muted, #b9aed8); }
 .daydots { display: flex; gap: 6px; justify-content: center; margin-top: 10px; }
 .daydots span { width: 26px; height: 26px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; background: var(--card2); color: var(--muted, #b9aed8); }
 .daydots span.on { background: var(--mint, #7cf29a); color: #1a1030; }
@@ -130,7 +134,7 @@ h2.sec { font-size: 13px; text-transform: uppercase; letter-spacing: 1px; color:
 .vrow { padding: 6px 0; border-top: 1px solid var(--line); }
 
 /* Overlays */
-.overlay { position: fixed; inset: 0; background: rgba(8, 4, 20, 0.82); z-index: 50; display: flex; align-items: center; justify-content: center; padding: 20px; }
+.overlay { position: fixed; inset: 0; background: rgba(8, 4, 20, 0.86); backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px); z-index: 50; display: flex; align-items: center; justify-content: center; padding: 20px; }
 .modal { width: 100%; max-width: 440px; max-height: 88vh; overflow: auto; background: var(--bg2); border: 1px solid var(--line); border-radius: 20px; padding: 18px; animation: pop 0.18s ease-out; }
 @keyframes pop { from { transform: scale(0.92); opacity: 0; } to { transform: scale(1); opacity: 1; } }
 .modal h2 { margin: 0 0 6px; font-size: 20px; }

@@ -711,7 +711,7 @@ export function streakShieldReady(s: GameState, now: number): boolean {
 // Day log and the weekly Scalper's Report
 // ---------------------------------------------------------------------------
 
-export const LOG_KEEP_DAYS = 8;
+export const LOG_KEEP_DAYS = 15; // two weeks, so the report can compare with the week before
 /** Today's log entry, created on first use; entries older than LOG_KEEP_DAYS are dropped. */
 export function dayLog(s: GameState, now: number): DayLog {
   const key = todayKey(now);
@@ -745,10 +745,10 @@ export function logTick(s: GameState, now: number): void {
   }
   s.logMark = { pulls: s.stats.pulls, clout: s.clout };
 }
-export interface WeeklyReport { restocks: number; grabbed: number; bestHaul: number; flips: number; flipCash: number; pulls: number; clout: number; activeDays: number; /** Oldest to today: which of the 7 days had activity. */ activeDots: boolean[]; /** Weekday letters matching activeDots. */ dayLetters: string[]; verdict: string }
+export interface WeeklyReport { restocks: number; grabbed: number; bestHaul: number; flips: number; flipCash: number; pulls: number; clout: number; activeDays: number; /** Oldest to today: which of the 7 days had activity. */ activeDots: boolean[]; /** Weekday letters matching activeDots. */ dayLetters: string[]; verdict: string; /** The week before (days 7 to 13 back), or null when nothing was logged then. */ prev: { restocks: number; grabbed: number; bestHaul: number; flips: number; pulls: number; clout: number } | null }
 /** Totals for today and the six days before it, plus a one-line verdict. */
 export function weeklyReport(s: GameState, now: number): WeeklyReport {
-  const r: WeeklyReport = { restocks: 0, grabbed: 0, bestHaul: 0, flips: 0, flipCash: 0, pulls: 0, clout: 0, activeDays: 0, activeDots: [], dayLetters: [], verdict: '' };
+  const r: WeeklyReport = { restocks: 0, grabbed: 0, bestHaul: 0, flips: 0, flipCash: 0, pulls: 0, clout: 0, activeDays: 0, activeDots: [], dayLetters: [], verdict: '', prev: null };
   const letters = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
   for (let i = 6; i >= 0; i--) {
     const at = now - i * 86_400_000;
@@ -760,6 +760,13 @@ export function weeklyReport(s: GameState, now: number): WeeklyReport {
     if (active) r.activeDays += 1;
     r.restocks += d.restocks; r.grabbed += d.grabbed; r.flips += d.flips; r.flipCash += d.flipCash; r.pulls += d.pulls; r.clout += d.clout;
     if (d.bestHaul > r.bestHaul) r.bestHaul = d.bestHaul;
+  }
+  for (let i = 7; i < 14; i++) {
+    const d = s.log[todayKey(now - i * 86_400_000)];
+    if (!d) continue;
+    const p = r.prev ?? (r.prev = { restocks: 0, grabbed: 0, bestHaul: 0, flips: 0, pulls: 0, clout: 0 });
+    p.restocks += d.restocks; p.grabbed += d.grabbed; p.flips += d.flips; p.pulls += d.pulls; p.clout += d.clout;
+    if (d.bestHaul > p.bestHaul) p.bestHaul = d.bestHaul;
   }
   if (r.restocks + r.flips === 0) r.verdict = 'Quiet week. The line misses you.';
   else if (r.restocks >= 10 && r.flips >= 10) r.verdict = 'Full-time scalper. Your mom is worried.';

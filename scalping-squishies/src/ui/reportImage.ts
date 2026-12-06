@@ -40,12 +40,17 @@ export async function renderReportImage(r: WeeklyReport, notation: 'short' | 'sc
     [formatCash(r.bestHaul, notation), 'best haul'], [formatNumber(r.pulls), 'pulls'], ['💠 ' + formatNumber(r.clout), 'Clout earned'],
   ];
   const cols = 3, tw = (W - 144 - 2 * 24) / cols, th = 200, top = 430;
+  const keys: (keyof NonNullable<WeeklyReport['prev']>)[] = ['restocks', 'grabbed', 'flips', 'bestHaul', 'pulls', 'clout'];
   tiles.forEach(([v, l], i) => {
     const x = 72 + (i % cols) * (tw + 24), y = top + Math.floor(i / cols) * (th + 24);
     g.fillStyle = 'rgba(255,255,255,0.07)'; roundRect(g, x, y, tw, th, 28); g.fill();
     g.strokeStyle = 'rgba(255,255,255,0.12)'; g.lineWidth = 2; g.stroke();
     g.fillStyle = '#ffffff'; g.font = font(v.length > 7 ? 48 : 60, 800); g.textAlign = 'center'; g.textBaseline = 'middle';
     g.fillText(v, x + tw / 2, y + 86);
+    if (r.prev) {
+      const cur = r[keys[i]], was = r.prev[keys[i]];
+      if (cur !== was) { g.fillStyle = cur > was ? '#7cf29a' : '#ff6b81'; g.font = font(22, 800); g.fillText(cur > was ? '▲ up' : '▼ down', x + tw - 56, y + 34); }
+    }
     g.fillStyle = '#b9aed8'; g.font = font(26, 600); g.fillText(l, x + tw / 2, y + 150);
     g.textAlign = 'left';
   });
