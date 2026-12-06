@@ -1,0 +1,19 @@
+# BLOCK  frames:1  size:17x16
+# one character per pixel; . is transparent; frames are separated by a blank line
+
+KKKKKKKKKKKKKKKK
+KSSSSSSSSSSSSSsK
+KSssssssssssssskK
+KSsSSSSSSSSSSsk
+KSsSssssssssSsk
+KSsSsKKKKKKsSsk
+KSsSsKssssKsSsk
+KSsSsKsMMsKsSsk
+KSsSsKsMMsKsSsk
+KSsSsKssssKsSsk
+KSsSsKKKKKKsSsk
+KSsSssssssssSsk
+KSsSSSSSSSSSSsk
+KSsssssssssssskK
+KkkkkkkkkkkkkkkK
+KKKKKKKKKKKKKKKK

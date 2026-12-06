@@ -76,17 +76,17 @@ function continueGame(){resetWorld();Object.assign(P,mkPlayer(0,0));if(!loadSave
 // ---------- attract mode: after a while on the title, the game plays itself through a few vignettes ----------
 const ATTRACT_MS=12000;
 const VIGNETTES=[
-  {map:'overworld',tx:24,ty:36,dir:1,dur:300,setup(){G.ents=G.ents.filter(e=>!e.wisp);G.ents.push(mkEnemy({kind:'ember',x:23,y:31}));},
+  {map:'overworld',tx:24,ty:36,dir:1,dur:300,cap:'Toasty Woods: sword and roll',setup(){G.ents=G.ents.filter(e=>!e.wisp);G.ents.push(mkEnemy({kind:'ember',x:23,y:31}));},
     drive(t){if(t<70)keys.up=1;else if(t<95)keys.left=1;else if(t===100)tapKey('a');else if(t>120&&t<190)keys.right=1;else if(t===195)tapKey('a');else if(t>210&&t<260)keys.up=1;else if(t===265)tapKey('c');}},
-  {map:'cave',tx:12,ty:13,dir:1,dur:300,setup(){G.ents.push(mkEnemy({kind:'ember',x:12,y:10}));G.ents.push(mkEnemy({kind:'ember',x:15,y:11}));},
+  {map:'cave',tx:12,ty:13,dir:1,dur:300,cap:'Cinder Cave: the Fire Spear',setup(){G.ents.push(mkEnemy({kind:'ember',x:12,y:10}));G.ents.push(mkEnemy({kind:'ember',x:15,y:11}));},
     drive(t){if(t<30)keys.up=1;else if(t===40)tapKey('b');else if(t===47)tapKey('b');else if(t>110&&t<160)keys.right=1;else if(t===165)tapKey('b');else if(t>200&&t<250)keys.left=1;else if(t===255)tapKey('c');}},
-  {map:'peaks',tx:38,ty:18,dir:2,dur:300,setup(){G.weather='storm';G.puddles=null;},
+  {map:'peaks',tx:38,ty:18,dir:2,dur:300,cap:'Frosted Peaks: a blizzard',setup(){G.weather='storm';G.puddles=null;},
     drive(t){if(t<130)keys.left=1;else if(t<150){keys.left=1;keys.up=1;}else if(t<260)keys.up=1;else keys.left=1;}},
-  {map:'sky',tx:9,ty:26,dir:3,dur:320,setup(){G.weather='clear';G.ents.push(mkEnemy({kind:'gull',x:14,y:22}));},
+  {map:'sky',tx:9,ty:26,dir:3,dur:320,cap:'Sky Bakery: mind the wind',setup(){G.weather='clear';G.ents.push(mkEnemy({kind:'gull',x:14,y:22}));},
     drive(t){if(t<50)keys.right=1;else if(t<120){keys.right=1;if(windStrength(G.map.wind[0])>0.5)keys.right=0;}else if(t<200)keys.right=1;else if(t===210)tapKey('a');else if(t>230)keys.up=1;}},
-  {map:'coast',tx:3,ty:14,dir:3,dur:300,setup(){G.weather='clear';G.dayT=200;G.lastTide=tideHigh();refreshSolids();},
+  {map:'coast',tx:3,ty:14,dir:3,dur:300,cap:'Caramel Coast: low tide',setup(){G.weather='clear';G.dayT=200;G.lastTide=tideHigh();refreshSolids();},
     drive(t){if(t<110)keys.right=1;else if(t<150){keys.right=1;keys.down=1;}else if(t===155)tapKey('a');else if(t>170&&t<230)keys.down=1;else if(t===235)tapKey('c');else if(t>250)keys.right=1;}},
-  {map:'castle',tx:19,ty:10,dir:1,dur:420,setup(){G.freed={fluff:1,mallo:1,squish:1,dot:1,bibi:1};G.flags.gate=true;G.flags.taunt=true;G.flags.trig_taunt=true;const e=G.map.enemies.find(x=>x.kind==='boss');const b=mkEnemy(e);b.hp=Math.ceil(b.maxhp/2);G.ents.push(b);G.flags.bossFight=true;refreshSolids();audio.play('boss');},
+  {map:'castle',tx:19,ty:10,dir:1,dur:420,cap:'Ember Keep: the Pyre Lord',setup(){G.freed={fluff:1,mallo:1,squish:1,dot:1,bibi:1};G.flags.gate=true;G.flags.taunt=true;G.flags.trig_taunt=true;const e=G.map.enemies.find(x=>x.kind==='boss');const b=mkEnemy(e);b.hp=Math.ceil(b.maxhp/2);G.ents.push(b);G.flags.bossFight=true;refreshSolids();audio.play('boss');},
     drive(t){const k=t%160;if(k<40)keys.left=1;else if(k<80)keys.up=1;else if(k<120)keys.right=1;else keys.down=1;if(t%75===20)tapKey('c');if(t%50===10)tapKey('b');}}];
 function tapKey(k){pressed[k]=1;pressedT[k]=performance.now();}
 function startDemo(){G.demoOn=true;G.demoStart=performance.now();G.demo={i:-1,t:0};G.scene='play';G.cut=null;G.msg=null;G.msgQ=[];G.choice=null;G.help=false;G.showSlots=false;G.paused=false;
@@ -99,7 +99,7 @@ function endDemo(){if(!G.demoOn)return;G.demoOn=false;G.demo=null;for(const k in
 function demoStep(){if((G.lastInput||0)>G.demoStart){endDemo();return;}const d=G.demo;const v=VIGNETTES[d.i];d.t++;
   if(P.melting||G.mapName!==v.map||d.t>=v.dur){nextVignette();return;}
   for(const k in keys)keys[k]=0;v.drive(d.t);}
-function drawDemoOverlay(){ctx.fillStyle='rgba(23,17,28,0.7)';ctx.fillRect(W/2-30,2,60,12);if(G.t>>4&1)text('DEMO',W/2,4,'#ffb347','center');ctx.fillStyle='rgba(23,17,28,0.7)';ctx.fillRect(W/2-76,H-HUD-14,152,12);text('PRESS ANY BUTTON',W/2,H-HUD-12,'#fffaf0','center');}
+function drawDemoOverlay(){ctx.fillStyle='rgba(23,17,28,0.7)';ctx.fillRect(W/2-30,2,60,12);if(G.t>>4&1)text('DEMO',W/2,4,'#ffb347','center');const v=G.demo&&VIGNETTES[G.demo.i];if(v&&v.cap&&G.demo.t<150){const k=Math.min(1,G.demo.t/15)*(G.demo.t>120?Math.max(0,(150-G.demo.t)/30):1);ctx.fillStyle='rgba(23,17,28,'+(0.75*k)+')';ctx.fillRect(W/2-v.cap.length*4-6,18,v.cap.length*8+12,12);ctx.globalAlpha=k;text(v.cap,W/2,20,'#e9d6c4','center');ctx.globalAlpha=1;}ctx.fillStyle='rgba(23,17,28,0.7)';ctx.fillRect(W/2-76,H-HUD-14,152,12);text('PRESS ANY BUTTON',W/2,H-HUD-12,'#fffaf0','center');}
 function step(){G.t++;pollGamepad();if(G.demoOn)demoStep();
   if(justPressed('mute')){audio.setMute(!audio.muted);}
   if(G.help){if(justPressed('a')||justPressed('b')||justPressed('start'))G.help=false;pressed.c=0;pressed.item=0;return;}

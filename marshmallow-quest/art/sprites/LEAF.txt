@@ -1,0 +1,14 @@
+# LEAF  frames:3  size:3x3
+# one character per pixel; . is transparent; frames are separated by a blank line
+
+.GG
+GEG
+GG.
+
+MmM
+mM.
+...
+
+.Yy
+Yy.
+...

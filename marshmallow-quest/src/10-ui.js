@@ -23,7 +23,7 @@ function drawMsg(){if(!G.msg)return;const bx=8,bh=48,by=H-HUD-bh-4;drawBox(bx,by
   if(G.msg.who){const nw=G.msg.who.length*8+8;ctx.fillStyle='#ffb347';ctx.fillRect(bx+6,by-6,nw,11);ctx.fillStyle='#1a0d12';ctx.fillRect(bx+7,by-5,nw-2,9);text(G.msg.who,bx+10,by-4,'#ffb347');}
   const total=msgTotal();if(G.msgChar<total){G.msgChar+=1.5;if(G.t%3===0)audio.sfx('text');}let left=G.msgChar;
   G.msg.lines.forEach((l,i)=>{const n=Math.max(0,Math.min(l.length,Math.round(left)));left-=l.length;text(l.slice(0,n),tx0,by+9+i*12);});
-  if(G.msgChar>=total&&(G.t>>4&1))text('▼',W-22,by+bh-12,'#ffb347');if(G.msgQ.length)text('hold B: skip',W-12,by-13,'#7a5a30','right');}
+  if(G.msgChar>=total&&(G.t>>4&1))text('▼',W-22,by+bh-12,'#ffb347');if(G.msgQ.length){text('hold B: skip',W-12,by-13,'#7a5a30','right');if(G.skipHold>0){ctx.fillStyle='#3a2a3c';ctx.fillRect(W-60,by-4,48,2);ctx.fillStyle='#ffb347';ctx.fillRect(W-60,by-4,Math.round(48*Math.min(1,G.skipHold/24)),2);}}}
 function goalText(){if(!G.flags.sword)return'Talk to the ELDER in the pink donut house (west).';
   if(!G.freed.fluff&&!G.flags.spear)return'Free FLUFF in Toasty Woods (north, then east).';
   if(!G.flags.toadDead&&!G.flags.spear)return'Beat the MAGMA TOAD in Cinder Cave (east of the woods).';

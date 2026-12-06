@@ -53,11 +53,11 @@ up next to the SNES classics. Single HTML file, no build step, phone-first.
 - [ ] Walk cycle with more frames and a proper run for the roll
 - [x] Title attract mode: five scripted vignettes after 12 s idle, any input ends it, saves and dialog are muted, option to disable (Dec 4)
 - [x] Sixth demo vignette on the Coast at low tide (Dec 5)
-- [ ] A short caption per demo vignette
+- [x] Caption per demo vignette (Dec 6)
 - [ ] Badge rewards: a cosmetic topping or home decoration at 9 and 18 badges
-- [ ] Cloud tiles are flat; add puffier edges and a second cloud variant
+- [x] Cloud tile variants with extra puffs (Dec 6)
 - [ ] Followers in the sky should stay on clouds or wait at the plank
-- [ ] Dialog skip hint moved above the box (Nov 24); a proper 'hold B' progress pip is still open
+- [x] Hold-B skip progress bar under the hint (Dec 6)
 
 ### D. Structure and polish backlog (smaller items)
 - [ ] Key rebinding
@@ -68,7 +68,8 @@ up next to the SNES classics. Single HTML file, no build step, phone-first.
 - [x] Headless Playwright suites in tests/marshmallow, npm run test:mq (Nov 19)
 - [x] Split into marshmallow-quest/src (head, 12 modules, tail) with tools/build_mq.mjs; test runner builds first; check mode for CI (Dec 5)
 - [ ] Move map builders into one file per region; move sprites next to their enemies
-- [ ] Sprite sheet generator script instead of inline row strings
+- [x] Sprite sheet tool: tools/sprites_mq.mjs exports every spr([ literal to art/sprites/NAME.txt, imports edited grids back, lists, and renders art/sheet.png (Dec 6)
+- [ ] Sheets for SNOWSLIME (rows live in _ss variables) and for the tile painter
 - [x] Save migration versioning: SAVE_VER and migrateSave() fill new fields on old saves (Nov 24)
 
 ## Open bugs
@@ -76,6 +77,7 @@ up next to the SNES classics. Single HTML file, no build step, phone-first.
 - Fixed Dec 2: the Magma Toad sign sat in the fight lane and A read it mid-fight. Signs now step aside while a boss fight is on or an enemy is within 72 px, and the sign moved to the corridor mouth.
 
 ## Notes for the next passes
+- Sprites: art/sprites/*.txt are generated from 02-art.js and must be re-exported after editing rows in code (the suite checks they match). To change art, edit the sheet and run sprites:mq import.
 - EDIT src/, NOT index.html. The daily pass patches the module that owns a feature, runs npm run build:mq (or test:mq, which builds), and commits both src and index.html. Patch anchors still work the same way inside the modules.
 - Sliding state must reset on map change (fixed Nov 20); any new movement state needs the same reset in loadMap.
 - Peaks enemies use `cold` instead of `heat`; `chill()` is the cold counterpart of `hurtPlayer()`.
@@ -100,6 +102,7 @@ up next to the SNES classics. Single HTML file, no build step, phone-first.
 - In Puff's home, tile (8,1) faces the bed when looking down; tests must face up (dir 1) to hit the wall.
 
 ## Log
+- Dec 6: sprite sheet tool (export, import, list, contact sheet), demo captions, cloud variants, skip progress bar
 - Dec 5 (feedback): toast now recovers on its own at three rates (fire in view / clear / indoors) with a 2 s pause after a hit; it used to stop entirely with any fire on screen
 - Dec 5: source split into modules with a concat build, coast demo vignette, Keep arrival pans
 - Dec 4: title attract mode with five vignettes and an option, arrival zoom

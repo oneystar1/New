@@ -1,0 +1,10 @@
+# MUSHROOM  frames:1  size:8x7
+# one character per pixel; . is transparent; frames are separated by a blank line
+
+..KKKK..
+.KrWrrK.
+KrrrWrrK
+KKKKKKKK
+..KwwK..
+..KwwK..
+..KKKK..

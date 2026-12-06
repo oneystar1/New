@@ -59,7 +59,7 @@ function tile(ch,mask,frame,v){const key=ch+mask+frame+v;if(tileCache[key])retur
     case 'S':px('#b8803e',0,0,16,16);px('#96632c',0,7,16,1);px('#3a2214',3,9,10,5);px('#8a5a2a',4,10,8,3);px('#3a2214',4,4,8,6);px('#c0303c',5,5,6,4);break;
     case 'g':px('#8f88a2',0,0,16,16);px('#3a2214',1,1,14,14);px('#d6a63a',2,2,12,12);px('#f4d26a',3,3,4,4);px('#a8701a',6,6,4,4);break;
     case 'A':{px(frame?'#7fb6ea':'#7cb3e8',0,0,16,16);px('#8fc4f2',0,v*5,16,1);px('#9ccdf5',3+v*4,6+v*3,6,1);px('#9ccdf5',9-v*3,12,4,1);if(v===2)px('#a8d6f8',2,2,3,1);break;}
-    case 'C':{px('#eef2ff',0,0,16,16);for(let i=0;i<5;i++)px('#e0e6f8',rnd()*16|0,rnd()*16|0,3,1);for(let i=0;i<3;i++)px('#ffffff',rnd()*14|0,rnd()*14|0,2,1);
+    case 'C':{px('#eef2ff',0,0,16,16);for(let i=0;i<5;i++)px('#e0e6f8',rnd()*16|0,rnd()*16|0,3,1);for(let i=0;i<3;i++)px('#ffffff',rnd()*14|0,rnd()*14|0,2,1);if(v===2){px('#ffffff',4,5,5,2);px('#ffffff',10,8,4,2);px('#d8dff4',3,7,2,1);px('#d8dff4',9,10,2,1);}if(v===1){px('#ffffff',2,10,3,2);px('#d8dff4',6,12,4,1);}
       if(!N){px('#ffffff',0,0,16,2);px('#ffffff',2,2,3,1);px('#ffffff',9,2,4,1);}if(!S){px('#c7d0ea',0,13,16,3);px('#aab6d8',0,15,16,1);px('#aab6d8',1,14,3,1);px('#aab6d8',9,14,4,1);}
       if(!Wt){px('#ffffff',0,0,1,16);px('#d8dff4',1,3,1,10);}if(!E){px('#c7d0ea',15,0,1,16);px('#d8dff4',14,2,1,10);}break;}
     case 'E':{px('#c98a4a',0,0,16,16);px('#a86c32',0,0,16,1);px('#a86c32',0,15,16,1);px('#a86c32',0,7,16,1);px('#e8b060',2+v*3,3,3,1);px('#e8b060',8-v*2,10,4,1);px('#8a5a2a',12,4,1,1);px('#8a5a2a',4,12,1,1);px('#e8b060',1,1,1,1);break;}

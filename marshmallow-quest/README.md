@@ -218,6 +218,20 @@ npm run check:mq     # fails if index.html is out of date
 
 `npm run test:mq` builds first, so tests always run the fresh output.
 
+Sprites are row strings in `src/02-art.js`, one character per pixel. The
+sprite sheet tool turns them into editable text grids and back:
+
+```
+npm run sprites:mq -- list      # every sprite with frames and size
+npm run sprites:mq -- export    # writes art/sprites/NAME.txt (frames split by a blank line)
+npm run sprites:mq -- import    # rewrites changed frames in src/02-art.js
+npm run sprites:mq -- sheet     # renders art/sheet.png, every sprite at 3x
+```
+
+Edit a grid in `art/sprites/`, import, build. The title demo shows a caption
+per vignette, the dialog skip hint has a hold progress bar, and cloud tiles
+come in three puffs.
+
 ## Tests
 
 `npm run test:mq` runs the headless Playwright suites in `tests/marshmallow/`

@@ -1,0 +1,19 @@
+# BED  frames:1  size:16x16
+# one character per pixel; . is transparent; frames are separated by a blank line
+
+KKKKKKKKKKKKKKKK
+KbWWWWWWWWWWWWbK
+KbWWWWWWWWWWWWbK
+KbKKKKKKKKKKKKbK
+KbccccccccccccbK
+KbCCccccccccCCbK
+KbccccccccccccbK
+KbccccccccccccbK
+KbccccccccccccbK
+KbccccccccccccbK
+KbCCccccccccCCbK
+KbccccccccccccbK
+KbccccccccccccbK
+KbbbbbbbbbbbbbbK
+KKKKKKKKKKKKKKKK
+Kd............dK

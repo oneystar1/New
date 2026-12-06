@@ -11,7 +11,8 @@
     "smoke": "node tests/smoke.mjs",
     "test:mq": "node tests/marshmallow/run.mjs",
     "build:mq": "node tools/build_mq.mjs",
-    "check:mq": "node tools/build_mq.mjs --check"
+    "check:mq": "node tools/build_mq.mjs --check",
+    "sprites:mq": "node tools/sprites_mq.mjs"
   },
   "license": "MIT"
 }

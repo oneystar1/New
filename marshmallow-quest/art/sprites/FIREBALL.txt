@@ -1,0 +1,16 @@
+# FIREBALL  frames:2  size:6x6
+# one character per pixel; . is transparent; frames are separated by a blank line
+
+..XX..
+.XOrX.
+XOYyOX
+XOYYOX
+.XrOX.
+..XX..
+
+..XX..
+.XrOX.
+XOYYOX
+XOyYOX
+.XOrX.
+..XX..

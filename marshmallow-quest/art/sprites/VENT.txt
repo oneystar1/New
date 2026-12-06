@@ -1,0 +1,19 @@
+# VENT  frames:1  size:16x16
+# one character per pixel; . is transparent; frames are separated by a blank line
+
+KKKKKKKKKKKKKKKK
+KzzzzzzzzzzzzzzK
+KzkkkkkkkkkkkkzK
+KzkzzzzzzzzzzkzK
+KzkzKKKKKKKKzkzK
+KzkzKkkkkkkKzkzK
+KzkzKkKKKKkKzkzK
+KzkzKkKzzKkKzkzK
+KzkzKkKzzKkKzkzK
+KzkzKkKKKKkKzkzK
+KzkzKkkkkkkKzkzK
+KzkzKKKKKKKKzkzK
+KzkzzzzzzzzzzkzK
+KzkkkkkkkkkkkkzK
+KzzzzzzzzzzzzzzK
+KKKKKKKKKKKKKKKK

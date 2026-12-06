@@ -1,0 +1,36 @@
+# CRAB  frames:2  size:16x16
+# one character per pixel; . is transparent; frames are separated by a blank line
+
+................
+..XX........XX..
+.XOOX......XOOX.
+XOYYOX....XOYYOX
+XOYYOX....XOYYOX
+.XOOXXXXXXXXOOX.
+..XXOOOOOOOOXX..
+..XOOKOOOOKOOX..
+.XOOOOOOOOOOOOX.
+.XOYOOOOOOOOYOX.
+.XOOOOOOOOOOOOX.
+..XXOOOOOOOOXX..
+..X.XX.XX.XX.X..
+..X..X.X..X..X..
+................
+................
+
+................
+..XX........XX..
+.XOOX......XOOX.
+XOYYOX....XOYYOX
+.XOOX......XOOX.
+.XOOXXXXXXXXOOX.
+..XXOOOOOOOOXX..
+..XOOKOOOOKOOX..
+.XOOOOOOOOOOOOX.
+.XOYOOOOOOOOYOX.
+.XOOOOOOOOOOOOX.
+..XXOOOOOOOOXX..
+..XX.XX.XX.XX...
+...X.X.X.X.X....
+................
+................
