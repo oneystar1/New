@@ -24,6 +24,7 @@ export function ReportTiles({ r, notation }: { r: WeeklyReport; notation: 'short
       <div className="daydots" aria-label={`${r.activeDays} of 7 days active`}>
         {r.activeDots.map((on, i) => <span key={i} className={on ? 'on' : ''}>{r.dayLetters[i]}</span>)}
       </div>
+      {r.best && <div className="small center" style={{ marginTop: 8, color: 'var(--gold)', fontWeight: 700 }}>🏆 {r.best}</div>}
       {r.prev && <div className="small center" style={{ marginTop: 6, color: 'var(--muted)' }}>Arrows compare with the week before.</div>}
     </>
   );

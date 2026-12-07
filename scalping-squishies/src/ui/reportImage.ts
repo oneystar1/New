@@ -33,6 +33,7 @@ export async function renderReportImage(r: WeeklyReport, notation: 'short' | 'sc
   // verdict
   g.fillStyle = '#ff9ad6'; g.font = font(52, 800); g.textBaseline = 'alphabetic';
   wrapText(g, r.verdict, 72, 290, W - 144, 60, 2);
+  if (r.best) { g.fillStyle = '#ffd166'; g.font = font(28, 700); g.fillText('🏆 ' + r.best, 72, 400); }
 
   // tiles
   const tiles: [string, string][] = [
@@ -47,11 +48,11 @@ export async function renderReportImage(r: WeeklyReport, notation: 'short' | 'sc
     g.strokeStyle = 'rgba(255,255,255,0.12)'; g.lineWidth = 2; g.stroke();
     g.fillStyle = '#ffffff'; g.font = font(v.length > 7 ? 48 : 60, 800); g.textAlign = 'center'; g.textBaseline = 'middle';
     g.fillText(v, x + tw / 2, y + 86);
-    if (r.prev) {
-      const cur = r[keys[i]], was = r.prev[keys[i]];
-      if (cur !== was) { g.fillStyle = cur > was ? '#7cf29a' : '#ff6b81'; g.font = font(22, 800); g.fillText(cur > was ? '▲ up' : '▼ down', x + tw - 56, y + 34); }
-    }
-    g.fillStyle = '#b9aed8'; g.font = font(26, 600); g.fillText(l, x + tw / 2, y + 150);
+    g.fillStyle = '#b9aed8'; g.font = font(26, 600);
+    const arrow = r.prev && r[keys[i]] !== r.prev[keys[i]] ? (r[keys[i]] > r.prev[keys[i]] ? '▲' : '▼') : '';
+    const lw = g.measureText(l).width, aw = arrow ? 30 : 0;
+    g.fillText(l, x + tw / 2 - aw / 2, y + 150);
+    if (arrow) { g.fillStyle = arrow === '▲' ? '#7cf29a' : '#ff6b81'; g.font = font(22, 800); g.fillText(arrow, x + tw / 2 + lw / 2 + 6, y + 149); }
     g.textAlign = 'left';
   });
 

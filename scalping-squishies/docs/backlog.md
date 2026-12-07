@@ -8,9 +8,9 @@ Mark done with the date. Add anything noticed during a cycle.
 
 | # | Area | Item | Size | Added |
 | --- | --- | --- | --- | --- |
-| 59 | retention | Report verdicts: a "personal best" line when any tile beats the previous week's by 50% or more | tiny | 2026-12-06 |
-| 60 | polish | Share image: arrows crowd the tile on narrow values; move them to the label row | tiny | 2026-12-06 |
-| 61 | launch | Press page: 1200×630 landscape Open Graph image (the feature graphic is 1024×500, which some crawlers crop) | small | 2026-12-06 |
+| 62 | retention | Personal best: award 5 Clout the first time each week a best line appears, with a toast | tiny | 2026-12-07 |
+| 63 | polish | Report image: the verdict wraps to two lines and pushes the best line close to the tiles on long verdicts; shrink the verdict font when it wraps | tiny | 2026-12-07 |
+| 64 | launch | Store listing: regenerate the six framed screenshots after the report card and header strip changes (npm run shots:store) | small | 2026-12-07 |
 | 44 | launch | Landing page store badges: swap the "Coming to" placeholders for real App Store and Google Play links once the listings exist (public/press/index.html) | tiny | 2026-12-02 |
 
 ## Done
@@ -18,6 +18,9 @@ Mark done with the date. Add anything noticed during a cycle.
 | # | Area | Item | Done |
 | --- | --- | --- | --- |
 | 39 | polish | App Preview: add on-screen captions (3 words each) over the capture with ffmpeg drawtext, and a 1-second end card with the icon | 2026-11-30 |
+| 59 | retention | "Personal best" line (tile up 50%+ on last week, biggest margin wins) on the card, the overlay, the share image and the share text | 2026-12-07 |
+| 60 | polish | Share image arrows sit beside the label instead of over the number | 2026-12-07 |
+| 61 | launch | 1200×630 social card (npm run og → public/press/og.png) as the press page og:image with width/height tags; also in the press kit | 2026-12-07 |
 | 56 | retention | Report compares with the week before: up/down arrows per tile on the card, the overlay and the share image; log keeps 15 days | 2026-12-06 |
 | 57 | polish | Overlay dim: checked that the overlay already sits above the header (z 50 vs 20); darkened the dim slightly and added a 3px backdrop blur so the header no longer reads through | 2026-12-06 |
 | 58 | launch | robots.txt (admin page disallowed) and sitemap.xml, absolute URLs filled from VITE_SITE_URL at build | 2026-12-06 |

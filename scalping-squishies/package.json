@@ -25,7 +25,8 @@
     "shots:feature": "node tools/feature-graphic.mjs",
     "players": "tsx tools/players.ts",
     "preview:video": "node tools/app-preview.mjs",
-    "preview:captions": "node tools/preview-captions.mjs"
+    "preview:captions": "node tools/preview-captions.mjs",
+    "og": "node tools/og-image.mjs"
   },
   "license": "MIT",
   "dependencies": {

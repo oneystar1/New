@@ -547,3 +547,15 @@ track move without finishing missions.
 - Overlays dim a little more and blur the page behind them.
 - `public/robots.txt` and `public/sitemap.xml` ship with the Pages site; the
   admin page is disallowed from indexing.
+
+
+## Personal best and social card (Dec 7)
+
+- `personalBest(report)` names the tile that beat last week by the biggest
+  margin, at least 1.5x (`PERSONAL_BEST_RATIO`), as "Personal best: 11
+  pulls, up 267% on last week." It shows under the verdict on the Hustle
+  card, the Monday overlay and the share image, and is appended to the
+  share text.
+- Share image arrows moved next to the tile label.
+- `npm run og` renders `public/press/og.png` (1200x630), now the press page
+  Open Graph image.

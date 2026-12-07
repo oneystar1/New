@@ -745,10 +745,10 @@ export function logTick(s: GameState, now: number): void {
   }
   s.logMark = { pulls: s.stats.pulls, clout: s.clout };
 }
-export interface WeeklyReport { restocks: number; grabbed: number; bestHaul: number; flips: number; flipCash: number; pulls: number; clout: number; activeDays: number; /** Oldest to today: which of the 7 days had activity. */ activeDots: boolean[]; /** Weekday letters matching activeDots. */ dayLetters: string[]; verdict: string; /** The week before (days 7 to 13 back), or null when nothing was logged then. */ prev: { restocks: number; grabbed: number; bestHaul: number; flips: number; pulls: number; clout: number } | null }
+export interface WeeklyReport { restocks: number; grabbed: number; bestHaul: number; flips: number; flipCash: number; pulls: number; clout: number; activeDays: number; /** Oldest to today: which of the 7 days had activity. */ activeDots: boolean[]; /** Weekday letters matching activeDots. */ dayLetters: string[]; verdict: string; /** "Personal best" line when a tile beats last week by 50% or more, else ''. */ best: string; /** The week before (days 7 to 13 back), or null when nothing was logged then. */ prev: { restocks: number; grabbed: number; bestHaul: number; flips: number; pulls: number; clout: number } | null }
 /** Totals for today and the six days before it, plus a one-line verdict. */
 export function weeklyReport(s: GameState, now: number): WeeklyReport {
-  const r: WeeklyReport = { restocks: 0, grabbed: 0, bestHaul: 0, flips: 0, flipCash: 0, pulls: 0, clout: 0, activeDays: 0, activeDots: [], dayLetters: [], verdict: '', prev: null };
+  const r: WeeklyReport = { restocks: 0, grabbed: 0, bestHaul: 0, flips: 0, flipCash: 0, pulls: 0, clout: 0, activeDays: 0, activeDots: [], dayLetters: [], verdict: '', best: '', prev: null };
   const letters = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
   for (let i = 6; i >= 0; i--) {
     const at = now - i * 86_400_000;
@@ -768,6 +768,7 @@ export function weeklyReport(s: GameState, now: number): WeeklyReport {
     p.restocks += d.restocks; p.grabbed += d.grabbed; p.flips += d.flips; p.pulls += d.pulls; p.clout += d.clout;
     if (d.bestHaul > p.bestHaul) p.bestHaul = d.bestHaul;
   }
+  r.best = personalBest(r);
   if (r.restocks + r.flips === 0) r.verdict = 'Quiet week. The line misses you.';
   else if (r.restocks >= 10 && r.flips >= 10) r.verdict = 'Full-time scalper. Your mom is worried.';
   else if (r.restocks >= 10) r.verdict = 'Professional camper. Own a chair, own the lot.';
@@ -776,6 +777,24 @@ export function weeklyReport(s: GameState, now: number): WeeklyReport {
   else r.verdict = 'Weekend warrior. The restocks are still there on Tuesday.';
   return r;
 }
+export const PERSONAL_BEST_RATIO = 1.5;
+/** The tile that beat last week by the biggest margin (at least PERSONAL_BEST_RATIO), as a sentence, or ''. */
+export function personalBest(r: WeeklyReport): string {
+  if (!r.prev) return '';
+  const labels: Record<keyof NonNullable<WeeklyReport['prev']>, (n: number) => string> = {
+    restocks: (n) => `${n} restock${n === 1 ? '' : 's'}`, grabbed: (n) => `${n} units`, flips: (n) => `${n} flip${n === 1 ? '' : 's'}`,
+    bestHaul: (n) => `a ${formatCash(n)} haul`, pulls: (n) => `${n} pull${n === 1 ? '' : 's'}`, clout: (n) => `${n} Clout`,
+  };
+  let bestKey: keyof NonNullable<WeeklyReport['prev']> | null = null, bestRatio = PERSONAL_BEST_RATIO;
+  for (const k of Object.keys(labels) as (keyof NonNullable<WeeklyReport['prev']>)[]) {
+    const was = r.prev[k], cur = r[k];
+    if (was <= 0 || cur < was * bestRatio) continue;
+    bestRatio = cur / was; bestKey = k;
+  }
+  if (!bestKey) return '';
+  return `Personal best: ${labels[bestKey](r[bestKey])}, up ${Math.round((bestRatio - 1) * 100)}% on last week.`;
+}
+
 /** Minimum play before the Monday report overlay starts appearing. */
 export const REPORT_MIN_PLAY_SECONDS = 600;
 /** True on the first open of a Monday (local time) when the player has not seen this week's report and played enough. */
@@ -790,7 +809,7 @@ export function markReportShown(s: GameState, now: number): void {
 
 /** Share text for the report (Web Share or clipboard). */
 export function weeklyReportText(r: WeeklyReport): string {
-  return `My week in Scalping Squishies: ${r.restocks} restock${r.restocks === 1 ? '' : 's'}, ${r.grabbed} units, ${r.flips} flip${r.flips === 1 ? '' : 's'}, ${r.pulls} pull${r.pulls === 1 ? '' : 's'}, best haul ${formatCash(r.bestHaul)}. Verdict: ${r.verdict}`;
+  return `My week in Scalping Squishies: ${r.restocks} restock${r.restocks === 1 ? '' : 's'}, ${r.grabbed} units, ${r.flips} flip${r.flips === 1 ? '' : 's'}, ${r.pulls} pull${r.pulls === 1 ? '' : 's'}, best haul ${formatCash(r.bestHaul)}. Verdict: ${r.verdict}${r.best ? ` ${r.best}` : ''}`;
 }
 
 /** Short human label for a reward (daily card, milestone toast). */

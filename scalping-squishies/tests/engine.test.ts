@@ -426,6 +426,12 @@ describe('weekly report', () => {
     for (let d = 12; d < 24; d++) logFlip(s, T0 + d * DAY, 1);
     expect(Object.keys(s.log).length).toBe(LOG_KEEP_DAYS);
     expect(weeklyReport(initialState(T0), T0).prev).toBeNull();
+    expect(weeklyReport(initialState(T0), T0).best).toBe('');
+    const { personalBest } = await import('../src/engine/sim');
+    const base = weeklyReport(initialState(T0), T0);
+    expect(personalBest({ ...base, restocks: 6, flips: 10, prev: { restocks: 4, grabbed: 0, bestHaul: 0, flips: 4, pulls: 0, clout: 0 } })).toBe('Personal best: 10 flips, up 150% on last week.');
+    expect(personalBest({ ...base, restocks: 5, prev: { restocks: 4, grabbed: 0, bestHaul: 0, flips: 0, pulls: 0, clout: 0 } })).toBe(''); // under 50%
+    expect(personalBest({ ...base, bestHaul: 300, prev: { restocks: 0, grabbed: 0, bestHaul: 100, flips: 0, pulls: 0, clout: 0 } })).toMatch(/^Personal best: a \$300(\.00)? haul, up 200%/);
     expect(migrate({ cash: 1 }, T0).log).toEqual({});
     const old = migrate({ cash: 1, clout: 9, log: { '2026-01-01': { restocks: 1, grabbed: 2, bestHaul: 3, haulCash: 3, flips: 0, flipCash: 0 } } }, T0);
     expect(old.log['2026-01-01'].pulls).toBe(0);
