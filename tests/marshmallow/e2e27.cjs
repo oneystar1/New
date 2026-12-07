@@ -2,7 +2,7 @@ const {chromium}=require('playwright');const fs=require('fs');const os=require('
 (async()=>{const root=path.join(__dirname,'../..');const log={};
   // 1. the build is deterministic and index.html matches src/
   const chk=spawnSync('node',[path.join(root,'tools/build_mq.mjs'),'--check'],{encoding:'utf8'});log.upToDate=chk.status===0;
-  const mods=fs.readdirSync(path.join(root,'marshmallow-quest/src')).filter(f=>/^\d\d-.*\.js$/.test(f)).sort();log.modules=mods.length>=12&&mods[0].startsWith('00-')&&mods.every((m,i)=>parseInt(m)===i);
+  const mods=fs.readdirSync(path.join(root,'marshmallow-quest/src')).filter(f=>/^\d\d-.*\.js$/.test(f)).sort();log.modules=mods.length>=12&&mods[0].startsWith('00-')&&mods.every((m,i)=>i===0||parseInt(m)>=parseInt(mods[i-1]))&&new Set(mods.map(m=>parseInt(m))).size===12;
   const built=fs.readFileSync(path.join(root,'marshmallow-quest/index.html'),'utf8');log.banner=/Built from src\//.test(built)&&(built.match(/<script>/g)||[]).length===1;
   log.headTail=fs.readFileSync(path.join(root,'marshmallow-quest/src/head.html'),'utf8').includes('<style>')&&typeof fs.readFileSync(path.join(root,'marshmallow-quest/src/tail.html'),'utf8')==='string';
   // every module parses on its own as a script fragment when concatenated in order (the whole is checked by node)

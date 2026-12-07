@@ -42,6 +42,7 @@ function updateFollower(){const F=G.F;if(!F)return;F.frame++;
   F.trail.push({x:P.x,y:P.y});if(F.trail.length>14)F.trail.shift();
   const d=Math.hypot(P.x-F.x,P.y-F.y);if(d>120){F.x=P.x;F.y=P.y+12;F.trail=[];}
   else if(d>16){const t=F.trail[0];F.x+=(t.x-F.x)*0.25;F.y+=(t.y-F.y)*0.25;}
+  if(FALL.has(G.map.t[Math.floor((F.y+5)/T)]?.[Math.floor((F.x+5)/T)])){F.x=P.x;F.y=P.y+12;F.trail=[];} // buddies never step off a cloud
   let heat=0;for(const e of G.ents){if(e.type!=='enemy'||e.dead)continue;const dd=dist(e,F);if(dd<e.radius)heat+=e.heat*(1-dd/e.radius);}
   const ci=Math.floor((F.x+5)/T),cj=Math.floor((F.y+5)/T);for(let j=cj-1;j<=cj+1;j++)for(let i=ci-1;i<=ci+1;i++){if(G.map.t[j]?.[i]==='L'&&!(G.frozen[i+','+j]>0))heat+=F.id==='fluff'?0:0.5;}
   F.heating=heat>0;if(heat>0)F.toast=Math.min(1,F.toast+heat*0.002*G.map.heat);else F.toast=Math.max(0,F.toast-0.001);
