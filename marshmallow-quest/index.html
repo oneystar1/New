@@ -83,9 +83,9 @@ const pressed={};
 const KEYMAP={ArrowUp:'up',KeyW:'up',ArrowDown:'down',KeyS:'down',ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',
   KeyZ:'a',KeyJ:'a',Space:'a',KeyX:'b',KeyK:'b',KeyC:'c',KeyL:'c',ShiftLeft:'c',ShiftRight:'c',KeyV:'item',KeyI:'item',Enter:'start',Escape:'start',KeyM:'mute'};
 const pressedT={};
-const ACTION_NAMES={up:'Move up',down:'Move down',left:'Move left',right:'Move right',a:'Sword / talk',b:'Spear',c:'Roll',item:'Item',start:'Pause / start'};
+const ACTION_NAMES={up:'Up',down:'Down',left:'Left',right:'Right',a:'Sword/talk',b:'Spear',c:'Roll',item:'Item',start:'Pause'};
 function keyAction(code){const c=(typeof G!=='undefined'&&G.opts&&G.opts.keys)||null;return (c&&c[code])||KEYMAP[code];}
-function keyShort(code){return code.replace(/^Key|^Arrow|^Digit/,'').replace('Left','L').replace('Right','R');}
+function keyShort(code){return code.replace(/^Key|^Arrow|^Digit/,'').replace('Left','L').replace('Right','R').replace('Escape','Esc').replace('Space','Spc');}
 function bindingsFor(act){const c=(G.opts&&G.opts.keys)||{};const custom=Object.keys(c).filter(k=>c[k]===act);const defs=Object.keys(KEYMAP).filter(k=>KEYMAP[k]===act&&!c[k]);return custom.concat(defs).map(keyShort);}
 addEventListener('keydown',e=>{if(typeof G!=='undefined'&&G.rebind){e.preventDefault();if(!G.opts.keys)G.opts.keys={};G.opts.keys[e.code]=G.rebind;G.rebind=null;saveOpts();audio.sfx('item');return;}const k=keyAction(e.code);if(!k)return;e.preventDefault();if(!keys[k]){pressed[k]=1;pressedT[k]=performance.now();}keys[k]=1;if(typeof G!=='undefined')G.lastInput=performance.now();audio.unlock();});
 addEventListener('keyup',e=>{const k=keyAction(e.code);if(!k)return;e.preventDefault();keys[k]=0;released[k]=1;});
@@ -1829,7 +1829,7 @@ function menuPage(){return G.menuPage||'main';}
 function menuItems(){const it=[];const page=menuPage();
   if(page==='slots'){it.push({id:'slot',label:slotLabel(curSlot())});it.push({id:'slots',label:'SLOT DETAILS'});const empty=G.hasSave?[1,2,3].find(n=>n!==curSlot()&&!slotInfo(n)):null;if(empty)it.push({id:'copy',label:'COPY TO SLOT '+empty});
     if(G.hasSave)it.push({id:'name',label:slotName(curSlot())?'RENAME SLOT':'NAME SLOT'});if(G.hasSave)it.push({id:'erase',label:'ERASE SAVE'});it.push({id:'back',label:'BACK'});return it;}
-  if(page==='keys'){for(const act in ACTION_NAMES){it.push({id:'bind_'+act,label:(G.rebind===act?'> press a key...':ACTION_NAMES[act]+': '+bindingsFor(act).slice(0,3).join(' '))});}it.push({id:'keysreset',label:'RESET KEYS'});it.push({id:'back',label:'BACK'});return it;}
+  if(page==='keys'){for(const act in ACTION_NAMES){it.push({id:'bind_'+act,label:(G.rebind===act?'> press a key...':ACTION_NAMES[act]+': '+bindingsFor(act).slice(0,2).join(' '))});}it.push({id:'keysreset',label:'RESET KEYS'});it.push({id:'back',label:'BACK'});return it;}
   if(page==='opts'){it.push({id:'diff',label:'DIFFICULTY: '+(hard()?'HARD':easy()?'EASY':'NORMAL')});it.push({id:'timer',label:'TIMER: '+(G.opts.timer?'ON':'OFF')});it.push({id:'flash',label:'FLASH: '+(G.opts.flash==='reduced'?'REDUCED':G.opts.flash==='normal'?'NORMAL':'AUTO')});it.push({id:'cool',label:'COOLING: '+(G.opts.cooling==='jars'?'JARS ONLY':'NORMAL')});it.push({id:'attract',label:'TITLE DEMO: '+(G.opts.attract===false?'OFF':'ON')});if(!document.body.classList.contains('touch'))it.push({id:'keysmenu',label:'KEY BINDINGS'});
     if(document.body.classList.contains('touch')){const t=touchOpts();it.push({id:'bsize',label:'BUTTONS: '+['SMALL','NORMAL','LARGE'][t.size]});it.push({id:'hand',label:'LAYOUT: '+(t.left?'LEFT-HANDED':'RIGHT-HANDED')});it.push({id:'swipe',label:'SWIPE ROLL: '+(t.swipe?'ON':'OFF')});}it.push({id:'back',label:'BACK'});return it;}
   if(G.hasSave)it.push({id:'cont',label:'CONTINUE'});it.push({id:'new',label:'NEW GAME'});if(G.savedCleared)it.push({id:'ngp',label:'NEW GAME+'});
