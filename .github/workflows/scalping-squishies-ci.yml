@@ -1,6 +1,6 @@
 # Scalping Squishies: typecheck, tests, build, headless smoke test, then
-# deploy the web build to GitHub Pages. Runs on every push that touches the
-# game. Secrets/vars it reads (all optional): SS_API_URL, SS_SUPPORT_EMAIL.
+# deploy the web build to GitHub Pages (skipped with a warning until Pages is
+# enabled in the repo settings). Runs on every push that touches the game. Secrets/vars it reads (all optional): SS_API_URL, SS_SUPPORT_EMAIL.
 name: Scalping Squishies
 
 on:
@@ -95,8 +95,22 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
+      # The workflow token cannot create the Pages site (that needs repo admin),
+      # so check whether it exists and skip cleanly with a warning until the
+      # owner enables it once: Settings → Pages → Source: GitHub Actions.
+      - name: Check that GitHub Pages is enabled
+        id: pages
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh api "repos/${{ github.repository }}/pages" --silent 2>/dev/null; then
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+            echo "::warning title=GitHub Pages is not enabled::The web build was tested but not published. Enable Pages once (Settings → Pages → Build and deployment → Source: GitHub Actions) and re-run this workflow."
+          fi
       - uses: actions/configure-pages@v5
-        with:
-          enablement: true
+        if: steps.pages.outputs.enabled == 'true'
       - id: deployment
+        if: steps.pages.outputs.enabled == 'true'
         uses: actions/deploy-pages@v4
