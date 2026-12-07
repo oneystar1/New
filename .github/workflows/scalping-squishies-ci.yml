@@ -100,6 +100,7 @@ jobs:
       # owner enables it once: Settings → Pages → Source: GitHub Actions.
       - name: Check that GitHub Pages is enabled
         id: pages
+        working-directory: ${{ github.workspace }} # this job has no checkout, so the default folder does not exist
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
