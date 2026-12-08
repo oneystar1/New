@@ -13,12 +13,13 @@ with a message naming them, it never half-deploys.
 
 ## 1. Public web build (GitHub Pages)
 
-One click on your side: repo **Settings → Pages → Build and deployment →
-Source: GitHub Actions**. The next push publishes to
-`https://oneystar1.github.io/New/`. If the `github-pages` environment
-rejects a deploy from this branch, open **Settings → Environments →
-github-pages** and add `claude/scalp-street-idle-game` to the allowed
-deployment branches (or merge to `main`).
+Done on 2026-12-08: Pages is enabled (**Settings → Pages → Build and
+deployment → Source: GitHub Actions**) and `claude/scalp-street-idle-game`
+is an allowed deployment branch of the `github-pages` environment
+(**Settings → Environments → github-pages → Deployment branches**). Every
+green run on this branch now publishes `dist/` to
+`https://oneystar1.github.io/New/`. If Pages is ever switched off, the
+deploy job skips with a warning instead of failing.
 
 Optional repository **variables** (Settings → Secrets and variables →
 Actions → Variables):
