@@ -180,7 +180,14 @@ back to 2D on its own if WebGL isn't available.
 
 ## Broadcast touches
 
-- **Instant replay**: home runs, walk-offs and long running catches replay at
+- **Robbing homers at the wall**: on a ball that will just clear the fence (or
+  hit high off it), the outfielder can leap at the warning track, with jump jets
+  covering the last few steps, and pull it back. When you field, the prompt says
+  "AT THE WALL · PRESS A TO LEAP" (the touch A button reads LEAP); the CPU tries it
+  some of the time. Jump height depends on the class (Raptors highest, Titans
+  barely leave the ground), and a catch can still pop off the glove. A robbery
+  gets its own banner, booth call, crowd reaction and replay.
+- **Instant replay**: home runs, robbed homers, walk-offs and long running catches replay at
   half speed from low broadcast angles, letterboxed. A skips.
 - **Walk-up intros**: every new batter gets a lower-third card with today's
   line (H-for-AB, HR, RBI, K).

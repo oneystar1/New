@@ -121,6 +121,7 @@ const R3D = { ok: false, frame: 0, rigs: new Map() };
       bat = batPose(k, o.p, hand);
       if (o.p == null || k === 'bunt') { bat.grip = SVb(rig, 'bg', bat.grip); bat.dir = SVb(rig, 'bd', bat.dir).normalize(); } else { rig.sm && (rig.sm.bg = bat.grip.clone(), rig.sm.bd = bat.dir.clone()); }
     }
+    if (k === 'leap') { const p = o.p || 0; if (p < 0.12) { crouch = 0.6 * (p / 0.12); bend = 0.3; } else { crouch = 0; bend = -0.12; liftL = liftR = 0.55 * Math.sin(Math.PI * Math.min(1, (p - 0.12) / 0.8)); footL.z = -0.2; footR.z = 0.15; } }
     if (k === 'pitch' || k === 'throw') {
       const p = o.p || 0, gl = -hand; // glove side
       if (k === 'pitch') {
@@ -131,7 +132,7 @@ const R3D = { ok: false, frame: 0, rigs: new Map() };
     }
     // smoothing: blend toward the new pose so transitions flow instead of popping
     const sm = rig.sm || (rig.sm = {}), now = performance.now(), sdt = Math.min(0.1, rig.lastNow ? (now - rig.lastNow) / 1000 : 0.016); rig.lastNow = now;
-    const rate = (k === 'pitch' || k === 'throw' || k === 'bat') ? 24 : 13, kS = rig.snap ? 1 : 1 - Math.exp(-sdt * rate);
+    const rate = (k === 'pitch' || k === 'throw' || k === 'bat' || k === 'leap') ? 24 : 13, kS = rig.snap ? 1 : 1 - Math.exp(-sdt * rate);
     const S1 = (n, v) => (sm[n] = sm[n] == null || rig.snap ? v : sm[n] + (v - sm[n]) * kS);
     const SV = (n, v) => { const pv = sm[n]; if (!pv || rig.snap) { sm[n] = v.clone(); return v; } pv.lerp(v, kS); return pv.clone(); };
     crouch = S1('cr', crouch); bend = S1('be', bend); if (!(k === 'bat' && o.p != null)) twist = S1('tw', twist); else sm.tw = twist;
@@ -146,6 +147,7 @@ const R3D = { ok: false, frame: 0, rigs: new Map() };
     const relax = (S, s) => S.clone().add(rotY(V(s * 0.25, -D.upA - D.foA * 0.85, 0.15 + (k === 'run' ? Math.sin(ph) * -s * 0.7 * run : 0)), twist * 0.5));
     if (k === 'ready' || k === 'lead') { handL = V(0.55, hipY * 0.62, 0.95); handR = V(-0.55, hipY * 0.62, 0.95); }
     if (k === 'catcher') { handL = V(0.35, hipY + 1.2, 1.25); handR = V(-0.6, hipY + 0.6, 0.6); }
+    if (k === 'leap') { const up = (o.p || 0) < 0.12 ? 0.3 : 1, reachY = chest.y + (D.upA + D.foA) * 0.95 * up, gl = -hand; const glove = V(gl * 0.35, reachY, 0.55), other = V(-gl * 0.75, chest.y + (D.upA + D.foA) * 0.55 * up, 0.25); if (gl > 0) { handL = glove; handR = other; } else { handR = glove; handL = other; } }
     if (k === 'pitch' || k === 'throw') {
       const p = o.p || 0, tS = hand > 0 ? shR : shL, gS = hand > 0 ? shL : shR, thr = hand > 0 ? 'R' : 'L';
       let th, gv;
@@ -230,7 +232,7 @@ const R3D = { ok: false, frame: 0, rigs: new Map() };
     rig.seen = R3D.frame; rig.root.visible = true;
     const nowY = performance.now(), ydt = Math.min(0.1, rig.lastY ? (nowY - rig.lastY) / 1000 : 0); rig.lastY = nowY;
     if (rig.yawS == null || rig.snap) rig.yawS = yaw; else { const d = Math.atan2(Math.sin(yaw - rig.yawS), Math.cos(yaw - rig.yawS)); rig.yawS += d * (1 - Math.exp(-ydt * 11)); }
-    rig.root.position.set(x, 0, -y); rig.root.rotation.set(0, rig.yawS, 0); rig.root.scale.setScalar(scale || 1);
+    rig.root.position.set(x, (o && o.lift) || 0, -y); rig.root.rotation.set(0, rig.yawS, 0); rig.root.scale.setScalar(scale || 1);
     pose(rig, o || {}); rig.snap = false;
   };
   R3D.draw = function (ctx, cam, cv) {

@@ -23,7 +23,7 @@ function replayView(m) {
   // a stand-in match object whose positions come from the recorded frame
   const rp = m.replay, i = Math.floor(rp.i), k = rp.i - i, A = rp.frames[i], B = rp.frames[Math.min(i + 1, rp.frames.length - 1)];
   const L = (a, b) => a + (b - a) * k, vm = Object.create(m);
-  vm.fielders = m.rec ? m.rec.fielders.map((f, j) => ({ r: A.f[j][4], pos: f.pos, x: L(A.f[j][0], B.f[j][0]), y: L(A.f[j][1], B.f[j][1]), vx: A.f[j][2], vy: A.f[j][3], hx: f.hx, hy: f.hy })) : [];
+  vm.fielders = m.rec ? m.rec.fielders.map((f, j) => ({ r: A.f[j][4], pos: f.pos, x: L(A.f[j][0], B.f[j][0]), y: L(A.f[j][1], B.f[j][1]), vx: A.f[j][2], vy: A.f[j][3], hx: f.hx, hy: f.hy, z: L(A.f[j][5] || 0, B.f[j][5] || 0), jp: A.f[j][6] ?? -1 })) : [];
   vm.runners = m.rec ? m.rec.runners.map((rn, j) => ({ r: A.r[j][3], s: L(A.r[j][0], B.r[j][0]), tgt: A.r[j][1], out: A.r[j][2] === 1, scored: A.r[j][2] === 2, start: rn.start })) : [];
   const trail = []; for (let t = Math.max(0, i - 10); t <= i; t++) trail.push(rp.frames[t].b);
   vm.ball = { x: L(A.b[0], B.b[0]), y: L(A.b[1], B.b[1]), z: L(A.b[2], B.b[2]), held: A.h >= 0 ? { f: vm.fielders[A.h] } : null, trail };
@@ -60,7 +60,8 @@ function drawMatch(ctx, m) {
     }
     if (m.ball && m.ball.held && m.ball.held.f === f) o.ball = true;
     if (f.throwAnim > 0) o.throwArm = 1 - f.throwAnim / 0.3;
-    ents.push({ x, y, z: 0, r: f.r, team: fieldSide.team, o, ctrl: m.ctrlF === f, side: fieldSide, sc });
+    if (f.jump) o.leap = f.jump.t / f.jump.dur; else if (f.jp != null && f.jp >= 0) o.leap = f.jp;
+    ents.push({ x, y, z: f.z || 0, r: f.r, team: fieldSide.team, o, ctrl: m.ctrlF === f, side: fieldSide, sc });
   }
   // batter, runners
   if (pitchView && pt) {
@@ -76,6 +77,7 @@ function drawMatch(ctx, m) {
   ctx.save();
   for (const e of ents) { if (!e.q || e.ump) continue; const r = 1.6 * e.q.s * boost; ctx.fillStyle = 'rgba(0,0,0,0.38)'; ctx.beginPath(); ctx.ellipse(e.q.x, e.q.y, r * 1.1, r * 0.38, 0, 0, TAU); ctx.fill(); ctx.fillStyle = 'rgba(0,0,0,0.12)'; for (const dx of [-1, 1]) { ctx.beginPath(); ctx.ellipse(e.q.x + dx * r * 1.3, e.q.y + r * 0.1, r * 1.4, r * 0.3, dx * 0.3, 0, TAU); ctx.fill(); } }
   ctx.restore();
+  for (const e of ents) if (e.z > 0.05) e.q = cam.proj(e.x, e.y, e.z); // leaping robots
   // ball shadow + landing marker
   const ballW = ballWorld(m);
   if (m.landing && m.state === 'play') { const q = cam.proj(m.landing.x, m.landing.y, 0.1); if (q) { const r = 3 * q.s * boost; ctx.strokeStyle = hexA('#ffd84a', 0.6 + 0.3 * Math.sin(t * 10)); ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(q.x, q.y, r, r * 0.4, 0, 0, TAU); ctx.stroke(); } }
@@ -430,6 +432,7 @@ function pose3d(m, e, pitchView, t) {
     if (moving) ps.yaw = yawOf(f.vx, f.vy);
     if (pitchView && f.pos === 'C') { ps.kind = 'catcher'; ps.yaw = yawOf(0, 1); return ps; }
     if (pitchView && f.pos === 'P') { ps.yaw = yawOf(0, -1); if (o.throwArm != null) { ps.kind = 'pitch'; ps.p = o.throwArm; } else { ps.kind = 'idle'; ps.ball = true; } return ps; }
+    if (o.leap != null) { ps.kind = 'leap'; ps.p = o.leap; ps.lift = e.z; ps.yaw = yawOf(f.x, f.y); ps.ball = !!o.ball; return ps; }
     if (o.throwArm != null) { ps.kind = 'throw'; ps.p = o.throwArm; return ps; }
     ps.kind = moving ? 'run' : 'ready'; ps.run = 1; return ps;
   }

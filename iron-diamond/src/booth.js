@@ -76,9 +76,13 @@ const Booth = {
       case 'walk': if (Math.random() < 0.5) this.line(['walk'], 2); this.color('xwalk', 0.35); break;
       case 'hbp': this.line(['hbp'], 2); this.color('xhbp', 0.5); break;
       case 'contact': if (d.deep) this.line(['drive'], 2, { cut: true, ttl: 0.8 }); else if (d.v > 150 && d.launch !== 'fly') this.line(['sharp'], 2, { cut: true, ttl: 0.6 }); break;
+      case 'leap': this.line(['leap'], 2, { cut: true, ttl: 0.7 }); break;
+      case 'robbed': this.line(['robbed'], 3); this.color('xrob', 0.9, { delay: 0.3, gap: 0 }); break;
+      case 'glove': this.line(['glove'], 3); break;
       case 'hr': this.color('xhr', 0.85, { delay: 0.5, gap: 1 }); break;
       case 'result': {
         if (d.hit) { if (!d.hr) this.line([['', 'single', 'double', 'triple', 'itp'][d.hit]], 2, { cut: true }); this.color(d.hit >= 2 ? 'xxbh' : 'xhit', d.hit >= 2 ? 0.5 : 0.3); }
+        else if (d.robbed) { /* already called at the wall */ }
         else if (d.dp) { this.line(['doubleplay'], 3); this.line(['dp'], 2); this.color('xdp', 0.4); }
         else if (d.great) { this.line(['gcatch'], 2, { cut: true }); this.color('xcatch', 0.7); }
         else if (d.out) { if (Math.random() < 0.6) this.line([d.out === 'fly' ? 'fout' : d.out === 'liner' ? 'lout' : 'gout'], 2); this.color('xout', 0.2); }
@@ -185,9 +189,12 @@ const Crowd = {
       case 'hbp': if (home) { this.boo(); this.bump(0.15); } else this.ooh(0.3); break;
       case 'contact': if (d.deep) { this.ooh(0.7, 1.45); this.bump(0.3, 0.25); } else if (d.v > 150) this.ooh(0.3, 1.2); break;
       case 'foul': if (d.deep) this.groan(0.25); break;
+      case 'leap': this.ooh(0.6, 1.5); this.bump(0.25, 0.3); break;
+      case 'robbed': if (homeFld) { this.cheer(1); this.bump(0.7, 1); this.wave = 0; } else { this.groan(1); this.bump(-0.3); } break;
       case 'hr': if (home) { this.cheer(1); this.vox('ah', 3.4, 0.12, { n: 20, bend: 1.05, when: 0.8 }); for (let i = 0; i < 6; i++) this.stomp(0.08, 1.5 + i * 0.36); this.bump(0.8, 1); this.wave = 0; } else { this.groan(0.9); this.bump(-0.3); } break;
       case 'result': {
         if (d.hr) break;
+        if (d.robbed) break;
         if (d.hit) { if (home) { this.cheer(0.35 + d.hit * 0.12); this.bump(0.15 + d.hit * 0.08, 0.3 + d.hit * 0.1); } else this.groan(0.2 + d.hit * 0.1); }
         else if (d.out) { if (homeFld) { if (d.great || d.dp) { this.cheer(0.8); this.bump(0.35, 0.6); } else this.applause(1.1, 0.05); } else this.groan(d.dp ? 0.6 : 0.2); }
         if (d.runs && home) this.bump(0.15 * d.runs, 0.5);

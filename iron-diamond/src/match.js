@@ -398,6 +398,7 @@ class Match {
     for (const f of this.fielders) { f.react = (0.12 + rnd(0.2)) / (this.human(this.fld) != null ? 1 : this.sk); f.task = 'home'; }
     this.chaser = null; this.predict(); this.assignCovers();
     this.rec = { frames: [], runners: this.runners.slice(), fielders: this.fielders.slice() }; this.replayWorthy = null;
+    this.wallCross = null; this.wallTried = false; this.wallHint = false; this.robbing = false; for (const f of this.fielders) { f.jump = null; f.z = 0; }
     this.ctrlF = null;
   }
   physBall(b, dt, sim) {
@@ -418,7 +419,8 @@ class Match {
     if (Math.abs(th) <= P_) {
       const fr = fenceR(th);
       if (r >= fr) {
-        if (!sim && b.batted && !b.bounced && b.z > FENCE_H) { if (!this.hr) this.homeRun(); return; }
+        if (sim && b.batted && !b.bounced && b.z > FENCE_H) { b.gone = true; return; }
+        if (!sim && b.batted && !b.bounced && b.z > FENCE_H) { if (this.tryRob(b)) return; if (!this.hr) this.homeRun(); return; }
         if (b.z > FENCE_H + 3 && !sim) { b.vx *= 0.3; b.vy *= 0.3; }
         const nx = Math.sin(th), ny = Math.cos(th), vn = b.vx * nx + b.vy * ny;
         if (vn > 0) { b.vx -= 1.5 * vn * nx; b.vy -= 1.5 * vn * ny; } b.x = nx * (fr - 0.5); b.y = ny * (fr - 0.5);
@@ -459,17 +461,22 @@ class Match {
     const b = this.ball; if (b.held) { this.path = null; return; }
     const c = { x: b.x, y: b.y, z: b.z, vx: b.vx, vy: b.vy, vz: b.vz, thrown: b.thrown, batted: b.batted, bounced: b.bounced };
     const path = []; const dt = 1 / 30;
-    for (let i = 0; i < 240; i++) { for (let k = 0; k < 2; k++) this.physBall(c, dt / 2, true); path.push({ t: (i + 1) * dt, x: c.x, y: c.y, z: c.z, b: c.bounced }); if (c.vz === 0 && hyp(c.vx, c.vy) < 0.5) break; }
+    for (let i = 0; i < 240; i++) { for (let k = 0; k < 2; k++) this.physBall(c, dt / 2, true); path.push({ t: (i + 1) * dt, x: c.x, y: c.y, z: c.z, b: c.bounced }); if (c.gone) break; if (c.vz === 0 && hyp(c.vx, c.vy) < 0.5) break; }
     this.path = path;
     // landing marker
     this.landing = null; if (!b.bounced) { const l = path.find(p => p.z <= 0.3); if (l) this.landing = l; }
+    // wall play: a ball that will scrape over (or high off) the fence can be leapt for
+    this.wallCross = null;
+    if (b.batted && !b.bounced) for (const p of path) { if (p.b) break; const r = hyp(p.x, p.y), th = Math.atan2(p.x, p.y); if (Math.abs(th) <= P_ && r >= fenceR(th) - 0.6) { if (p.z >= 7 && p.z <= FENCE_H + 6.5) this.wallCross = { x: p.x, y: p.y, z: p.z, t: this.playT + p.t, th }; break; } }
     // choose chaser
     let best = null;
     for (const f of this.fielders) {
       const sp = this.fspeed(f), re = this.reach(f);
       for (const p of path) { if (p.z > 7.5) continue; const d = hyp(p.x - f.x, p.y - f.y) - re; if (d <= sp * Math.max(0, p.t - Math.max(0, f.react) - 0.15)) { if (!best || p.t < best.t - 0.05 || (Math.abs(p.t - best.t) < 0.05 && d < best.d)) best = { f, t: p.t, x: p.x, y: p.y, d }; break; } }
     }
+    const found = !!best;
     if (!best) { const e = path[path.length - 1]; let bf = null, bd = 1e9; for (const f of this.fielders) { const d = hyp(e.x - f.x, e.y - f.y) / this.fspeed(f); if (d < bd) { bd = d; bf = f; } } best = { f: bf, t: path[path.length - 1].t + bd, x: e.x, y: e.y }; }
+    if (this.wallCross && !found) { const W = this.wallCross, k = (fenceR(W.th) - 1.6) / hyp(W.x, W.y); let bf = best.f, bd = 1e9; for (const f of this.fielders) { if (!/LF|CF|RF/.test(f.pos)) continue; const d = hyp(W.x * k - f.x, W.y * k - f.y) / this.fspeed(f); if (d < bd) { bd = d; bf = f; } } best = { f: bf, t: W.t - this.playT, x: W.x * k, y: W.y * k, d: 0 }; }
     const prev = this.chaser; this.chaser = best.f; this.icpt = best; this.predStamp = this.playT; if (prev && prev !== best.f && !b.thrown && this.fstat) this.fstat.flips++;
     if (prev !== this.chaser) this.assignCovers();
   }
@@ -497,13 +504,16 @@ class Match {
     const hum = this.pad(this.fld);
     this.ctrlF = hum != null ? (b.held ? b.held.f || null : (b.thrown ? (this.throwRecv || this.chaser) : this.chaser)) : null;
     for (const f of this.fielders) this.updateFielder(f, dt, f === this.ctrlF ? hum : null);
+    this.wallPlay(dt, hum);
     // ball follows holder
     if (b.held && b.held.f) { b.x = b.held.f.x; b.y = b.held.f.y; b.z = 4; }
     // catches
     if (!b.held) for (const f of this.fielders) {
       if (b.cool > 0 && f === b.thrower) continue;
       if (f.react > 0 && b.batted) continue;
-      const d = hyp(b.x - f.x, b.y - f.y); if (d <= this.reach(f) + (b.thrown ? 1.3 : 0) && b.z <= (b.thrown ? 8.5 : 7.5)) { this.catchBall(f); break; }
+      const d = hyp(b.x - f.x, b.y - f.y); if (d <= this.reach(f) + (b.thrown ? 1.3 : 0) + (f.z ? 1 : 0) && b.z <= (b.thrown ? 8.5 : 7.5) + (f.z || 0) * 1.15) {
+        if (b.batted && !b.bounced && b.z > 7.5 && f.jump) { if (!f.jump.tried && this.robAttempt(f)) break; continue; } // only the leap got him there
+        this.catchBall(f); break; }
     }
     // runners
     this.updateRunners(dt);
@@ -550,10 +560,45 @@ class Match {
     else if (f.pos === 'P') { tx = f.hx; ty = f.hy - 6; mul = 0.6; }
     this.moveToward(f, tx, ty, dt, mul);
   }
+  // ------------------------------------------------------------ leaping at the wall
+  jumpH(f) { return ({ RAPTOR: 7.2, STRIKER: 5.8, VECTOR: 6.4, TITAN: 3.6 }[f.r.cls] || 5.5) + this.st(f.r, 'fld') * 0.12; }
+  startJump(f) { if (f.jump || (f.z || 0) > 0) return; f.jump = { t: 0, dur: 0.78, h: this.jumpH(f) }; const W = this.wallCross; if (W) { const k = (fenceR(W.th) - 1.4) / hyp(W.x, W.y), tx = W.x * k, ty = W.y * k, d = hyp(tx - f.x, ty - f.y); if (d > 1 && d < 24) { f.jump.tx = tx; f.jump.ty = ty; f.jump.jet = true; } } if (this.fstat) this.fstat.jumps = (this.fstat.jumps || 0) + 1; Sfx.play('servo'); Sfx.play('throw'); this.parts.burst(f.x, f.y, 0.3, 10, '#c08a5a', 10, { g: 30, size: 0.35 }); }
+  wallPlay(dt, hum) {
+    const b = this.ball;
+    for (const f of this.fielders) {
+      if (f.jump) { f.jump.t += dt; const u = f.jump.t / f.jump.dur; if (f.jump.jet && u < 0.5) { const k = Math.min(1, dt / Math.max(dt, f.jump.dur * 0.5 - f.jump.t + dt)); f.x += (f.jump.tx - f.x) * k; f.y += (f.jump.ty - f.y) * k; if (Math.random() < 0.6) this.parts.burst(f.x, f.y, (f.z || 0) + 2.5, 2, this.sides[this.fld].team.g, 6, { g: -4, size: 0.5, life: 0.4 }); } f.z = u >= 1 ? 0 : f.jump.h * Math.sin(Math.PI * u); if (u >= 1) f.jump = null; f.vx *= 0.97; f.vy *= 0.97; }
+      // nobody runs through the fence
+      const r = hyp(f.x, f.y), th = Math.atan2(f.x, f.y); if (Math.abs(th) <= P_) { const fr = fenceR(th) - 1.2; if (r > fr) { f.x *= fr / r; f.y *= fr / r; const nx = Math.sin(th), ny = Math.cos(th), vn = f.vx * nx + f.vy * ny; if (vn > 0) { f.vx -= vn * nx; f.vy -= vn * ny; } } }
+    }
+    const W = this.wallCross; if (!W || b.held || !b.batted || b.bounced) return;
+    const left = W.t - this.playT, f = this.chaser; if (!f || !/LF|CF|RF/.test(f.pos)) return;
+    const near = hyp(W.x - f.x, W.y - f.y) <= this.reach(f) + 20; // jump jets cover the rest
+    if (hum != null) {
+      if (!this.wallHint && left < 1.3 && near) { this.wallHint = true; this.feedback('AT THE WALL · PRESS A TO LEAP', '#ffd84a'); this.react('leap'); }
+      if (Input.hit(hum, 'a') && f === this.ctrlF) { this.startJump(f); this.wallTried = true; }
+      if (!this.cfg.autoField) return;
+    }
+    if (this.wallTried || left > 0.42 || left < 0) return;
+    this.wallTried = true; if (this.fstat) this.fstat.wallWin = (this.fstat.wallWin || 0) + 1; if (!near) return;
+    if (Math.random() < 0.55 + 0.1 * this.diff) { this.startJump(f); if (hum == null) this.react('leap'); }
+  }
+  tryRob(b) { // the ball is crossing the fence: any leaping fielder close enough gets one try
+    for (const f of this.fielders) if (f.jump && !f.jump.tried && hyp(b.x - f.x, b.y - f.y) <= this.reach(f) + 2.2 && b.z <= (f.z || 0) + 8.8) return this.robAttempt(f);
+    return false;
+  }
+  robAttempt(f) {
+    const b = this.ball, W = this.wallCross, wasHR = !W || W.z > FENCE_H; f.jump.tried = true;
+    const ok = Math.random() < (this.human(this.fld) != null ? 0.88 : 0.5 + this.st(f.r, 'fld') * 0.035);
+    if (!ok) { b.vx *= 0.92; b.vy *= 0.92; this.banner('OFF THE GLOVE', '#ffffff', '#ff7a2a', 1.0, 40); if (wasHR) this.react('glove'); return false; }
+    this.robbing = true; this.catchBall(f); this.robbing = false;
+    if (wasHR) { this.banner('ROBBED!', '#ffffff', this.sides[this.fld].team.g, 2.0, 76, `${f.r.name} TAKES AWAY A HOME RUN`); this.tick(`${f.r.name} ROBS ${this.batter().name} AT THE WALL`); this.replayWorthy = 'HOME RUN ROBBED'; this.odGain(this.fld, 25); this.react('robbed'); if (this.fstat) this.fstat.robbed = (this.fstat.robbed || 0) + 1; }
+    else { this.banner('LEAPING CATCH', '#ffffff', this.sides[this.fld].team.g, 1.4, 56); this.replayWorthy = 'WHAT A CATCH'; if (this.fstat) this.fstat.leapCatch = (this.fstat.leapCatch || 0) + 1; }
+    this.shake = 0.5; Sfx.play('mitt'); return true;
+  }
   catchBall(f) {
     const b = this.ball, wasFly = b.batted && !b.bounced;
     // bobble chance on hard batted balls for CPU fielders
-    if (b.batted && this.human(this.fld) == null && Math.random() < 0.035 / this.sk - this.st(f.r, 'fld') * 0.002) { b.vx *= -0.3; b.vy *= -0.3; b.vz = 6; b.batted = false; b.cool = 0.4; b.thrower = f; if (this.fstat) this.fstat.bobbles++; Sfx.play('foul'); this.banner('BOBBLED', '#ffffff', '#ff7a2a', 0.8, 36); return; }
+    if (b.batted && !this.robbing && this.human(this.fld) == null && Math.random() < 0.035 / this.sk - this.st(f.r, 'fld') * 0.002) { b.vx *= -0.3; b.vy *= -0.3; b.vz = 6; b.batted = false; b.cool = 0.4; b.thrower = f; if (this.fstat) this.fstat.bobbles++; Sfx.play('foul'); this.banner('BOBBLED', '#ffffff', '#ff7a2a', 0.8, 36); return; }
     if (this.fstat && !this.firstPick) { this.firstPick = true; this.fstat.firstT += this.playT; this.fstat.firstN++; } if (this.fstat && wasFly) this.fstat[this.launch === 'liner' ? 'linerCaught' : 'flyCaught']++;
     b.held = { f }; b.vx = b.vy = b.vz = 0; b.thrown = false; b.batted = false; f.gather = 0.18 / this.sk; f.decided = null; this.landing = null;
     Sfx.play('catch'); this.throwRecv = null;
@@ -779,7 +824,7 @@ class Match {
       else this.tick(`${bat.r.name} ${this.launch === 'fly' ? 'FLIES OUT' : this.launch === 'liner' ? 'LINES OUT' : 'GROUNDS OUT'}${dir}${rs}`); }
     if (bat && !bat.out && !this.hr) { this.sides[this.bat].hits++; const s = Math.round(bat.s); if (!fromOut) this.banner(['', 'SINGLE', 'DOUBLE', 'TRIPLE', 'INSIDE-THE-PARK'][clamp(s, 1, 4)], '#ffffff', this.sides[this.bat].team.g, 1.0, 46); }
     if (bat) { const s0 = this.playScore0 || this.score, b = this.bat, pre = Math.sign(s0[b] - s0[1 - b]), now = Math.sign(this.score[b] - this.score[1 - b]);
-      this.react('result', { hit: bat.out ? 0 : clamp(Math.round(bat.s), 1, 4), hr: !!this.hr, out: bat.out ? this.launch : null, dp: this.outs - (this.playOuts0 ?? this.outs) >= 2, great: this.replayWorthy === 'WHAT A CATCH', runs: (this.playRuns || []).length, lead: pre <= 0 && now > 0, tie: pre < 0 && now === 0 }); }
+      this.react('result', { hit: bat.out ? 0 : clamp(Math.round(bat.s), 1, 4), hr: !!this.hr, out: bat.out ? this.launch : null, dp: this.outs - (this.playOuts0 ?? this.outs) >= 2, great: this.replayWorthy === 'WHAT A CATCH', robbed: this.replayWorthy === 'HOME RUN ROBBED', runs: (this.playRuns || []).length, lead: pre <= 0 && now > 0, tie: pre < 0 && now === 0 }); }
     if (this.playLog && this.playLog.length) { const L = this.playLog[this.playLog.length - 1]; L.res = bat ? (bat.out ? 'out' : 'b' + Math.round(bat.s)) : '?'; L.outs = this.outs; L.runs = (this.playRuns || []).length; L.dist = Math.round(this.maxDist || 0); }
     this.playRuns = null; this.runners = []; this.ball = null; this.landing = null;
     if (this.checkWalkoff()) return this.startReplay('WALK-OFF', () => this.endGame());
@@ -789,7 +834,7 @@ class Match {
   // ------------------------------------------------------------ instant replay
   record() {
     const R = this.rec, b = this.ball; if (!R || !b || R.frames.length > 900) return;
-    R.frames.push({ b: [b.x, b.y, b.z], h: b.held && b.held.f ? R.fielders.indexOf(b.held.f) : -1, f: R.fielders.map(f => [f.x, f.y, f.vx, f.vy, f.r]), r: R.runners.map(rn => [rn.s, rn.tgt, rn.out ? 1 : rn.scored ? 2 : 0, rn.r]) });
+    R.frames.push({ b: [b.x, b.y, b.z], h: b.held && b.held.f ? R.fielders.indexOf(b.held.f) : -1, f: R.fielders.map(f => [f.x, f.y, f.vx, f.vy, f.r, f.z || 0, f.jump ? f.jump.t / f.jump.dur : -1]), r: R.runners.map(rn => [rn.s, rn.tgt, rn.out ? 1 : rn.scored ? 2 : 0, rn.r]) });
   }
   startReplay(label, then) {
     const R = this.rec; if (!R || R.frames.length < 20 || this.cfg.noReplay) { then(); return; }

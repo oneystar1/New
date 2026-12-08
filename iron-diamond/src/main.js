@@ -76,7 +76,7 @@
     if (m && !sc.paused) {
       const hb = m.pad(m.bat) != null, hf = m.pad(m.fld) != null;
       if (m.state === 'pitch') { if (hb) { a = 'SWING'; b = 'POWER'; } else if (hf) { a = m.pt.pickSel ? 'PICKOFF' : 'PITCH'; b = 'TYPE'; } }
-      else if (m.state === 'play') { if (hf) { a = m.ball && m.ball.held && m.ball.held.f ? 'THROW' : 'CATCH'; b = '—'; } else if (hb) { a = 'RUN'; b = 'BACK'; } }
+      else if (m.state === 'play') { if (hf) { a = m.ball && m.ball.held && m.ball.held.f ? 'THROW' : m.wallCross && m.ball && !m.ball.bounced ? 'LEAP' : 'CATCH'; b = '—'; } else if (hb) { a = 'RUN'; b = 'BACK'; } }
       else if (m.state === 'clash') { a = 'STRIKE'; b = 'HEAVY'; }
       else if (m.state === 'replay') { a = 'SKIP'; b = '—'; }
       else { a = '—'; b = '—'; }
