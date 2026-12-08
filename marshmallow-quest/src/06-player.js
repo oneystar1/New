@@ -39,6 +39,7 @@ function interact(){const f=facingTile();let o=objAt(f.i,f.j);const danger=inDan
   if(o.type==='ovendoor'){if(G.flags.ovenDead){ask('The oven door hangs open. The coils inside are dark. Go in?',['Go in','Not now'],i=>{if(i===0){audio.sfx('door');startFade(()=>{loadMap('oven',9,12,1);saveGame();},1);}});return true;}
     ask("An iron OVEN DOOR, hot to the touch. Scratched into it: 'PREHEATING. DO NOT OPEN.' Open it?",['Open','Not yet'],i=>{if(i===0){audio.sfx('door');startFade(()=>{loadMap('oven',9,12,1);saveGame();},1);}});return true;}
   if(o.type==='badges'){G.showBadges=true;G.badgePage=0;audio.sfx('menu');clearActions();return true;}
+  if(o.type==='statue'){if(badgeCount()<18)return false;say(["A golden statue of Puff, crowned with sprinkles. The plaque reads: 'EIGHTEEN BADGES. He never stopped being soft.'"],null,'STATUE');return true;}
   if(o.type==='portrait'){say([`A portrait of ${BUDDY_NAMES[o.who]}, painted the day they came home.`],null,'PORTRAIT');return true;}
   if(o.type==='campfire'){say(["A crackling campfire. Standing close toasts you slowly, and nothing here bites. Useful if you WANT to be brown."],null,'CAMPFIRE');return true;}
   return false;}
@@ -125,7 +126,7 @@ function updatePlayer(){
   if(dx||dy){const ax=Math.abs(dx),ay=Math.abs(dy);
     if(ax>ay*1.15)P.dir=dx<0?2:3;else if(ay>ax*1.15)P.dir=dy<0?1:0;else if(P.dir!==(dx<0?2:3)&&P.dir!==(dy<0?1:0))P.dir=dy<0?1:0;
     P.dir8=(ax>0.3&&ay>0.3)?(dy>0?(dx<0?4:5):(dx<0?6:7)):P.dir;P.dir8For=P.dir;
-    const ox=P.x,oy=P.y;slideMove(P,dx*spd,dy*spd);P.anim++;P.idle=0;if(P.anim%8===0){P.frame=(P.frame+1)%4;audio.step(surfaceAt());}
+    const ox=P.x,oy=P.y;slideMove(P,dx*spd,dy*spd);P.anim++;P.idle=0;if(P.anim%6===0){P.frame=(P.frame+1)%6;if(P.frame%3===1)audio.step(surfaceAt());}
     if(P.x===ox&&P.y===oy){const d=dirVec(P.dir);if(!tryPush(d[0],d[1])){P.pushT=0;if(trySqueeze())return;}}else P.pushT=0;
     if(toastRatio()>0.8&&++P.gooT%10===0)G.goo.push({x:P.x+2,y:P.y+8,ttl:240});}
   // wind pushes Puff across the clouds unless he wears the Cloud Glaze; open air drops him
@@ -138,7 +139,7 @@ function updatePlayer(){
   if(justPressed('item'))useItem();
   const ci=Math.floor((P.x+P.w/2)/T),cj=Math.floor((P.y+P.h/2)/T);
   P.prompt=null;{const f=facingTile();let o=objAt(f.i,f.j);if(!o){for(const[a,b2]of[[0,1],[0,-1],[1,0],[-1,0]]){const sg=objAt(ci+a,cj+b2,'sign');if(sg){o=sg;break;}}}
-    const usable=o&&((o.type==='sign')||(o.type==='npc')||(o.type==='chest'&&!G.opened[o.id])||o.type==='bed'||(o.type==='shelf'&&!G.flags[o.id])||o.type==='pedestal'||(o.type==='trophy'&&G.flags[o.what])||(o.type==='portrait'&&G.freed[o.who])||o.type==='badges'||o.type==='ovendoor'||o.type==='campfire'||o.type==='block');
+    const usable=o&&((o.type==='sign')||(o.type==='statue'&&badgeCount()>=18)||(o.type==='npc')||(o.type==='chest'&&!G.opened[o.id])||o.type==='bed'||(o.type==='shelf'&&!G.flags[o.id])||o.type==='pedestal'||(o.type==='trophy'&&G.flags[o.what])||(o.type==='portrait'&&G.freed[o.who])||o.type==='badges'||o.type==='ovendoor'||o.type==='campfire'||o.type==='block');
     if(usable)P.prompt={x:o.x*T+((o.w||1)*T)/2,y:o.y*T-(o.type==='bed'?6:0),push:o.type==='block'};}
   // shallow water: instant cool-down, soggy for a while
   if(puddleAt(ci,cj)&&!P.soggy&&!P.hop&&!P.roll&&!P.falling){P.toast=Math.max(0,P.toast-0.3);P.soggy=300;audio.sfx('splash');puff(P.x+5,P.y+8,'#8fc0ff',6);}
@@ -181,6 +182,12 @@ const BADGES=[
 function stat(k){return (G.stats&&G.stats[k])||0;}
 function bump(k,n=1){G.stats=G.stats||{melts:{},causes:{},time:{}};G.stats[k]=(G.stats[k]||0)+n;}
 function badgeCount(){return BADGES.filter(b=>G.badges&&G.badges[b.id]).length;}
+// rewards: wear a ribbon at 9 badges and a sprinkle crown at 18; a golden statue appears at home at 18
+const HATS={ribbon:{name:'Badge Ribbon',need:9},crown:{name:'Sprinkle Crown',need:18}};
+function hatUnlocked(id){return badgeCount()>=HATS[id].need;}
+function cycleHat(){const list=[null].concat(Object.keys(HATS).filter(hatUnlocked));const i=list.indexOf(G.hat||null);G.hat=list[(i+1)%list.length];audio.sfx(G.hat?'item':'menu');saveGame();}
+function drawHat(x,y,dir){if(!G.hat||!hatUnlocked(G.hat))return;if(G.hat==='ribbon'){const ox=dir===2?2:dir===3?-2:0;ctx.fillStyle='#1a0d12';ctx.fillRect(x+4+ox,y-3,8,4);ctx.fillStyle='#ff5aa5';ctx.fillRect(x+5+ox,y-2,2,2);ctx.fillRect(x+9+ox,y-2,2,2);ctx.fillStyle='#ffb6d9';ctx.fillRect(x+7+ox,y-2,2,2);ctx.fillRect(x+5+ox,y-2,1,1);}
+  else if(G.hat==='crown'){drawCrown(x+1,y-6);ctx.fillStyle='#ff5aa5';ctx.fillRect(x+4,y-4,1,1);ctx.fillStyle='#8fc0ff';ctx.fillRect(x+8,y-5,1,1);ctx.fillStyle='#8fe38f';ctx.fillRect(x+11,y-4,1,1);}}
 function checkBadges(){if(G.demoOn)return;if(!G.badges)G.badges={};for(const b of BADGES){if(G.badges[b.id])continue;let ok=false;try{ok=b.cond();}catch(e){}
   if(ok){G.badges[b.id]=G.playT||1;if(!G.msg&&!G.choice&&!G.cut)G.banner={title:'BADGE: '+b.name.toUpperCase(),text:b.desc+' See it on the wall at home.',t:240};audio.sfx('seal');saveGame();return;}}}
 function drawBadgeIcon(x,y,col,size){ctx.fillStyle='#1a0d12';ctx.fillRect(x,y,size,size);ctx.fillStyle=col;ctx.fillRect(x+1,y+1,size-2,size-2);ctx.fillStyle='rgba(255,255,255,0.5)';ctx.fillRect(x+1,y+1,size-2,1);ctx.fillRect(x+1,y+1,1,size-2);}
@@ -189,6 +196,7 @@ function drawBadges(){ctx.fillStyle='rgba(23,17,28,0.96)';ctx.fillRect(0,0,W,H);
   for(const b of BADGES.slice(G.badgePage*per,G.badgePage*per+per)){const got=G.badges&&G.badges[b.id];drawBadgeIcon(10,y,got?b.col:'#3a2a3c',10);
     text(got?b.name:'???',26,y+1,got?'#fffaf0':'#7a6a7c');text(got?b.desc:b.desc,26,y+11,got?'#e9d6c4':'#8a7a8c');y+=22;}
   if(pages>1)text('PAGE '+(G.badgePage+1)+'/'+pages+'  < >',W/2,H-HUD-14,'#b9a5c6','center');
+  const worn=G.hat?HATS[G.hat].name:'none';text('Rewards: ribbon at 9, crown at 18, statue at 18',W/2,H-HUD-26,'#8a7a8c','center');text((document.body.classList.contains('touch')?'B':'X')+': wear  ['+worn.toUpperCase()+']',W/2,H-HUD-4,hatUnlocked('ribbon')?'#ffd23f':'#7a6a7c','center');
   if(G.t>>4&1)text(document.body.classList.contains('touch')?'ITEM OR A TO CLOSE':'V OR A TO CLOSE',W/2,H-16,'#ffb347','center');
   tapZones=[{x:0,y:0,w:W/3,h:H,cb:()=>{pressed.left=1;pressedT.left=performance.now();}},{x:W*2/3,y:0,w:W/3,h:H,cb:()=>{pressed.right=1;pressedT.right=performance.now();}},{x:W/3,y:0,w:W/3,h:H,cb:()=>{pressed.a=1;pressedT.a=performance.now();}}];}
 function tip(id,text){if(G.demoOn)return;if(G.flags['tip_'+id])return;G.flags['tip_'+id]=true;G.banner={title:'TIP',text,t:300};}

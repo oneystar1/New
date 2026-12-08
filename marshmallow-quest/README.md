@@ -182,7 +182,11 @@ wave, and the Elder and Granny have lines about the sky and the oven.
 The BADGE WALL in Puff's home tracks eighteen achievements (first buddy,
 each boss, all seals, every region, 100 monsters doused, 250 sprinkles,
 full toppings, a night's sleep, a no-melt clear, ten melts, the gauntlet,
-New Game+, reaching the sky, the Oven Lord). Earning one shows a banner; face the wall to page through them.
+New Game+, reaching the sky, the Oven Lord). Nine badges unlock the BADGE
+RIBBON and eighteen the SPRINKLE CROWN, cosmetic hats Puff wears in the
+world: press X (B on touch) on the badge page to put one on or take it
+off. At eighteen a golden statue of Puff also appears in his home. Puff's
+walk is a six-frame cycle now. Earning one shows a banner; face the wall to page through them.
 Badges carry into New Game+. Saves carry a version and migrate forward.
 
 Difficulty cycles Normal, Hard, Easy (70% heat, fire in view never slows

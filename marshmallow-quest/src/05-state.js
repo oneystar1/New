@@ -73,6 +73,7 @@ function refreshSolids(){const m=G.map;const s={};const add=(x,y,w=1)=>{for(let 
   for(const o of m.objs){switch(o.type){
     case 'buddy':if(!G.freed[o.id])add(o.x,o.y,o.w||1);break;
     case 'chest':case 'sign':case 'torch':case 'block':case 'shelf':case 'pedestal':case 'trophy':case 'campfire':add(o.x,o.y);break;
+    case 'statue':if(badgeCount()>=18)add(o.x,o.y);break;
     case 'bed':add(o.x,o.y);add(o.x,o.y+1);break;
     case 'curtain':if(P.toast/P.cap<0.5)add(o.x,o.y,o.w);break;
     case 'npc':if(npcVisible(o))add(o.x,o.y);break;
@@ -124,14 +125,14 @@ function drawSlots(){ctx.fillStyle='rgba(23,17,28,0.96)';ctx.fillRect(0,0,W,H);t
     text(fmtTime(i.playT)+' '+(i.diff==='hard'?'Hard':i.diff==='easy'?'Easy':'Normal')+(i.ngplus?' NG+':i.cleared?' Cleared':'')+' Melts '+i.melts,14,y+36,'#b9a5c6');}
   if(G.t>>4&1)text('A OR B TO CLOSE',W/2,H-16,'#ffb347','center');tapZones=[{x:0,y:0,w:W,h:H,cb:()=>{pressed.a=1;pressedT.a=performance.now();}}];}
 function saveGame(){if(G.demoOn)return;try{const d={flags:G.flags,freed:G.freed,opened:G.opened,q:G.q,taken:G.taken,deaths:G.deaths,lastHome:G.lastHome,cap:P.cap,diff:G.diff,visited:G.visited,
-    coins:G.coins,items:G.items,seals:G.seals,toppings:G.toppings,follower:G.follower,dayT:G.dayT,opts:G.opts,playT:G.playT,cleared:G.cleared,ngplus:G.ngplus,stats:G.stats,badges:G.badges||{},weather:G.weather||'clear',v:SAVE_VER,
+    coins:G.coins,items:G.items,seals:G.seals,toppings:G.toppings,follower:G.follower,dayT:G.dayT,opts:G.opts,playT:G.playT,cleared:G.cleared,ngplus:G.ngplus,stats:G.stats,badges:G.badges||{},weather:G.weather||'clear',hat:G.hat||null,v:SAVE_VER,
     map:G.map.interior?G.mapName:G.lastHome.map,tx:G.map.interior?Math.floor((P.x+5)/T):G.lastHome.x,ty:G.map.interior?Math.floor((P.y+5)/T):G.lastHome.y};
   localStorage.setItem(saveKey(),JSON.stringify(d));G.hasSave=true;}catch(e){}}
-const SAVE_VER=5;
-function migrateSave(d){if(!d)return d;let v=d.v||3;if(v<4){d.badges=d.badges||{};if(d.stats){d.stats.kills=d.stats.kills||0;d.stats.coins=d.stats.coins||0;}v=4;}if(v<5){d.weather=d.weather||'clear';v=5;}d.v=v;return d;}
+const SAVE_VER=6;
+function migrateSave(d){if(!d)return d;let v=d.v||3;if(v<4){d.badges=d.badges||{};if(d.stats){d.stats.kills=d.stats.kills||0;d.stats.coins=d.stats.coins||0;}v=4;}if(v<5){d.weather=d.weather||'clear';v=5;}if(v<6){d.hat=d.hat||null;v=6;}d.v=v;return d;}
 function loadSave(){try{const d=migrateSave(JSON.parse(localStorage.getItem(saveKey())));if(!d||!d.flags)return false;
     Object.assign(G,{flags:d.flags,freed:d.freed,opened:d.opened,q:d.q||{},taken:d.taken||{},deaths:d.deaths||0,lastHome:d.lastHome,diff:d.diff||'normal',visited:d.visited||{},
-      coins:d.coins||0,items:d.items||{frost:0,lamp:false,swordLv:1},seals:d.seals||0,toppings:d.toppings||null,follower:d.follower||null,dayT:d.dayT||2600,opts:d.opts||{timer:false,cooling:'normal'},playT:d.playT||0,cleared:!!d.cleared,ngplus:!!d.ngplus,stats:d.stats||{melts:{},causes:{},time:{}},badges:d.badges||{},weather:d.weather||'clear'});G.puddles=null;P.cap=d.cap||1;
+      coins:d.coins||0,items:d.items||{frost:0,lamp:false,swordLv:1},seals:d.seals||0,toppings:d.toppings||null,follower:d.follower||null,dayT:d.dayT||2600,opts:d.opts||{timer:false,cooling:'normal'},playT:d.playT||0,cleared:!!d.cleared,ngplus:!!d.ngplus,stats:d.stats||{melts:{},causes:{},time:{}},badges:d.badges||{},weather:d.weather||'clear',hat:d.hat||null});G.puddles=null;P.cap=d.cap||1;
     G.saved={map:d.map,tx:d.tx,ty:d.ty};return true;}catch(e){return false;}}
 function checkSave(){try{G.hasSave=!!localStorage.getItem(saveKey());const sv=JSON.parse(localStorage.getItem(saveKey()));G.savedCleared=!!(sv&&sv.cleared);}catch(e){G.hasSave=false;G.savedCleared=false;}}
 function takenKey(o){return G.mapName+':'+o.x+','+o.y;}

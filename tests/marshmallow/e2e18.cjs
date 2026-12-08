@@ -20,7 +20,7 @@ const log=await pg.evaluate(()=>{const out={};const run=n=>{for(let i=0;i<n;i++)
   // 6. weather rolls at midnight and noon without errors, and sleeping rerolls
   G.dayT=14399;run(2);out.rolled=G.weather==='clear'||G.weather==='storm';G.dayT=7199;run(2);out.rolledNoon=G.weather==='clear'||G.weather==='storm';
   // 7. save keeps the weather; old saves migrate to v5
-  rollWeather('storm');saveGame();const d=JSON.parse(localStorage.getItem(SAVE_KEY));out.saved=d.v===5&&d.weather==='storm';const old=Object.assign({},d);delete old.weather;old.v=4;localStorage.setItem(SAVE_KEY,JSON.stringify(old));G.weather='storm';out.migrated=loadSave()&&G.weather==='clear';localStorage.setItem(SAVE_KEY,JSON.stringify(d));loadSave();out.reloaded=G.weather==='storm';
+  rollWeather('storm');saveGame();const d=JSON.parse(localStorage.getItem(SAVE_KEY));out.saved=d.v===SAVE_VER&&d.weather==='storm';const old=Object.assign({},d);delete old.weather;old.v=4;localStorage.setItem(SAVE_KEY,JSON.stringify(old));G.weather='storm';out.migrated=loadSave()&&G.weather==='clear';localStorage.setItem(SAVE_KEY,JSON.stringify(d));loadSave();out.reloaded=G.weather==='storm';
   // 8. HUD label and villager lines
   loadMap('overworld',24,52,1);G.msg=null;G.paused=true;G.pauseTab='map';render();G.paused=false;out.label=true;
   G.flags.ovenDead=true;G.flags.skySeen=true;loadMap('house0',5,7,1);G.msg=null;const el=G.map.objs.find(o=>o.type==='npc');el.talked=true;const l1=progressLine(el);const l2=progressLine(el);out.elderLines=/oven/i.test(l1||'')&&/Sky Bakery/.test(l2||'');

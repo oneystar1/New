@@ -117,13 +117,15 @@ function toastColor(t){const stops=[[255,250,240],[255,226,186],[222,166,84],[13
   return `rgb(${a[0]+(b[0]-a[0])*f|0},${a[1]+(b[1]-a[1])*f|0},${a[2]+(b[2]-a[2])*f|0})`;}
 function shade(c,k){const m=c.match(/\d+/g).map(Number);return `rgb(${Math.min(255,m[0]*k)|0},${Math.min(255,m[1]*k)|0},${Math.min(255,m[2]*k)|0})`;}
 // dir: 0 down,1 up,2 left,3 right. frame: walk phase 0..3. mood: 'ok','sad','happy','hurt'. squish: -2..2 vertical breathing offset
+// walk cycle: [feet offset, bob] per frame; six frames read as step, pass, step, pass with a bob on the passes
+const WALK=[[0,0],[1,1],[2,0],[0,0],[-1,1],[-2,0]];
 function drawMallow(x,y,dir,frame,toast,mood='ok',squish=0,tint){
   let col=toastColor(toast);if(tint==='soggy'){const m=col.match(/\d+/g).map(Number);col=`rgb(${m[0]*0.7|0},${m[1]*0.82|0},${Math.min(255,m[2]*1.05+30)|0})`;}
   else if(tint==='frozen'){const m=col.match(/\d+/g).map(Number);col=`rgb(${Math.min(255,m[0]*0.85+20)|0},${Math.min(255,m[1]*0.95+20)|0},255)`;}
   const dark=shade(col,0.78),hi=shade(col,1.08),out=tint==='soggy'?'#2a3050':tint==='frozen'?'#2a4a7a':'#3a2420';
-  x=Math.round(x);y=Math.round(y)+(frame===1||frame===3?1:0);const sq=Math.round(squish);
+  x=Math.round(x);const wf=WALK[((frame%6)+6)%6];y=Math.round(y)+wf[1];const sq=Math.round(squish);
   const r=(c,i,j,w,h)=>{ctx.fillStyle=c;ctx.fillRect(x+i,y+j,w,h);};
-  const fl=frame===1?1:frame===3?-1:0;r(out,4+fl,13,3,2);r(out,9-fl,13,3,2);r('#6b3a22',5+fl,13,1,1);r('#6b3a22',10-fl,13,1,1);
+  const fl=wf[0];r(out,4+fl,13,3,2);r(out,9-fl,13,3,2);r('#6b3a22',5+fl,13,1,1);r('#6b3a22',10-fl,13,1,1);
   // body (squish lowers the top edge and widens slightly)
   const top=sq;const ex=sq>0?1:0;
   r(out,4-ex,top,8+ex*2,1);r(out,3-ex,top+1,10+ex*2,1);r(out,2-ex,top+2,12+ex*2,11-top);r(out,3,12,10,1);

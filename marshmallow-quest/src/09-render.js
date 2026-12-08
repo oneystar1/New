@@ -30,6 +30,7 @@ function drawMap(){const m=G.map,cx=Math.round(G.cam.x),cy=Math.round(G.cam.y);c
       case 'badges':{ctx.fillStyle='#3a2214';ctx.fillRect(ox+1,oy+2,30,13);ctx.fillStyle='#6b4322';ctx.fillRect(ox+2,oy+3,28,11);let k=0;for(const b of BADGES){const got=G.badges&&G.badges[b.id];drawBadgeIcon(ox+3+(k%8)*3.5,oy+4+Math.floor(k/8)*5,got?b.col:'#4a3324',3);k++;}
         if(badgeCount()>0)lights.push({x:ox+16,y:oy+8,r:14});break;}
       case 'portrait':{ctx.fillStyle='#3a2214';ctx.fillRect(ox+2,oy+3,12,12);ctx.fillStyle='#d6a63a';ctx.fillRect(ox+3,oy+4,10,10);if(G.freed[o.who]){ctx.fillStyle='#6b4322';ctx.fillRect(ox+4,oy+5,8,8);ctx.save();ctx.translate(ox+8,oy+9);ctx.scale(0.5,0.5);drawMallow(-8,-8,0,0,0,'happy');ctx.restore();}else{ctx.fillStyle='#8a6a3a';ctx.fillRect(ox+4,oy+5,8,8);}break;}
+      case 'statue':if(badgeCount()>=18){ctx.fillStyle='#3a2214';ctx.fillRect(ox+1,oy+9,14,6);ctx.fillStyle='#d6a63a';ctx.fillRect(ox+2,oy+10,12,4);ctx.fillStyle='#f4d26a';ctx.fillRect(ox+3,oy+10,10,1);ctx.save();ctx.filter='sepia(1) saturate(3) brightness(1.1)';drawMallow(ox,oy-6,0,0,0.35,'happy');ctx.restore();drawCrown(ox+1,oy-12);lights.push({x:ox+8,y:oy+2,r:14});}break;
       case 'trophy':if(G.flags[o.what]){ctx.fillStyle='#3a2214';ctx.fillRect(ox+2,oy+10,12,5);ctx.fillStyle='#8a5a2a';ctx.fillRect(ox+3,oy+11,10,3);if(o.what==='toadDead'){ctx.drawImage(TOAD[0],ox-4,oy-6,24,16);}else{drawCrown(ox+2,oy+2);}}break;
       case 'bush':if(!o.cut)ctx.drawImage(BUSH,ox,oy+4);else{ctx.fillStyle='#3f8a3a';ctx.fillRect(ox+5,oy+11,2,2);ctx.fillRect(ox+9,oy+12,2,2);}break;
       case 'tuft':if(o.snow){ctx.fillStyle='#c9d6ee';ctx.fillRect(ox+4,oy+10,3,2);ctx.fillRect(ox+9,oy+11,4,2);ctx.fillStyle='#ffffff';ctx.fillRect(ox+5,oy+9,2,1);}else drawTuft(ox,oy);break;
@@ -134,7 +135,7 @@ function drawEnts(){const cx=Math.round(G.cam.x),cy=Math.round(G.cam.y);const f=
       if(P.charge>=40&&(G.t>>2&1)){ctx.strokeStyle='#bfefff';ctx.lineWidth=2;ctx.beginPath();ctx.arc(x+5,y+5,12,0,7);ctx.stroke();}
       if(P.roll){ctx.save();ctx.translate(x+5,y+5);ctx.rotate((16-P.roll)/16*Math.PI*2*(P.rollDir.x<0?-1:1));ctx.translate(-x-5,-y-5);drawMallow(x-3,y-3,0,0,P.toast,'happy',0,tint);ctx.restore();continue;}
       const mood=P.hurt>20?'hurt':P.heating?'sad':'ok';const sq=P.anim?0:Math.sin(P.idle/18)*1.3;
-      drawWeapon(x-3,y-3,true);drawMallow(x-3,y-3,faceDir(),P.anim?(P.frame&3):0,P.toast,mood,sq,tint);drawWeapon(x-3,y-3,false);
+      drawWeapon(x-3,y-3,true);drawMallow(x-3,y-3,faceDir(),P.anim?(P.frame%6):0,P.toast,mood,sq,tint);drawHat(x-3,y-3+Math.round(sq)+(P.anim&&WALK[P.frame%6][1]?1:0),faceDir());drawWeapon(x-3,y-3,false);
       if(P.soggy&&G.t%12===0)G.fx.push({x:P.x+Math.random()*10,y:P.y+12,vx:0,vy:0.3,life:10,col:'#8fc0ff'});continue;}
     if(e.dead){drawDeath(e,x,y,f);continue;}
     if(e.hurt&&(G.t&2)&&!e.flash&&!reduced())continue;

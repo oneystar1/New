@@ -50,11 +50,13 @@ up next to the SNES classics. Single HTML file, no build step, phone-first.
 - [x] Storm in the sky: rain plus gusts that never fully lull (Nov 30)
 - [x] Eight-direction Puff (three-quarter faces on diagonals) and death animations per enemy family: douse, shatter, feathers, deflate, flip, boss (Nov 29)
 - [x] Attack telegraph: a pulsing ring under any enemy in its windup state (Dec 1)
-- [ ] Walk cycle with more frames and a proper run for the roll
+- [x] Six-frame walk cycle with feet and bob table (Dec 8)
+- [ ] A proper run pose for the roll
 - [x] Title attract mode: five scripted vignettes after 12 s idle, any input ends it, saves and dialog are muted, option to disable (Dec 4)
 - [x] Sixth demo vignette on the Coast at low tide (Dec 5)
 - [x] Caption per demo vignette (Dec 6)
-- [ ] Badge rewards: a cosmetic topping or home decoration at 9 and 18 badges
+- [x] Badge rewards: ribbon hat at 9, sprinkle crown at 18, golden statue at home at 18; hats saved (SAVE_VER 6) and kept in NG+ (Dec 8)
+- [ ] More hats as rewards for side quests; hats on portraits and the ending parade
 - [x] Cloud tile variants with extra puffs (Dec 6)
 - [x] Followers snap back to Puff if they drift over open sky (Dec 7)
 - [x] Hold-B skip progress bar under the hint (Dec 6)
@@ -76,10 +78,12 @@ up next to the SNES classics. Single HTML file, no build step, phone-first.
 
 ## Open bugs
 - none known
-- e2e19 (facing/deaths) failed once in a full run on Dec 7 and passed three times standalone; watch for a timing-dependent check
+- One full run on Dec 8 had a single suite fail that two further full runs did not reproduce; the runner only prints the tail, so next time capture the whole log to name the suite
+- e2e19 flake found: a random lightning strike during its fade check; the test now pins Math.random for that window (Dec 8)
 - Fixed Dec 2: the Magma Toad sign sat in the fight lane and A read it mid-fight. Signs now step aside while a boss fight is on or an enemy is within 72 px, and the sign moved to the corridor mouth.
 
 ## Notes for the next passes
+- Hats: G.hat with HATS thresholds on badgeCount(); drawHat() after drawMallow for the player only; cycleHat() from the badge page with B.
 - Keys: keyAction(code) consults G.opts.keys before KEYMAP; G.rebind holds the action waiting for a key. Map files: a region's whole builder block lives in its own file; order is by the NN in the file name.
 - Sprites: art/sprites/*.txt are generated from 02-art.js and must be re-exported after editing rows in code (the suite checks they match). To change art, edit the sheet and run sprites:mq import.
 - EDIT src/, NOT index.html. The daily pass patches the module that owns a feature, runs npm run build:mq (or test:mq, which builds), and commits both src and index.html. Patch anchors still work the same way inside the modules.
@@ -106,6 +110,7 @@ up next to the SNES classics. Single HTML file, no build step, phone-first.
 - In Puff's home, tile (8,1) faces the bed when looking down; tests must face up (dir 1) to hit the wall.
 
 ## Log
+- Dec 8: badge rewards (ribbon, crown, statue), six-frame walk, lightning flake pinned
 - Dec 7: map modules per region, key rebinding, follower sky fix, snow slime sheet
 - Dec 6: sprite sheet tool (export, import, list, contact sheet), demo captions, cloud variants, skip progress bar
 - Dec 5 (feedback): toast now recovers on its own at three rates (fire in view / clear / indoors) with a 2 s pause after a hit; it used to stop entirely with any fire on screen

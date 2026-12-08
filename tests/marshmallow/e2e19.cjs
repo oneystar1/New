@@ -18,7 +18,7 @@ const log=await pg.evaluate(()=>{const out={};const run=n=>{for(let i=0;i<n;i++)
   // dying enemies still leave drops and vanish
   const e=mk('ember',24,40);e.dead=1;run(3);out.gone=!G.ents.includes(e);
   // 3. lightning: a flash fades over ten frames, respects reduced motion, and thunder is safe without audio
-  rollWeather('storm');run(2);G.lightning=10;G.opts.flash='normal';out.flashBright=lightningAlpha()>0.4;G.opts.flash='reduced';out.flashSoft=lightningAlpha()<0.1;G.opts.flash='auto';render();run(12);out.flashFades=G.lightning===0;out.thunderSafe=(()=>{try{audio.thunder();return true;}catch(e){return false;}})();
+  rollWeather('storm');run(2);G.lightning=10;G.opts.flash='normal';out.flashBright=lightningAlpha()>0.4;G.opts.flash='reduced';out.flashSoft=lightningAlpha()<0.1;G.opts.flash='auto';render();const R=Math.random;Math.random=()=>0.5;run(12);Math.random=R;out.flashFades=G.lightning===0;out.thunderSafe=(()=>{try{audio.thunder();return true;}catch(e){return false;}})();
   // 4. puddles linger after the rain and dry out
   run(5);out.puddlesWhileRaining=puddlesHere()&&G.puddles.list.length>0;const pd=G.puddles.list[0];rollWeather('clear');out.lingers=G.puddles&&G.puddles.drying===900&&puddleAt(pd.x,pd.y)&&!rainHere();run(30);out.drying=G.puddles&&G.puddles.drying<900&&G.puddles.drying>0;render();
   G.puddles.drying=3;run(5);out.dried=!G.puddles&&!puddleAt(pd.x,pd.y);
