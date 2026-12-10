@@ -474,6 +474,40 @@ describe('weekly report', () => {
     expect(migrate({ cash: 1 }, T0).reportShownWeek).toBe('');
   });
 
+  it('awards personal-best Clout once per week, only when the report has a best line', async () => {
+    const { logFlip, weeklyReport, claimPersonalBest, PERSONAL_BEST_CLOUT } = await import('../src/engine/sim');
+    const s = initialState(T0);
+    const DAY = 86_400_000;
+    const none = weeklyReport(s, T0);
+    expect(none.best).toBe('');
+    expect(claimPersonalBest(s, T0, none)).toBe(0);
+    expect(s.clout).toBe(0);
+    logFlip(s, T0 - 8 * DAY, 10); // last week: 1 flip
+    for (let i = 0; i < 4; i++) logFlip(s, T0, 10); // this week: 4 flips
+    const r = weeklyReport(s, T0);
+    expect(r.best).toContain('Personal best');
+    expect(claimPersonalBest(s, T0, r)).toBe(PERSONAL_BEST_CLOUT);
+    expect(s.clout).toBe(PERSONAL_BEST_CLOUT);
+    expect(claimPersonalBest(s, T0 + 3600_000, r)).toBe(0); // same week, no double award
+    expect(s.clout).toBe(PERSONAL_BEST_CLOUT);
+    expect(claimPersonalBest(s, T0 + 7 * DAY, r)).toBe(PERSONAL_BEST_CLOUT); // next week again
+    expect(migrate({ cash: 1 }, T0).bestAwardWeek).toBe('');
+  });
+
+  it('report image shrinks a long verdict and keeps the best line clear of it', async () => {
+    const { fitVerdict, bestLineY, VERDICT_SIZES } = await import('../src/ui/reportImage');
+    const maxW = 936;
+    // short verdict: biggest size fits on one line
+    expect(fitVerdict((px) => px * 10, maxW)).toEqual(VERDICT_SIZES[0]);
+    // long verdict: first size overflows, the smaller one fits
+    expect(fitVerdict((px) => (px === 52 ? 1000 : 900), maxW)).toEqual(VERDICT_SIZES[1]);
+    // very long: nothing fits on one line, use the smallest and wrap
+    expect(fitVerdict(() => 2000, maxW)).toEqual(VERDICT_SIZES[VERDICT_SIZES.length - 1]);
+    expect(bestLineY(290, 1, 60)).toBe(338);
+    expect(bestLineY(290, 2, 52)).toBe(390);
+    expect(bestLineY(290, 2, 52)).toBeLessThan(430 - 28); // above the tiles with room for the 28px line
+  });
+
   it('restock runs and deals feed the log', () => {
     const s = initialState(T0);
     s.stores.dollar = { units: 1, progress: 0, manager: false };

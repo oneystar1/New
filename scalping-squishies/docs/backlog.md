@@ -8,17 +8,18 @@ Mark done with the date. Add anything noticed during a cycle.
 
 | # | Area | Item | Size | Added |
 | --- | --- | --- | --- | --- |
-| 62 | retention | Personal best: award 5 Clout the first time each week a best line appears, with a toast | tiny | 2026-12-07 |
-| 63 | polish | Report image: the verdict wraps to two lines and pushes the best line close to the tiles on long verdicts; shrink the verdict font when it wraps | tiny | 2026-12-07 |
-| 64 | launch | Store listing: regenerate the six framed screenshots after the report card and header strip changes (npm run shots:store) | small | 2026-12-07 |
 | 65 | launch | Rename the Doh family items that copy real NeeDoh product names (Gumdrop, Groovy Glob, Nice Kube, Nice Ice Baby, Shaggy Doh, Ripplez and the rest listed in docs/naming.md), plus Taba Pillow Squish, the Smusher items and Laffy Snack Nana; keep ids, change display names and blurbs | small | 2026-12-08 |
 | 66 | launch | Retitle the game once the user picks a name (recommended: Camp the Line; fallback: Scalp Street); touch points listed in docs/naming.md | small | 2026-12-08 |
+| 67 | polish | Store screenshots: the tutorial step card ("Step 3 of 8") shows at the bottom of the Hustle capture; dismiss the tour in tests/smoke.mjs before the listing captures | tiny | 2026-12-10 |
 | 44 | launch | Landing page store badges: swap the "Coming to" placeholders for real App Store and Google Play links once the listings exist (public/press/index.html) | tiny | 2026-12-02 |
 
 ## Done
 
 | # | Area | Item | Done |
 | --- | --- | --- | --- |
+| 64 | launch | Store listing: regenerate the six framed screenshots after the report card and header strip changes (npm run shots:store) | 2026-12-10 |
+| 63 | polish | Report image: the verdict wraps to two lines and pushes the best line close to the tiles on long verdicts; shrink the verdict font when it wraps | 2026-12-10 |
+| 62 | retention | Personal best: award 5 Clout the first time each week a best line appears, with a toast | 2026-12-10 |
 | 39 | polish | App Preview: add on-screen captions (3 words each) over the capture with ffmpeg drawtext, and a 1-second end card with the icon | 2026-11-30 |
 | 59 | retention | "Personal best" line (tile up 50%+ on last week, biggest margin wins) on the card, the overlay, the share image and the share text | 2026-12-07 |
 | 60 | polish | Share image arrows sit beside the label instead of over the number | 2026-12-07 |

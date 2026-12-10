@@ -31,9 +31,11 @@ export async function renderReportImage(r: WeeklyReport, notation: 'short' | 'sc
   g.fillText("Scalper's Report · last 7 days", icon ? 192 : 72, 156);
 
   // verdict
-  g.fillStyle = '#ff9ad6'; g.font = font(52, 800); g.textBaseline = 'alphabetic';
-  wrapText(g, r.verdict, 72, 290, W - 144, 60, 2);
-  if (r.best) { g.fillStyle = '#ffd166'; g.font = font(28, 700); g.fillText('🏆 ' + r.best, 72, 400); }
+  g.fillStyle = '#ff9ad6'; g.textBaseline = 'alphabetic';
+  const vf = fitVerdict((px) => { g.font = font(px, 800); return g.measureText(r.verdict).width; }, W - 144);
+  g.font = font(vf.px, 800);
+  const vLines = wrapText(g, r.verdict, 72, 290, W - 144, vf.lh, 2);
+  if (r.best) { g.fillStyle = '#ffd166'; g.font = font(28, 700); g.fillText('🏆 ' + r.best, 72, bestLineY(290, vLines, vf.lh)); }
 
   // tiles
   const tiles: [string, string][] = [
@@ -88,7 +90,19 @@ function roundRect(g: CanvasRenderingContext2D, x: number, y: number, w: number,
 function roundImage(g: CanvasRenderingContext2D, img: HTMLImageElement, x: number, y: number, size: number, r: number): void {
   g.save(); roundRect(g, x, y, size, size, r); g.clip(); g.drawImage(img, x, y, size, size); g.restore();
 }
-function wrapText(g: CanvasRenderingContext2D, text: string, x: number, y: number, maxW: number, lh: number, maxLines: number): void {
+/** Verdict font sizes tried in order; the first that fits on one line wins, else the smallest (which then wraps to two lines). */
+export const VERDICT_SIZES: { px: number; lh: number }[] = [{ px: 52, lh: 60 }, { px: 44, lh: 52 }];
+/** Picks the verdict font: `measure(px)` returns the one-line width at that size. Pure, so it is unit tested without a canvas. */
+export function fitVerdict(measure: (px: number) => number, maxW: number): { px: number; lh: number } {
+  for (const sz of VERDICT_SIZES) if (measure(sz.px) <= maxW) return sz;
+  return VERDICT_SIZES[VERDICT_SIZES.length - 1];
+}
+/** Baseline for the personal-best line: a fixed gap under the verdict's last line. */
+export function bestLineY(verdictY: number, lines: number, lh: number): number {
+  return verdictY + Math.max(0, lines - 1) * lh + 48;
+}
+/** Draws up to maxLines word-wrapped lines and returns how many were drawn. */
+function wrapText(g: CanvasRenderingContext2D, text: string, x: number, y: number, maxW: number, lh: number, maxLines: number): number {
   const words = text.split(' ');
   let line = '', lines = 0;
   for (const w of words) {
@@ -98,5 +112,6 @@ function wrapText(g: CanvasRenderingContext2D, text: string, x: number, y: numbe
       if (lines >= maxLines - 1) break;
     } else line = test;
   }
-  if (line && lines < maxLines) g.fillText(line, x, y + lines * lh);
+  if (line && lines < maxLines) { g.fillText(line, x, y + lines * lh); lines += 1; }
+  return lines;
 }

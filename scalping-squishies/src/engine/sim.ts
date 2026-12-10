@@ -807,6 +807,18 @@ export function markReportShown(s: GameState, now: number): void {
   s.reportShownWeek = weekKey(now);
 }
 
+/** Clout for the first personal-best line of a week. */
+export const PERSONAL_BEST_CLOUT = 5;
+/** Awards PERSONAL_BEST_CLOUT once per week when the report carries a personal-best line. Returns the Clout granted (0 when none). */
+export function claimPersonalBest(s: GameState, now: number, r: WeeklyReport): number {
+  if (!r.best) return 0;
+  const wk = weekKey(now);
+  if (s.bestAwardWeek === wk) return 0;
+  s.bestAwardWeek = wk;
+  s.clout += PERSONAL_BEST_CLOUT;
+  return PERSONAL_BEST_CLOUT;
+}
+
 /** Share text for the report (Web Share or clipboard). */
 export function weeklyReportText(r: WeeklyReport): string {
   return `My week in Scalping Squishies: ${r.restocks} restock${r.restocks === 1 ? '' : 's'}, ${r.grabbed} units, ${r.flips} flip${r.flips === 1 ? '' : 's'}, ${r.pulls} pull${r.pulls === 1 ? '' : 's'}, best haul ${formatCash(r.bestHaul)}. Verdict: ${r.verdict}${r.best ? ` ${r.best}` : ''}`;

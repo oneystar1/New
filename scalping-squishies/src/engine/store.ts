@@ -14,7 +14,7 @@ import { initialState, deserialize, serialize, SAVE_KEY } from './state';
 import {
   tick, computeModifiers, applyOfflineOnLoad, claimOffline, claimComeback, storeUnlocked, startCycle, earn, tapValue,
   pullItem, highestUnlockedStore, sellDuplicate, prestige, credForRun, rollMissions, claimMission,
-  claimDaily, claimPassTier, addBoost, timeSkip, grantReward, bumpMission, isVip, isAdFree, interstitialDue, setRemoteConfig, remoteConfig, remoteRefreshDue, rewardLabel, weeklyReport, weeklyReportText, weeklyReportDue, markReportShown, rollCityOffer, unpull,
+  claimDaily, claimPassTier, addBoost, timeSkip, grantReward, bumpMission, isVip, isAdFree, interstitialDue, setRemoteConfig, remoteConfig, remoteRefreshDue, rewardLabel, weeklyReport, weeklyReportText, weeklyReportDue, markReportShown, claimPersonalBest, PERSONAL_BEST_CLOUT, rollCityOffer, unpull,
 } from './sim';
 import { STORE_BY_ID } from './data/stores';
 import { MANAGER_BY_STORE } from './data/managers';
@@ -250,7 +250,10 @@ export const useGame = create<GameStore>((set, get) => {
         }
       }
       setSfxEnabled(s.settings.sfx);
-      set({ pendingReport: reportDue ? (markReportShown(s, now), weeklyReport(s, now)) : null, s, now });
+      const report = reportDue ? (markReportShown(s, now), weeklyReport(s, now)) : null;
+      const bestClout = report ? claimPersonalBest(s, now, report) : 0;
+      set({ pendingReport: report, s, now });
+      if (bestClout) toast(`Personal best week! +${PERSONAL_BEST_CLOUT} Clout`, '🏆', 'rare');
       track('session_start', { prestiges: s.stats.prestiges, cash: Math.round(s.cash) });
     },
 
@@ -278,7 +281,15 @@ export const useGame = create<GameStore>((set, get) => {
       const cfg = await fetchRemoteConfig();
       if (cfg) setRemoteConfig(cfg as Partial<import('./sim').RemoteConfig>);
     },
-    openReport: () => { const s = get().s; markReportShown(s, Date.now()); set({ s: { ...s }, pendingReport: weeklyReport(s, Date.now()) }); get().save(); },
+    openReport: () => {
+      const s = get().s, now = Date.now();
+      markReportShown(s, now);
+      const r = weeklyReport(s, now);
+      const bestClout = claimPersonalBest(s, now, r);
+      set({ s: { ...s }, pendingReport: r });
+      if (bestClout) toast(`Personal best week! +${PERSONAL_BEST_CLOUT} Clout`, '🏆', 'rare');
+      get().save();
+    },
     dismissReport: () => set({ pendingReport: null }),
     shareReport: async () => {
       const s = get().s;

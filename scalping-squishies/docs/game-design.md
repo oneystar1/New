@@ -559,3 +559,17 @@ track move without finishing missions.
 - Share image arrows moved next to the tile label.
 - `npm run og` renders `public/press/og.png` (1200x630), now the press page
   Open Graph image.
+
+## Dec 10 additions
+
+- **Personal-best Clout.** The first time in a week the Scalper's Report
+  carries a "Personal best" line (a tile up 50% or more on last week), the
+  player gets +5 Clout with a toast, whether the report opened itself on
+  Monday or from the Hustle card. Tracked by `bestAwardWeek`; one award per
+  week (`claimPersonalBest`, `PERSONAL_BEST_CLOUT`).
+- **Report image fit.** The verdict is drawn at 52px when it fits one line,
+  else 44px; the best line now sits a fixed 48px under the verdict's last
+  line instead of a fixed y, so two-line verdicts no longer crowd it into
+  the tiles (`fitVerdict`, `bestLineY` in reportImage.ts).
+- Store listing screenshots regenerated from the current build
+  (`npm run shots:store`).
