@@ -5,7 +5,7 @@ await pg.goto('file://'+TMP);await pg.waitForTimeout(400);await pg.evaluate(()=>
 const box=await pg.evaluate(()=>{const r=document.getElementById('c').getBoundingClientRect();return {x:r.x,y:r.y,width:r.width,height:r.height};});
 const r=await pg.evaluate(()=>{const out={};G.flags.sword=true;G.flags.spear=true;G.msg=null;const run=n=>{for(let i=0;i<n;i++)step();};const press=k=>{pressed[k]=1;pressedT[k]=performance.now();};
   // 1. quit to title via pause -> A -> choose Quit
-  loadMap('overworld',24,52,1);G.msg=null;press('start');run(1);out.paused=G.paused;press('a');run(1);out.quitChoice=G.choice&&G.choice.opts.join('/');G.choice.idx=1;press('a');run(1);out.sceneAfterQuit=G.scene;G.scene='play';G.menu=0;
+  loadMap('overworld',24,52,1);G.msg=null;press('start');run(1);out.paused=G.paused;G.pauseTab='system';G.sysIdx=systemRows().findIndex(r=>/Quit/.test(r.label));press('a');run(1);out.quitChoice=G.choice&&G.choice.opts.join('/');G.choice.idx=1;press('a');run(1);out.sceneAfterQuit=G.scene;G.scene='play';G.menu=0;
   // 2. meter growth animation
   loadMap('overworld',24,30,0);G.msg=null;G.ents=[];const c0=P.cap;giveCap(0.3);out.capAnim=!!G.capAnim;render();run(5);render();out.capAnimRunning=G.capAnim&&G.capAnim.t>0&&G.capAnim.t<70;for(let i=0;i<80;i++){step();render();}out.capAnimDone=!G.capAnim&&P.cap>c0;
   // 3. wisps at night only, flare on touch, drop coins

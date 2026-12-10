@@ -46,10 +46,10 @@ function questList(){const fc=freedCount();const main={id:'main',name:'Free the 
     {id:'home',name:'Everyone home',area:'village',status:fc>=5?'done':fc?'active':'new',line:`${Math.min(fc,5)} of 5 buddies back in Donut Village. Visit them, or ask one along.`},
     {id:'gauntlet',name:'Boss gauntlet',area:'keep',status:G.best!=null?'done':G.cleared?'active':'locked',line:G.best!=null?'Best time '+fmtTime(G.best)+'. Beat it?':G.cleared?'The trophy room pedestal awaits.':'Finish the main quest first.'}];
   return q.filter(x=>x.status!=='locked');}
-function drawQuests(){ctx.fillStyle='rgba(23,17,28,0.96)';ctx.fillRect(0,0,W,H-HUD);pauseHeader('quests');const qs=questList();const per=4;const pages=Math.max(1,Math.ceil(qs.length/per));G.questPage=Math.min(G.questPage||0,pages-1);let y=28;
+function drawQuests(){const qs=questList();const per=4;const pages=Math.max(1,Math.ceil(qs.length/per));G.questPage=Math.min(G.questPage||0,pages-1);let y=27;
   for(const q of qs.slice(G.questPage*per,G.questPage*per+per)){const col=q.status==='done'?'#7cc47a':q.status==='active'?'#ffd23f':'#b9a5c6';const mark=q.status==='done'?'v':q.status==='active'?'>':'?';text(mark+' '+q.name,8,y,col);y+=10;
     const ls=wrap(q.line,29).slice(0,q.id==='main'?3:2);for(const l of ls){text(l,16,y,'#e9d6c4');y+=10;}y+=3;}
-  if(pages>1)text('page '+(G.questPage+1)+'/'+pages+'  up/down',W/2,H-HUD-10,'#b9a5c6','center');}
+  pauseFooter([(pages>1?'page '+(G.questPage+1)+'/'+pages+'  up/down   ':'')+'B: resume']);}
 function goalArea(){if(!G.flags.sword)return'village';if(!G.freed.fluff&&!G.flags.spear)return'woods';if(!G.flags.spear)return'cave';return'keep';}
 function drawBanner(){if(!G.banner)return;G.banner.t--;if(G.banner.t<=0){G.banner=null;return;}const lines=wrap(G.banner.text,27);const h=14+lines.length*11;const y=4-(G.banner.t>190?(G.banner.t-190)*2:0);
   drawBox(8,y,W-16,h);text(G.banner.title||'NEW GOAL',16,y+4,'#ffb347');lines.forEach((l,i)=>text(l,16,y+14+i*11));}
@@ -81,9 +81,32 @@ function drawStats(){ctx.fillStyle='rgba(23,17,28,0.96)';ctx.fillRect(0,0,W,H);t
   y+=6;text('TOP CAUSES',14,y,'#b9a5c6');y+=12;const tc=top(st.causes,5);if(!tc.length)text('-',14,y,'#e9d6c4');for(const[c,n]of tc){text(c.slice(0,22),14,y,'#fffaf0');text(String(n),206,y,'#e9d6c4');y+=11;}
   text('Total melts '+G.deaths+'  Play time '+fmtTime(G.playT),W/2,H-HUD-14,'#b9a5c6','center');
   if(G.t>>4&1)text(document.body.classList.contains('touch')?'ITEM OR A TO CLOSE':'V OR A TO CLOSE',W/2,H-16,'#ffb347','center');tapZones=[{x:0,y:0,w:W,h:H,cb:()=>{pressed.a=1;pressedT.a=performance.now();}}];}
-function pauseHeader(tab){const touch=document.body.classList.contains('touch');text(touch?'ITEM:LOG':'V:REPORT',4,6,'#ffb347','left');text(touch?'B:HELP':'X:HELP',W-4,6,'#ffb347','right');
-  text((tab==='map'?'[MAP]':' MAP ')+' '+(tab==='quests'?'[QUESTS]':' QUESTS '),W/2,6,'#fffaf0','center');text((touch?'ROLL':'C')+': TOPPINGS   A: QUIT   <> TABS',W/2,16,'#b9a5c6','center');}
-function drawPause(){ctx.fillStyle='rgba(23,17,28,0.88)';ctx.fillRect(0,0,W,H-HUD);pauseHeader('map');
+const PAUSE_TABS=['map','quests','gear','stats','system'];
+function pauseHeader(tab){ctx.fillStyle='#17111c';ctx.fillRect(0,0,W,21);ctx.fillStyle='#4a3756';ctx.fillRect(0,21,W,1);
+  PAUSE_TABS.forEach((t,i)=>{const x=8+i*48;const sel=t===tab;if(sel){ctx.fillStyle='#ffb347';ctx.fillRect(x,3,46,16);}
+    ctx.save();ctx.translate(x+23,8);ctx.scale(0.75,0.75);ctx.font='8px "Press Start 2P", monospace';ctx.textAlign='center';ctx.textBaseline='top';ctx.fillStyle=sel?'#17111c':'#b9a5c6';ctx.fillText(t.toUpperCase(),0,0);ctx.restore();
+    tapZones.push({x,y:0,w:48,h:22,cb:()=>{if(G.pauseTab!==t){G.pauseTab=t;audio.sfx('menu');}}});});}
+function pauseFooter(lines){const h=6+lines.length*10;ctx.fillStyle='#17111c';ctx.fillRect(0,H-HUD-h,W,h);ctx.fillStyle='#4a3756';ctx.fillRect(0,H-HUD-h,W,1);lines.forEach((l,i)=>text(l,W/2,H-HUD-h+4+i*10,i===0&&lines.length>1?'#fffaf0':'#7a5a30','center'));}
+function pauseKey(k){const touch=document.body.classList.contains('touch');return k==='item'?(touch?'ITEM':'V'):k;}
+function drawPauseScreen(){ctx.fillStyle='rgba(23,17,28,0.92)';ctx.fillRect(0,0,W,H-HUD);const tab=PAUSE_TABS.includes(G.pauseTab)?G.pauseTab:'map';pauseHeader(tab);
+  if(tab==='map')drawPause();else if(tab==='quests')drawQuests();else if(tab==='gear')drawGear();else if(tab==='stats')drawPauseStats();else drawSystem();}
+function listRows(rows,idx,y0,x0){rows.forEach((r,i)=>{const sel=i===idx;if(sel){ctx.fillStyle='#2e2440';ctx.fillRect(x0-6,y0+i*12-2,W-x0*2+12,12);}text((sel?'> ':'  ')+r.label,x0,y0+i*12,r.act?(sel?'#fffaf0':'#e9d6c4'):'#8a7a8c');
+    tapZones.push({x:0,y:y0+i*12-2,w:W,h:12,cb:()=>{if(r.act){if(G.pauseTab==='gear')G.gearIdx=i;else G.sysIdx=i;pressed.a=1;pressedT.a=performance.now();}}});});}
+function gearRows(){const rows=[];const t=tops();if(hatUnlocked('ribbon'))rows.push({label:'Hat: '+(G.hat?HATS[G.hat].name:'none'),act:cycleHat});
+  const ids=Object.keys(TOPPINGS).filter(id=>t.owned[id]);for(const id of ids){rows.push({label:(hasTop(id)?'[on] ':'[  ] ')+TOPPINGS[id].name+' ('+TOPPINGS[id].slot+')',act:()=>{const sl=TOPPINGS[id].slot;t.eq[sl]=hasTop(id)?null:id;audio.sfx('menu');saveGame();}});}
+  if(!ids.length)rows.push({label:'No toppings yet',act:null});return rows;}
+function drawGear(){const rows=gearRows();G.gearIdx=Math.max(0,Math.min(rows.length-1,G.gearIdx||0));text('TOPPINGS',14,28,'#ffb347');listRows(rows,G.gearIdx,42,14);
+  const it=G.items;const have=[];if(it.frost)have.push('Frost jars x'+it.frost);if(it.lamp)have.push('Lamp');if(it.boots)have.push('Sugar Boots');if(it.mitten)have.push('Mitten Charm');if(it.compass)have.push('Compass');if(it.mitt)have.push('Oven Mitt');have.push('Sword +'+(it.swordLv||1));if(G.flags.spear)have.push('Fire Spear');
+  const y=Math.max(42+rows.length*12+10,110);text('ITEMS',14,y,'#ffb347');wrap(have.join(', '),29).slice(0,4).forEach((l,i)=>text(l,14,y+14+i*10,'#e9d6c4'));
+  if(!Object.keys(tops().owned).length)text('Baker and Granny sell toppings.',14,y+14+10*Math.min(4,wrap(have.join(', '),29).length)+4,'#8a7a8c');
+  pauseFooter(['A: toggle   up/down: pick   B: resume']);}
+function drawPauseStats(){const L=[['Buddies',freedCount()+'/6'],['Seals',G.seals+'/6'],['Badges',badgeCount()+'/'+BADGES.length],['Sprinkles',String(G.coins)],['Melts',String(G.deaths)],['Play time',fmtTime(G.playT)],['Mode',(hard()?'Hard':easy()?'Easy':'Normal')+(G.ngplus?' NG+':'')],['Clock',(nightAmount()>0.5?'Night':'Day')+(stormy()?', storm':'')],['Slot',curSlot()+(slotName(curSlot())?' '+slotName(curSlot()):'')],['Buddy',G.follower?BUDDY_NAMES[G.follower]:'none']];
+  L.forEach(([k,v],i)=>{const y=28+i*13;text(k,20,y,'#b9a5c6');text(v,W-20,y,'#fffaf0','right');if(i<L.length-1){ctx.fillStyle='#2e2440';ctx.fillRect(20,y+10,W-40,1);}});
+  pauseFooter([pauseKey('item')+': melt report   B: resume']);}
+function systemRows(){const touch=document.body.classList.contains('touch');return [{label:'Resume',act:()=>{G.paused=false;audio.sfx('menu');}},{label:'How to play',act:()=>{G.help=true;audio.sfx('menu');}},{label:'Melt report',act:()=>{G.showStats=true;audio.sfx('menu');}},
+    {label:'Quit to title',act:()=>{G.paused=false;ask('Quit to the title? Progress is saved at every door.',['Keep playing','Quit'],i=>{if(i===1){saveGame();G.scene='title';G.menu=0;G.menuPage='main';G.paused=false;checkSave();loadOpts();audio.play('village');}});}}];}
+function drawSystem(){const rows=systemRows();G.sysIdx=Math.max(0,Math.min(rows.length-1,G.sysIdx||0));text('SYSTEM',14,28,'#ffb347');listRows(rows,G.sysIdx,42,14);text('Progress saves at every door.',14,110,'#8a7a8c');pauseFooter(['A: choose   B: resume']);}
+function drawPause(){
   // schematic map of Sugarfield
   const areas={village:{x:76,y:150,w:104,h:22,n:'Donut Village'},woods:{x:76,y:110,w:104,h:30,n:'Toasty Woods'},cave:{x:184,y:114,w:68,h:22,n:'Cinder Cave'},keep:{x:92,y:66,w:72,h:34,n:'Ember Keep'},grotto:{x:2,y:114,w:72,h:22,n:'Glaze Grotto'},peaks:{x:2,y:66,w:84,h:30,n:'Frosted Peaks'},coast:{x:184,y:150,w:68,h:22,n:'Caramel Coast'},sky:{x:2,y:36,w:84,h:24,n:'Sky Bakery'}};
   const vis={village:true,woods:G.visited.overworld,cave:G.visited.cave,keep:G.visited.castle,grotto:G.visited.grotto,peaks:G.visited.peaks||G.visited.glacier,coast:G.visited.coast||G.visited.wreck,sky:G.visited.sky};
@@ -96,8 +119,5 @@ function drawPause(){ctx.fillStyle='rgba(23,17,28,0.88)';ctx.fillRect(0,0,W,H-HU
     const side=questList().filter(q=>q.id!=='main'&&q.area===k&&q.status!=='done');if(side.length&&on){ctx.fillStyle='#1a0d12';ctx.fillRect(a.x+2,a.y-4,8,9);ctx.fillStyle=side.some(q=>q.status==='active')?'#ffd23f':'#8fc0ff';ctx.fillRect(a.x+3,a.y-3,6,7);ctx.fillStyle='#1a0d12';ctx.fillRect(a.x+5,a.y-2,2,3);ctx.fillRect(a.x+5,a.y+2,2,1);}}
   const here=G.map.interior||(G.mapName==='overworld'&&P.y>40*T)?'village':G.mapName==='overworld'?'woods':G.mapName==='cave'?'cave':G.mapName==='grotto'?'grotto':G.mapName==='sky'?'sky':(G.mapName==='peaks'||G.mapName==='glacier')?'peaks':(G.mapName==='coast'||G.mapName==='wreck')?'coast':'keep';const a=areas[here];
   drawMallow(a.x+2,a.y+a.h-14,0,0,P.toast/P.cap,'ok');
-  wrap(G.goal,29).slice(0,3).forEach((l,i)=>text(l,W/2,28+i*10,'#fffaf0','center'));
-  text('Buddies '+freedCount()+'/6 Seals '+G.seals+'/6 Melted '+G.deaths+'x',W/2,178,'#b9a5c6','center');
-  text((hard()?'HARD':'NORMAL')+'  '+(nightAmount()>0.5?'Night':'Day')+(stormy()?' Storm':'')+' '+fmtTime(G.playT)+'  Slot '+curSlot()+'  '+(G.follower?'+'+BUDDY_NAMES[G.follower]:'Alone')+(G.ngplus?'  NG+':''),W/2,188,'#b9a5c6','center');
-  }
+  pauseFooter(wrap(G.goal||'',30).slice(0,2));}
 

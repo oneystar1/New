@@ -19,8 +19,9 @@ play the published page.
 | Vault a gap            | X while rolling       | B while rolling       |
 | Roll                   | C, L or Shift         | ROLL / X              |
 | Item (frost jar, Mallo)| V or I                | ITEM / Y              |
-| Pause: map / quest log | Enter, then Left/Right| START, flick stick    |
-| Toppings (on pause)    | C                     | ROLL                  |
+| Pause menu             | Enter                 | START                 |
+| Pause: switch tab      | Left/Right            | flick stick, tap tab  |
+| Pause: resume          | X or Enter            | B or START            |
 | Skip a speech          | hold X                | hold B                |
 | Mute                   | M                     |                       |
 
@@ -195,6 +196,13 @@ free save from melting per area). Villagers comment on your latest milestone.
 
 A reads signs only when the coast is clear: with a monster close by or a boss
 fight on, it always swings the sword.
+
+THE PAUSE MENU has five tabs, switched with Left/Right (or a tap): MAP
+(the region map with your current goal underneath), QUESTS (the log, up/down
+to page), GEAR (toggle toppings and your hat with A, see your items), STATS
+(buddies, seals, badges, sprinkles, melts, time, mode, clock, slot, buddy),
+and SYSTEM (Resume, How to play, Melt report, Quit to title). B or START
+resumes from any tab. C still jumps straight to GEAR.
 
 Progress saves to the browser automatically, into one of three SAVE SLOTS.
 The title menu is short: Continue, New Game, New Game+, Save Slots,

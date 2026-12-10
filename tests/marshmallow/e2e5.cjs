@@ -33,5 +33,5 @@ await sec('grotto',async()=>{await clear();await ev(()=>{loadMap('overworld',18,
 // tips appear
 await sec('tips',async()=>{await ev(()=>{G.flags.spear=true;loadMap('overworld',24,30,0);G.msg=null;G.banner=null;});await wait(100);await key('KeyC',200);const t1=await ev(()=>G.banner&&G.banner.title+':'+G.banner.text.slice(0,20));await ev(()=>{G.banner=null;});await pg.keyboard.down('KeyX');await wait(500);await pg.keyboard.up('KeyX');const t2=await ev(()=>G.banner&&G.banner.text.slice(0,20));return t1+' | '+t2;});
 // pause help
-await sec('pausehelp',async()=>{await clear();await key('Enter',200);await shot('pause');await key('KeyX',200);const h=await ev(()=>G.help);await key('KeyZ',200);await key('Enter',200);return h;});
+await sec('pausehelp',async()=>{await clear();await key('Enter',200);await shot('pause');await ev(()=>{G.pauseTab='system';G.sysIdx=1;});await key('KeyZ',200);const h=await ev(()=>G.help);await key('KeyZ',200);await key('KeyX',200);const resumed=await ev(()=>!G.paused);return h&&resumed;});
 log.errs=errs;console.log(JSON.stringify(log,null,1));await b.close();})().catch(e=>console.log('FAILED',e.message));

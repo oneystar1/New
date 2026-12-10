@@ -4,7 +4,7 @@ fs.writeFileSync(TMP,html);const b=await chromium.launch();const pg=await b.newP
 await pg.goto('file://'+TMP);await pg.waitForTimeout(400);
 const log=await pg.evaluate(()=>{const out={};const run=n=>{for(let i=0;i<n;i++)step();};
   // 1. fresh title: no demo until the idle timer runs out; then it starts in play mode on the first vignette
-  run(5);out.quietAtFirst=!G.demoOn&&G.scene==='title';localStorage.setItem(SAVE_KEY,JSON.stringify({flags:{sword:true},freed:{fluff:1},opened:{},q:{},taken:{},lastHome:{map:'home',x:5,y:7},map:'home',tx:5,ty:7,playT:99}));checkSave();const before=localStorage.getItem(SAVE_KEY);
+  G.opts.attract=true;run(5);out.quietAtFirst=!G.demoOn&&G.scene==='title';localStorage.setItem(SAVE_KEY,JSON.stringify({flags:{sword:true},freed:{fluff:1},opened:{},q:{},taken:{},lastHome:{map:'home',x:5,y:7},map:'home',tx:5,ty:7,playT:99}));checkSave();const before=localStorage.getItem(SAVE_KEY);
   G.lastInput=performance.now()-ATTRACT_MS-1;step();out.starts=G.demoOn===true&&G.scene==='play'&&G.mapName===VIGNETTES[0].map&&G.demo.i===0;render();
   // 2. the demo drives Puff, never saves, never opens dialog, and the overlay draws
   const y0=P.y;run(60);out.drives=P.y<y0-20;out.noSave=localStorage.getItem(SAVE_KEY)===before;say(['hi']);out.sayIgnored=!G.msg;ask('q',['a','b'],()=>{});out.askIgnored=!G.choice;

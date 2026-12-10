@@ -10,7 +10,7 @@ const log=await pg.evaluate(()=>{const out={};const run=n=>{for(let i=0;i<n;i++)
   const gi=G.choice.opts.findIndex(o=>/Graham/.test(o));G.choice.idx=gi;press('a');run(1);out.ownedGraham=!!(G.toppings&&G.toppings.owned.graham);out.coinsAfter=G.coins;G.msg=null;G.msgQ=[];
   G.flags.toadDead=true;press('a');run(1);while(G.msg){G.msgChar=1e9;press('a');run(1);}out.fireShownAfterToad=/Craft: Fire/.test(G.choice.opts.join('|'));G.choice=null;
   // 2. equip from the pause screen with C, effect on damage
-  press('start');run(1);out.paused=G.paused;press('c');run(1);out.topMenu=G.choice&&/TOPPINGS/.test(G.choice.title);G.choice.idx=0;press('a');run(1);out.equipped=hasTop('graham');G.choice=null;
+  press('start');run(1);out.paused=G.paused;press('c');run(1);out.topMenu=G.pauseTab==='gear'&&gearRows().some(r=>/Graham/.test(r.label));G.gearIdx=gearRows().findIndex(r=>/Graham/.test(r.label));press('a');run(1);out.equipped=hasTop('graham');
   loadMap('overworld',24,30,0);G.msg=null;G.ents=[];P.toast=0;P.hurt=0;hurtPlayer(0.5,null);out.toastWithGraham=P.toast.toFixed(2);
   tops().eq.crust=null;P.toast=0;P.hurt=0;hurtPlayer(0.5,null);out.toastWithout=P.toast.toFixed(2);
   // 3. gold sprinkles chest in the peaks

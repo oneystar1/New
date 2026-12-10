@@ -109,7 +109,7 @@ function step(){G.t++;pollGamepad();if(G.demoOn)demoStep();
   if(G.showBadges){if(justPressed('b')&&hatUnlocked('ribbon')){cycleHat();pressed.b=0;}if(justPressed('left')){G.badgePage=Math.max(0,(G.badgePage||0)-1);audio.sfx('menu');}if(justPressed('right')){G.badgePage=Math.min(Math.ceil(BADGES.length/6)-1,(G.badgePage||0)+1);audio.sfx('menu');}if(justPressed('a')||justPressed('item')||justPressed('start')||justPressed('b')){G.showBadges=false;clearActions();}pressed.c=0;return;}
   if(G.choice){const c=G.choice;if(justPressed('up')){c.idx=(c.idx+c.opts.length-1)%c.opts.length;audio.sfx('menu');}if(justPressed('down')){c.idx=(c.idx+1)%c.opts.length;audio.sfx('menu');}
     if(justPressed('a')||justPressed('start')){G.choice=null;audio.sfx('menu');c.cb(c.idx);}else if(justPressed('b')){G.choice=null;c.cb(-1);}pressed.c=0;pressed.item=0;released.b=0;return;}
-  if(G.scene==='title'){if(!G.choice&&!G.help&&!G.showSlots&&G.opts.attract!==false&&!G.demoOn&&performance.now()-(G.lastInput||0)>ATTRACT_MS){startDemo();return;}
+  if(G.scene==='title'){if(!G.choice&&!G.help&&!G.showSlots&&G.opts.attract!==false&&(G.opts.attract===true||!navigator.webdriver)&&!G.demoOn&&performance.now()-(G.lastInput||0)>ATTRACT_MS){startDemo();return;} // automation only sees the demo when the option is set explicitly
     if(justPressed('b')&&menuPage()!=='main'){G.rebind=null;setMenuPage(menuPage()==='keys'?'opts':'main');pressed.b=0;return;}const items=menuItems();const n=items.length;if(justPressed('up')){G.menu=(G.menu+n-1)%n;audio.sfx('menu');}if(justPressed('down')){G.menu=(G.menu+1)%n;audio.sfx('menu');}G.menu=Math.min(G.menu,n-1);
     if(justPressed('start')||justPressed('a')){audio.unlock();const id=items[G.menu].id;
       const startNew=()=>{if(G.opts.introSeen)ask('Play the opening again?',['Watch it','Skip it'],i=>{if(i===1){newGame();}else{G.scene='intro';G.introPhase=0;G.introT=0;audio.play('village');}});else{G.scene='intro';G.introPhase=0;G.introT=0;audio.play('village');}};
@@ -127,8 +127,12 @@ function step(){G.t++;pollGamepad();if(G.demoOn)demoStep();
   if(G.trans){G.trans.t++;if(G.trans.t>=22)G.trans=null;return;}
   if(G.cut&&!(G.cut.script&&G.msg)){updateCut();return;}
   if(G.fade){G.fade+=G.fadeTo?0.08:-0.08;if(G.fade>=1&&G.fadeTo){const cb=G.fadeTo;G.fadeTo=null;cb();}if(G.fade<=0)G.fade=0;return;}
-  if(justPressed('start')){G.paused=!G.paused;audio.sfx('menu');}if(G.paused){if(justPressed('left')||justPressed('right')){G.pauseTab=G.pauseTab==='quests'?'map':'quests';audio.sfx('menu');}if(G.pauseTab==='quests'){const pages=Math.ceil(questList().length/4);if(justPressed('down')){G.questPage=((G.questPage||0)+1)%pages;audio.sfx('menu');}if(justPressed('up')){G.questPage=((G.questPage||0)+pages-1)%pages;audio.sfx('menu');}}if(justPressed('b')){G.help=true;audio.sfx('menu');}if(justPressed('item')){G.showStats=true;audio.sfx('menu');}if(justPressed('c')){G.paused=false;audio.sfx('menu');toppingsMenu();}
-    if(justPressed('a')){G.paused=false;ask('Quit to the title? Progress is saved at every door.',['Keep playing','Quit'],i=>{if(i===1){saveGame();G.scene='title';G.menu=0;G.menuPage='main';G.paused=false;checkSave();loadOpts();audio.play('village');}});}return;}
+  if(justPressed('start')){G.paused=!G.paused;audio.sfx('menu');if(G.paused&&!PAUSE_TABS.includes(G.pauseTab))G.pauseTab='map';}if(G.paused){const ti=Math.max(0,PAUSE_TABS.indexOf(G.pauseTab));if(justPressed('left')){G.pauseTab=PAUSE_TABS[(ti+PAUSE_TABS.length-1)%PAUSE_TABS.length];audio.sfx('menu');}if(justPressed('right')){G.pauseTab=PAUSE_TABS[(ti+1)%PAUSE_TABS.length];audio.sfx('menu');}
+    if(justPressed('b')){G.paused=false;audio.sfx('menu');}if(justPressed('item')){G.showStats=true;audio.sfx('menu');}if(justPressed('c')){G.pauseTab='gear';audio.sfx('menu');}
+    if(G.pauseTab==='quests'){const pages=Math.max(1,Math.ceil(questList().length/4));if(justPressed('down')){G.questPage=((G.questPage||0)+1)%pages;audio.sfx('menu');}if(justPressed('up')){G.questPage=((G.questPage||0)+pages-1)%pages;audio.sfx('menu');}}
+    else if(G.pauseTab==='gear'||G.pauseTab==='system'){const rows=G.pauseTab==='gear'?gearRows():systemRows();const key=G.pauseTab==='gear'?'gearIdx':'sysIdx';if(justPressed('down')){G[key]=((G[key]||0)+1)%rows.length;audio.sfx('menu');}if(justPressed('up')){G[key]=((G[key]||0)+rows.length-1)%rows.length;audio.sfx('menu');}
+      if(justPressed('a')){const r=rows[Math.min(rows.length-1,G[key]||0)];if(r&&r.act)r.act();}}
+    return;}
   const goal=goalText();if(goal!==G.goal){G.goal=goal;G.banner={text:goal,t:240};}
   if(G.msg){G.skipHold=keys.b?(G.skipHold||0)+1:0;if(G.skipHold===24){G.msgQ=[];G.msgChar=msgTotal();nextMsg();if(!G.msg)P.hurt=Math.max(P.hurt,20);audio.sfx('menu');}
     if(justPressed('a')||justPressed('b')||justPressed('start')){if(G.msgChar<msgTotal())G.msgChar=msgTotal();else{nextMsg();if(!G.msg)P.hurt=Math.max(P.hurt,20);}}pressed.a=0;pressed.b=0;pressed.c=0;pressed.item=0;released.b=0;return;}
@@ -142,7 +146,7 @@ function render(){ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,W,H);lights=[]
     bctx.clearRect(0,0,W,H);bctx.drawImage(cv,0,0);ctx.clearRect(0,0,W,H-HUD);
     ctx.drawImage(snap,0,0,W,sh,Math.round(dx*e*sw),Math.round(dy*e*sh),W,sh);ctx.drawImage(buf,0,0,W,sh,Math.round(dx*(e-1)*sw),Math.round(dy*(e-1)*sh),W,sh);}
   drawHUD();drawCut();drawMsg();drawChoice();if(!G.msg&&!G.choice)drawBanner();if(G.demoOn)drawDemoOverlay();
-  if(G.paused){if(G.pauseTab==='quests')drawQuests();else drawPause();}if(G.help)drawHelp();if(G.showSlots)drawSlots();if(G.showStats)drawStats();if(G.showBadges)drawBadges();
+  if(G.paused){drawPauseScreen();}if(G.help)drawHelp();if(G.showSlots)drawSlots();if(G.showStats)drawStats();if(G.showBadges)drawBadges();
   if(G.fade){ctx.fillStyle='rgba(23,17,28,'+Math.min(1,G.fade)+')';ctx.fillRect(0,0,W,H);}}
 let last=0,acc=0;G.lastInput=performance.now();
 function loop(ts){requestAnimationFrame(loop);const dt=Math.min(100,ts-last);last=ts;acc+=dt;while(acc>=1000/60){step();acc-=1000/60;}render();}

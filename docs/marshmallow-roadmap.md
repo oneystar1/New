@@ -83,6 +83,7 @@ up next to the SNES classics. Single HTML file, no build step, phone-first.
 - Fixed Dec 2: the Magma Toad sign sat in the fight lane and A read it mid-fight. Signs now step aside while a boss fight is on or an enemy is within 72 px, and the sign moved to the corridor mouth.
 
 ## Notes for the next passes
+- Pause: PAUSE_TABS drives the tab strip; each tab draws between y 22 and the footer; gearRows()/systemRows() return {label, act} lists that both the keyboard cursor and tap zones use.
 - Hats: G.hat with HATS thresholds on badgeCount(); drawHat() after drawMallow for the player only; cycleHat() from the badge page with B.
 - Keys: keyAction(code) consults G.opts.keys before KEYMAP; G.rebind holds the action waiting for a key. Map files: a region's whole builder block lives in its own file; order is by the NN in the file name.
 - Sprites: art/sprites/*.txt are generated from 02-art.js and must be re-exported after editing rows in code (the suite checks they match). To change art, edit the sheet and run sprites:mq import.
@@ -110,6 +111,7 @@ up next to the SNES classics. Single HTML file, no build step, phone-first.
 - In Puff's home, tile (8,1) faces the bed when looking down; tests must face up (dir 1) to hit the wall.
 
 ## Log
+- Dec 9 (feedback): pause menu rebuilt as five tabs (Map, Quests, Gear, Stats, System) with one footer line; toppings and hats move into Gear, help and quit into System, B resumes
 - Dec 8: badge rewards (ribbon, crown, statue), six-frame walk, lightning flake pinned
 - Dec 7: map modules per region, key rebinding, follower sky fix, snow slime sheet
 - Dec 6: sprite sheet tool (export, import, list, contact sheet), demo captions, cloud variants, skip progress bar
