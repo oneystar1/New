@@ -50,6 +50,11 @@ const PROGRESS_LINES={elder:[['ovenDead',"An oven that walks! In my day the oven
   granny:[['ovenDead',"You turned the Oven Lord off? Dearie, I have been trying to turn MY oven off for years."],['skySeen',"Up in the clouds, were you? Mind the gulls. They have no manners."],['krakenDead',"A kraken? In MY cove? Well. Caramel never did know when to quit."],['mitten',"My old mittens! I lost those on the Peaks forty winters ago. Keep them, dearie."]],
   nibs:[['bossDead',"You beat the Pyre Lord?! Can I have your autograph? Can I have TWO?"]]};
 function progressLine(o){const list=PROGRESS_LINES[o.id];if(!list)return null;for(const[flag,txt]of list){if(G.flags[flag]||G.items[flag]){const key='pl_'+o.id+'_'+flag;if(!G.flags[key]){G.flags[key]=true;return txt;}}}return null;}
+// ---------- side errands: one per villager, each pays out a hat ----------
+const SIDE={
+  specs:{npc:'elder',hat:'nightcap',needs:()=>!!G.flags.sword&&!!G.freed.fluff,start:"One more thing, Puff. I dropped my SPECTACLES in a bush patch in the north-west of Toasty Woods. These old eyes...",hint:"My spectacles are in the bush patch in the north-west of TOASTY WOODS. Cut the bushes and look.",found:"Puff found the Elder's SPECTACLES, a little bent. Back to the pink house!",done:"My spectacles! I can read my own recipes again. Take my old NIGHTCAP; it kept me warm on many a cold watch.",thanks:"Reading again, thanks to you. That nightcap suits you."},
+  pantry:{npc:'baker',hat:'chefhat',needs:()=>!!G.flags.spear,onStart:()=>{G.q.pantryStart=stat('kills');},ready:()=>stat('kills')-(G.q.pantryStart||0)>=12,start:"Fire monsters keep raiding my pantry at night! Douse a DOZEN of them for me and I'll make you an honorary baker.",hint:()=>"Doused "+Math.min(12,stat('kills')-(G.q.pantryStart||0))+" of 12 so far. Any fire monster counts.",done:"A dozen monsters doused! Puff, you are hereby an honorary baker. Here, my spare CHEF HAT.",thanks:"The pantry has been quiet since. Honorary baker, remember!"},
+  knit:{npc:'granny',hat:'bonnet',needs:()=>!!G.visited.peaks||!!G.items.mitten,start:"I was knitting on the FROSTED PEAKS when a gull made off with my YARN. It's up there by the campfire south of the glacier door. Fetch it, dearie?",hint:"My yarn is on the FROSTED PEAKS, by the campfire south of the glacier door.",found:"Puff found Granny's YARN, slightly gull-chewed. Back to the yellow house!",done:"My yarn! You dear thing. I finished this BONNET with the last of it. Wear it in good health.",thanks:"Knitting again. That bonnet is a proper fit on you."}};
 function talk(o){const first=!o.talked;o.talked=true;let lines=first?o.lines:o.after||o.lines;const pl=!first&&progressLine(o);if(pl)lines=[pl].concat(nightAmount()>0.5?["...It's late, Puff. Even marshmallows need sleep."]:[]);
   // rescued buddies in the village can come along
   if(o.cond&&G.freed[o.cond]){const id=o.cond;
@@ -59,7 +64,12 @@ function talk(o){const first=!o.talked;o.talked=true;let lines=first?o.lines:o.a
     else if(G.q.donut===1)lines=["Granny is in the YELLOW donut house, east end of the village. Mind the sprinkles."];}
   if(o.quest==='granny'){if(G.q.donut===1){lines=(first?o.lines:[]).concat(["A honey donut from Crumb! That old softie. Here, dearie, take my GLAZE CHARM. You'll cool down twice as fast."]);G.q.donut=2;G.flags.charm=true;}}
   if(o.quest==='sprinkle'){if(!G.q.sprinkle){G.q.sprinkle=1;}else if(G.q.sprinkle===2){lines=["My SPRINKLE! You found it! Here's Mom's extra-thick glaze, just like she promised. Thanks, Puff!"];G.q.sprinkle=3;}else if(G.q.sprinkle===3)lines=["Lucky sprinkle, lucky me. Thanks again, Puff!"];}
+  for(const id in SIDE){const q=SIDE[id];if(q.npc!==o.id)continue;const st=G.q[id]||0;
+    if(!st){if(q.needs()){lines=(first?o.lines:[]).concat([q.start]);G.q[id]=1;if(q.onStart)q.onStart();saveGame();}}
+    else if(st===1||st===2){if(st===2||(q.ready&&q.ready())){lines=[q.done];G.q[id]=3;G.flags['hat_'+q.hat]=true;G.q[id+'Reward']=1;}else lines=[typeof q.hint==='function'?q.hint():q.hint];}
+    else if(st===3&&!first&&!pl)lines=[q.thanks];}
   say(lines,()=>{if(o.gives&&!G.flags[o.gives]){G.flags[o.gives]=true;audio.sfx('item');say(["Puff got the SWORD! Press A to swing it. Hit fire monsters, then back off before you toast."],null,'ITEM');saveGame();return;}
+    for(const id in SIDE){const q=SIDE[id];if(q.npc===o.id&&G.q[id+'Reward']===1){G.q[id+'Reward']=2;audio.sfx('item');say(["Puff got the "+HATS[q.hat].name.toUpperCase()+"! Put it on from the GEAR tab or the badge wall."],null,'ITEM');saveGame();return;}}
     if(o.heal&&P.toast>0.05){P.toast=0;audio.sfx('glaze');puff(P.x+5,P.y+5,'#fff',10);}
     if(o.quest==='sprinkle'&&G.q.sprinkle===3&&!G.flags.sprinkleReward){G.flags.sprinkleReward=true;giveCap(0.25);audio.sfx('item');say(["Puff's TOAST meter grew! Extra-thick glaze means extra room before melting."],null,'ITEM');saveGame();return;}
     if(o.quest==='granny'&&G.q.donut===2&&!G.flags.charmMsg){G.flags.charmMsg=true;audio.sfx('item');say(["Puff got the GLAZE CHARM! Toast fades twice as fast when you're away from fire."],null,'ITEM');saveGame();return;}
@@ -149,13 +159,15 @@ function updatePlayer(){
     if(o.needsItem&&!G.items[o.needsItem]){if(ci>=o.x&&ci<o.x+(o.w||1)&&cj>=o.y&&cj<o.y+(o.h||1)&&!G.msg&&(!o.warned||G.t-o.warned>180)){o.warned=G.t;say(["The updraft swirls around Puff, lifts him an inch, and drops him. Too cold up there without the MITTEN CHARM."]);}continue;}
     if(ci>=o.x&&ci<o.x+(o.w||1)&&cj>=o.y&&cj<o.y+(o.h||1)){if(!o.silent)audio.sfx('door');const warp=o;startFade(()=>{const first=!G.visited[warp.to];loadMap(warp.to,warp.tx,warp.ty,warp.dir);saveGame();if(first)arrive(warp.to);},warp.dir);return;}}
   for(const o of G.map.objs){if(o.type==='trigger'&&!G.flags['trig_'+o.id]&&ci>=o.x&&ci<o.x+o.w&&cj>=o.y&&cj<o.y+o.h){G.flags['trig_'+o.id]=true;fireTrigger(o.id);}}
-  for(const o of G.map.objs){if((o.type==='jar'||o.type==='sprinkle'||o.type==='seal'||o.type==='coin')&&!o.got&&(o.drop||!G.taken[takenKey(o)])&&ci===o.x&&cj===o.y){
+  for(const o of G.map.objs){if((o.type==='jar'||o.type==='sprinkle'||o.type==='seal'||o.type==='coin'||o.type==='qitem')&&!o.got&&(o.drop||!G.taken[takenKey(o)])&&ci===o.x&&cj===o.y){
+      if(o.type==='qitem'&&G.q[o.q]!==1)continue;
       const take=()=>{if(o.drop){o.got=true;G.pruneDrops=true;}else G.taken[takenKey(o)]=true;};
       if(o.type==='coin'){take();G.coins++;bump('coins');audio.sfx('coin');puff(P.x+5,P.y+5,'#ffd23f',4);continue;}
       if(o.type==='seal'&&G.flags[o.id])continue;
       take();
       if(o.type==='jar'){P.toast=Math.max(0,P.toast-0.6);audio.sfx('glaze');puff(P.x+5,P.y+5,'#ffb6d9',8);}
       else if(o.type==='seal'){G.flags[o.id]=true;giveSeal();}
+      else if(o.type==='qitem'){G.q[o.q]=2;audio.sfx('item');puff(P.x+5,P.y+5,'#ffd23f',10);say([SIDE[o.q].found],null,'ITEM');saveGame();}
       else{G.q.sprinkle=2;audio.sfx('item');puff(P.x+5,P.y+5,'#ffd23f',10);say(["Puff found the GOLDEN SPRINKLE! Nibs will be thrilled. He's by the village path."],null,'ITEM');saveGame();}}}
   for(const a of G.ash){if(!a.gone&&Math.floor((a.x+5)/T)===ci&&Math.floor((a.y+5)/T)===cj){a.gone=true;puff(a.x+5,a.y+5,'#888',6);}}
 }
@@ -183,11 +195,14 @@ function stat(k){return (G.stats&&G.stats[k])||0;}
 function bump(k,n=1){G.stats=G.stats||{melts:{},causes:{},time:{}};G.stats[k]=(G.stats[k]||0)+n;}
 function badgeCount(){return BADGES.filter(b=>G.badges&&G.badges[b.id]).length;}
 // rewards: wear a ribbon at 9 badges and a sprinkle crown at 18; a golden statue appears at home at 18
-const HATS={ribbon:{name:'Badge Ribbon',need:9},crown:{name:'Sprinkle Crown',need:18}};
-function hatUnlocked(id){return badgeCount()>=HATS[id].need;}
+const HATS={ribbon:{name:'Badge Ribbon',need:9},crown:{name:'Sprinkle Crown',need:18},nightcap:{name:'Nightcap',flag:'hat_nightcap'},chefhat:{name:'Chef Hat',flag:'hat_chefhat'},bonnet:{name:'Knit Bonnet',flag:'hat_bonnet'}};
+function hatUnlocked(id){const h=HATS[id];if(!h)return false;return h.need?badgeCount()>=h.need:!!G.flags[h.flag];}
 function cycleHat(){const list=[null].concat(Object.keys(HATS).filter(hatUnlocked));const i=list.indexOf(G.hat||null);G.hat=list[(i+1)%list.length];audio.sfx(G.hat?'item':'menu');saveGame();}
 function drawHat(x,y,dir){if(!G.hat||!hatUnlocked(G.hat))return;if(G.hat==='ribbon'){const ox=dir===2?2:dir===3?-2:0;ctx.fillStyle='#1a0d12';ctx.fillRect(x+4+ox,y-3,8,4);ctx.fillStyle='#ff5aa5';ctx.fillRect(x+5+ox,y-2,2,2);ctx.fillRect(x+9+ox,y-2,2,2);ctx.fillStyle='#ffb6d9';ctx.fillRect(x+7+ox,y-2,2,2);ctx.fillRect(x+5+ox,y-2,1,1);}
-  else if(G.hat==='crown'){drawCrown(x+1,y-6);ctx.fillStyle='#ff5aa5';ctx.fillRect(x+4,y-4,1,1);ctx.fillStyle='#8fc0ff';ctx.fillRect(x+8,y-5,1,1);ctx.fillStyle='#8fe38f';ctx.fillRect(x+11,y-4,1,1);}}
+  else if(G.hat==='crown'){drawCrown(x+1,y-6);ctx.fillStyle='#ff5aa5';ctx.fillRect(x+4,y-4,1,1);ctx.fillStyle='#8fc0ff';ctx.fillRect(x+8,y-5,1,1);ctx.fillStyle='#8fe38f';ctx.fillRect(x+11,y-4,1,1);}
+  else if(G.hat==='nightcap'){ctx.fillStyle='#1a0d12';ctx.fillRect(x+3,y-4,10,5);ctx.fillRect(x+8,y-6,5,3);ctx.fillRect(x+12,y-8,4,3);ctx.fillStyle='#3e6fd8';ctx.fillRect(x+4,y-3,8,2);ctx.fillRect(x+9,y-5,3,2);ctx.fillStyle='#fffaf0';ctx.fillRect(x+4,y-1,8,1);ctx.fillRect(x+13,y-7,2,2);ctx.fillStyle='#8fc0ff';ctx.fillRect(x+6,y-3,1,2);ctx.fillRect(x+10,y-3,1,1);}
+  else if(G.hat==='chefhat'){ctx.fillStyle='#1a0d12';ctx.fillRect(x+3,y-8,10,9);ctx.fillRect(x+2,y-6,12,3);ctx.fillStyle='#fffaf0';ctx.fillRect(x+4,y-7,8,6);ctx.fillRect(x+3,y-5,10,2);ctx.fillStyle='#e9d6c4';ctx.fillRect(x+4,y-1,8,1);ctx.fillRect(x+7,y-7,1,5);}
+  else if(G.hat==='bonnet'){ctx.fillStyle='#1a0d12';ctx.fillRect(x+3,y-5,10,6);ctx.fillStyle='#b78ad8';ctx.fillRect(x+4,y-4,8,3);ctx.fillStyle='#d8b4f0';ctx.fillRect(x+5,y-4,6,1);ctx.fillStyle='#8a5fb0';ctx.fillRect(x+4,y-1,8,1);ctx.fillStyle='#ffd23f';ctx.fillRect(x+10,y-6,2,2);ctx.fillStyle='#ff5aa5';ctx.fillRect(x+9,y-6,1,1);ctx.fillRect(x+12,y-6,1,1);ctx.fillRect(x+10,y-7,1,1);ctx.fillRect(x+11,y-4,1,1);}}
 function checkBadges(){if(G.demoOn)return;if(!G.badges)G.badges={};for(const b of BADGES){if(G.badges[b.id])continue;let ok=false;try{ok=b.cond();}catch(e){}
   if(ok){G.badges[b.id]=G.playT||1;if(!G.msg&&!G.choice&&!G.cut)G.banner={title:'BADGE: '+b.name.toUpperCase(),text:b.desc+' See it on the wall at home.',t:240};audio.sfx('seal');saveGame();return;}}}
 function drawBadgeIcon(x,y,col,size){ctx.fillStyle='#1a0d12';ctx.fillRect(x,y,size,size);ctx.fillStyle=col;ctx.fillRect(x+1,y+1,size-2,size-2);ctx.fillStyle='rgba(255,255,255,0.5)';ctx.fillRect(x+1,y+1,size-2,1);ctx.fillRect(x+1,y+1,1,size-2);}
@@ -196,7 +211,7 @@ function drawBadges(){ctx.fillStyle='rgba(23,17,28,0.96)';ctx.fillRect(0,0,W,H);
   for(const b of BADGES.slice(G.badgePage*per,G.badgePage*per+per)){const got=G.badges&&G.badges[b.id];drawBadgeIcon(10,y,got?b.col:'#3a2a3c',10);
     text(got?b.name:'???',26,y+1,got?'#fffaf0':'#7a6a7c');text(got?b.desc:b.desc,26,y+11,got?'#e9d6c4':'#8a7a8c');y+=22;}
   if(pages>1)text('PAGE '+(G.badgePage+1)+'/'+pages+'  < >',W/2,H-HUD-14,'#b9a5c6','center');
-  const worn=G.hat?HATS[G.hat].name:'none';text('Rewards: ribbon at 9, crown at 18, statue at 18',W/2,H-HUD-26,'#8a7a8c','center');text((document.body.classList.contains('touch')?'B':'X')+': wear  ['+worn.toUpperCase()+']',W/2,H-HUD-4,hatUnlocked('ribbon')?'#ffd23f':'#7a6a7c','center');
+  const worn=G.hat?HATS[G.hat].name:'none';text('Rewards: ribbon at 9, crown at 18, statue at 18',W/2,H-HUD-26,'#8a7a8c','center');text((document.body.classList.contains('touch')?'B':'X')+': wear  ['+worn.toUpperCase()+']',W/2,H-HUD-4,Object.keys(HATS).some(hatUnlocked)?'#ffd23f':'#7a6a7c','center');
   if(G.t>>4&1)text(document.body.classList.contains('touch')?'ITEM OR A TO CLOSE':'V OR A TO CLOSE',W/2,H-16,'#ffb347','center');
   tapZones=[{x:0,y:0,w:W/3,h:H,cb:()=>{pressed.left=1;pressedT.left=performance.now();}},{x:W*2/3,y:0,w:W/3,h:H,cb:()=>{pressed.right=1;pressedT.right=performance.now();}},{x:W/3,y:0,w:W/3,h:H,cb:()=>{pressed.a=1;pressedT.a=performance.now();}}];}
 function tip(id,text){if(G.demoOn)return;if(G.flags['tip_'+id])return;G.flags['tip_'+id]=true;G.banner={title:'TIP',text,t:300};}
@@ -298,6 +313,7 @@ function hitThings(){const box=attackBox();const spear=P.atkType==='spear';const
     if(o.type==='bush'&&!o.cut&&!spear){o.cut=true;audio.sfx('cut');puff(ob.x+8,ob.y+8,'#3fa34d',8);refreshSolids();
       if(o.hides==='jar'&&!G.taken[G.mapName+':'+o.x+','+o.y]){G.map.objs.push({type:'jar',x:o.x,y:o.y,fromBush:true});}
       else if(o.hides==='sprinkle'&&G.q.sprinkle<2&&!G.taken[G.mapName+':'+o.x+','+o.y]){G.map.objs.push({type:'sprinkle',x:o.x,y:o.y});}
+      else if(o.hides==='specs'&&(G.q.specs||0)<2&&!G.taken[G.mapName+':'+o.x+','+o.y]&&!G.map.objs.some(q=>q.type==='qitem'&&q.q==='specs')){G.map.objs.push({type:'qitem',q:'specs',x:o.x,y:o.y});}
       else if(!o.hides&&Math.random()<0.5&&!G.taken[G.mapName+':'+o.x+','+o.y]){G.map.objs.push({type:'coin',x:o.x,y:o.y,fromBush:true});}}
   }}
 function douseTorch(o){o.out=true;audio.sfx('douse',{x:o.x*T,y:o.y*T,w:16,h:16});puff(o.x*T+8,o.y*T+4,'#9cc8ff',8);douseAt(o.x*T+8,o.y*T+4);

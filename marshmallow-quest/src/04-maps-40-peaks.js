@@ -11,7 +11,7 @@
   m.t[13][30]='n';m.t[13][31]='n';m.t[13][32]='n';m.t[13][33]='n';m.t[14][31]='n';m.t[15][31]='n';m.objs.push({type:'chest',id:'topgold',x:32,y:12,item:'topgold'});
   m.objs.push({type:'sign',x:40,y:17,text:"FROSTED PEAKS. Every step away from a fire, Puff stiffens. Campfires thaw him. Stand close."});
   for(const[x,y]of[[20,12],[13,22],[34,28],[6,33],[38,6],[27,8]])m.objs.push({type:'coin',x,y});
-  m.objs.push({type:'jar',x:16,y:30});
+  m.objs.push({type:'jar',x:16,y:30});m.objs.push({type:'qitem',q:'knit',x:17,y:31});
   [[18,10],[22,14],[16,22],[34,22],[10,30]].forEach(p=>m.enemies.push({kind:'snowslime',x:p[0],y:p[1]}));
   [[20,4],[36,18],[12,26]].forEach(p=>m.enemies.push({kind:'icebat',x:p[0],y:p[1]}));
   m.enemies.push({kind:'ember',x:30,y:30});

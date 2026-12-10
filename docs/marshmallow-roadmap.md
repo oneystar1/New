@@ -56,7 +56,8 @@ up next to the SNES classics. Single HTML file, no build step, phone-first.
 - [x] Sixth demo vignette on the Coast at low tide (Dec 5)
 - [x] Caption per demo vignette (Dec 6)
 - [x] Badge rewards: ribbon hat at 9, sprinkle crown at 18, golden statue at home at 18; hats saved (SAVE_VER 6) and kept in NG+ (Dec 8)
-- [ ] More hats as rewards for side quests; hats on portraits and the ending parade
+- [x] Three side errands with hat rewards (Elder's spectacles, Baker's pantry raid, Granny's yarn) via a SIDE table in talk(); hat on the ending parade (Dec 10)
+- [ ] Hats on Puff's portrait; a hat for Nibs' sprinkle errand
 - [x] Cloud tile variants with extra puffs (Dec 6)
 - [x] Followers snap back to Puff if they drift over open sky (Dec 7)
 - [x] Hold-B skip progress bar under the hint (Dec 6)
@@ -78,11 +79,12 @@ up next to the SNES classics. Single HTML file, no build step, phone-first.
 
 ## Open bugs
 - none known
-- One full run on Dec 8 had a single suite fail that two further full runs did not reproduce; the runner only prints the tail, so next time capture the whole log to name the suite
+- The runner now writes every suite's output to tests/marshmallow/.logs/ (gitignored), so a flaky suite can be named. Likely past cause: the title demo starting under automation; it is now off unless a test opts in (Dec 10)
 - e2e19 flake found: a random lightning strike during its fade check; the test now pins Math.random for that window (Dec 8)
 - Fixed Dec 2: the Magma Toad sign sat in the fight lane and A read it mid-fight. Signs now step aside while a boss fight is on or an enemy is within 72 px, and the sign moved to the corridor mouth.
 
 ## Notes for the next passes
+- Errands: SIDE[id] = {npc, hat, needs(), start, hint, found, done, thanks, ready()?, onStart()?}; states in G.q[id]: 1 started, 2 item in hand, 3 rewarded; qitem objects (type 'qitem', q: id) are only picked up at state 1. Reward text fires once from G.q[id+'Reward'].
 - Pause: PAUSE_TABS drives the tab strip; each tab draws between y 22 and the footer; gearRows()/systemRows() return {label, act} lists that both the keyboard cursor and tap zones use.
 - Hats: G.hat with HATS thresholds on badgeCount(); drawHat() after drawMallow for the player only; cycleHat() from the badge page with B.
 - Keys: keyAction(code) consults G.opts.keys before KEYMAP; G.rebind holds the action waiting for a key. Map files: a region's whole builder block lives in its own file; order is by the NN in the file name.
@@ -111,6 +113,7 @@ up next to the SNES classics. Single HTML file, no build step, phone-first.
 - In Puff's home, tile (8,1) faces the bed when looking down; tests must face up (dir 1) to hit the wall.
 
 ## Log
+- Dec 10 (covers the Dec 9 firing too): side errands with hat rewards, hat on the parade, runner logs, demo off under automation
 - Dec 9 (feedback): pause menu rebuilt as five tabs (Map, Quests, Gear, Stats, System) with one footer line; toppings and hats move into Gear, help and quit into System, B resumes
 - Dec 8: badge rewards (ribbon, crown, statue), six-frame walk, lightning flake pinned
 - Dec 7: map modules per region, key rebinding, follower sky fix, snow slime sheet

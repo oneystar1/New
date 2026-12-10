@@ -180,6 +180,15 @@ sideways and the cold creeps in faster. The pause screen shows Storm next
 to Day or Night. The boss gauntlet now ends with the Oven Lord as a third
 wave, and the Elder and Granny have lines about the sky and the oven.
 
+SIDE ERRANDS. Each villager has one errand that pays out a hat. The Elder
+lost his SPECTACLES in a bush patch in the north-west of Toasty Woods
+(after you have the sword and Fluff) and gives his NIGHTCAP. The Baker
+wants a DOZEN fire monsters doused once you carry the spear and hands over
+a CHEF HAT. Granny's YARN lies by the campfire south of the glacier door
+on the Frosted Peaks and earns the KNIT BONNET. Errands show in the quest
+log; hats go on from the GEAR tab or the badge wall and Puff wears them
+in the world and in the ending parade.
+
 The BADGE WALL in Puff's home tracks eighteen achievements (first buddy,
 each boss, all seals, every region, 100 monsters doused, 250 sprinkles,
 full toppings, a night's sleep, a no-melt clear, ten melts, the gauntlet,
