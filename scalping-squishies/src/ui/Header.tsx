@@ -1,5 +1,5 @@
 import { useGame } from '../engine/store';
-import { computeModifiers, incomePerSecond, remoteMessageToShow } from '../engine/sim';
+import { computeModifiers, incomePerSecond, remoteMessageToShow, streakAtRisk } from '../engine/sim';
 import { EVENTS } from '../engine/data/events';
 import { formatCash, formatNumber, formatDuration } from '../engine/math';
 import { CITY_BY_ID } from '../engine/data/cities';
@@ -17,9 +17,12 @@ export function Header() {
   const season = s.season.id ? SEASON_BY_ID[s.season.id] : null;
   const notice = remoteMessageToShow(s);
   const dismissRemoteMessage = useGame((g) => g.dismissRemoteMessage);
+  const requestTab = useGame((g) => g.requestTab);
+  const streakRisk = streakAtRisk(s, now);
   // Live banners, in priority order. More than two collapse into one strip that rotates every 5 seconds.
   const banners: { key: string; cls: string; icon: string; title: string; sub: string }[] = [];
   if (notice) banners.push({ key: 'notice', cls: 'notice', icon: '📣', title: 'From the Scalping Squishies team', sub: notice });
+  if (streakRisk) banners.push({ key: 'streak', cls: 'bad', icon: '🔥', title: `${s.dailyStreak}-day streak at risk`, sub: 'Claim today\'s daily on the Hunt tab before midnight.' });
   if (ev) banners.push({ key: 'event', cls: ev.profitMult >= 1 && ev.speedMult >= 1 ? 'good' : 'bad', icon: ev.icon, title: `${ev.name} · ${formatDuration((s.event!.endsAt - now) / 1000)} left`, sub: ev.blurb });
   if (season) banners.push({ key: 'season', cls: 'good', icon: season.icon, title: `${season.name} · ${formatDuration((seasonEndsAt(season, now) - now) / 1000)} left · ${season.tokenIcon} ${s.season.tokens}`, sub: `Seasonal set is dropping. Spend ${season.tokenName} on the Hunt tab.` });
   if (boosts.length > 0 || m.vip) banners.push({ key: 'boosts', cls: 'good', icon: '⚡', title: [m.vip ? '👑 VIP x2' : '', ...boosts.map((b) => `${b.label} · ${formatDuration((b.endsAt - now) / 1000)}`)].filter(Boolean).join(' · '), sub: 'Boosts running' });
@@ -40,7 +43,7 @@ export function Header() {
           const idx = Math.floor(now / 5000) % banners.length;
           const b = banners[idx];
           return (
-            <div className={`banner ${b.cls} strip`} role="status" key={b.key}>
+            <div className={`banner ${b.cls} strip`} role="status" key={b.key} onClick={b.key === 'streak' ? () => requestTab('hunt') : undefined} style={b.key === 'streak' ? { cursor: 'pointer' } : undefined}>
               <span style={{ fontSize: 22 }}>{b.icon}</span>
               <div className="t">
                 <b>{b.title}</b>
@@ -52,7 +55,7 @@ export function Header() {
           );
         })()
       ) : banners.filter((b) => b.key !== 'boosts').map((b) => (
-        <div className={`banner ${b.cls}`} role={b.key === 'notice' ? 'status' : undefined} key={b.key} style={b.key === 'season' ? { borderColor: 'var(--gold)' } : undefined}>
+        <div className={`banner ${b.cls}`} role={b.key === 'notice' ? 'status' : undefined} key={b.key} style={b.key === 'season' ? { borderColor: 'var(--gold)' } : b.key === 'streak' ? { cursor: 'pointer' } : undefined} onClick={b.key === 'streak' ? () => requestTab('hunt') : undefined}>
           <span style={{ fontSize: 22 }}>{b.icon}</span>
           <div className="t">
             <b>{b.title}</b>

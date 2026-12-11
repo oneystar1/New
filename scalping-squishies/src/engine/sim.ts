@@ -795,6 +795,15 @@ export function personalBest(r: WeeklyReport): string {
   return `Personal best: ${labels[bestKey](r[bestKey])}, up ${Math.round((bestRatio - 1) * 100)}% on last week.`;
 }
 
+/** Local hour from which the header warns about an unclaimed daily. */
+export const STREAK_RISK_HOUR = 18;
+/** True in the evening when a streak of 2+ days has not been claimed today, so the header can nudge before midnight. */
+export function streakAtRisk(s: GameState, now: number): boolean {
+  if (s.dailyStreak < 2) return false;
+  if (s.lastDailyClaim === todayKey(now)) return false;
+  return new Date(now).getHours() >= STREAK_RISK_HOUR;
+}
+
 /** Minimum play before the Monday report overlay starts appearing. */
 export const REPORT_MIN_PLAY_SECONDS = 600;
 /** True on the first open of a Monday (local time) when the player has not seen this week's report and played enough. */

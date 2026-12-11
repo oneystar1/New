@@ -403,6 +403,23 @@ describe('streak milestones', () => {
   });
 });
 
+describe('streak at risk', () => {
+  it('nudges in the evening when a 2+ day streak is unclaimed today', async () => {
+    const { streakAtRisk, STREAK_RISK_HOUR, claimDaily } = await import('../src/engine/sim');
+    const s = initialState(T0);
+    const evening = new Date(T0); evening.setHours(STREAK_RISK_HOUR + 1, 0, 0, 0);
+    const morning = new Date(T0); morning.setHours(STREAK_RISK_HOUR - 8, 0, 0, 0);
+    expect(streakAtRisk(s, evening.getTime())).toBe(false); // no streak yet
+    s.dailyStreak = 1;
+    expect(streakAtRisk(s, evening.getTime())).toBe(false); // one day is not a streak worth a nudge
+    s.dailyStreak = 3;
+    expect(streakAtRisk(s, morning.getTime())).toBe(false); // too early in the day
+    expect(streakAtRisk(s, evening.getTime())).toBe(true);
+    claimDaily(s, evening.getTime(), () => 0.5);
+    expect(streakAtRisk(s, evening.getTime())).toBe(false); // claimed today
+  });
+});
+
 describe('weekly report', () => {
   it('logs hauls and flips per day, keeps 8 days, and sums the last 7 with a verdict', async () => {
     const { dayLog, logFlip, logHaul, weeklyReport, weeklyReportText, LOG_KEEP_DAYS } = await import('../src/engine/sim');

@@ -71,7 +71,7 @@ export const DRAMA_FEED = [
   'Restock truck spotted at WallyMart 6:40am. Line already 14 deep. One guy brought a tent.',
   'Admin note: "Is this available?" and then never replying is now a bannable offense (it is not, but it should be)',
   'The 17-inch banana is back on the app. Sold out again. 4 seconds. We did not even see it.',
-  'Buyer paid Friends & Family for a Smusher set and got a box of rocks. This is why we use Goods & Services.',
+  'Buyer paid Friends & Family for a Smoosh set and got a box of rocks. This is why we use Goods & Services.',
   'Reseller posted their "haul" of 40 Nice Kubes. Comment section is a war zone.',
   'Employee at the card shop is holding Candy Swirl Kubes for a "friend". We have screenshots.',
   'Live stream seller sold the same Glow Glob to three people. Refunds "pending".',

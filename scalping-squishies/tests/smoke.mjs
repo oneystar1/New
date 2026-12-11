@@ -35,6 +35,9 @@ try {
   await page.waitForSelector('.coach');
   await page.waitForSelector('.shelf', { timeout: 15000 });
   await shot('00b-tour.png');
+  // Skip the tour after its capture so the step card does not sit over the listing screenshots.
+  await page.getByRole('button', { name: 'Skip tour' }).click();
+  await page.waitForSelector('.coach', { state: 'detached', timeout: 5000 });
   for (let i = 0; i < 40; i++) await page.locator('.shelf').dispatchEvent('pointerdown', { clientX: 200, clientY: 400 });
   await page.waitForTimeout(300);
   await shot('01-hunt.png'); // before the meter fills, so the capture is the shelf and not the pull modal

@@ -34,7 +34,7 @@ pulls ──────┘             │                       └─> buy ma
 4. **Shelf (collection).** 87 items in four variants (348 slots) across two families (Dohs: stretchy
    dough cubes and globs, Squishies: slow-rise and jumbo squeezies such as
    the viral bananas, cheese cubes, butter sticks, dumplings, mochi,
-   Smushers) and six rarity tiers. Each unique item adds a permanent profit bonus (0.5% common to
+   Smoosh sets) and six rarity tiers. Each unique item adds a permanent profit bonus (0.5% common to
    20% grail). Duplicates "flip" for a rarity-scaled number of seconds of
    income, so the gacha always pays even on repeats.
 5. **Market.** Two hype meters (squish, doh) multiply profit. Events push
@@ -221,7 +221,7 @@ Idle income is an abstraction, so the game names it. A store "unit" is a
 **run**: one buy-and-flip loop (camp the store, buy the limit, list it,
 sell it). Adding runs flips more per trip; milestones double the quantity
 per run; a manager repeats the runs while you are away. Every Routes card
-shows the math behind its number ("each run flips 4 × Nice Kube: buy at
+shows the math behind its number ("each run flips 4 × Chill Kube: buy at
 $6, sell at $41 each") and its progress bar reads buying → listing →
 selling. Hype is labelled market price. Taps are curbside flips. The
 engine is unchanged; only the presentation makes the money legible. A
@@ -374,7 +374,7 @@ and shows the piece like a pull.
 
 **Hustle Pass seasons.** Seasons run two calendar months from the
 November 2026 epoch and rotate forever through six themes (Kube Fever,
-Nana Rush, Glow Up, Bot Summer, Factory Season, Smusher Season), each
+Nana Rush, Glow Up, Bot Summer, Factory Season, Smoosh Season), each
 with its own tier-30 premium exclusive. The season number keeps
 counting while the themes repeat. On rotation the track resets to tier 0
 with nothing claimed; premium is per season (`ss_pass` for season 1, the
@@ -573,3 +573,19 @@ track move without finishing missions.
   the tiles (`fitVerdict`, `bestLineY` in reportImage.ts).
 - Store listing screenshots regenerated from the current build
   (`npm run shots:store`).
+
+## Dec 11 additions
+
+- **Streak-at-risk banner.** From 6pm local time, if the daily login has
+  not been claimed and the streak is 2 days or more, the header shows a red
+  "N-day streak at risk" banner; tapping it opens the Hunt tab. It joins
+  the rotating strip when more than two banners are live
+  (`streakAtRisk`, `STREAK_RISK_HOUR`).
+- **Item renames (trademark pass).** 29 display names that matched real
+  NeeDoh, Taba, Smushers or Laffy Taffy products were replaced with
+  invented ones (Chill Kube, Frost Kube, Wobble Glob, Jelly Drop, Smoosh
+  Set, Pillow Puff Squish, Snack Attack Nana and so on). Item ids, stats,
+  stores and set membership are unchanged, so saves migrate untouched.
+  Full list and reasoning in docs/naming.md.
+- Smoke captures skip the tour after its own screenshot, so the listing
+  images no longer carry the step card.

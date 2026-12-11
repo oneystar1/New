@@ -50,7 +50,7 @@ describe('offer feed', () => {
     const empty = initialState(T0);
     expect(makeOffer(empty, computeModifiers(empty, T0), T0, makeRng(2))).toBeNull(); // nothing listed, nobody messages
     const fair = offerOfKind('fair', s).o;
-    expect(fair.message).toContain(fair.itemId === 'doh_kube' ? 'Nice Kube' : 'Off-Brand Dough Ball');
+    expect(fair.message).toContain(fair.itemId === 'doh_kube' ? 'Chill Kube' : 'Off-Brand Dough Ball');
     expect(fair.amount).toBeGreaterThan(0);
   });
   it('fair and lowball offers pay, lowballs pay less', () => {

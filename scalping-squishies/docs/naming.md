@@ -34,6 +34,10 @@ before the first store submission. Sources are linked at the end.
 
 ## Verdict on the in-game items
 
+**Update 2026-12-11:** the item renames below shipped (backlog #65). The
+family word "Doh" itself is still open (backlog #69) pending the title
+decision.
+
 The **"Doh" family copies real NeeDoh product names** from Schylling Inc.,
 a 50-year-old company that is actively filing marks (NICE CUBE, Reg.
 7638560, Jan 2025, plus new 2026 filings) and publicly fighting

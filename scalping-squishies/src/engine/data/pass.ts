@@ -15,7 +15,7 @@ export const PASS_EPOCH: [number, number] = [2026, 11]; // year, month (1-12)
 export const PASS_SEASON_MONTHS = 2;
 export const PASS_THEMES: { name: string; blurb: string; finalItem: string }[] = [
   { name: 'Kube Fever', blurb: 'The cube shortage season. Premium ends on the Holo Kube.', finalItem: 'doh_holo' },
-  { name: 'Nana Rush', blurb: 'Banana season. Premium ends on the Con Chrome Smusher.', finalItem: 'sq_chrome' },
+  { name: 'Nana Rush', blurb: 'Banana season. Premium ends on the Con Chrome Smoosh.', finalItem: 'sq_chrome' },
   { name: 'Glow Up', blurb: 'Everything that glows. Premium ends on the Dough Snow Globe.', finalItem: 'doh_snowglobe' },
   { name: 'Bot Summer', blurb: 'Drops, bots, duffel bags. Premium ends on the Friends & Family Kube.', finalItem: 'doh_ff' },
   { name: 'Factory Season', blurb: 'Back-door season. Premium ends on the Factory Sample Nana.', finalItem: 'sq_sample' },
