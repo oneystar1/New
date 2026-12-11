@@ -16,4 +16,5 @@
   [[21,6],[9,14]].forEach(p=>m.enemies.push({kind:'bat',x:p[0],y:p[1]}));
   m.enemies.push({kind:'snail',x:12,y:9});m.enemies.push({kind:'toad',x:23,y:13});
   m.hard=[{kind:'ember',x:5,y:5},{kind:'slime',x:26,y:14}];
+  m.ngplus=[{kind:'ember',x:6,y:13},{kind:'bat',x:14,y:9},{kind:'slime',x:22,y:6}];
   m.spawn={x:2,y:14};MAPS.cave=m;}

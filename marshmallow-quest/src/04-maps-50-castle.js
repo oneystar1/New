@@ -43,5 +43,6 @@
   m.enemies.push({kind:'boss',x:19,y:8});
   m.hard=[{kind:'knight',x:16,y:24},{kind:'slime',x:28,y:26},{kind:'knight',x:34,y:5},{kind:'ember',x:9,y:5}];
   m.rooms=[[14,22,25,31],[2,22,13,28],[26,19,37,28],[18,18,21,21],[6,14,33,17],[2,4,11,13],[28,4,37,13],[14,2,25,13],[34,15,36,17]];
+  m.ngplus=[{kind:'knight',x:20,y:16},{kind:'candle',x:10,y:10},{kind:'bat',x:30,y:8}];
   m.spawn={x:19,y:29};MAPS.castle=m;}
 

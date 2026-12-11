@@ -71,7 +71,7 @@ function talk(o){const first=!o.talked;o.talked=true;let lines=first?o.lines:o.a
   say(lines,()=>{if(o.gives&&!G.flags[o.gives]){G.flags[o.gives]=true;audio.sfx('item');say(["Puff got the SWORD! Press A to swing it. Hit fire monsters, then back off before you toast."],null,'ITEM');saveGame();return;}
     for(const id in SIDE){const q=SIDE[id];if(q.npc===o.id&&G.q[id+'Reward']===1){G.q[id+'Reward']=2;audio.sfx('item');say(["Puff got the "+HATS[q.hat].name.toUpperCase()+"! Put it on from the GEAR tab or the badge wall."],null,'ITEM');saveGame();return;}}
     if(o.heal&&P.toast>0.05){P.toast=0;audio.sfx('glaze');puff(P.x+5,P.y+5,'#fff',10);}
-    if(o.quest==='sprinkle'&&G.q.sprinkle===3&&!G.flags.sprinkleReward){G.flags.sprinkleReward=true;giveCap(0.25);audio.sfx('item');say(["Puff's TOAST meter grew! Extra-thick glaze means extra room before melting."],null,'ITEM');saveGame();return;}
+    if(o.quest==='sprinkle'&&G.q.sprinkle===3&&!G.flags.sprinkleReward){G.flags.sprinkleReward=true;G.flags.hat_beanie=true;giveCap(0.25);audio.sfx('item');say(["Puff's TOAST meter grew! Extra-thick glaze means extra room before melting.","Nibs also pressed his spare BEANIE into Puff's hands. Put it on from the GEAR tab."],null,'ITEM');saveGame();return;}
     if(o.quest==='granny'&&G.q.donut===2&&!G.flags.charmMsg){G.flags.charmMsg=true;audio.sfx('item');say(["Puff got the GLAZE CHARM! Toast fades twice as fast when you're away from fire."],null,'ITEM');saveGame();return;}
     if(o.quest==='donut'&&G.q.donut===1)saveGame();
     if(o.shop&&!first)shopMenu(o);},o.name);}
@@ -195,13 +195,14 @@ function stat(k){return (G.stats&&G.stats[k])||0;}
 function bump(k,n=1){G.stats=G.stats||{melts:{},causes:{},time:{}};G.stats[k]=(G.stats[k]||0)+n;}
 function badgeCount(){return BADGES.filter(b=>G.badges&&G.badges[b.id]).length;}
 // rewards: wear a ribbon at 9 badges and a sprinkle crown at 18; a golden statue appears at home at 18
-const HATS={ribbon:{name:'Badge Ribbon',need:9},crown:{name:'Sprinkle Crown',need:18},nightcap:{name:'Nightcap',flag:'hat_nightcap'},chefhat:{name:'Chef Hat',flag:'hat_chefhat'},bonnet:{name:'Knit Bonnet',flag:'hat_bonnet'}};
+const HATS={ribbon:{name:'Badge Ribbon',need:9},crown:{name:'Sprinkle Crown',need:18},nightcap:{name:'Nightcap',flag:'hat_nightcap'},chefhat:{name:'Chef Hat',flag:'hat_chefhat'},bonnet:{name:'Knit Bonnet',flag:'hat_bonnet'},beanie:{name:"Nibs' Beanie",flag:'hat_beanie'}};
 function hatUnlocked(id){const h=HATS[id];if(!h)return false;return h.need?badgeCount()>=h.need:!!G.flags[h.flag];}
 function cycleHat(){const list=[null].concat(Object.keys(HATS).filter(hatUnlocked));const i=list.indexOf(G.hat||null);G.hat=list[(i+1)%list.length];audio.sfx(G.hat?'item':'menu');saveGame();}
 function drawHat(x,y,dir){if(!G.hat||!hatUnlocked(G.hat))return;if(G.hat==='ribbon'){const ox=dir===2?2:dir===3?-2:0;ctx.fillStyle='#1a0d12';ctx.fillRect(x+4+ox,y-3,8,4);ctx.fillStyle='#ff5aa5';ctx.fillRect(x+5+ox,y-2,2,2);ctx.fillRect(x+9+ox,y-2,2,2);ctx.fillStyle='#ffb6d9';ctx.fillRect(x+7+ox,y-2,2,2);ctx.fillRect(x+5+ox,y-2,1,1);}
   else if(G.hat==='crown'){drawCrown(x+1,y-6);ctx.fillStyle='#ff5aa5';ctx.fillRect(x+4,y-4,1,1);ctx.fillStyle='#8fc0ff';ctx.fillRect(x+8,y-5,1,1);ctx.fillStyle='#8fe38f';ctx.fillRect(x+11,y-4,1,1);}
   else if(G.hat==='nightcap'){ctx.fillStyle='#1a0d12';ctx.fillRect(x+3,y-4,10,5);ctx.fillRect(x+8,y-6,5,3);ctx.fillRect(x+12,y-8,4,3);ctx.fillStyle='#3e6fd8';ctx.fillRect(x+4,y-3,8,2);ctx.fillRect(x+9,y-5,3,2);ctx.fillStyle='#fffaf0';ctx.fillRect(x+4,y-1,8,1);ctx.fillRect(x+13,y-7,2,2);ctx.fillStyle='#8fc0ff';ctx.fillRect(x+6,y-3,1,2);ctx.fillRect(x+10,y-3,1,1);}
   else if(G.hat==='chefhat'){ctx.fillStyle='#1a0d12';ctx.fillRect(x+3,y-8,10,9);ctx.fillRect(x+2,y-6,12,3);ctx.fillStyle='#fffaf0';ctx.fillRect(x+4,y-7,8,6);ctx.fillRect(x+3,y-5,10,2);ctx.fillStyle='#e9d6c4';ctx.fillRect(x+4,y-1,8,1);ctx.fillRect(x+7,y-7,1,5);}
+  else if(G.hat==='beanie'){ctx.fillStyle='#1a0d12';ctx.fillRect(x+3,y-5,10,6);ctx.fillStyle='#3fa34d';ctx.fillRect(x+4,y-4,8,3);ctx.fillStyle='#6fd070';ctx.fillRect(x+5,y-4,6,1);ctx.fillStyle='#246b2e';ctx.fillRect(x+4,y-1,8,1);ctx.fillStyle='#ffd23f';ctx.fillRect(x+7,y-6,2,1);}
   else if(G.hat==='bonnet'){ctx.fillStyle='#1a0d12';ctx.fillRect(x+3,y-5,10,6);ctx.fillStyle='#b78ad8';ctx.fillRect(x+4,y-4,8,3);ctx.fillStyle='#d8b4f0';ctx.fillRect(x+5,y-4,6,1);ctx.fillStyle='#8a5fb0';ctx.fillRect(x+4,y-1,8,1);ctx.fillStyle='#ffd23f';ctx.fillRect(x+10,y-6,2,2);ctx.fillStyle='#ff5aa5';ctx.fillRect(x+9,y-6,1,1);ctx.fillRect(x+12,y-6,1,1);ctx.fillRect(x+10,y-7,1,1);ctx.fillRect(x+11,y-4,1,1);}}
 function checkBadges(){if(G.demoOn)return;if(!G.badges)G.badges={};for(const b of BADGES){if(G.badges[b.id])continue;let ok=false;try{ok=b.cond();}catch(e){}
   if(ok){G.badges[b.id]=G.playT||1;if(!G.msg&&!G.choice&&!G.cut)G.banner={title:'BADGE: '+b.name.toUpperCase(),text:b.desc+' See it on the wall at home.',t:240};audio.sfx('seal');saveGame();return;}}}

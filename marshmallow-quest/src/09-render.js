@@ -141,7 +141,7 @@ function drawEnts(){const cx=Math.round(G.cam.x),cy=Math.round(G.cam.y);const f=
     if(e.dead){drawDeath(e,x,y,f);continue;}
     if(e.hurt&&(G.t&2)&&!e.flash&&!reduced())continue;
     if(e.state==='windup'&&!e.boss){const k=(e.st%24)/24;ctx.strokeStyle='rgba(255,210,63,'+(0.8-k*0.6)+')';ctx.lineWidth=1;ctx.beginPath();ctx.ellipse(x+e.w/2,y+e.h+1,3+k*7,1.5+k*3,0,0,7);ctx.stroke();}
-    drawEnemy(e,x,y,f);
+    if(e.elite){ctx.save();ctx.filter='hue-rotate(290deg) saturate(1.3)';}drawEnemy(e,x,y,f);if(e.elite){ctx.restore();if(G.t>>3&1){ctx.fillStyle='#d8b4f0';ctx.fillRect(x+e.w-1,y-3,2,2);}}
     if(P.carried===e){drawMallow(x-2,y+8,0,0,P.toast,'hurt',0,P.soggy?'soggy':undefined);}
     if(e.boss3){ctx.fillStyle='#1a0d12';ctx.fillRect(x-7,y-18,36,4);ctx.fillStyle=e.sub?'#5a4a8a':'#c98ad8';ctx.fillRect(x-6,y-17,Math.round(34*e.hp/e.maxhp),2);}
     if(e.boss4){ctx.fillStyle='#1a0d12';ctx.fillRect(x-7,y-26,38,4);ctx.fillStyle=G.bossPhase===2?'#ff3b1f':'#ff8c1a';ctx.fillRect(x-6,y-25,Math.round(36*e.hp/e.maxhp),2);}

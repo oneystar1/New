@@ -35,6 +35,7 @@ function mkEnemy(e){const base={type:'enemy',kind:e.kind,x:e.x*T+3,y:e.y*T+3,w:1
     case 'snail':Object.assign(base,{hp:5,speed:0.25,heat:1.1,radius:26,flame:true,w:14,h:9,x:e.x*T+1,y:e.y*T+5});break;
     case 'toad':Object.assign(base,{hp:8+(hard()?3:0),speed:1.3,heat:1.2,radius:36,flame:false,mini:true,w:20,h:16,x:e.x*T-2,y:e.y*T+4});break;
     case 'boss':Object.assign(base,{hp:9+(hard()?3:0),maxhp:9+(hard()?3:0),speed:0.9,heat:1.6,radius:46,w:22,h:22,x:e.x*T-3,y:e.y*T+2,boss:true,flame:true,phase:0,spit:0});break;}
+  if(e.elite&&!base.boss&&!base.mini&&!base.tent){base.elite=true;base.hp+=1;base.speed*=1.12;} // New Game+ elites: a little tougher and quicker, drawn in violet
   base.baseSpeed=base.speed;base.maxhp=base.maxhp||base.hp;return base;}
 // ---------- throne room finale: in his second half the Pyre Lord sets the outer floor alight ----------
 function throneRing(on){const m=MAPS.castle;if(!m.ring){m.ring=[];for(let x=14;x<=25;x++){m.ring.push([x,2,m.t[2][x]],[x,12,m.t[12][x]]);}for(let y=3;y<=11;y++){m.ring.push([14,y,m.t[y][14]],[25,y,m.t[y][25]]);}}
@@ -53,7 +54,8 @@ function loadMap(name,tx,ty,dir){const m=MAPS[name];G.map=m;if(name==='castle'&&
   if(G.ngplus&&m.ngPatches)for(const[x,y]of m.ngPatches)G.patches.push({x,y,ttl:1e9});
   for(const o of m.objs){if(o.type==='block'){o.x=o.ox!=null?o.ox:(o.ox=o.x);o.y=o.oy!=null?o.oy:(o.oy=o.y);o.ax=o.ay=0;}}
   const cooled=name==='castle'&&G.flags.bossDead&&!G.gauntlet;
-  const list=(cooled?[]:m.enemies).concat(!cooled&&hard()&&m.hard?m.hard:[]).concat(G.ngplus&&m.ngplus?m.ngplus:[]);
+  const extras=G.ngplus&&m.ngplus?m.ngplus.map(e=>{const t=nearestFree(e.x,e.y);return Object.assign({},e,{x:t.i,y:t.j});}):[];
+  const list=(cooled?[]:m.enemies).concat(!cooled&&hard()&&m.hard?m.hard:[]).concat(extras).map((e,i)=>G.ngplus&&i%3===2?Object.assign({},e,{elite:true}):e);
   for(const e of list){if(e.kind==='boss'||e.kind==='marshal'||e.kind==='kraken'||e.kind==='ovenlord')continue;if(e.kind==='toad'&&G.flags.toadDead)continue;G.ents.push(mkEnemy(e));}
   if(name==='sky')G.flags.skySeen=true;
   if(name==='oven'){m.heat=G.flags.ovenDead?0.3:1.0;if(!G.flags.ovenDead)G.flags.trig_ovenlord=false;}

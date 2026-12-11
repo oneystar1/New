@@ -12,4 +12,5 @@
   [[20,25],[23,27],[32,24],[35,23]].forEach(p=>m.enemies.push({kind:'crumb',x:p[0],y:p[1]}));
   [[20,12],[25,13],[33,12],[8,12]].forEach(p=>m.enemies.push({kind:'gull',x:p[0],y:p[1]}));
   m.hard=[{kind:'gull',x:4,y:10},{kind:'crumb',x:24,y:12}];
+  m.ngplus=[{kind:'gull',x:20,y:26},{kind:'crumb',x:33,y:13}];
   m.spawn={x:6,y:26};MAPS.sky=m;}

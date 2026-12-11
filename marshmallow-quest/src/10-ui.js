@@ -11,7 +11,7 @@ const PORTRAIT_FACE={Elder:{toast:0.2,hat:'cane'},Baker:{toast:0.05,hat:'chef'},
 function moodFor(text){if(/!|\bthank|love|yay|hooray/i.test(text))return 'happy';if(/\.\.\.|sorry|melt|lost|cold|help/i.test(text))return 'sad';return 'ok';}
 function drawPortrait(who,x,y,mood){const f=PORTRAIT_FACE[who];const sp=who==='Pyre Lord'?BOSS[0]:who==='Frost Marshal'?MARSHAL[0]:who==='Kraken'?KRAKEN[0]:who==='SIGN'?SIGN:who==='CHEST'?CHEST:null;
   ctx.fillStyle='#1a0d12';ctx.fillRect(x-1,y-1,22,22);ctx.fillStyle='#2a1a2c';ctx.fillRect(x,y,20,20);ctx.save();ctx.beginPath();ctx.rect(x,y,20,20);ctx.clip();
-  if(f){ctx.translate(x+10,y+11);if(f.small)ctx.scale(1.1,1.1);else ctx.scale(1.25,1.25);drawMallow(-8,-8,0,0,f.toast||0,mood);
+  if(f){ctx.translate(x+10,y+11);if(f.small)ctx.scale(1.1,1.1);else ctx.scale(1.25,1.25);drawMallow(-8,-8,0,0,f.toast||0,mood);if(who==='Puff')drawHat(-8,-8,0);
     if(f.hat==='chef'){ctx.fillStyle='#fffaf0';ctx.fillRect(-5,-11,10,4);ctx.fillRect(-6,-9,12,2);}else if(f.hat==='bun'){ctx.fillStyle='#d9d9d9';ctx.fillRect(-3,-11,6,3);ctx.fillStyle='#ff5aa5';ctx.fillRect(-1,-12,2,1);}
     else if(f.hat==='cane'){ctx.fillStyle='#8a5a2a';ctx.fillRect(7,-4,1,10);ctx.fillStyle='#d6a63a';ctx.fillRect(6,-5,3,1);}if(f.crown)drawCrown(-6,-14);}
   else if(sp===BOSS[0]){ctx.drawImage(sp,0,0,32,18,x-4,y+1,28,16);}else if(sp===MARSHAL[0]){ctx.drawImage(sp,0,0,16,9,x+2,y+2,16,9);ctx.drawImage(sp,0,9,16,7,x+2,y+11,16,7);}else if(sp===KRAKEN[0]){ctx.drawImage(sp,2,0,20,14,x,y+3,20,14);}

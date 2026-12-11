@@ -12,4 +12,5 @@
   [[5,8],[17,10],[25,8]].forEach(p=>m.enemies.push({kind:'snowslime',x:p[0],y:p[1]}));[[12,7],[22,11]].forEach(p=>m.enemies.push({kind:'icebat',x:p[0],y:p[1]}));
   m.enemies.push({kind:'marshal',x:15,y:3});
   m.rooms=[[11,12,19,19],[2,7,28,11],[9,1,21,6],[27,9,28,10]];
+  m.ngplus=[{kind:'icebat',x:8,y:9},{kind:'snowslime',x:22,y:9}];
   m.spawn={x:15,y:18};MAPS.glacier=m;}

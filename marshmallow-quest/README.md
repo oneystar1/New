@@ -90,7 +90,9 @@ play the published page.
   first time each move becomes possible. Music adds percussion when a monster
   winds up nearby and a low drone as your toast climbs.
 - **After the credits:** a boss-rematch gauntlet with a saved best time, and
-  New Game+ with upgrades carried over and the village itself on fire. Title
+  New Game+ with upgrades carried over and the village itself on fire. In
+  New Game+ every region gets extra monsters and every third monster is an
+  ELITE: a violet-tinted variant with one more hit point and a quicker step. Title
   options: difficulty, speedrun timer, and jars-only cooling.
 
 - **Feedback and comfort.** Enemies show health pips once hit and hits get
@@ -185,7 +187,9 @@ lost his SPECTACLES in a bush patch in the north-west of Toasty Woods
 (after you have the sword and Fluff) and gives his NIGHTCAP. The Baker
 wants a DOZEN fire monsters doused once you carry the spear and hands over
 a CHEF HAT. Granny's YARN lies by the campfire south of the glacier door
-on the Frosted Peaks and earns the KNIT BONNET. Errands show in the quest
+on the Frosted Peaks and earns the KNIT BONNET. Nibs adds his BEANIE
+when you return the golden sprinkle, and Puff's portrait wears whatever
+hat he has on. Errands show in the quest
 log; hats go on from the GEAR tab or the badge wall and Puff wears them
 in the world and in the ending parade.
 

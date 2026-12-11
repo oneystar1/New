@@ -620,6 +620,7 @@ MAPS.home=interior('Puff\'s Home',3,null,{ox:38,oy:48,objs:[{type:'bed',x:8,y:1,
   [[21,6],[9,14]].forEach(p=>m.enemies.push({kind:'bat',x:p[0],y:p[1]}));
   m.enemies.push({kind:'snail',x:12,y:9});m.enemies.push({kind:'toad',x:23,y:13});
   m.hard=[{kind:'ember',x:5,y:5},{kind:'slime',x:26,y:14}];
+  m.ngplus=[{kind:'ember',x:6,y:13},{kind:'bat',x:14,y:9},{kind:'slime',x:22,y:6}];
   m.spawn={x:2,y:14};MAPS.cave=m;}
 // ---- Glaze Grotto 30x22: optional sugar cave under the pond ----
 {const m=newMap(30,22,'R');m.name='Glaze Grotto';m.music='grotto';m.heat=1.1;m.wall='R';
@@ -642,6 +643,7 @@ MAPS.home=interior('Puff\'s Home',3,null,{ox:38,oy:48,objs:[{type:'bed',x:8,y:1,
   m.enemies.push({kind:'ember',x:22,y:19});m.enemies.push({kind:'snail',x:6,y:13});m.enemies.push({kind:'blue',x:2,y:9});m.enemies.push({kind:'slime',x:20,y:12});
   m.hard=[{kind:'slime',x:16,y:7},{kind:'blue',x:19,y:15}];
   m.rooms=[[1,16,8,21],[9,18,16,18],[17,14,24,20],[25,15,28,19],[20,9,21,13],[13,4,27,8],[9,5,12,7],[25,1,27,3],[1,9,8,13],[3,14,4,15]];
+  m.ngplus=[{kind:'blue',x:8,y:9},{kind:'slime',x:20,y:12}];
   m.spawn={x:2,y:20};MAPS.grotto=m;}
 // ---- Caramel Coast 44x30: sand, palms, tide pools that open at low tide ----
 {const m=newMap(44,30,'d');m.name='Caramel Coast';m.music='coast';m.heat=1.0;m.wall='r';const rnd=seeded(31);
@@ -662,6 +664,7 @@ MAPS.home=interior('Puff\'s Home',3,null,{ox:38,oy:48,objs:[{type:'bed',x:8,y:1,
   [[23,12],[28,20],[25,26]].forEach(p=>m.enemies.push({kind:'jelly',x:p[0],y:p[1]}));
   m.enemies.push({kind:'ember',x:14,y:12});m.hard=[{kind:'crab',x:20,y:18},{kind:'jelly',x:30,y:8}];
   for(let k=0;k<24;k++){const i=1+(rnd()*22|0),j=2+(rnd()*27|0);if(m.t[j][i]==='d')m.objs.push({type:'shell',x:i,y:j});}
+  m.ngplus=[{kind:'crab',x:10,y:10},{kind:'jelly',x:24,y:14},{kind:'ember',x:34,y:20}];
   m.spawn={x:2,y:14};MAPS.coast=m;}
 // ---- The Sugarplum (shipwreck) 30x20: flooded hold, crate puzzle, the Kraken ----
 {const m=newMap(30,20,'#');m.name='The Sugarplum';m.music='cave';m.heat=1.0;m.wall='#';
@@ -676,6 +679,7 @@ MAPS.home=interior('Puff\'s Home',3,null,{ox:38,oy:48,objs:[{type:'bed',x:8,y:1,
   [[16,11],[24,10]].forEach(p=>m.enemies.push({kind:'crab',x:p[0],y:p[1]}));[[6,10],[20,11]].forEach(p=>m.enemies.push({kind:'jelly',x:p[0],y:p[1]}));
   m.enemies.push({kind:'kraken',x:15,y:4});
   m.rooms=[[11,13,19,19],[3,8,26,13],[9,1,20,7]];
+  m.ngplus=[{kind:'jelly',x:8,y:10},{kind:'crab',x:20,y:14}];
   m.spawn={x:15,y:18};MAPS.wreck=m;}
 // ---- Frosted Peaks 44x36: snow, ice, pines; cold stiffens Puff unless a fire is near ----
 {const m=newMap(44,36,'n');m.name='Frosted Peaks';m.music='peaks';m.heat=0.8;m.cold=true;m.wall='r';const rnd=seeded(77);
@@ -698,6 +702,7 @@ MAPS.home=interior('Puff\'s Home',3,null,{ox:38,oy:48,objs:[{type:'bed',x:8,y:1,
   for(let k=0;k<30;k++){const i=2+(rnd()*40|0),j=2+(rnd()*32|0);if(m.t[j][i]==='n')m.objs.push({type:'tuft',x:i,y:j,snow:true});}
   rect(m,21,2,3,1,'C');m.t[3][22]='n';m.t[4][22]='n';m.t[5][22]='n';m.t[6][22]='n';m.objs.push({type:'warp',x:22,y:2,to:'sky',tx:6,ty:26,dir:1,w:1,h:1,needsItem:'mitten'});
   m.objs.push({type:'sign',x:23,y:3,text:"UPDRAFT. A warm wind climbs from this cloud to the SKY BAKERY. It only lifts a Puff who cannot freeze on the way up."});
+  m.ngplus=[{kind:'icebat',x:24,y:10},{kind:'snowslime',x:30,y:26},{kind:'ember',x:14,y:20}];
   m.spawn={x:42,y:18};MAPS.peaks=m;}
 // ---- Sky Bakery 40x30: cloud platforms over open air, crust planks, gusting wind, the Oven Lord's door ----
 {const m=newMap(40,30,'A');m.name='Sky Bakery';m.music='sky';m.heat=0.5;m.wall='O';
@@ -713,6 +718,7 @@ MAPS.home=interior('Puff\'s Home',3,null,{ox:38,oy:48,objs:[{type:'bed',x:8,y:1,
   [[20,25],[23,27],[32,24],[35,23]].forEach(p=>m.enemies.push({kind:'crumb',x:p[0],y:p[1]}));
   [[20,12],[25,13],[33,12],[8,12]].forEach(p=>m.enemies.push({kind:'gull',x:p[0],y:p[1]}));
   m.hard=[{kind:'gull',x:4,y:10},{kind:'crumb',x:24,y:12}];
+  m.ngplus=[{kind:'gull',x:20,y:26},{kind:'crumb',x:33,y:13}];
   m.spawn={x:6,y:26};MAPS.sky=m;}
 // ---- The Great Oven 20x14: a brick arena with glowing coils down both walls ----
 {const m=newMap(20,14,'_');m.name='The Great Oven';m.music='sky';m.heat=1.0;m.wall='O';
@@ -736,6 +742,7 @@ MAPS.home=interior('Puff\'s Home',3,null,{ox:38,oy:48,objs:[{type:'bed',x:8,y:1,
   [[5,8],[17,10],[25,8]].forEach(p=>m.enemies.push({kind:'snowslime',x:p[0],y:p[1]}));[[12,7],[22,11]].forEach(p=>m.enemies.push({kind:'icebat',x:p[0],y:p[1]}));
   m.enemies.push({kind:'marshal',x:15,y:3});
   m.rooms=[[11,12,19,19],[2,7,28,11],[9,1,21,6],[27,9,28,10]];
+  m.ngplus=[{kind:'icebat',x:8,y:9},{kind:'snowslime',x:22,y:9}];
   m.spawn={x:15,y:18};MAPS.glacier=m;}
 // ---- Ember Keep 40x32 ----
 {const m=newMap(40,32,'#');m.name='Ember Keep';m.music='keep';m.heat=1.25;
@@ -782,6 +789,7 @@ MAPS.home=interior('Puff\'s Home',3,null,{ox:38,oy:48,objs:[{type:'bed',x:8,y:1,
   m.enemies.push({kind:'boss',x:19,y:8});
   m.hard=[{kind:'knight',x:16,y:24},{kind:'slime',x:28,y:26},{kind:'knight',x:34,y:5},{kind:'ember',x:9,y:5}];
   m.rooms=[[14,22,25,31],[2,22,13,28],[26,19,37,28],[18,18,21,21],[6,14,33,17],[2,4,11,13],[28,4,37,13],[14,2,25,13],[34,15,36,17]];
+  m.ngplus=[{kind:'knight',x:20,y:16},{kind:'candle',x:10,y:10},{kind:'bat',x:30,y:8}];
   m.spawn={x:19,y:29};MAPS.castle=m;}
 
 // ---------- game state ----------
@@ -821,6 +829,7 @@ function mkEnemy(e){const base={type:'enemy',kind:e.kind,x:e.x*T+3,y:e.y*T+3,w:1
     case 'snail':Object.assign(base,{hp:5,speed:0.25,heat:1.1,radius:26,flame:true,w:14,h:9,x:e.x*T+1,y:e.y*T+5});break;
     case 'toad':Object.assign(base,{hp:8+(hard()?3:0),speed:1.3,heat:1.2,radius:36,flame:false,mini:true,w:20,h:16,x:e.x*T-2,y:e.y*T+4});break;
     case 'boss':Object.assign(base,{hp:9+(hard()?3:0),maxhp:9+(hard()?3:0),speed:0.9,heat:1.6,radius:46,w:22,h:22,x:e.x*T-3,y:e.y*T+2,boss:true,flame:true,phase:0,spit:0});break;}
+  if(e.elite&&!base.boss&&!base.mini&&!base.tent){base.elite=true;base.hp+=1;base.speed*=1.12;} // New Game+ elites: a little tougher and quicker, drawn in violet
   base.baseSpeed=base.speed;base.maxhp=base.maxhp||base.hp;return base;}
 // ---------- throne room finale: in his second half the Pyre Lord sets the outer floor alight ----------
 function throneRing(on){const m=MAPS.castle;if(!m.ring){m.ring=[];for(let x=14;x<=25;x++){m.ring.push([x,2,m.t[2][x]],[x,12,m.t[12][x]]);}for(let y=3;y<=11;y++){m.ring.push([14,y,m.t[y][14]],[25,y,m.t[y][25]]);}}
@@ -839,7 +848,8 @@ function loadMap(name,tx,ty,dir){const m=MAPS[name];G.map=m;if(name==='castle'&&
   if(G.ngplus&&m.ngPatches)for(const[x,y]of m.ngPatches)G.patches.push({x,y,ttl:1e9});
   for(const o of m.objs){if(o.type==='block'){o.x=o.ox!=null?o.ox:(o.ox=o.x);o.y=o.oy!=null?o.oy:(o.oy=o.y);o.ax=o.ay=0;}}
   const cooled=name==='castle'&&G.flags.bossDead&&!G.gauntlet;
-  const list=(cooled?[]:m.enemies).concat(!cooled&&hard()&&m.hard?m.hard:[]).concat(G.ngplus&&m.ngplus?m.ngplus:[]);
+  const extras=G.ngplus&&m.ngplus?m.ngplus.map(e=>{const t=nearestFree(e.x,e.y);return Object.assign({},e,{x:t.i,y:t.j});}):[];
+  const list=(cooled?[]:m.enemies).concat(!cooled&&hard()&&m.hard?m.hard:[]).concat(extras).map((e,i)=>G.ngplus&&i%3===2?Object.assign({},e,{elite:true}):e);
   for(const e of list){if(e.kind==='boss'||e.kind==='marshal'||e.kind==='kraken'||e.kind==='ovenlord')continue;if(e.kind==='toad'&&G.flags.toadDead)continue;G.ents.push(mkEnemy(e));}
   if(name==='sky')G.flags.skySeen=true;
   if(name==='oven'){m.heat=G.flags.ovenDead?0.3:1.0;if(!G.flags.ovenDead)G.flags.trig_ovenlord=false;}
@@ -996,7 +1006,7 @@ function talk(o){const first=!o.talked;o.talked=true;let lines=first?o.lines:o.a
   say(lines,()=>{if(o.gives&&!G.flags[o.gives]){G.flags[o.gives]=true;audio.sfx('item');say(["Puff got the SWORD! Press A to swing it. Hit fire monsters, then back off before you toast."],null,'ITEM');saveGame();return;}
     for(const id in SIDE){const q=SIDE[id];if(q.npc===o.id&&G.q[id+'Reward']===1){G.q[id+'Reward']=2;audio.sfx('item');say(["Puff got the "+HATS[q.hat].name.toUpperCase()+"! Put it on from the GEAR tab or the badge wall."],null,'ITEM');saveGame();return;}}
     if(o.heal&&P.toast>0.05){P.toast=0;audio.sfx('glaze');puff(P.x+5,P.y+5,'#fff',10);}
-    if(o.quest==='sprinkle'&&G.q.sprinkle===3&&!G.flags.sprinkleReward){G.flags.sprinkleReward=true;giveCap(0.25);audio.sfx('item');say(["Puff's TOAST meter grew! Extra-thick glaze means extra room before melting."],null,'ITEM');saveGame();return;}
+    if(o.quest==='sprinkle'&&G.q.sprinkle===3&&!G.flags.sprinkleReward){G.flags.sprinkleReward=true;G.flags.hat_beanie=true;giveCap(0.25);audio.sfx('item');say(["Puff's TOAST meter grew! Extra-thick glaze means extra room before melting.","Nibs also pressed his spare BEANIE into Puff's hands. Put it on from the GEAR tab."],null,'ITEM');saveGame();return;}
     if(o.quest==='granny'&&G.q.donut===2&&!G.flags.charmMsg){G.flags.charmMsg=true;audio.sfx('item');say(["Puff got the GLAZE CHARM! Toast fades twice as fast when you're away from fire."],null,'ITEM');saveGame();return;}
     if(o.quest==='donut'&&G.q.donut===1)saveGame();
     if(o.shop&&!first)shopMenu(o);},o.name);}
@@ -1120,13 +1130,14 @@ function stat(k){return (G.stats&&G.stats[k])||0;}
 function bump(k,n=1){G.stats=G.stats||{melts:{},causes:{},time:{}};G.stats[k]=(G.stats[k]||0)+n;}
 function badgeCount(){return BADGES.filter(b=>G.badges&&G.badges[b.id]).length;}
 // rewards: wear a ribbon at 9 badges and a sprinkle crown at 18; a golden statue appears at home at 18
-const HATS={ribbon:{name:'Badge Ribbon',need:9},crown:{name:'Sprinkle Crown',need:18},nightcap:{name:'Nightcap',flag:'hat_nightcap'},chefhat:{name:'Chef Hat',flag:'hat_chefhat'},bonnet:{name:'Knit Bonnet',flag:'hat_bonnet'}};
+const HATS={ribbon:{name:'Badge Ribbon',need:9},crown:{name:'Sprinkle Crown',need:18},nightcap:{name:'Nightcap',flag:'hat_nightcap'},chefhat:{name:'Chef Hat',flag:'hat_chefhat'},bonnet:{name:'Knit Bonnet',flag:'hat_bonnet'},beanie:{name:"Nibs' Beanie",flag:'hat_beanie'}};
 function hatUnlocked(id){const h=HATS[id];if(!h)return false;return h.need?badgeCount()>=h.need:!!G.flags[h.flag];}
 function cycleHat(){const list=[null].concat(Object.keys(HATS).filter(hatUnlocked));const i=list.indexOf(G.hat||null);G.hat=list[(i+1)%list.length];audio.sfx(G.hat?'item':'menu');saveGame();}
 function drawHat(x,y,dir){if(!G.hat||!hatUnlocked(G.hat))return;if(G.hat==='ribbon'){const ox=dir===2?2:dir===3?-2:0;ctx.fillStyle='#1a0d12';ctx.fillRect(x+4+ox,y-3,8,4);ctx.fillStyle='#ff5aa5';ctx.fillRect(x+5+ox,y-2,2,2);ctx.fillRect(x+9+ox,y-2,2,2);ctx.fillStyle='#ffb6d9';ctx.fillRect(x+7+ox,y-2,2,2);ctx.fillRect(x+5+ox,y-2,1,1);}
   else if(G.hat==='crown'){drawCrown(x+1,y-6);ctx.fillStyle='#ff5aa5';ctx.fillRect(x+4,y-4,1,1);ctx.fillStyle='#8fc0ff';ctx.fillRect(x+8,y-5,1,1);ctx.fillStyle='#8fe38f';ctx.fillRect(x+11,y-4,1,1);}
   else if(G.hat==='nightcap'){ctx.fillStyle='#1a0d12';ctx.fillRect(x+3,y-4,10,5);ctx.fillRect(x+8,y-6,5,3);ctx.fillRect(x+12,y-8,4,3);ctx.fillStyle='#3e6fd8';ctx.fillRect(x+4,y-3,8,2);ctx.fillRect(x+9,y-5,3,2);ctx.fillStyle='#fffaf0';ctx.fillRect(x+4,y-1,8,1);ctx.fillRect(x+13,y-7,2,2);ctx.fillStyle='#8fc0ff';ctx.fillRect(x+6,y-3,1,2);ctx.fillRect(x+10,y-3,1,1);}
   else if(G.hat==='chefhat'){ctx.fillStyle='#1a0d12';ctx.fillRect(x+3,y-8,10,9);ctx.fillRect(x+2,y-6,12,3);ctx.fillStyle='#fffaf0';ctx.fillRect(x+4,y-7,8,6);ctx.fillRect(x+3,y-5,10,2);ctx.fillStyle='#e9d6c4';ctx.fillRect(x+4,y-1,8,1);ctx.fillRect(x+7,y-7,1,5);}
+  else if(G.hat==='beanie'){ctx.fillStyle='#1a0d12';ctx.fillRect(x+3,y-5,10,6);ctx.fillStyle='#3fa34d';ctx.fillRect(x+4,y-4,8,3);ctx.fillStyle='#6fd070';ctx.fillRect(x+5,y-4,6,1);ctx.fillStyle='#246b2e';ctx.fillRect(x+4,y-1,8,1);ctx.fillStyle='#ffd23f';ctx.fillRect(x+7,y-6,2,1);}
   else if(G.hat==='bonnet'){ctx.fillStyle='#1a0d12';ctx.fillRect(x+3,y-5,10,6);ctx.fillStyle='#b78ad8';ctx.fillRect(x+4,y-4,8,3);ctx.fillStyle='#d8b4f0';ctx.fillRect(x+5,y-4,6,1);ctx.fillStyle='#8a5fb0';ctx.fillRect(x+4,y-1,8,1);ctx.fillStyle='#ffd23f';ctx.fillRect(x+10,y-6,2,2);ctx.fillStyle='#ff5aa5';ctx.fillRect(x+9,y-6,1,1);ctx.fillRect(x+12,y-6,1,1);ctx.fillRect(x+10,y-7,1,1);ctx.fillRect(x+11,y-4,1,1);}}
 function checkBadges(){if(G.demoOn)return;if(!G.badges)G.badges={};for(const b of BADGES){if(G.badges[b.id])continue;let ok=false;try{ok=b.cond();}catch(e){}
   if(ok){G.badges[b.id]=G.playT||1;if(!G.msg&&!G.choice&&!G.cut)G.banner={title:'BADGE: '+b.name.toUpperCase(),text:b.desc+' See it on the wall at home.',t:240};audio.sfx('seal');saveGame();return;}}}
@@ -1685,7 +1696,7 @@ function drawEnts(){const cx=Math.round(G.cam.x),cy=Math.round(G.cam.y);const f=
     if(e.dead){drawDeath(e,x,y,f);continue;}
     if(e.hurt&&(G.t&2)&&!e.flash&&!reduced())continue;
     if(e.state==='windup'&&!e.boss){const k=(e.st%24)/24;ctx.strokeStyle='rgba(255,210,63,'+(0.8-k*0.6)+')';ctx.lineWidth=1;ctx.beginPath();ctx.ellipse(x+e.w/2,y+e.h+1,3+k*7,1.5+k*3,0,0,7);ctx.stroke();}
-    drawEnemy(e,x,y,f);
+    if(e.elite){ctx.save();ctx.filter='hue-rotate(290deg) saturate(1.3)';}drawEnemy(e,x,y,f);if(e.elite){ctx.restore();if(G.t>>3&1){ctx.fillStyle='#d8b4f0';ctx.fillRect(x+e.w-1,y-3,2,2);}}
     if(P.carried===e){drawMallow(x-2,y+8,0,0,P.toast,'hurt',0,P.soggy?'soggy':undefined);}
     if(e.boss3){ctx.fillStyle='#1a0d12';ctx.fillRect(x-7,y-18,36,4);ctx.fillStyle=e.sub?'#5a4a8a':'#c98ad8';ctx.fillRect(x-6,y-17,Math.round(34*e.hp/e.maxhp),2);}
     if(e.boss4){ctx.fillStyle='#1a0d12';ctx.fillRect(x-7,y-26,38,4);ctx.fillStyle=G.bossPhase===2?'#ff3b1f':'#ff8c1a';ctx.fillRect(x-6,y-25,Math.round(36*e.hp/e.maxhp),2);}
@@ -1740,7 +1751,7 @@ const PORTRAIT_FACE={Elder:{toast:0.2,hat:'cane'},Baker:{toast:0.05,hat:'chef'},
 function moodFor(text){if(/!|\bthank|love|yay|hooray/i.test(text))return 'happy';if(/\.\.\.|sorry|melt|lost|cold|help/i.test(text))return 'sad';return 'ok';}
 function drawPortrait(who,x,y,mood){const f=PORTRAIT_FACE[who];const sp=who==='Pyre Lord'?BOSS[0]:who==='Frost Marshal'?MARSHAL[0]:who==='Kraken'?KRAKEN[0]:who==='SIGN'?SIGN:who==='CHEST'?CHEST:null;
   ctx.fillStyle='#1a0d12';ctx.fillRect(x-1,y-1,22,22);ctx.fillStyle='#2a1a2c';ctx.fillRect(x,y,20,20);ctx.save();ctx.beginPath();ctx.rect(x,y,20,20);ctx.clip();
-  if(f){ctx.translate(x+10,y+11);if(f.small)ctx.scale(1.1,1.1);else ctx.scale(1.25,1.25);drawMallow(-8,-8,0,0,f.toast||0,mood);
+  if(f){ctx.translate(x+10,y+11);if(f.small)ctx.scale(1.1,1.1);else ctx.scale(1.25,1.25);drawMallow(-8,-8,0,0,f.toast||0,mood);if(who==='Puff')drawHat(-8,-8,0);
     if(f.hat==='chef'){ctx.fillStyle='#fffaf0';ctx.fillRect(-5,-11,10,4);ctx.fillRect(-6,-9,12,2);}else if(f.hat==='bun'){ctx.fillStyle='#d9d9d9';ctx.fillRect(-3,-11,6,3);ctx.fillStyle='#ff5aa5';ctx.fillRect(-1,-12,2,1);}
     else if(f.hat==='cane'){ctx.fillStyle='#8a5a2a';ctx.fillRect(7,-4,1,10);ctx.fillStyle='#d6a63a';ctx.fillRect(6,-5,3,1);}if(f.crown)drawCrown(-6,-14);}
   else if(sp===BOSS[0]){ctx.drawImage(sp,0,0,32,18,x-4,y+1,28,16);}else if(sp===MARSHAL[0]){ctx.drawImage(sp,0,0,16,9,x+2,y+2,16,9);ctx.drawImage(sp,0,9,16,7,x+2,y+11,16,7);}else if(sp===KRAKEN[0]){ctx.drawImage(sp,2,0,20,14,x,y+3,20,14);}

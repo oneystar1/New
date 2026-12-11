@@ -19,4 +19,5 @@
   m.enemies.push({kind:'ember',x:22,y:19});m.enemies.push({kind:'snail',x:6,y:13});m.enemies.push({kind:'blue',x:2,y:9});m.enemies.push({kind:'slime',x:20,y:12});
   m.hard=[{kind:'slime',x:16,y:7},{kind:'blue',x:19,y:15}];
   m.rooms=[[1,16,8,21],[9,18,16,18],[17,14,24,20],[25,15,28,19],[20,9,21,13],[13,4,27,8],[9,5,12,7],[25,1,27,3],[1,9,8,13],[3,14,4,15]];
+  m.ngplus=[{kind:'blue',x:8,y:9},{kind:'slime',x:20,y:12}];
   m.spawn={x:2,y:20};MAPS.grotto=m;}

@@ -39,6 +39,8 @@ up next to the SNES classics. Single HTML file, no build step, phone-first.
 - [x] Copy a slot (Dec 2)
 - [x] Name slots (Dec 3)
 - [x] Easy mode (Nov 22); assist toggles still open
+- [x] New Game+ curve: extra placements in every region (nudged onto free tiles) and every third monster an elite with +1 hp, +12% speed and a violet tint (Dec 11)
+- [ ] NG+ bosses with one extra move each
 
 ### C. Presentation
 - [x] Auto-tiled terrain, outlined sprites, fire glow, room camera, reactive music, spatial sfx
@@ -57,7 +59,7 @@ up next to the SNES classics. Single HTML file, no build step, phone-first.
 - [x] Caption per demo vignette (Dec 6)
 - [x] Badge rewards: ribbon hat at 9, sprinkle crown at 18, golden statue at home at 18; hats saved (SAVE_VER 6) and kept in NG+ (Dec 8)
 - [x] Three side errands with hat rewards (Elder's spectacles, Baker's pantry raid, Granny's yarn) via a SIDE table in talk(); hat on the ending parade (Dec 10)
-- [ ] Hats on Puff's portrait; a hat for Nibs' sprinkle errand
+- [x] Hats on Puff's portrait; Nibs' Beanie with the sprinkle reward (Dec 11)
 - [x] Cloud tile variants with extra puffs (Dec 6)
 - [x] Followers snap back to Puff if they drift over open sky (Dec 7)
 - [x] Hold-B skip progress bar under the hint (Dec 6)
@@ -84,6 +86,7 @@ up next to the SNES classics. Single HTML file, no build step, phone-first.
 - Fixed Dec 2: the Magma Toad sign sat in the fight lane and A read it mid-fight. Signs now step aside while a boss fight is on or an enemy is within 72 px, and the sign moved to the corridor mouth.
 
 ## Notes for the next passes
+- NG+: loadMap maps the enemy list and marks every third entry elite; mkEnemy applies the elite bonus only to regular kinds. Extras in m.ngplus are nudged with nearestFree(), so placements need only be close to open floor.
 - Errands: SIDE[id] = {npc, hat, needs(), start, hint, found, done, thanks, ready()?, onStart()?}; states in G.q[id]: 1 started, 2 item in hand, 3 rewarded; qitem objects (type 'qitem', q: id) are only picked up at state 1. Reward text fires once from G.q[id+'Reward'].
 - Pause: PAUSE_TABS drives the tab strip; each tab draws between y 22 and the footer; gearRows()/systemRows() return {label, act} lists that both the keyboard cursor and tap zones use.
 - Hats: G.hat with HATS thresholds on badgeCount(); drawHat() after drawMallow for the player only; cycleHat() from the badge page with B.
@@ -113,6 +116,7 @@ up next to the SNES classics. Single HTML file, no build step, phone-first.
 - In Puff's home, tile (8,1) faces the bed when looking down; tests must face up (dir 1) to hit the wall.
 
 ## Log
+- Dec 11: New Game+ elites and per-region extras, portrait hats, Nibs' beanie
 - Dec 10 (covers the Dec 9 firing too): side errands with hat rewards, hat on the parade, runner logs, demo off under automation
 - Dec 9 (feedback): pause menu rebuilt as five tabs (Map, Quests, Gear, Stats, System) with one footer line; toppings and hats move into Gear, help and quit into System, B resumes
 - Dec 8: badge rewards (ribbon, crown, statue), six-frame walk, lightning flake pinned
