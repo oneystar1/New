@@ -67,13 +67,14 @@ function updateEnemy(e){const tg=target(e);const d=dist(e,tg);e.st++;const calm=
       if(!e.sub){if(e.phase%260===200){e.sub=true;e.hurt=0;audio.sfx('splash');puff(e.x+11,e.y+10,'#8fc0ff',12);}
         if(e.phase%90===30&&!calm){for(let k=-1;k<=1;k++){const a=Math.atan2(tg.y-e.y,tg.x-e.x)+k*0.4;G.shots.push({x:e.x+11,y:e.y+10,vx:Math.cos(a)*1.4,vy:Math.sin(a)*1.4,life:120,ink:true});}audio.sfx('boss',e);}}
       else{if(e.phase%260===0){e.sub=false;audio.sfx('boss',e);}
+        if(G.ngplus&&d<140&&!P.hop&&!P.carried&&!P.roll){const a=Math.atan2(e.y+10-(P.y+5),e.x+11-(P.x+5));moveEnt(P,Math.cos(a)*0.35,Math.sin(a)*0.35);if(G.t%30===0)tip('undertow','UNDERTOW: the submerged Kraken drags Puff toward the pool. Keep walking away.');} // NG+: an undertow pulls Puff in
         if(e.phase%(p2?40:60)===10){const n=p2?3:2;for(let k=0;k<n;k++){for(let tries=0;tries<8;tries++){const tx=Math.floor((tg.x+5)/T)+(Math.random()*5|0)-2,ty=Math.floor((tg.y+5)/T)+(Math.random()*5|0)-2;if(tileFree(tx,ty)){G.ents.push(mkEnemy({kind:'tent',x:tx,y:ty}));break;}}}}}
       break;}
     case 'ovenlord':{e.phase++;const p2=e.hp<=Math.ceil(e.maxhp/2);G.bossPhase=p2?2:1;const sp=e.speed*(p2?1.4:1);e.face=tg.x<e.x?-1:1;
       if(e.state==='wander'){if(e.st<70)chase(e,sp,tg);else{e.cycle++;e.state=e.cycle%3===0?'stomp':'bake';e.st=0;}}
       else if(e.state==='bake'){ // the door swings open and cinders spray in a loose fan
         if(e.st===20)audio.sfx('boss',e);if(e.st>20&&e.st<=(p2?80:60)&&e.st%(p2?8:12)===0&&!calm){const a=Math.atan2(tg.y-e.y,tg.x-e.x)+(Math.random()-0.5)*0.9;G.shots.push({x:e.x+10,y:e.y+10,vx:Math.cos(a)*1.7,vy:Math.sin(a)*1.7,life:100});}
-        if(e.st>(p2?95:75)){e.state='wander';e.st=0;}}
+        if(e.st>(p2?95:75)){e.state='wander';e.st=0;if(G.ngplus&&!calm){for(let k=0;k<8;k++){const b=k*Math.PI/4+0.4;G.shots.push({x:e.x+10,y:e.y+10,vx:Math.cos(b)*1.5,vy:Math.sin(b)*1.5,life:90});}audio.sfx('boss',e);G.shake=5;}}} // NG+: the door slams shut with a ring of cinders
       else if(e.state==='stomp'){ // winds up, charges, slams: a burning line crawls along the floor and a crumb shakes loose
         if(e.st===1)audio.sfx('charge',e);if(e.st===24){const a=Math.atan2(tg.y-e.y,tg.x-e.x);e.vx=Math.cos(a)*2.8;e.vy=Math.sin(a)*2.8;}
         else if(e.st>24&&e.st<60){if(!moveEnt(e,e.vx,e.vy))e.st=60;}
@@ -85,19 +86,22 @@ function updateEnemy(e){const tg=target(e);const d=dist(e,tg);e.st++;const calm=
     case 'marshal':{e.phase++;const p2=e.hp<=Math.ceil(e.maxhp/2);const sp=e.speed*(p2?1.3:1);
       if(e.state==='wander'){if(d<150){if(e.phase%200<110)chase(e,sp,tg);else if(e.st>30){e.state=(e.phase%400<200)?'windup':'rain';e.st=0;}}else wander(e);}
       else if(e.state==='windup'){if(e.st>25){e.state='charge';e.st=0;const a=Math.atan2(tg.y-e.y,tg.x-e.x);e.vx=Math.cos(a)*2.6;e.vy=Math.sin(a)*2.6;audio.sfx('boss',e);}}
-      else if(e.state==='charge'){if(!moveEnt(e,e.vx,e.vy)||e.st>34){e.state='wander';e.st=0;G.shake=4;}}
+      else if(e.state==='charge'){if(!moveEnt(e,e.vx,e.vy)||e.st>34){e.state='wander';e.st=0;G.shake=4;if(G.ngplus&&!calm){for(let k=0;k<8;k++){const b=k*Math.PI/4;G.shots.push({x:e.x+8,y:e.y+8,vx:Math.cos(b)*1.5,vy:Math.sin(b)*1.5,life:90,ice:true});}audio.sfx('freeze');}}} // NG+: the charge ends in a frost nova
       else if(e.state==='rain'){if(e.st%10===0&&e.st<60){G.shots.push({x:tg.x-30+Math.random()*60,y:tg.y-90,vx:0,vy:1.6,life:80,ice:true});}if(e.st>70){e.state='wander';e.st=0;}}
       if(p2&&!e.spawned){e.spawned=true;for(const[x,y]of[[11,2],[19,2]])G.ents.push(mkEnemy({kind:'snowslime',x,y}));}
       if(d<e.aura&&!P.frozen&&!G.items.mitten)P.cold=Math.min(1,P.cold+0.002);break;}
     case 'toad':
       if(e.state==='wander'){if(e.st>45){e.state='hop';e.st=0;const a=Math.atan2(tg.y-e.y,tg.x-e.x);e.vx=Math.cos(a)*e.speed;e.vy=Math.sin(a)*e.speed;}
         if(e.st===20&&d<150&&!calm){for(let k=-1;k<=1;k++){const a=Math.atan2(tg.y-e.y,tg.x-e.x)+k*0.3;G.shots.push({x:e.x+8,y:e.y+4,vx:Math.cos(a)*1.5,vy:Math.sin(a)*1.5,life:110});}audio.sfx('boss',e);}}
-      else if(e.state==='hop'){e.z=Math.sin(e.st/24*Math.PI)*10;if(!moveEnt(e,e.vx,e.vy)){e.vx=0;e.vy=0;}if(e.st>24){e.state='wander';e.st=0;e.z=0;G.shake=3;}}break;
+      else if(e.state==='hop'){e.z=Math.sin(e.st/24*Math.PI)*10;if(!moveEnt(e,e.vx,e.vy)){e.vx=0;e.vy=0;}if(e.st>24){e.z=0;G.shake=3;
+          if(G.ngplus&&!e.rehop){e.rehop=true;e.st=0;const a=Math.atan2(tg.y-e.y,tg.x-e.x);e.vx=Math.cos(a)*e.speed*1.2;e.vy=Math.sin(a)*e.speed*1.2;const tx=Math.floor((e.x+e.w/2)/T),ty=Math.floor((e.y+e.h)/T);if(G.map.t[ty]?.[tx]==='x')G.patches.push({x:tx,y:ty,ttl:120});audio.sfx('boss',e);} // NG+: a second, faster hop that leaves a hot patch
+          else{e.rehop=false;e.state='wander';e.st=0;}}}break;
     case 'boss':{e.phase++;const a=Math.atan2(tg.y-e.y,tg.x-e.x);const p2=e.hp<=Math.ceil(e.maxhp/2);G.bossPhase=p2?2:1;const sp=e.speed*(p2?1.35:1);
       if(e.phase%180<100){chase(e,sp,tg);}
       else{moveEnt(e,Math.cos(a+Math.PI/2)*sp,Math.sin(a+Math.PI/2)*sp);
         if(e.phase%30===0&&!calm){for(let k=-1;k<=1;k++){const b=a+k*0.35;G.shots.push({x:e.x+8,y:e.y+8,vx:Math.cos(b)*1.6,vy:Math.sin(b)*1.6,life:120});}audio.sfx('boss',e);}}
       if(p2&&!e.p2Started){e.p2Started=true;if(!G.gauntlet&&G.mapName==='castle'){throneRing(true);G.banner={title:'PYRE LORD',text:'"ENOUGH. Let the floor itself burn!"',t:180};G.shake=12;audio.sfx('boss');for(const[x,y]of[[15,3],[24,3]])G.ents.push(mkEnemy({kind:'ember',x,y}));}}
+      if(G.ngplus&&e.phase%300<36&&e.phase%3===0&&!calm){const b=(e.phase%300)/36*Math.PI*2+e.phase/50;G.shots.push({x:e.x+8,y:e.y+8,vx:Math.cos(b)*1.5,vy:Math.sin(b)*1.5,life:130});} // NG+: a spiral of fire every few seconds
       if(p2&&e.phase%150===0&&!calm){G.meteors.push({x:P.x+5,y:P.y+5,t:55});audio.sfx('charge',e);}
       if(p2&&e.phase%420===210&&!G.gauntlet&&G.mapName==='castle'&&!G.banner){const KL=['"Puff! Mind the floor!"','"The spear, Puff! Douse him!"','"We believe in you, little one!"'];G.banner={title:'KING MALLOW',text:KL[(e.kingSaid=(e.kingSaid||0)+1)%KL.length],t:180};}
       if(p2){if(e.phase%120===0){for(let k=0;k<8;k++){const b=k*Math.PI/4+e.phase/50;G.shots.push({x:e.x+8,y:e.y+8,vx:Math.cos(b)*1.3,vy:Math.sin(b)*1.3,life:140});}audio.sfx('boss');G.shake=6;}
@@ -118,6 +122,7 @@ function updateEnemies(){
     if(e.flash)e.flash--;
     e.speed=e.baseSpeed*(inGoo(e)?0.4:1)*(e.kind==='ember'&&G.mapName==='overworld'&&nightAmount()>0.5?1.3:1)*(rainHere()&&e.flame?0.8:1);
     if(e.dead){e.dead--;if(e.dead<=0){e.gone=true;if(!e.tent)bump('kills');if(!e.boss&&!e.mini&&!e.tent){const tx=Math.floor((e.x+e.w/2)/T),ty=Math.floor((e.y+e.h/2)/T);const r=Math.random();
+        if(e.elite)G.map.objs.push({type:'coin',x:tx,y:ty,drop:G.t});
         const night=G.mapName==='overworld'&&nightAmount()>0.5;if(r<0.1)G.map.objs.push({type:'jar',x:tx,y:ty,drop:G.t});else if(r<(night?0.8:0.6)+(hasTop('gold')?0.2:0))G.map.objs.push({type:'coin',x:tx,y:ty,drop:G.t});
         if((e.kind==='ember'||e.kind==='blue')&&nearLava(e.x+5,e.y+5))G.ash.push({x:e.x,y:e.y,t:0,kind:e.kind});}}continue;}
     if(e.pinned>0){e.pinned--;if(e.pinned%8===0)puff(e.x+5,e.y,'#8fc0ff',1);continue;}

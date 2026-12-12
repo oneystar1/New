@@ -35,6 +35,7 @@ function mkEnemy(e){const base={type:'enemy',kind:e.kind,x:e.x*T+3,y:e.y*T+3,w:1
     case 'snail':Object.assign(base,{hp:5,speed:0.25,heat:1.1,radius:26,flame:true,w:14,h:9,x:e.x*T+1,y:e.y*T+5});break;
     case 'toad':Object.assign(base,{hp:8+(hard()?3:0),speed:1.3,heat:1.2,radius:36,flame:false,mini:true,w:20,h:16,x:e.x*T-2,y:e.y*T+4});break;
     case 'boss':Object.assign(base,{hp:9+(hard()?3:0),maxhp:9+(hard()?3:0),speed:0.9,heat:1.6,radius:46,w:22,h:22,x:e.x*T-3,y:e.y*T+2,boss:true,flame:true,phase:0,spit:0});break;}
+  if(G.ngplus&&(base.boss||base.mini)&&!base.tent){base.hp+=2;if(base.maxhp)base.maxhp+=2;} // New Game+ bosses take two more hits
   if(e.elite&&!base.boss&&!base.mini&&!base.tent){base.elite=true;base.hp+=1;base.speed*=1.12;} // New Game+ elites: a little tougher and quicker, drawn in violet
   base.baseSpeed=base.speed;base.maxhp=base.maxhp||base.hp;return base;}
 // ---------- throne room finale: in his second half the Pyre Lord sets the outer floor alight ----------

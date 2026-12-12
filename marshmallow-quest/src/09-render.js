@@ -134,7 +134,8 @@ function drawEnts(){const cx=Math.round(G.cam.x),cy=Math.round(G.cam.y);const f=
       if(P.atkType==='sweep'){const k=1-P.atk/12;ctx.strokeStyle='rgba(191,239,255,'+(1-k)+')';ctx.lineWidth=2;ctx.beginPath();ctx.arc(x+5,y+5,10+k*36,0,7);ctx.stroke();}
       if(P.charge>0&&P.charge<40){ctx.strokeStyle='rgba(191,239,255,0.8)';ctx.lineWidth=2;ctx.beginPath();ctx.arc(x+5,y+5,12,-Math.PI/2,-Math.PI/2+P.charge/40*Math.PI*2);ctx.stroke();}
       if(P.charge>=40&&(G.t>>2&1)){ctx.strokeStyle='#bfefff';ctx.lineWidth=2;ctx.beginPath();ctx.arc(x+5,y+5,12,0,7);ctx.stroke();}
-      if(P.roll){ctx.save();ctx.translate(x+5,y+5);ctx.rotate((16-P.roll)/16*Math.PI*2*(P.rollDir.x<0?-1:1));ctx.translate(-x-5,-y-5);drawMallow(x-3,y-3,0,0,P.toast,'happy',0,tint);ctx.restore();continue;}
+      if(P.roll){for(let g=2;g>=1;g--){const gx=x-P.rollDir.x*g*5,gy=y-P.rollDir.y*g*5;ctx.save();ctx.globalAlpha=0.18*g;ctx.translate(gx+5,gy+5);ctx.rotate((16-P.roll+g*3)/16*Math.PI*2*(P.rollDir.x<0?-1:1));ctx.translate(-gx-5,-gy-5);drawMallow(gx-3,gy-3,0,0,P.toast,'happy',0,tint);ctx.restore();}
+        ctx.save();ctx.translate(x+5,y+5);ctx.rotate((16-P.roll)/16*Math.PI*2*(P.rollDir.x<0?-1:1));ctx.translate(-x-5,-y-5);drawMallow(x-3,y-3,0,0,P.toast,'happy',0,tint);ctx.restore();continue;}
       const mood=P.hurt>20?'hurt':P.heating?'sad':'ok';const sq=P.anim?0:Math.sin(P.idle/18)*1.3;
       drawWeapon(x-3,y-3,true);drawMallow(x-3,y-3,faceDir(),P.anim?(P.frame%6):0,P.toast,mood,sq,tint);drawHat(x-3,y-3+Math.round(sq)+(P.anim&&WALK[P.frame%6][1]?1:0),faceDir());drawWeapon(x-3,y-3,false);
       if(P.soggy&&G.t%12===0)G.fx.push({x:P.x+Math.random()*10,y:P.y+12,vx:0,vy:0.3,life:10,col:'#8fc0ff'});continue;}

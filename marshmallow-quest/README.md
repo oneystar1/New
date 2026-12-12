@@ -92,7 +92,13 @@ play the published page.
 - **After the credits:** a boss-rematch gauntlet with a saved best time, and
   New Game+ with upgrades carried over and the village itself on fire. In
   New Game+ every region gets extra monsters and every third monster is an
-  ELITE: a violet-tinted variant with one more hit point and a quicker step. Title
+  ELITE: a violet-tinted variant with one more hit point and a quicker step
+  that always drops a sprinkle. Every boss takes two more hits and gains a
+  move: the Magma Toad hops twice and leaves a hot patch, the Pyre Lord
+  sprays a spiral of fire from the start, the Frost Marshal's charge ends
+  in a frost nova, the Kraken drags you toward its pool while submerged,
+  and the Oven Lord slams its door shut in a ring of cinders. Rolls leave
+  two fading ghosts behind Puff. Title
   options: difficulty, speedrun timer, and jars-only cooling.
 
 - **Feedback and comfort.** Enemies show health pips once hit and hits get
