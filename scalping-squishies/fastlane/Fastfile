@@ -1,8 +1,8 @@
-# Scalping Squishies iOS lanes. Run by .github/workflows/scalping-squishies-ios.yml
+# Camp the Line iOS lanes. Run by .github/workflows/scalping-squishies-ios.yml
 # on a macOS runner; also works on a Mac with the same env vars exported.
 default_platform(:ios)
 
-APP_ID = "com.oneycollectibles.scalpingsquishies"
+APP_ID = "com.oneycollectibles.camptheline"
 XCODEPROJ = "ios/App/App.xcodeproj"
 WORKSPACE = "ios/App/App.xcworkspace"
 
@@ -24,10 +24,10 @@ platform :ios do
     create_app_online(
       api_key: api_key,
       app_identifier: APP_ID,
-      app_name: "Scalping Squishies",
+      app_name: "Camp the Line",
       app_version: "0.1.0",
       language: "English",
-      sku: "SCALPINGSQUISHIES001",
+      sku: "CAMPTHELINE001",
       skip_itc: false
     )
 
@@ -57,7 +57,7 @@ platform :ios do
       configuration: "Release",
       export_method: "app-store",
       output_directory: "build",
-      output_name: "ScalpingSquishies.ipa",
+      output_name: "CampTheLine.ipa",
       clean: true
     )
 

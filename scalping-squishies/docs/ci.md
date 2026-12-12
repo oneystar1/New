@@ -26,7 +26,7 @@ Actions → Variables):
 
 | Variable | Used for |
 | --- | --- |
-| `SS_API_URL` | Backend base URL, e.g. `https://scalping-squishies-api.fly.dev`. Empty = offline game, local saves only. |
+| `SS_API_URL` | Backend base URL, e.g. `https://camp-the-line-api.fly.dev`. Empty = offline game, local saves only. |
 | `SS_SUPPORT_EMAIL` | Fills the contact line on `privacy.html` / `support.html` and the in-game Send feedback button. |
 | `SS_SITE_URL` | Where Settings links to for privacy/support. Defaults to the Pages URL. |
 
@@ -43,7 +43,7 @@ Dashboard → Tokens), and add these repository **secrets**:
 | `SS_ADMIN_TOKEN` | any long random string; unlocks `GET /v1/admin/stats` for the dashboard |
 
 `server/deploy.sh` creates the app and a 1 GB volume on first run, sets
-secrets, deploys. Health: `https://scalping-squishies-api.fly.dev/v1/health`.
+secrets, deploys. Health: `https://camp-the-line-api.fly.dev/v1/health`.
 Then set `SS_API_URL` (variable, above) so builds talk to it. Fly keeps
 daily volume snapshots for 5 days; `tools/backup-db.sh` pulls an off-site copy.
 
@@ -78,7 +78,7 @@ Requires an Apple Developer account. Then:
 | `ADMOB_REWARDED_UNIT`, `ADMOB_INTERSTITIAL_UNIT` | ad unit ids. Optional until release. |
 | `RC_IOS_KEY` | RevenueCat public iOS SDK key. Optional; empty disables purchases. |
 
-4. Actions → **Scalping Squishies iOS** → Run workflow. The first run
+4. Actions → **Camp the Line iOS** → Run workflow. The first run
    registers the bundle id, creates the App Store Connect app record,
    creates the distribution certificate and profile, builds, and uploads
    build 1 to TestFlight (about 25 minutes). Later runs reuse everything.
@@ -132,7 +132,7 @@ run it before each store submission.
 Same shape as iOS, no Mac and no Fastlane. One-time on your side:
 
 1. Make an upload keystore once, anywhere with Java:
-   `keytool -genkeypair -v -keystore release.keystore -alias scalpingsquishies -keyalg RSA -keysize 2048 -validity 10000`
+   `keytool -genkeypair -v -keystore release.keystore -alias camptheline -keyalg RSA -keysize 2048 -validity 10000`
 2. Add repository **secrets**:
 
 | Secret | Value |
@@ -143,10 +143,10 @@ Same shape as iOS, no Mac and no Fastlane. One-time on your side:
 | `ADMOB_ANDROID_APP_ID`, `ADMOB_ANDROID_REWARDED_UNIT`, `ADMOB_ANDROID_INTERSTITIAL_UNIT` | optional until release; Google's test ids otherwise |
 | `RC_ANDROID_KEY` | RevenueCat public Android SDK key; optional |
 
-3. Actions → **Scalping Squishies Android** → Run workflow. The bundle
+3. Actions → **Camp the Line Android** → Run workflow. The bundle
    lands in the `android-release-bundle` artifact; with the service
    account it also goes to the Play internal testing track. Create the
-   app in Play Console once (package `com.oneycollectibles.scalpingsquishies`)
+   app in Play Console once (package `com.oneycollectibles.camptheline`)
    and the in-app products with the same ids as iOS before the first
    store upload.
 

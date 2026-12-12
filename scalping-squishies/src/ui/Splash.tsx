@@ -21,7 +21,7 @@ export function Splash() {
         <div className="splash-sprite b"><Sprite id="sq_nana" size={110} /></div>
         <div className="splash-sprite c"><Sprite id="doh_glob" size={80} variant="glow" /></div>
       </div>
-      <h1 className="splash-title">Scalping<br />Squishies</h1>
+      <h1 className="splash-title">Camp the<br />Line</h1>
       <div className="splash-tag">Camp the drops. Flip the dohs. Get banned.</div>
       <div className="splash-bar"><i /></div>
       <div className="splash-hint">{ready ? 'Tap to start' : 'Loading the parking lot…'}</div>

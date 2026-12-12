@@ -1,5 +1,11 @@
 # Name and trademark check (2026-12-08)
 
+**Decision 2026-12-12: the game is now "Camp the Line"** (bundle id
+`com.oneycollectibles.camptheline`, subtitle "Idle Flip Tycoon", tagline
+"Restock. Flip. Get banned."). The repo folder, package name and workflow
+file names keep `scalping-squishies` so CI paths and the daily task stay
+valid. The family word "Doh" is still open (backlog #69).
+
 Plain-English summary of a web search into whether the working title
 "Scalping Squishies" and the in-game product names are safe to ship.
 This is research, not legal advice. A trademark attorney should confirm

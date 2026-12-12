@@ -830,7 +830,7 @@ export function claimPersonalBest(s: GameState, now: number, r: WeeklyReport): n
 
 /** Share text for the report (Web Share or clipboard). */
 export function weeklyReportText(r: WeeklyReport): string {
-  return `My week in Scalping Squishies: ${r.restocks} restock${r.restocks === 1 ? '' : 's'}, ${r.grabbed} units, ${r.flips} flip${r.flips === 1 ? '' : 's'}, ${r.pulls} pull${r.pulls === 1 ? '' : 's'}, best haul ${formatCash(r.bestHaul)}. Verdict: ${r.verdict}${r.best ? ` ${r.best}` : ''}`;
+  return `My week in Camp the Line: ${r.restocks} restock${r.restocks === 1 ? '' : 's'}, ${r.grabbed} units, ${r.flips} flip${r.flips === 1 ? '' : 's'}, ${r.pulls} pull${r.pulls === 1 ? '' : 's'}, best haul ${formatCash(r.bestHaul)}. Verdict: ${r.verdict}${r.best ? ` ${r.best}` : ''}`;
 }
 
 /** Short human label for a reward (daily card, milestone toast). */

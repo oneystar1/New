@@ -1,4 +1,4 @@
-# Scalping Squishies: Idle Flip Tycoon
+# Camp the Line: Idle Flip Tycoon
 
 An idle tycoon about scalping squeezy fidget toys: NeeDoh-style dough
 cubes and globs, and the viral jumbo squishy bananas, cheese cubes, butter

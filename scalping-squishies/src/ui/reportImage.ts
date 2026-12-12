@@ -26,7 +26,7 @@ export async function renderReportImage(r: WeeklyReport, notation: 'short' | 'sc
   const icon = await loadImage(iconUrl).catch(() => null);
   if (icon) { roundImage(g, icon, 72, 64, 96, 22); }
   g.fillStyle = '#f3eefc'; g.font = font(38, 800); g.textBaseline = 'middle';
-  g.fillText('Scalping Squishies', icon ? 192 : 72, 112);
+  g.fillText('Camp the Line', icon ? 192 : 72, 112);
   g.fillStyle = '#b9aed8'; g.font = font(28, 600);
   g.fillText("Scalper's Report · last 7 days", icon ? 192 : 72, 156);
 
@@ -68,7 +68,7 @@ export async function renderReportImage(r: WeeklyReport, notation: 'short' | 'sc
   });
   g.textAlign = 'left';
   g.fillStyle = '#7cf29a'; g.font = font(30, 800); g.textAlign = 'right';
-  g.fillText('Play free · Camp the line', W - 72, 920);
+  g.fillText('Play free · Restock. Flip. Get banned.', W - 72, 920);
   g.fillStyle = 'rgba(255,255,255,0.35)'; g.font = font(22, 600); g.textAlign = 'left';
   g.fillText('All brands are parodies.', 72, 1010);
 

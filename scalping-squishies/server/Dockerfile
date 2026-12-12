@@ -1,4 +1,4 @@
-# Scalping Squishies API. Build context is the project root (scalping-squishies/).
+# Camp the Line API. Build context is the project root (scalping-squishies/).
 FROM node:22-alpine
 WORKDIR /app
 COPY server/index.mjs ./server/

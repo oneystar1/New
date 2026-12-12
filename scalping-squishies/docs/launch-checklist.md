@@ -17,7 +17,7 @@ What is done, what you do, and what still needs code.
 ## You do (accounts and paperwork)
 
 - [ ] Apple Developer Program ($99/yr) under an LLC or your name
-- [ ] App Store Connect: app record, bundle id `com.oneycollectibles.scalpingsquishies`
+- [ ] App Store Connect: app record, bundle id `com.oneycollectibles.camptheline`
       (change in `capacitor.config.ts` if you want another)
 - [ ] In-app purchases in App Store Connect with the exact ids in
       `src/engine/data/shop.ts`: `ss_starter`, `ss_noads`, `ss_pass`

@@ -436,7 +436,7 @@ describe('weekly report', () => {
     expect(weeklyReport(s, now + 30 * DAY).restocks).toBe(0);
     for (let i = 0; i < 10; i++) { logHaul(s, now, 1, 5); logFlip(s, now, 1); }
     expect(weeklyReport(s, now).verdict).toMatch(/Full-time scalper/);
-    expect(weeklyReportText(weeklyReport(s, now))).toMatch(/^My week in Scalping Squishies: 17 restocks, 38 units, 17 flips, 0 pulls, best haul/);
+    expect(weeklyReportText(weeklyReport(s, now))).toMatch(/^My week in Camp the Line: 17 restocks, 38 units, 17 flips, 0 pulls, best haul/);
     expect(dayLog(s, now).restocks).toBe(11);
     const wk = weeklyReport(s, now);
     expect(wk.prev).toEqual({ restocks: 5, grabbed: 20, bestHaul: 104, flips: 5, pulls: 0, clout: 0 }); // days 7..11 back exist, 12 and 13 do not

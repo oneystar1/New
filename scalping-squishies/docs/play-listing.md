@@ -6,7 +6,7 @@ subject to the same trademark decision.
 
 ## App name (30)
 
-Scalping Squishies
+Camp the Line
 
 ## Short description (80)
 
@@ -118,7 +118,7 @@ First release. Camp the line, flip the dohs, get banned.
 
 ## Before the first upload
 
-1. Create the app in Play Console, package `com.oneycollectibles.scalpingsquishies`.
+1. Create the app in Play Console, package `com.oneycollectibles.camptheline`.
 2. Create the in-app products with the same ids as iOS (`docs/launch-checklist.md`);
    `ss_pass_s2` onward are consumables, `ss_vip` is a subscription.
 3. Run the Android workflow (`docs/ci.md` section 7); the bundle goes to

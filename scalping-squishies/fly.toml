@@ -1,6 +1,6 @@
-# Fly.io config for the Scalping Squishies API. One small machine, one
+# Fly.io config for the Camp the Line API. One small machine, one
 # volume for the SQLite file. Deployed by server/deploy.sh from CI.
-app = "scalping-squishies-api"
+app = "camp-the-line-api"
 primary_region = "iad"
 
 [build]

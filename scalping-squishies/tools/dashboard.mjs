@@ -1,6 +1,6 @@
 // Soft-launch dashboard: pulls GET /v1/admin/stats from the backend and
 // prints the gates from docs/launch-plan.md with pass/fail.
-//   SS_API_URL=https://scalping-squishies-api.fly.dev SS_ADMIN_TOKEN=... node tools/dashboard.mjs [--days 14] [--json]
+//   SS_API_URL=https://camp-the-line-api.fly.dev SS_ADMIN_TOKEN=... node tools/dashboard.mjs [--days 14] [--json]
 // Gates: D1 > 35%, D7 > 12%, rewarded views per DAU >= 1.5, starter pack
 // conversion > 2% of players who are 3+ days old.
 const args = process.argv.slice(2);
@@ -28,7 +28,7 @@ const rewardedPerDau = dau7 ? rew7 / dau7 : 0;
 const gross = Object.entries(s.grantsByProduct).reduce((a, [p, n]) => a + (PRICE[p] ?? 0) * n, 0);
 const arpdau = dau7 ? gross / dau7 : 0;
 
-console.log(`Scalping Squishies · last ${s.days} days · ${new Date(s.generatedAt).toISOString().slice(0, 16)}Z`);
+console.log(`Camp the Line · last ${s.days} days · ${new Date(s.generatedAt).toISOString().slice(0, 16)}Z`);
 console.log(`Users total ${s.totalUsers} · installs ${s.installs} · platforms ${Object.entries(s.platforms).map(([k, v]) => `${k}:${v}`).join(' ') || 'none'}`);
 console.log('');
 console.log('Gate                         Value      Target   Result');

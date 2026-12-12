@@ -8,7 +8,7 @@ name.
 
 ## Name (30)
 
-Scalping Squishies
+Camp the Line
 
 ## Subtitle (30)
 

@@ -29,8 +29,8 @@ const browser = await chromium.launch();
 const page = await browser.newPage({ viewport: { width: 1080, height: 1920 }, deviceScaleFactor: 1 });
 await page.setContent(`<!doctype html><html><body style="margin:0;width:1080px;height:1920px;background:linear-gradient(180deg,#2a1a5a,#1a1030 50%,#0d0a1e);display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#fff">
 <img src="data:image/svg+xml;base64,${icon}" style="width:360px;height:360px;border-radius:80px;box-shadow:0 30px 80px rgba(0,0,0,.6)">
-<div style="margin-top:60px;font-size:88px;font-weight:900;letter-spacing:-2px">Scalping Squishies</div>
-<div style="margin-top:20px;font-size:40px;color:#ffd8f0;font-weight:700">Camp the line. Flip the dohs. Get banned.</div>
+<div style="margin-top:60px;font-size:88px;font-weight:900;letter-spacing:-2px">Camp the Line</div>
+<div style="margin-top:20px;font-size:40px;color:#ffd8f0;font-weight:700">Restock the drops. Flip the dohs. Get banned.</div>
 <div style="margin-top:60px;font-size:30px;color:#c9b8f0">Free · plays offline · no account</div></body></html>`);
 await page.screenshot({ path: endPng });
 await browser.close();

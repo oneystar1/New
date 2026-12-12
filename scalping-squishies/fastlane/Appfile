@@ -1,2 +1,2 @@
-app_identifier("com.oneycollectibles.scalpingsquishies")
+app_identifier("com.oneycollectibles.camptheline")
 team_id(ENV["APPLE_TEAM_ID"])

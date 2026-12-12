@@ -1,4 +1,4 @@
-// Scalping Squishies backend: a single-file Node 22 server with the
+// Camp the Line backend: a single-file Node 22 server with the
 // built-in sqlite module and no dependencies. Provides anonymous accounts,
 // cloud saves with a conflict rule, analytics ingest, a weekly leaderboard,
 // RevenueCat webhook ingestion and a grant-claim flow so purchases are
@@ -275,5 +275,5 @@ export function isConsumable(productId) {
 if (import.meta.url === `file://${process.argv[1]}`) {
   const port = Number(process.env.SS_PORT ?? 8787);
   const { server } = createApp();
-  server.listen(port, () => console.log(`scalping-squishies api on :${port}`));
+  server.listen(port, () => console.log(`camp-the-line api on :${port}`));
 }

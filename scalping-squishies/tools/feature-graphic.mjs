@@ -22,8 +22,8 @@ await page.setContent(`<!doctype html><html><body style="margin:0;width:1024px;h
   <div style="position:absolute;left:386px;bottom:162px;width:32px;height:32px;border-radius:50%;background:#2d1f54;border:2px solid #6ef0c2"></div>
   <div style="position:absolute;left:386px;bottom:200px;font-size:11px;font-weight:900;color:#6ef0c2;letter-spacing:1px">YOU</div>
   <img src="data:image/svg+xml;base64,${icon}" style="position:absolute;right:70px;top:40px;width:150px;height:150px;border-radius:34px;box-shadow:0 20px 50px rgba(0,0,0,.5)">
-  <div style="position:absolute;left:400px;top:52px;font-size:58px;font-weight:900;letter-spacing:-2px;line-height:1;text-shadow:0 4px 20px rgba(0,0,0,.5)">Scalping<br>Squishies</div>
-  <div style="position:absolute;left:402px;top:190px;font-size:22px;color:#ffd8f0;font-weight:700">Camp the line. Flip the dohs. Get banned.</div>
+  <div style="position:absolute;left:400px;top:52px;font-size:58px;font-weight:900;letter-spacing:-2px;line-height:1;text-shadow:0 4px 20px rgba(0,0,0,.5)">Camp the<br>Line</div>
+  <div style="position:absolute;left:402px;top:190px;font-size:22px;color:#ffd8f0;font-weight:700">Restock the drops. Flip the dohs. Get banned.</div>
   <div style="position:absolute;left:402px;top:224px;font-size:16px;color:#c9b8f0">Idle flipping tycoon · offline play · no account</div>
 </body></html>`);
 await page.screenshot({ path: path.join(root, 'docs', 'store', 'feature-graphic.png') });

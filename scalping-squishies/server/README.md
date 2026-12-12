@@ -1,4 +1,4 @@
-# Scalping Squishies backend
+# Camp the Line backend
 
 A single-file Node 22 server with zero dependencies, using the built-in
 `node:sqlite`. It does everything the client needs to be a real product:

@@ -13,7 +13,7 @@ const page = await browser.newPage({ viewport: { width: 1200, height: 630 }, dev
 await page.setContent(`<!doctype html><html><body style="margin:0;width:1200px;height:630px;overflow:hidden;background:linear-gradient(160deg,#06051a 0%,#2e2060 55%,#ff8f6a 140%);font-family:-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#fff;position:relative">
   ${Array.from({ length: 50 }, (_, i) => `<div style="position:absolute;left:${(i * 173) % 1200}px;top:${(i * 59) % 400}px;width:${2 + (i % 3)}px;height:${2 + (i % 3)}px;border-radius:50%;background:#fff;opacity:${0.3 + (i % 5) * 0.12}"></div>`).join('')}
   <img src="data:image/svg+xml;base64,${icon}" style="position:absolute;left:72px;top:64px;width:96px;height:96px;border-radius:22px;box-shadow:0 16px 40px rgba(0,0,0,.5)">
-  <div style="position:absolute;left:190px;top:78px;font-size:22px;font-weight:800;letter-spacing:3px;color:#c9b8f0">SCALPING SQUISHIES</div>
+  <div style="position:absolute;left:190px;top:78px;font-size:22px;font-weight:800;letter-spacing:3px;color:#c9b8f0">CAMP THE LINE</div>
   <div style="position:absolute;left:72px;top:200px;width:640px;font-size:66px;font-weight:900;letter-spacing:-2px;line-height:1.02;text-shadow:0 6px 24px rgba(0,0,0,.5)">You are a fidget-toy scalper.<br><span style="color:#ff9ad6">Not proud of it.</span></div>
   <div style="position:absolute;left:74px;top:420px;width:620px;font-size:26px;color:#ffd8f0;font-weight:700;line-height:1.3">Camp the 6am line. Flip the dohs. Relocate when the community finds you.</div>
   <div style="position:absolute;left:74px;top:520px;font-size:20px;color:#c9b8f0">Free idle tycoon · web, iOS and Android · offline play</div>

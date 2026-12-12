@@ -24,7 +24,7 @@ await shot(1024, 1024, icon(1024, 160), `${root}/assets/icon-foreground.png`);
 await shot(1024, 1024, `<html><body style="margin:0;background:${BG}"></body></html>`, `${root}/assets/icon-background.png`);
 const splash = (bg, fg) => `<html><body style="margin:0;background:${bg};display:flex;align-items:center;justify-content:center;width:2732px;height:2732px;flex-direction:column;font-family:-apple-system,Helvetica,Arial,sans-serif">
 <img src="data:image/svg+xml;base64,${b64}" style="width:720px;height:720px;border-radius:160px">
-<div style="margin-top:80px;font-size:120px;font-weight:800;color:${fg};letter-spacing:-2px">Scalping Squishies</div>
+<div style="margin-top:80px;font-size:120px;font-weight:800;color:${fg};letter-spacing:-2px">Camp the Line</div>
 <div style="margin-top:24px;font-size:56px;color:${fg};opacity:.7">Camp the drops. Flip the cubes.</div></body></html>`;
 await shot(2732, 2732, splash(BG, '#fff'), `${root}/assets/splash.png`);
 await shot(2732, 2732, splash(BG, '#fff'), `${root}/assets/splash-dark.png`);

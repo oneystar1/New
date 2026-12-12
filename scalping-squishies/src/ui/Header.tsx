@@ -21,7 +21,7 @@ export function Header() {
   const streakRisk = streakAtRisk(s, now);
   // Live banners, in priority order. More than two collapse into one strip that rotates every 5 seconds.
   const banners: { key: string; cls: string; icon: string; title: string; sub: string }[] = [];
-  if (notice) banners.push({ key: 'notice', cls: 'notice', icon: '📣', title: 'From the Scalping Squishies team', sub: notice });
+  if (notice) banners.push({ key: 'notice', cls: 'notice', icon: '📣', title: 'From the Camp the Line team', sub: notice });
   if (streakRisk) banners.push({ key: 'streak', cls: 'bad', icon: '🔥', title: `${s.dailyStreak}-day streak at risk`, sub: 'Claim today\'s daily on the Hunt tab before midnight.' });
   if (ev) banners.push({ key: 'event', cls: ev.profitMult >= 1 && ev.speedMult >= 1 ? 'good' : 'bad', icon: ev.icon, title: `${ev.name} · ${formatDuration((s.event!.endsAt - now) / 1000)} left`, sub: ev.blurb });
   if (season) banners.push({ key: 'season', cls: 'good', icon: season.icon, title: `${season.name} · ${formatDuration((seasonEndsAt(season, now) - now) / 1000)} left · ${season.tokenIcon} ${s.season.tokens}`, sub: `Seasonal set is dropping. Spend ${season.tokenName} on the Hunt tab.` });

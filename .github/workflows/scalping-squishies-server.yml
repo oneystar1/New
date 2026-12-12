@@ -1,8 +1,8 @@
-# Scalping Squishies API: runs the server tests on every change to server/,
+# Camp the Line API: runs the server tests on every change to server/,
 # and deploys to Fly.io when FLY_API_TOKEN is set. Optional secrets used on
 # deploy: SS_SECRET, SS_RC_WEBHOOK_SECRET, SS_ADMIN_TOKEN (set once as Fly
 # secrets; the script only sets them when the GitHub secret is present).
-name: Scalping Squishies API
+name: Camp the Line API
 
 on:
   push:

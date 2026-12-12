@@ -1,4 +1,4 @@
-# Scalping Squishies: game design document
+# Camp the Line: game design document
 
 **Elevator pitch.** You are a fidget-toy scalper. Camp the drops, hoard the
 jumbo bananas, flip the dough cubes, get found out, move to a new city, do
@@ -455,7 +455,7 @@ track move without finishing missions.
 
 ## Live-ops message and refresh (Dec 1)
 
-- The remote `message` is a header banner ("From the Scalping Squishies
+- The remote `message` is a header banner ("From the Camp the Line
   team") with a dismiss button, not a one-shot toast. Dismissing stores the
   exact text in the save (`remoteMessageSeen`), so the banner stays hidden
   across launches until the text changes. Blank or whitespace hides it.
@@ -589,3 +589,22 @@ track move without finishing missions.
   Full list and reasoning in docs/naming.md.
 - Smoke captures skip the tour after its own screenshot, so the listing
   images no longer carry the step card.
+
+## Dec 12: the game is now Camp the Line
+
+- Title changed from "Scalping Squishies" to **Camp the Line** after the
+  trademark check in docs/naming.md (SQUISHIES is a registered video-game
+  word mark; "Squish" is defended by the Squishmallows owner). Subtitle
+  "Idle Flip Tycoon", tagline "Restock. Flip. Get banned."
+- Touched: splash, page title and description, web manifest, header
+  notice, feedback mail subject ("Camp the Line feedback"), weekly report
+  share text and image, press kit, privacy and support pages, admin page,
+  Capacitor appName and appId (`com.oneycollectibles.camptheline`),
+  fastlane app id / SKU / ipa name, Android packageName in the workflow,
+  Fly app name (`camp-the-line-api`), workflow display names, all docs.
+- Regenerated: app icons and splash images, social card (og.png), feature
+  graphic, app preview video and the press-kit trailer (mp4 and webm),
+  store screenshots.
+- Kept on purpose: the repo folder `scalping-squishies`, the npm package
+  name and the workflow file names, so CI path filters, the daily task and
+  the published artifact keep working.

@@ -53,7 +53,7 @@ Start the Apple one today; approval can take several days.
 
 - [ ] Apple Developer Program under your LLC or name.
 - [ ] App Store Connect record, bundle id
-      `com.oneycollectibles.scalpingsquishies`.
+      `com.oneycollectibles.camptheline`.
 - [ ] Create the IAPs with the exact ids from `src/engine/data/shop.ts`
       (list in `docs/launch-checklist.md`).
 - [ ] RevenueCat project, iOS app, entitlements `noads`, `vip`, `pass`,

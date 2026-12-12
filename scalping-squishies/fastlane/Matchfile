@@ -4,4 +4,4 @@
 git_url(ENV["MATCH_GIT_URL"])
 storage_mode("git")
 type("appstore")
-app_identifier(["com.oneycollectibles.scalpingsquishies"])
+app_identifier(["com.oneycollectibles.camptheline"])

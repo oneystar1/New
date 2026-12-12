@@ -1,4 +1,4 @@
-# Scalping Squishies Android: builds a signed release bundle (AAB) on Linux
+# Camp the Line Android: builds a signed release bundle (AAB) on Linux
 # and, when a Play service account is present, uploads it to the internal
 # testing track. Mirrors the iOS workflow: everything is gated on secrets.
 # Required secrets: ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD,
@@ -6,7 +6,7 @@
 # Optional secrets: PLAY_SERVICE_ACCOUNT_JSON (upload), ADMOB_ANDROID_APP_ID,
 # ADMOB_ANDROID_REWARDED_UNIT, ADMOB_ANDROID_INTERSTITIAL_UNIT, RC_ANDROID_KEY.
 # See scalping-squishies/docs/ci.md.
-name: Scalping Squishies Android
+name: Camp the Line Android
 
 on:
   workflow_dispatch:
@@ -134,7 +134,7 @@ jobs:
         uses: r0adkll/upload-google-play@v1
         with:
           serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
-          packageName: com.oneycollectibles.scalpingsquishies
+          packageName: com.oneycollectibles.camptheline
           releaseFiles: scalping-squishies/android/app/build/outputs/bundle/release/app-release.aab
           track: internal
           status: completed

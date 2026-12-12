@@ -5,7 +5,7 @@ The second block is the day-3 check-in to send every tester.
 
 ## What to Test (build 1)
 
-Scalping Squishies is an idle game about flipping squishy fidget toys.
+Camp the Line is an idle game about flipping squishy fidget toys.
 You tap a shelf, buy runs at stores, hire runners, and camp restock
 lines against moms, kids and sneaker bros. This is the first outside
 build. Nothing is final; the economy is a bot's guess.

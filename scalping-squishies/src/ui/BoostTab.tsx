@@ -184,9 +184,9 @@ function Settings() {
   const [txt, setTxt] = useState('');
   const [deviceId, setDeviceId] = useState('');
   useEffect(() => { void getDeviceId().then(setDeviceId); }, []);
-  const feedbackBody = encodeURIComponent(`\n\n---\nScalping Squishies v${CONFIG.version}\nDevice id: ${deviceId}\nPlatform: ${typeof navigator !== 'undefined' ? navigator.userAgent : ''}\nLifetime: ${formatCash(s.stats.lifetimeCashEarned)} · relocations ${s.stats.prestiges}`);
+  const feedbackBody = encodeURIComponent(`\n\n---\nCamp the Line v${CONFIG.version}\nDevice id: ${deviceId}\nPlatform: ${typeof navigator !== 'undefined' ? navigator.userAgent : ''}\nLifetime: ${formatCash(s.stats.lifetimeCashEarned)} · relocations ${s.stats.prestiges}`);
   const feedbackHref = CONFIG.supportEmail
-    ? `mailto:${CONFIG.supportEmail}?subject=${encodeURIComponent('Scalping Squishies feedback')}&body=${feedbackBody}`
+    ? `mailto:${CONFIG.supportEmail}?subject=${encodeURIComponent('Camp the Line feedback')}&body=${feedbackBody}`
     : `${CONFIG.siteUrl}support.html`;
   const link = { textDecoration: 'none' } as const;
   return (
