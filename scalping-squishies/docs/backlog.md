@@ -9,13 +9,16 @@ Mark done with the date. Add anything noticed during a cycle.
 | # | Area | Item | Size | Added |
 | --- | --- | --- | --- | --- |
 | 69 | launch | The family word "Doh" (Every Doh, Dohlidays, Dollar Dohjo, Mini/Giant Doh, hype meter) still points at NeeDoh and Play-Doh; pick a replacement family word alongside the title decision | small | 2026-12-11 |
-| 70 | retention | Streak-at-risk: also fire a local push notification at 8pm when the daily is unclaimed (Capacitor LocalNotifications, web Notification API where granted) | small | 2026-12-11 |
+| 73 | retention | Web: offer a one-time opt-in for browser notifications from the Settings tab (currently the web streak reminder only fires where permission was granted elsewhere) | small | 2026-12-12 |
 | 44 | launch | Landing page store badges: swap the "Coming to" placeholders for real App Store and Google Play links once the listings exist (public/press/index.html) | tiny | 2026-12-02 |
 
 ## Done
 
 | # | Area | Item | Done |
 | --- | --- | --- | --- |
+| 70 | retention | Streak reminder notification at 8pm local when a 2+ day streak is unclaimed (Capacitor LocalNotifications; web Notification where already granted) | 2026-12-12 |
+| 71 | polish | Streak banner is keyboard-accessible (role button, Enter/Space); splash and page description use the one tagline | 2026-12-12 |
+| 72 | launch | Preflight check that the old title never returns in player-facing files; launch-plan naming item closed | 2026-12-12 |
 | 66 | launch | Retitled the game to Camp the Line (user decision 2026-12-12): app, pages, manifest, bundle id, fastlane, workflows, docs, icons, OG card, feature graphic, trailer end card | 2026-12-12 |
 | 65 | launch | Rename the Doh family items that copy real NeeDoh product names (Gumdrop, Groovy Glob, Nice Kube, Nice Ice Baby, Shaggy Doh, Ripplez and the rest listed in docs/naming.md), plus Taba Pillow Squish, the Smusher items and Laffy Snack Nana; keep ids, change display names and blurbs | 2026-12-11 |
 | 67 | polish | Store screenshots: the tutorial step card ("Step 3 of 8") shows at the bottom of the Hustle capture; dismiss the tour in tests/smoke.mjs before the listing captures | 2026-12-11 |

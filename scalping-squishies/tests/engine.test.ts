@@ -420,6 +420,24 @@ describe('streak at risk', () => {
   });
 });
 
+describe('streak reminder', () => {
+  it('fires at the reminder hour tonight only while a 2+ day streak is unclaimed', async () => {
+    const { streakReminderAt, STREAK_REMINDER_HOUR, claimDaily } = await import('../src/engine/sim');
+    const s = initialState(T0);
+    const noon = new Date(T0); noon.setHours(12, 0, 0, 0);
+    const late = new Date(T0); late.setHours(STREAK_REMINDER_HOUR + 1, 0, 0, 0);
+    expect(streakReminderAt(s, noon.getTime())).toBeNull();
+    s.dailyStreak = 4;
+    const at = streakReminderAt(s, noon.getTime());
+    expect(at).not.toBeNull();
+    expect(new Date(at!).getHours()).toBe(STREAK_REMINDER_HOUR);
+    expect(new Date(at!).getDate()).toBe(noon.getDate());
+    expect(streakReminderAt(s, late.getTime())).toBeNull(); // already past tonight's slot
+    claimDaily(s, noon.getTime(), () => 0.5);
+    expect(streakReminderAt(s, noon.getTime())).toBeNull(); // claimed
+  });
+});
+
 describe('weekly report', () => {
   it('logs hauls and flips per day, keeps 8 days, and sums the last 7 with a verdict', async () => {
     const { dayLog, logFlip, logHaul, weeklyReport, weeklyReportText, LOG_KEEP_DAYS } = await import('../src/engine/sim');

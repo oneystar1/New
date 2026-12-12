@@ -804,6 +804,16 @@ export function streakAtRisk(s: GameState, now: number): boolean {
   return new Date(now).getHours() >= STREAK_RISK_HOUR;
 }
 
+/** Local hour of the streak reminder notification. */
+export const STREAK_REMINDER_HOUR = 20;
+/** Epoch ms for tonight's streak reminder (STREAK_REMINDER_HOUR local) when a 2+ day streak is unclaimed and that time is still ahead; else null. */
+export function streakReminderAt(s: GameState, now: number): number | null {
+  if (s.dailyStreak < 2) return null;
+  if (s.lastDailyClaim === todayKey(now)) return null;
+  const at = new Date(now); at.setHours(STREAK_REMINDER_HOUR, 0, 0, 0);
+  return at.getTime() > now ? at.getTime() : null;
+}
+
 /** Minimum play before the Monday report overlay starts appearing. */
 export const REPORT_MIN_PLAY_SECONDS = 600;
 /** True on the first open of a Monday (local time) when the player has not seen this week's report and played enough. */

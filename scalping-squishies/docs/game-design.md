@@ -608,3 +608,16 @@ track move without finishing missions.
 - Kept on purpose: the repo folder `scalping-squishies`, the npm package
   name and the workflow file names, so CI path filters, the daily task and
   the published artifact keep working.
+
+## Dec 12 additions
+
+- **Streak reminder notification.** When the app goes to the background
+  with a 2+ day streak unclaimed, a local notification "N-day streak at
+  risk" is scheduled for 8pm local time (`streakReminderAt`,
+  `STREAK_REMINDER_HOUR`). Native: Capacitor LocalNotifications, id 7,
+  cancelled and rescheduled with the other return notifications. Web: a
+  Notification while the tab is alive, only where permission was already
+  granted; the game never prompts for it.
+- Streak banner is a keyboard-reachable button. Splash tagline and page
+  description now read "Restock the drops. Flip the dohs. Get banned."
+- Preflight fails if "Scalping Squishies" reappears in player-facing files.

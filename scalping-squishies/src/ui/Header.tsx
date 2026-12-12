@@ -43,7 +43,7 @@ export function Header() {
           const idx = Math.floor(now / 5000) % banners.length;
           const b = banners[idx];
           return (
-            <div className={`banner ${b.cls} strip`} role="status" key={b.key} onClick={b.key === 'streak' ? () => requestTab('hunt') : undefined} style={b.key === 'streak' ? { cursor: 'pointer' } : undefined}>
+            <div className={`banner ${b.cls} strip`} role={b.key === 'streak' ? 'button' : 'status'} tabIndex={b.key === 'streak' ? 0 : undefined} key={b.key} onClick={b.key === 'streak' ? () => requestTab('hunt') : undefined} onKeyDown={b.key === 'streak' ? (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); requestTab('hunt'); } } : undefined} style={b.key === 'streak' ? { cursor: 'pointer' } : undefined}>
               <span style={{ fontSize: 22 }}>{b.icon}</span>
               <div className="t">
                 <b>{b.title}</b>
@@ -55,7 +55,7 @@ export function Header() {
           );
         })()
       ) : banners.filter((b) => b.key !== 'boosts').map((b) => (
-        <div className={`banner ${b.cls}`} role={b.key === 'notice' ? 'status' : undefined} key={b.key} style={b.key === 'season' ? { borderColor: 'var(--gold)' } : b.key === 'streak' ? { cursor: 'pointer' } : undefined} onClick={b.key === 'streak' ? () => requestTab('hunt') : undefined}>
+        <div className={`banner ${b.cls}`} role={b.key === 'notice' ? 'status' : b.key === 'streak' ? 'button' : undefined} tabIndex={b.key === 'streak' ? 0 : undefined} key={b.key} style={b.key === 'season' ? { borderColor: 'var(--gold)' } : b.key === 'streak' ? { cursor: 'pointer' } : undefined} onClick={b.key === 'streak' ? () => requestTab('hunt') : undefined} onKeyDown={b.key === 'streak' ? (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); requestTab('hunt'); } } : undefined}>
           <span style={{ fontSize: 22 }}>{b.icon}</span>
           <div className="t">
             <b>{b.title}</b>

@@ -49,6 +49,9 @@ ok('fastlane adds the privacy manifest', read('fastlane/Fastfile').includes('add
 const srcFiles = ['src/engine/sim.ts', 'src/engine/store.ts', 'src/engine/restock.ts', 'src/engine/deals.ts', 'src/engine/season.ts', 'src/engine/trades.ts'];
 ok('no TODO/FIXME in engine', !srcFiles.some((f) => /TODO|FIXME/.test(read(f))));
 ok('no console.log in engine', !srcFiles.some((f) => /console\.log/.test(read(f))));
+// The old title must not come back in anything a player or reviewer sees
+const titleFiles = ['index.html', 'public/manifest.webmanifest', 'public/privacy.html', 'public/support.html', 'public/press/index.html', 'capacitor.config.ts', 'src/ui/Splash.tsx', 'src/ui/Header.tsx', 'src/ui/BoostTab.tsx', 'src/ui/reportImage.ts', 'src/engine/sim.ts', 'fastlane/Fastfile'];
+ok('no "Scalping Squishies" left in player-facing files', !titleFiles.some((f) => /Scalping Squishies|scalpingsquishies/.test(read(f))), 'the game is Camp the Line (docs/naming.md)');
 // Version
 const pkg = JSON.parse(read('package.json'));
 ok('package version set', /^\d+\.\d+\.\d+$/.test(pkg.version ?? ''), pkg.version);

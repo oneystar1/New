@@ -69,9 +69,11 @@ Start the Apple one today; approval can take several days.
       should give an opinion before the name goes on an App Store listing
       ($300 to $600 for a clearance opinion). Fallbacks that keep the joke
       and avoid the word: "Scalp Street", "Squish Flip", "Scalping Squish".
-- [ ] **you** Decide on the name after that opinion. Everything in the
-      repo reads the name from `capacitor.config.ts`, `index.html`,
-      `manifest.webmanifest`, `Splash.tsx` and the fastlane `app_name`.
+- [x] **you** Name decided 2026-12-12: **Camp the Line** (research and
+      alternatives in `docs/naming.md`). Applied everywhere on the same day,
+      bundle id `com.oneycollectibles.camptheline`. A clearance opinion from
+      a trademark attorney is still worth $300 to $600 before the listing
+      goes live; the family word "Doh" is the one open naming item.
 
 ## Phase 2: first device build (no Mac needed, you + me)
 

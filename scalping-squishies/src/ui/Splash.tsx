@@ -22,7 +22,7 @@ export function Splash() {
         <div className="splash-sprite c"><Sprite id="doh_glob" size={80} variant="glow" /></div>
       </div>
       <h1 className="splash-title">Camp the<br />Line</h1>
-      <div className="splash-tag">Camp the drops. Flip the dohs. Get banned.</div>
+      <div className="splash-tag">Restock the drops. Flip the dohs. Get banned.</div>
       <div className="splash-bar"><i /></div>
       <div className="splash-hint">{ready ? 'Tap to start' : 'Loading the parking lot…'}</div>
       <div className="splash-ver">v{CONFIG.version} · all brands are parodies</div>

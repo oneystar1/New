@@ -32,7 +32,7 @@ export const storage = {
   },
 };
 
-const NOTIF_IDS = { offlineCap: 1, restock: 2, piggy: 3, seasonStart: 4, seasonEnding: 5, digest: 6 };
+const NOTIF_IDS = { offlineCap: 1, restock: 2, piggy: 3, seasonStart: 4, seasonEnding: 5, digest: 6, streak: 7 };
 
 /** Schedule the "come back" notifications when the app goes to the background. */
 export interface ReturnNotificationOpts {
@@ -44,10 +44,24 @@ export interface ReturnNotificationOpts {
   seasonEnd?: { at: number; name: string; icon: string; missing: number } | null;
   /** Weekly collector digest body (trades waiting, season days left, streak shield); empty skips it. */
   digest?: string;
+  /** Tonight's streak reminder: when to fire (epoch ms) and the streak length; null when the daily is claimed or there is no streak. */
+  streak?: { at: number; days: number } | null;
+}
+
+let webStreakTimer: ReturnType<typeof setTimeout> | null = null;
+/** Web fallback: a Notification at the reminder time while the tab is alive, only where permission was already granted (never prompts). */
+function scheduleWebStreakReminder(streak: ReturnNotificationOpts['streak']): void {
+  if (webStreakTimer) { clearTimeout(webStreakTimer); webStreakTimer = null; }
+  if (!streak || typeof Notification === 'undefined' || Notification.permission !== 'granted') return;
+  const delay = streak.at - Date.now();
+  if (delay <= 0 || delay > 86_400_000) return;
+  webStreakTimer = setTimeout(() => {
+    try { new Notification(`🔥 ${streak.days}-day streak at risk`, { body: 'Claim today\'s daily before midnight to keep it.', tag: 'streak' }); } catch { /* blocked */ }
+  }, delay);
 }
 
 export async function scheduleReturnNotifications(opts: ReturnNotificationOpts): Promise<void> {
-  if (!isNative()) return;
+  if (!isNative()) { scheduleWebStreakReminder(opts.streak); return; }
   try {
     const perm = await LocalNotifications.checkPermissions();
     if (perm.display !== 'granted') {
@@ -71,6 +85,7 @@ export async function scheduleReturnNotifications(opts: ReturnNotificationOpts):
       if (warnAt > now) list.push({ id: NOTIF_IDS.seasonEnding, title: `${opts.seasonEnd.icon} ${opts.seasonEnd.name} ends in two days`, body: `${opts.seasonEnd.missing} piece${opts.seasonEnd.missing === 1 ? '' : 's'} of the set still missing. Spend your tokens before they turn into Clout.`, schedule: { at: new Date(warnAt) } });
     }
     // One weekly nudge for lapsed collectors, a week out, replaced on every backgrounding so it never stacks.
+    if (opts.streak) list.push({ id: NOTIF_IDS.streak, title: `🔥 ${opts.streak.days}-day streak at risk`, body: 'Claim today\'s daily before midnight to keep it.', schedule: { at: new Date(opts.streak.at) } });
     if (opts.digest) list.push({ id: NOTIF_IDS.digest, title: 'Your shelf this week', body: opts.digest, schedule: { at: new Date(now + 7 * 86_400_000) } });
     await LocalNotifications.schedule({ notifications: list });
   } catch {
