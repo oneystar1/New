@@ -1,11 +1,11 @@
-// Sprite sheet tool for Marshmallow Quest. The inline row-string sprites in marshmallow-quest/src/02-art.js are the
+// Sprite sheet tool for Marshmallow Quest. The inline row-string sprites in src/02-art.js and src/07-enemies-00-sprites.js are the
 // source of truth for the build; this tool turns them into editable text sheets and back, and renders a contact sheet.
 //   node tools/sprites_mq.mjs export [--out DIR]   write one NAME.txt per sprite (frames separated by a blank line)
 //   node tools/sprites_mq.mjs import [--in DIR]    read the sheets and rewrite changed row arrays in 02-art.js
 //   node tools/sprites_mq.mjs list                 print every sprite with frame count and size
 //   node tools/sprites_mq.mjs sheet [--png FILE]   render every sprite at 3x into a PNG (needs the built index.html)
 import fs from 'fs';import path from 'path';import {createRequire} from 'module';const requireCjs=createRequire(import.meta.url);
-const root=path.join(new URL('.',import.meta.url).pathname,'..');const ART=path.join(root,'marshmallow-quest/src/02-art.js');const DEF_DIR=path.join(root,'marshmallow-quest/art/sprites');
+const root=path.join(new URL('.',import.meta.url).pathname,'..');export const ART_FILES=['marshmallow-quest/src/02-art.js','marshmallow-quest/src/07-enemies-00-sprites.js'].map(f=>path.join(root,f));const DEF_DIR=path.join(root,'marshmallow-quest/art/sprites');
 const args=process.argv.slice(2);const cmd=args[0]||'list';const opt=(k,d)=>{const i=args.indexOf(k);return i>=0?args[i+1]:d;};
 // ---- parse: every spr([ ... ]) literal, owned by the nearest preceding const NAME= ----
 export function parseSprites(src){const sites=[];const re=/spr\(\s*\[/g;let m;const owners=[...src.matchAll(/const ([A-Za-z_][A-Za-z0-9_]*)=/g)];
@@ -18,15 +18,16 @@ function sheets(sites){const out={};for(const s of sites){(out[s.name]=out[s.nam
 function toText(name,frames){const w=Math.max(...frames.flatMap(f=>f.rows.map(r=>r.length)));const h=frames[0].rows.length;return '# '+name+'  frames:'+frames.length+'  size:'+w+'x'+h+'\n# one character per pixel; . is transparent; frames are separated by a blank line\n\n'+frames.map(f=>f.rows.join('\n')).join('\n\n')+'\n';}
 function fromText(txt){const lines=txt.split(/\r?\n/).filter(l=>!l.startsWith('#'));const frames=[];let cur=[];for(const l of lines){if(l.trim()===''){if(cur.length){frames.push(cur);cur=[];}}else cur.push(l);}if(cur.length)frames.push(cur);return frames;}
 function literal(rows){const per=rows[0].length>16?5:8;const chunks=[];for(let i=0;i<rows.length;i+=per)chunks.push(rows.slice(i,i+per).map(r=>"'"+r+"'").join(','));return '['+chunks.join(',\n')+']';}
-export function importSheets(src,dir){const sites=parseSprites(src);const byName=sheets(sites);let changed=0;const edits=[];
-  for(const f of fs.readdirSync(dir).filter(f=>f.endsWith('.txt')).sort()){const name=f.slice(0,-4);const frames=fromText(fs.readFileSync(path.join(dir,f),'utf8'));const js=byName[name];if(!js){console.warn('no sprite named '+name+' in 02-art.js, skipped');continue;}
+export function importSheets(src,dir,quiet){const sites=parseSprites(src);const byName=sheets(sites);let changed=0;const edits=[];
+  for(const f of fs.readdirSync(dir).filter(f=>f.endsWith('.txt')).sort()){const name=f.slice(0,-4);const frames=fromText(fs.readFileSync(path.join(dir,f),'utf8'));const js=byName[name];if(!js){if(!quiet)console.warn('no sprite named '+name+' in this file, skipped');continue;}
     if(frames.length!==js.length){console.warn(name+': sheet has '+frames.length+' frames, code has '+js.length+', skipped');continue;}
     frames.forEach((rows,i)=>{const site=js[i];if(rows.join('\n')!==site.rows.join('\n')){edits.push({start:site.start,end:site.end,text:literal(rows)});changed++;}});}
   edits.sort((a,b)=>b.start-a.start);let out=src;for(const e of edits)out=out.slice(0,e.start)+e.text+out.slice(e.end);return {src:out,changed};}
-if(process.argv[1]&&process.argv[1].endsWith('sprites_mq.mjs')){const src=fs.readFileSync(ART,'utf8');const sites=parseSprites(src);const byName=sheets(sites);
+export function importAll(dir){let changed=0;for(const f of ART_FILES){const r=importSheets(fs.readFileSync(f,'utf8'),dir,true);if(r.changed){fs.writeFileSync(f,r.src);changed+=r.changed;}}return changed;}
+if(process.argv[1]&&process.argv[1].endsWith('sprites_mq.mjs')){const sites=[];for(const f of ART_FILES){for(const s of parseSprites(fs.readFileSync(f,'utf8')))sites.push(Object.assign(s,{file:f}));}const byName=sheets(sites);
   if(cmd==='list'){for(const n in byName){const f=byName[n];console.log(n.padEnd(12)+f.length+' frame'+(f.length>1?'s':'')+'  '+Math.max(...f[0].rows.map(r=>r.length))+'x'+f[0].rows.length);}console.log(Object.keys(byName).length+' sprites, '+sites.length+' frames');}
   else if(cmd==='export'){const dir=opt('--out',DEF_DIR);fs.mkdirSync(dir,{recursive:true});for(const n in byName)fs.writeFileSync(path.join(dir,n+'.txt'),toText(n,byName[n]));console.log('wrote '+Object.keys(byName).length+' sheets to '+path.relative(process.cwd(),dir));}
-  else if(cmd==='import'){const dir=opt('--in',DEF_DIR);const r=importSheets(src,dir);if(r.changed){fs.writeFileSync(ART,r.src);}console.log(r.changed+' frame(s) updated in 02-art.js'+(r.changed?'; run npm run build:mq':''));}
+  else if(cmd==='import'){const dir=opt('--in',DEF_DIR);const n=importAll(dir);console.log(n+' frame(s) updated'+(n?'; run npm run build:mq':''));}
   else if(cmd==='sheet'){const png=opt('--png',path.join(root,'marshmallow-quest/art/sheet.png'));const {chromium}=requireCjs('playwright');const os=await import('os');const tmp=path.join(os.tmpdir(),'mq-sheet-'+process.pid+'.html');
     fs.writeFileSync(tmp,'<!doctype html><html><head><meta charset="utf-8"></head><body>'+fs.readFileSync(path.join(root,'marshmallow-quest/index.html'),'utf8')+'</body></html>');const b=await chromium.launch();const pg=await b.newPage();await pg.goto('file://'+tmp);await pg.waitForTimeout(300);
     const data=await pg.evaluate((names)=>{const S=3,pad=6;const items=names.map(n=>{let v=null;try{v=eval(n);}catch(e){}const fr=Array.isArray(v)?v:v?[v]:[];return {n,fr:fr.filter(c=>c&&c.width)};}).filter(i=>i.fr.length);

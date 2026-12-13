@@ -67,13 +67,13 @@ up next to the SNES classics. Single HTML file, no build step, phone-first.
 ### D. Structure and polish backlog (smaller items)
 - [x] Key rebinding: KEY BINDINGS page under Options, custom codes override defaults, reset (Dec 7)
 - [x] Sprinkle economy: monster coin chance 55/75% -> 60/80%, bush 40% -> 50% (Nov 24); watch for prices feeling cheap
-- [ ] Replace generated cliffs/water corner tiles with rounded corners
+- [x] Rounded outer corners for cliffs, water, woods and clouds via roundCorners() in drawMap (Dec 13)
 
 ### E. Tech
 - [x] Headless Playwright suites in tests/marshmallow, npm run test:mq (Nov 19)
 - [x] Split into marshmallow-quest/src (head, 12 modules, tail) with tools/build_mq.mjs; test runner builds first; check mode for CI (Dec 5)
 - [x] One map file per region: src/04-maps-NN-name.js, core helpers in 04-maps-00-core.js (Dec 7)
-- [ ] Move sprites next to their enemies
+- [x] Enemy sprites moved to src/07-enemies-00-sprites.js; the sprite tool reads both art files (Dec 13)
 - [x] Sprite sheet tool: tools/sprites_mq.mjs exports every spr([ literal to art/sprites/NAME.txt, imports edited grids back, lists, and renders art/sheet.png (Dec 6)
 - [x] SNOWSLIME rows inlined so its sheet exports (Dec 7)
 - [ ] Sheets for the tile painter
@@ -86,6 +86,7 @@ up next to the SNES classics. Single HTML file, no build step, phone-first.
 - Fixed Dec 2: the Magma Toad sign sat in the fight lane and A read it mid-fight. Signs now step aside while a boss fight is on or an enemy is within 72 px, and the sign moved to the corridor mouth.
 
 ## Notes for the next passes
+- Corners: ROUND lists the tile kinds; roundCorners() clips the diagonal (or edge) neighbour's tile into a five-pixel notch at each open outer corner and traces the edge colour. Tiles stay cached; the bite is painted per frame in drawMap.
 - NG+ boss moves are gated on G.ngplus inside each boss case; tests toggle G.ngplus around mkEnemy/step to compare normal and NG+ behaviour.
 - NG+: loadMap maps the enemy list and marks every third entry elite; mkEnemy applies the elite bonus only to regular kinds. Extras in m.ngplus are nudged with nearestFree(), so placements need only be close to open floor.
 - Errands: SIDE[id] = {npc, hat, needs(), start, hint, found, done, thanks, ready()?, onStart()?}; states in G.q[id]: 1 started, 2 item in hand, 3 rewarded; qitem objects (type 'qitem', q: id) are only picked up at state 1. Reward text fires once from G.q[id+'Reward'].
@@ -117,6 +118,7 @@ up next to the SNES classics. Single HTML file, no build step, phone-first.
 - In Puff's home, tile (8,1) faces the bed when looking down; tests must face up (dir 1) to hit the wall.
 
 ## Log
+- Dec 13: rounded terrain corners, enemy sprites beside the enemy code
 - Dec 12: NG+ boss moves and hp, elite sprinkle drops, roll ghosts
 - Dec 11: New Game+ elites and per-region extras, portrait hats, Nibs' beanie
 - Dec 10 (covers the Dec 9 firing too): side errands with hat rewards, hat on the parade, runner logs, demo off under automation

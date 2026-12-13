@@ -170,6 +170,9 @@ under Puff, a fireball lands a second later and scorches the floor. Beat
 him and the floor cools and the door opens. Enemies that wind up an attack
 show a pulsing ring at their feet.
 
+Cliffs, water, woods and clouds have rounded outer corners: the corner
+pixels show the terrain behind, with the edge colour tracing the curve.
+
 Puff faces eight ways: moving on a diagonal shows a three-quarter view
 with the face slid toward the near edge, or a sliver of eye when he walks
 away. Attacks and interactions still use four directions. Every enemy
@@ -255,7 +258,9 @@ glacier, castle), so a region can be edited without touching the others.
 
 `npm run test:mq` builds first, so tests always run the fresh output.
 
-Sprites are row strings in `src/02-art.js`, one character per pixel. The
+Sprites are row strings in `src/02-art.js` (items, props) and
+`src/07-enemies-00-sprites.js` (every monster and boss), one character per
+pixel. The
 sprite sheet tool turns them into editable text grids and back:
 
 ```

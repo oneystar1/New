@@ -5,6 +5,13 @@ const GROUP={t:'t','~':'~',r:'r',R:'R','#':'#',c:'c',p:'p',L:'L',H:'H',s:'~',q:'
 const tileCache={};
 function tileAt(i,j){const m=G.map;i=Math.max(0,Math.min(m.w-1,i));j=Math.max(0,Math.min(m.h-1,j));return m.t[j][i];}
 function maskFor(i,j){const ch=tileAt(i,j),g=GROUP[ch];if(!g)return 0;let k=0;if(GROUP[tileAt(i,j-1)]===g)k|=1;if(GROUP[tileAt(i+1,j)]===g)k|=2;if(GROUP[tileAt(i,j+1)]===g)k|=4;if(GROUP[tileAt(i-1,j)]===g)k|=8;return k;}
+// ---------- rounded outer corners: bite the corner out of cliffs, water, woods and clouds and show the terrain behind ----------
+const ROUND=new Set(['r','R','~','s','t','C']);const NOTCH=[[0,0],[1,0],[2,0],[0,1],[0,2]];const NOTCH_EDGE=[[1,1],[2,1],[1,2]];
+function roundCorners(i,j,ch,mk,x,y,frame){const N=mk&1,E=mk&2,S=mk&4,Wt=mk&8;const g=GROUP[ch];const out=ch==='t'?'#0f2d14':(ch==='~'||ch==='s')?'#cfefff':ch==='C'?'#aab6d8':'#1e1a26';
+  const corners=[[!N&&!Wt,0,0,-1,-1,0,-1],[!N&&!E,15,0,1,-1,0,-1],[!S&&!Wt,0,15,-1,1,0,1],[!S&&!E,15,15,1,1,0,1]];
+  for(const[open,cx,cy,dx,dy,fx,fy]of corners){if(!open)continue;let ni=i+dx,nj=j+dy;let nch=tileAt(ni,nj);if(GROUP[nch]===g||(SOLID.has(nch)&&!ROUND.has(nch))){ni=i+fx;nj=j+fy;nch=tileAt(ni,nj);}if(GROUP[nch]===g)continue;
+    const nt=tile(nch,maskFor(ni,nj),frame,(ni*7+nj*13)%3);ctx.save();ctx.beginPath();for(const[px,py]of NOTCH)ctx.rect(x+(cx?cx-px:px),y+(cy?cy-py:py),1,1);ctx.clip();ctx.drawImage(nt,x,y);ctx.restore();
+    ctx.fillStyle=out;for(const[px,py]of NOTCH_EDGE)ctx.fillRect(x+(cx?cx-px:px),y+(cy?cy-py:py),1,1);}}
 function tile(ch,mask,frame,v){const key=ch+mask+frame+v;if(tileCache[key])return tileCache[key];
   const c=document.createElement('canvas');c.width=T;c.height=T;const x=c.getContext('2d');const rnd=seeded(ch.charCodeAt(0)*31+v*97+7);
   const px=(col,i,j,w=1,h=1)=>{x.fillStyle=col;x.fillRect(i,j,w,h);};
