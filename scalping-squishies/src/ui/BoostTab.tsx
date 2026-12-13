@@ -3,6 +3,7 @@ import { CONFIG } from '../config';
 import { getDeviceId } from '../net/identity';
 import { cloudEnabled } from '../net/api';
 import { useGame } from '../engine/store';
+import { reminderPermission, requestReminderPermission, type ReminderPermission } from '../platform/native';
 import { UPGRADES } from '../engine/data/upgrades';
 import { ACHIEVEMENTS } from '../engine/data/achievements';
 import { STORE_BY_ID } from '../engine/data/stores';
@@ -172,6 +173,27 @@ function Achievements() {
   );
 }
 
+/** Reminders switch plus the OS/browser permission it depends on. Asks for permission only from a tap. */
+function RemindersRow({ enabled, onChange, toast }: { enabled: boolean; onChange: (v: boolean) => void; toast: (text: string, icon?: string, kind?: 'info' | 'good' | 'bad' | 'rare') => void }) {
+  const [perm, setPerm] = useState<ReminderPermission>('prompt');
+  useEffect(() => { void reminderPermission().then(setPerm); }, []);
+  const turnOn = async () => {
+    const p = perm === 'granted' ? 'granted' : await requestReminderPermission();
+    setPerm(p);
+    if (p === 'granted') { onChange(true); toast('Reminders on: streak at 8pm, restocks, season starts.', '🔔', 'good'); }
+    else if (p === 'denied') toast('Notifications are blocked for this app. Allow them in your device or browser settings.', '🔕', 'bad');
+    else toast('Notifications are not available here.', '🔕', 'info');
+  };
+  const label = perm === 'unsupported' ? 'Unavailable' : perm === 'denied' ? 'Blocked' : enabled && perm === 'granted' ? 'On' : perm === 'granted' ? 'Off' : 'Turn on';
+  const sub = perm === 'denied' ? 'Allow notifications in your device or browser settings, then tap again.' : 'Streak at risk at 8pm, restock ready, season start. Nothing leaves your device.';
+  return (
+    <div className="row between mt" style={{ alignItems: 'flex-start' }}>
+      <span>Reminders<br /><span className="small" style={{ color: 'var(--muted)' }}>{sub}</span></span>
+      <button className="btn sm" disabled={perm === 'unsupported'} onClick={() => (enabled && perm === 'granted' ? onChange(false) : void turnOn())}>{label}</button>
+    </div>
+  );
+}
+
 function Settings() {
   const s = useGame((g) => g.s);
   const setSetting = useGame((g) => g.setSetting);
@@ -192,14 +214,15 @@ function Settings() {
   return (
     <div>
       <div className="card">
-        <div className="row between"><span>Haptics</span><button className="btn sm" onClick={() => setSetting('haptics', !s.settings.haptics)}>{s.settings.haptics ? 'On' : 'Off'}</button></div>
-        <div className="row between mt"><span>Tutorial tour</span><button className="btn sm" onClick={replayTutorial}>Replay</button></div>
-        <div className="row between mt"><span>Sound effects</span><button className="btn sm" onClick={() => setSetting('sfx', !s.settings.sfx)}>{s.settings.sfx ? 'On' : 'Off'}</button></div>
+        <div className="row between"><span>Sound effects</span><button className="btn sm" onClick={() => setSetting('sfx', !s.settings.sfx)}>{s.settings.sfx ? 'On' : 'Off'}</button></div>
+        <div className="row between mt"><span>Haptics</span><button className="btn sm" onClick={() => setSetting('haptics', !s.settings.haptics)}>{s.settings.haptics ? 'On' : 'Off'}</button></div>
+        <RemindersRow enabled={s.settings.reminders} onChange={(v) => setSetting('reminders', v)} toast={toast} />
         <div className="row between mt"><span>Number format</span><button className="btn sm" onClick={() => setSetting('notation', s.settings.notation === 'short' ? 'scientific' : 'short')}>{s.settings.notation}</button></div>
+        <div className="row between mt"><span>Tutorial tour</span><button className="btn sm" onClick={replayTutorial}>Replay</button></div>
       </div>
       <div className="card">
         <h3>Cloud-less save transfer</h3>
-        <div className="sub">Copy this code to move your save between devices. iOS build will use iCloud key-value storage.</div>
+        <div className="sub">Copy this code to move your save between devices by hand. Cloud save runs on its own when the server is reachable.</div>
         <textarea className="save mt" value={txt} onChange={(e) => setTxt(e.target.value)} placeholder="Paste a save code here to import" />
         <div className="row mt">
           <button className="btn sm" onClick={() => { setTxt(exportSave()); toast('Save code generated', '📋'); }}>Export</button>

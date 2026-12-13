@@ -621,3 +621,14 @@ track move without finishing missions.
 - Streak banner is a keyboard-reachable button. Splash tagline and page
   description now read "Restock the drops. Flip the dohs. Get banned."
 - Preflight fails if "Scalping Squishies" reappears in player-facing files.
+
+## Dec 13 additions
+
+- **Reminders switch** (Hustle → Settings). New `settings.reminders`
+  (default on, migrates in). The row shows the permission state: Turn on
+  (asks the OS/browser once, from the tap), On/Off, Blocked (points to
+  device settings) or Unavailable. Off cancels every pending local
+  notification (`enabled` on `scheduleReturnNotifications`). Web players
+  can now opt in to the 8pm streak reminder.
+- Privacy policy and support FAQ describe the local notifications and how
+  to stop them.

@@ -46,6 +46,33 @@ export interface ReturnNotificationOpts {
   digest?: string;
   /** Tonight's streak reminder: when to fire (epoch ms) and the streak length; null when the daily is claimed or there is no streak. */
   streak?: { at: number; days: number } | null;
+  /** The player's Reminders switch (Settings). False cancels everything pending and schedules nothing. */
+  enabled?: boolean;
+}
+
+export type ReminderPermission = 'granted' | 'denied' | 'prompt' | 'unsupported';
+/** Current OS/browser permission for local notifications, without prompting. */
+export async function reminderPermission(): Promise<ReminderPermission> {
+  try {
+    if (isNative()) {
+      const p = await LocalNotifications.checkPermissions();
+      return p.display === 'granted' ? 'granted' : p.display === 'denied' ? 'denied' : 'prompt';
+    }
+    if (typeof Notification === 'undefined') return 'unsupported';
+    return Notification.permission === 'granted' ? 'granted' : Notification.permission === 'denied' ? 'denied' : 'prompt';
+  } catch { return 'unsupported'; }
+}
+/** Ask once, from a user tap only. Resolves to the resulting permission. */
+export async function requestReminderPermission(): Promise<ReminderPermission> {
+  try {
+    if (isNative()) {
+      const p = await LocalNotifications.requestPermissions();
+      return p.display === 'granted' ? 'granted' : 'denied';
+    }
+    if (typeof Notification === 'undefined') return 'unsupported';
+    const r = await Notification.requestPermission();
+    return r === 'granted' ? 'granted' : r === 'denied' ? 'denied' : 'prompt';
+  } catch { return 'unsupported'; }
 }
 
 let webStreakTimer: ReturnType<typeof setTimeout> | null = null;
@@ -61,7 +88,12 @@ function scheduleWebStreakReminder(streak: ReturnNotificationOpts['streak']): vo
 }
 
 export async function scheduleReturnNotifications(opts: ReturnNotificationOpts): Promise<void> {
-  if (!isNative()) { scheduleWebStreakReminder(opts.streak); return; }
+  const enabled = opts.enabled !== false;
+  if (!isNative()) { scheduleWebStreakReminder(enabled ? opts.streak : null); return; }
+  if (!enabled) {
+    try { await LocalNotifications.cancel({ notifications: Object.values(NOTIF_IDS).map((id) => ({ id })) }); } catch { /* best effort */ }
+    return;
+  }
   try {
     const perm = await LocalNotifications.checkPermissions();
     if (perm.display !== 'granted') {

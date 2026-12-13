@@ -103,6 +103,7 @@ export function App() {
         nextRestockSeconds: next.length ? Math.min(...next) : null,
         seasonStart: upcoming ? { at: upcoming.at, name: upcoming.season.name, icon: upcoming.season.icon } : null,
         seasonEnd: live && set ? { at: seasonEndsAt(live, now), name: live.name, icon: live.icon, missing: set.total - set.have } : null,
+        enabled: st.s.settings.reminders,
         streak: (() => { const at = streakReminderAt(st.s, now); return at ? { at, days: st.s.dailyStreak } : null; })(),
         digest: st.s.stats.playSeconds >= 600 ? collectorDigest(st.s, now, live ? Math.max(0, Math.ceil((seasonEndsAt(live, now) - now - 7 * 86_400_000) / 86_400_000)) : null) : '',
       });

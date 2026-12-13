@@ -420,6 +420,14 @@ describe('streak at risk', () => {
   });
 });
 
+describe('reminders setting', () => {
+  it('defaults on and survives migration from saves without it', () => {
+    expect(initialState(T0).settings.reminders).toBe(true);
+    expect(migrate({ cash: 1, settings: { sfx: false } }, T0).settings).toEqual({ sfx: false, haptics: true, notation: 'short', reminders: true });
+    expect(migrate({ cash: 1, settings: { reminders: false } }, T0).settings.reminders).toBe(false);
+  });
+});
+
 describe('streak reminder', () => {
   it('fires at the reminder hour tonight only while a 2+ day streak is unclaimed', async () => {
     const { streakReminderAt, STREAK_REMINDER_HOUR, claimDaily } = await import('../src/engine/sim');

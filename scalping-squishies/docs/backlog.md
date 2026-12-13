@@ -9,13 +9,15 @@ Mark done with the date. Add anything noticed during a cycle.
 | # | Area | Item | Size | Added |
 | --- | --- | --- | --- | --- |
 | 69 | launch | The family word "Doh" (Every Doh, Dohlidays, Dollar Dohjo, Mini/Giant Doh, hype meter) still points at NeeDoh and Play-Doh; pick a replacement family word alongside the title decision | small | 2026-12-11 |
-| 73 | retention | Web: offer a one-time opt-in for browser notifications from the Settings tab (currently the web streak reminder only fires where permission was granted elsewhere) | small | 2026-12-12 |
 | 44 | launch | Landing page store badges: swap the "Coming to" placeholders for real App Store and Google Play links once the listings exist (public/press/index.html) | tiny | 2026-12-02 |
 
 ## Done
 
 | # | Area | Item | Done |
 | --- | --- | --- | --- |
+| 73 | retention | Settings → Reminders switch: shows the OS/browser permission state, asks once from a tap, turns all local reminders off; web players can now opt in | 2026-12-13 |
+| 74 | polish | Settings rows regrouped (sound, haptics, reminders, format, tour); stale "iCloud key-value" copy replaced | 2026-12-13 |
+| 75 | launch | Privacy policy section and support FAQ on local notifications (App Review asks what they are for and how to stop them) | 2026-12-13 |
 | 70 | retention | Streak reminder notification at 8pm local when a 2+ day streak is unclaimed (Capacitor LocalNotifications; web Notification where already granted) | 2026-12-12 |
 | 71 | polish | Streak banner is keyboard-accessible (role button, Enter/Space); splash and page description use the one tagline | 2026-12-12 |
 | 72 | launch | Preflight check that the old title never returns in player-facing files; launch-plan naming item closed | 2026-12-12 |

@@ -101,7 +101,7 @@ export function initialState(now = Date.now()): GameState {
       streakMilestones: 0,
       seasonSetsDone: 0,
     },
-    settings: { sfx: true, haptics: true, notation: 'short' },
+    settings: { sfx: true, haptics: true, notation: 'short', reminders: true },
   };
 }
 

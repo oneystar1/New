@@ -420,5 +420,5 @@ export interface GameState {
   /** Today's trade board: NPC collectors swapping your dupes for missing pieces. */
   trades: { date: string; offers: import('./trades').TradeOffer[]; done: number[]; wanted: { itemId: string; postedOn: string } | null };
   stats: Stats;
-  settings: { sfx: boolean; haptics: boolean; notation: 'short' | 'scientific' };
+  settings: { sfx: boolean; haptics: boolean; notation: 'short' | 'scientific'; /** Local reminder notifications (streak, restock, season). */ reminders: boolean };
 }
