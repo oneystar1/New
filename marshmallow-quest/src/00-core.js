@@ -10,7 +10,18 @@ ctx.imageSmoothingEnabled=false;
 const buf=document.createElement('canvas');buf.width=W;buf.height=H;const bctx=buf.getContext('2d');
 // ---------- screen: classic 256 wide or wide 384; full screen; install as an app; save a copy of the game file ----------
 function setWide(on){W=on?384:256;cv.width=W;buf.width=W;snap.width=W;if(typeof fit==='function')fit();}
-function toggleFullscreen(){try{if(document.fullscreenElement)document.exitFullscreen();else{const p=document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen();if(p&&p.catch)p.catch(()=>{});}}catch(e){}}
+// full screen: the real thing where the browser allows it (needs a click or key first), and always 'fill' mode,
+// where the canvas takes the whole window with no strip or frame. Inside an embedded viewer only fill mode is possible.
+function fullOn(){return !!document.fullscreenElement||document.body.classList.contains('fill');}
+function setFill(on){document.body.classList.toggle('fill',!!on);if(typeof fit==='function')fit();}
+function enterFull(){G.fsAsked=true;let p=null;try{if(document.fullscreenEnabled&&document.documentElement.requestFullscreen)p=document.documentElement.requestFullscreen();}catch(e){p=null;}
+  if(p&&p.then)p.then(()=>setFill(true),()=>setFill(true));else setFill(true);return !!p;}
+function exitFull(){try{if(document.fullscreenElement&&document.exitFullscreen){const p=document.exitFullscreen();if(p&&p.catch)p.catch(()=>{});}}catch(e){}setFill(false);}
+function toggleFullscreen(){if(fullOn()){G.opts.full=false;exitFull();}else{G.opts.full=true;enterFull();}saveOpts();}
+// the first real click or key press upgrades fill mode to true full screen when the option is on
+function wantFull(){if(typeof G==='undefined'||!G.opts||!G.opts.full||G.fsAsked||document.fullscreenElement)return;enterFull();}
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&G.fsReal)setFill(false);G.fsReal=!!document.fullscreenElement;}); // Esc out of full screen returns the normal page too
+addEventListener('pointerdown',wantFull,{capture:true,passive:true});
 function uiShift(fn){const real=W;const ux=Math.round((real-UW)/2);const n0=tapZones.length;W=UW;ctx.save();ctx.translate(ux,0);try{fn();}finally{ctx.restore();W=real;}for(let k=n0;k<tapZones.length;k++)tapZones[k].x+=ux;}
 let installPrompt=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e;});
 function appIcon(size){const c=document.createElement('canvas');c.width=c.height=size;const x=c.getContext('2d');x.fillStyle='#17111c';x.fillRect(0,0,size,size);x.imageSmoothingEnabled=false;const s=size/24;x.fillStyle='#3a2420';x.fillRect(4*s,3*s,16*s,18*s);x.fillStyle='#fffaf0';x.fillRect(5*s,4*s,14*s,16*s);x.fillStyle='#3a2420';x.fillRect(8*s,9*s,2*s,3*s);x.fillRect(14*s,9*s,2*s,3*s);x.fillRect(10*s,14*s,4*s,s);x.fillStyle='#ff9bb0';x.fillRect(6*s,13*s,s,s);x.fillRect(17*s,13*s,s,s);return c.toDataURL('image/png');}
@@ -37,7 +48,7 @@ const ACTION_NAMES={up:'Up',down:'Down',left:'Left',right:'Right',a:'Sword/talk'
 function keyAction(code){const c=(typeof G!=='undefined'&&G.opts&&G.opts.keys)||null;return (c&&c[code])||KEYMAP[code];}
 function keyShort(code){return code.replace(/^Key|^Arrow|^Digit/,'').replace('Left','L').replace('Right','R').replace('Escape','Esc').replace('Space','Spc');}
 function bindingsFor(act){const c=(G.opts&&G.opts.keys)||{};const custom=Object.keys(c).filter(k=>c[k]===act);const defs=Object.keys(KEYMAP).filter(k=>KEYMAP[k]===act&&!c[k]);return custom.concat(defs).map(keyShort);}
-addEventListener('keydown',e=>{if(e.code==='KeyF'&&!e.repeat&&!(typeof G!=='undefined'&&G.rebind)&&!keyAction('KeyF')){e.preventDefault();toggleFullscreen();return;}if(typeof G!=='undefined'&&G.rebind){e.preventDefault();if(!G.opts.keys)G.opts.keys={};G.opts.keys[e.code]=G.rebind;G.rebind=null;saveOpts();audio.sfx('item');return;}const k=keyAction(e.code);if(!k)return;e.preventDefault();if(!keys[k]){pressed[k]=1;pressedT[k]=performance.now();}keys[k]=1;if(typeof G!=='undefined')G.lastInput=performance.now();audio.unlock();});
+addEventListener('keydown',e=>{wantFull();if(e.code==='KeyF'&&!e.repeat&&!(typeof G!=='undefined'&&G.rebind)&&!keyAction('KeyF')){e.preventDefault();toggleFullscreen();return;}if(typeof G!=='undefined'&&G.rebind){e.preventDefault();if(!G.opts.keys)G.opts.keys={};G.opts.keys[e.code]=G.rebind;G.rebind=null;saveOpts();audio.sfx('item');return;}const k=keyAction(e.code);if(!k)return;e.preventDefault();if(!keys[k]){pressed[k]=1;pressedT[k]=performance.now();}keys[k]=1;if(typeof G!=='undefined')G.lastInput=performance.now();audio.unlock();});
 addEventListener('keyup',e=>{const k=keyAction(e.code);if(!k)return;e.preventDefault();keys[k]=0;released[k]=1;});
 function justReleased(k){const v=released[k];released[k]=0;return !!v;}
 // a press is remembered for about 8 frames so an attack queued at the end of a roll still fires, but stale presses do not
@@ -71,9 +82,14 @@ cv.addEventListener('pointerdown',e=>{e.preventDefault();audio.unlock();const r=
 if(matchMedia('(pointer:coarse)').matches)document.body.classList.add('touch');
 // gamepad: standard mapping. Left stick or d-pad moves, A sword, B/Y spear, X roll (hold to sprint), L3/R3 sprint, Start pauses.
 const gp={prev:{}};
+// a stick pushed past half way counts as a d-pad press in that direction (menus, choices, pause tabs); held, it repeats
+function stickDir(st,ax,ay){const m=Math.hypot(ax,ay);const now=performance.now();let dir=null;if(m>0.5)dir=Math.abs(ax)>Math.abs(ay)?(ax<0?'left':'right'):(ay<0?'up':'down');else if(m>=0.3)dir=st.dir||null;
+  if(dir!==st.dir){if(st.dir)keys[st.dir]=0;if(dir){pressed[dir]=1;pressedT[dir]=now;keys[dir]=1;st.dirT=now;if(typeof G!=='undefined')G.lastInput=now;}st.dir=dir;}
+  else if(dir&&now-st.dirT>380){pressed[dir]=1;pressedT[dir]=now;st.dirT=now-250;}}
 function pollGamepad(){if(!navigator.getGamepads)return;const pads=navigator.getGamepads();let g=null;for(const p of pads)if(p&&p.connected){g=p;break;}if(!g)return;
   const b=i=>!!(g.buttons[i]&&g.buttons[i].pressed);const ax=g.axes[0]||0,ay=g.axes[1]||0;
   if(Math.hypot(ax,ay)>0.25){joy.on=true;joy.x=ax;joy.y=ay;gp.joy=true;}else if(gp.joy){joy.on=false;joy.x=joy.y=0;gp.joy=false;}
+  stickDir(gp,ax,ay);
   const map={a:b(0),b:b(1),item:b(3),c:b(2)||b(4)||b(5),run:b(10)||b(11),start:b(9),up:b(12),down:b(13),left:b(14),right:b(15)};
   for(const k in map){if(map[k]&&!gp.prev[k]){pressed[k]=1;pressedT[k]=performance.now();keys[k]=1;G.lastInput=performance.now();audio.unlock();}else if(!map[k]&&gp.prev[k]){keys[k]=0;released[k]=1;}gp.prev[k]=map[k];}}
 

@@ -88,6 +88,7 @@ up next to the SNES classics. Single HTML file, no build step, phone-first.
 - Fixed Dec 2: the Magma Toad sign sat in the fight lane and A read it mid-fight. Signs now step aside while a boss fight is on or an enemy is within 72 px, and the sign moved to the corridor mouth.
 
 ## Notes for the next passes
+- Full screen: requestFullscreen needs a real click or key (gamepad input does not count) and an embedding iframe must allow it, so fill mode is the guaranteed part; fullOn() is the state, G.opts.full the saved wish, G.fsAsked stops repeat prompts. The pause System row and the Screen page both call toggleFullscreen().
 - Screen: W is a live binding (let). setWide() resizes the canvas and buffers; uiShift(fn) draws a 256-wide screen centred on a wider canvas (temporarily sets W=256, translates, and shifts the tap zones it registered). Backgrounds and HUD bars use the real W; menus, pause tabs and the HUD body draw through uiShift.
 - Corners: ROUND lists the tile kinds; roundCorners() clips the diagonal (or edge) neighbour's tile into a five-pixel notch at each open outer corner and traces the edge colour. Tiles stay cached; the bite is painted per frame in drawMap.
 - NG+ boss moves are gated on G.ngplus inside each boss case; tests toggle G.ngplus around mkEnemy/step to compare normal and NG+ behaviour.
@@ -121,6 +122,7 @@ up next to the SNES classics. Single HTML file, no build step, phone-first.
 - In Puff's home, tile (8,1) faces the bed when looking down; tests must face up (dir 1) to hit the wall.
 
 ## Log
+- Dec 13 (feedback): full screen is on by default as a 'fill' mode (body.fill: no strip, no frame, canvas fills the window) upgraded to true full screen on the first click or key; a gamepad stick drives menus with repeat (stickDir) (e2e39)
 - Dec 13 (feedback): sprint on Shift / held roll / stick click, enemy path finding around scenery, spawn nudging off solid tiles, the overworld path stub became a squeeze nook (e2e38); e2e16 gust check pins Math.random
 - Dec 13 (feedback): widescreen 384 option, full screen option and F key, install-as-app with a data-URL manifest and prompt capture, save game file download (all under OPTIONS > SCREEN & DISPLAY, with the touch settings, so no title page overflows)
 - Dec 13: rounded terrain corners, enemy sprites beside the enemy code

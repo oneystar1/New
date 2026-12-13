@@ -22,6 +22,7 @@ play the published page.
 | Item (frost jar, Mallo)| V or I                | ITEM / Y              |
 | Pause menu             | Enter                 | START                 |
 | Pause: switch tab      | Left/Right            | flick stick, tap tab  |
+| Menus                  | Arrows                | stick or d-pad; hold to repeat |
 | Pause: resume          | X or Enter            | B or START            |
 | Skip a speech          | hold X                | hold B                |
 | Mute                   | M                     |                       |
@@ -237,8 +238,11 @@ SLOT DETAILS (buddies, seals, bosses, badges, time, difficulty, melts),
 copy, name or erase a slot; OPTIONS holds difficulty, timer, flash,
 cooling, KEY BINDINGS, and a SCREEN & DISPLAY sub-page with the touch
 settings and four screen items: SCREEN
-(CLASSIC 256 wide or WIDE 384 for widescreen displays), FULL SCREEN (also
-the F key, or the pause System tab), INSTALL AS APP (uses the browser's
+(CLASSIC 256 wide or WIDE 384 for widescreen displays), FULL SCREEN: ON/OFF
+(on by default: the canvas fills the window with no frame or key strip, and
+the first click or key press asks the browser for true full screen where it
+allows one; also the F key, or the pause System tab; Esc returns to the
+normal page), INSTALL AS APP (uses the browser's
 install prompt when it offers one, otherwise explains the Chrome or Edge
 menu steps; inside the claude.ai viewer it uses the Claude desktop app's
 own Install as app when offered), and SAVE GAME FILE (downloads this

@@ -14,7 +14,7 @@ const log=await pg.evaluate(()=>{const out={};const run=n=>{for(let i=0;i<n;i++)
   // 3. back to classic
   G.opts.wide=false;saveOpts();setWide(false);out.classic=W===256&&cv.width===256;render();
   // 4. full screen toggles without throwing, from the option, the pause System tab, and the F key
-  let calls=0;document.documentElement.requestFullscreen=()=>{calls++;return Promise.reject(new Error('no fullscreen in tests'));};toggleFullscreen();out.fsOption=calls===1;
+  setFill(false);G.opts.full=false;let calls=0;document.documentElement.requestFullscreen=()=>{calls++;return Promise.reject(new Error('no fullscreen in tests'));};toggleFullscreen();out.fsOption=calls===1;
   G.scene='play';G.paused=true;G.pauseTab='system';const rows=systemRows();G.sysIdx=rows.findIndex(r=>/Full screen/.test(r.label));press('a');step();out.fsSystem=calls===2&&G.sysIdx>=0;G.paused=false;
   dispatchEvent(new KeyboardEvent('keydown',{code:'KeyF'}));out.fsKey=calls===3;G.opts.keys={KeyF:'a'};dispatchEvent(new KeyboardEvent('keydown',{code:'KeyF'}));out.fsKeyRebound=calls===3&&keys.a===1;G.opts.keys={};keys.a=0;
   // 5. install: a captured prompt is used; otherwise instructions explain the browser menu

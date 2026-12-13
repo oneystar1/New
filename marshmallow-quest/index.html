@@ -29,6 +29,7 @@ body.lefty .stick{transform-origin:bottom right}body.lefty .btns{transform-origi
 body.lefty #pad{flex-direction:row-reverse}
 body.lefty .btns .b{left:124px}body.lefty .btns .a{left:0}
 body.touch #top{display:none}
+body.fill{padding:0;gap:0}body.fill #top{display:none}body.fill canvas{border:0;box-shadow:none}body.fill:not(.touch) #wrap{position:fixed;inset:0;width:auto}
 body.touch #wrap{align-items:flex-start;flex:0 0 auto}
 .mid{display:flex;flex-direction:column;align-items:center;gap:10px;position:absolute;left:50%;top:0;transform:translateX(-50%)}
 .mid button{background:var(--panel);border:3px solid var(--line);color:var(--fg);font-family:var(--font-pixel);width:72px;height:30px;border-radius:15px;font-size:8px;touch-action:none;user-select:none;-webkit-user-select:none}
@@ -78,7 +79,18 @@ ctx.imageSmoothingEnabled=false;
 const buf=document.createElement('canvas');buf.width=W;buf.height=H;const bctx=buf.getContext('2d');
 // ---------- screen: classic 256 wide or wide 384; full screen; install as an app; save a copy of the game file ----------
 function setWide(on){W=on?384:256;cv.width=W;buf.width=W;snap.width=W;if(typeof fit==='function')fit();}
-function toggleFullscreen(){try{if(document.fullscreenElement)document.exitFullscreen();else{const p=document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen();if(p&&p.catch)p.catch(()=>{});}}catch(e){}}
+// full screen: the real thing where the browser allows it (needs a click or key first), and always 'fill' mode,
+// where the canvas takes the whole window with no strip or frame. Inside an embedded viewer only fill mode is possible.
+function fullOn(){return !!document.fullscreenElement||document.body.classList.contains('fill');}
+function setFill(on){document.body.classList.toggle('fill',!!on);if(typeof fit==='function')fit();}
+function enterFull(){G.fsAsked=true;let p=null;try{if(document.fullscreenEnabled&&document.documentElement.requestFullscreen)p=document.documentElement.requestFullscreen();}catch(e){p=null;}
+  if(p&&p.then)p.then(()=>setFill(true),()=>setFill(true));else setFill(true);return !!p;}
+function exitFull(){try{if(document.fullscreenElement&&document.exitFullscreen){const p=document.exitFullscreen();if(p&&p.catch)p.catch(()=>{});}}catch(e){}setFill(false);}
+function toggleFullscreen(){if(fullOn()){G.opts.full=false;exitFull();}else{G.opts.full=true;enterFull();}saveOpts();}
+// the first real click or key press upgrades fill mode to true full screen when the option is on
+function wantFull(){if(typeof G==='undefined'||!G.opts||!G.opts.full||G.fsAsked||document.fullscreenElement)return;enterFull();}
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&G.fsReal)setFill(false);G.fsReal=!!document.fullscreenElement;}); // Esc out of full screen returns the normal page too
+addEventListener('pointerdown',wantFull,{capture:true,passive:true});
 function uiShift(fn){const real=W;const ux=Math.round((real-UW)/2);const n0=tapZones.length;W=UW;ctx.save();ctx.translate(ux,0);try{fn();}finally{ctx.restore();W=real;}for(let k=n0;k<tapZones.length;k++)tapZones[k].x+=ux;}
 let installPrompt=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e;});
 function appIcon(size){const c=document.createElement('canvas');c.width=c.height=size;const x=c.getContext('2d');x.fillStyle='#17111c';x.fillRect(0,0,size,size);x.imageSmoothingEnabled=false;const s=size/24;x.fillStyle='#3a2420';x.fillRect(4*s,3*s,16*s,18*s);x.fillStyle='#fffaf0';x.fillRect(5*s,4*s,14*s,16*s);x.fillStyle='#3a2420';x.fillRect(8*s,9*s,2*s,3*s);x.fillRect(14*s,9*s,2*s,3*s);x.fillRect(10*s,14*s,4*s,s);x.fillStyle='#ff9bb0';x.fillRect(6*s,13*s,s,s);x.fillRect(17*s,13*s,s,s);return c.toDataURL('image/png');}
@@ -105,7 +117,7 @@ const ACTION_NAMES={up:'Up',down:'Down',left:'Left',right:'Right',a:'Sword/talk'
 function keyAction(code){const c=(typeof G!=='undefined'&&G.opts&&G.opts.keys)||null;return (c&&c[code])||KEYMAP[code];}
 function keyShort(code){return code.replace(/^Key|^Arrow|^Digit/,'').replace('Left','L').replace('Right','R').replace('Escape','Esc').replace('Space','Spc');}
 function bindingsFor(act){const c=(G.opts&&G.opts.keys)||{};const custom=Object.keys(c).filter(k=>c[k]===act);const defs=Object.keys(KEYMAP).filter(k=>KEYMAP[k]===act&&!c[k]);return custom.concat(defs).map(keyShort);}
-addEventListener('keydown',e=>{if(e.code==='KeyF'&&!e.repeat&&!(typeof G!=='undefined'&&G.rebind)&&!keyAction('KeyF')){e.preventDefault();toggleFullscreen();return;}if(typeof G!=='undefined'&&G.rebind){e.preventDefault();if(!G.opts.keys)G.opts.keys={};G.opts.keys[e.code]=G.rebind;G.rebind=null;saveOpts();audio.sfx('item');return;}const k=keyAction(e.code);if(!k)return;e.preventDefault();if(!keys[k]){pressed[k]=1;pressedT[k]=performance.now();}keys[k]=1;if(typeof G!=='undefined')G.lastInput=performance.now();audio.unlock();});
+addEventListener('keydown',e=>{wantFull();if(e.code==='KeyF'&&!e.repeat&&!(typeof G!=='undefined'&&G.rebind)&&!keyAction('KeyF')){e.preventDefault();toggleFullscreen();return;}if(typeof G!=='undefined'&&G.rebind){e.preventDefault();if(!G.opts.keys)G.opts.keys={};G.opts.keys[e.code]=G.rebind;G.rebind=null;saveOpts();audio.sfx('item');return;}const k=keyAction(e.code);if(!k)return;e.preventDefault();if(!keys[k]){pressed[k]=1;pressedT[k]=performance.now();}keys[k]=1;if(typeof G!=='undefined')G.lastInput=performance.now();audio.unlock();});
 addEventListener('keyup',e=>{const k=keyAction(e.code);if(!k)return;e.preventDefault();keys[k]=0;released[k]=1;});
 function justReleased(k){const v=released[k];released[k]=0;return !!v;}
 // a press is remembered for about 8 frames so an attack queued at the end of a roll still fires, but stale presses do not
@@ -139,9 +151,14 @@ cv.addEventListener('pointerdown',e=>{e.preventDefault();audio.unlock();const r=
 if(matchMedia('(pointer:coarse)').matches)document.body.classList.add('touch');
 // gamepad: standard mapping. Left stick or d-pad moves, A sword, B/Y spear, X roll (hold to sprint), L3/R3 sprint, Start pauses.
 const gp={prev:{}};
+// a stick pushed past half way counts as a d-pad press in that direction (menus, choices, pause tabs); held, it repeats
+function stickDir(st,ax,ay){const m=Math.hypot(ax,ay);const now=performance.now();let dir=null;if(m>0.5)dir=Math.abs(ax)>Math.abs(ay)?(ax<0?'left':'right'):(ay<0?'up':'down');else if(m>=0.3)dir=st.dir||null;
+  if(dir!==st.dir){if(st.dir)keys[st.dir]=0;if(dir){pressed[dir]=1;pressedT[dir]=now;keys[dir]=1;st.dirT=now;if(typeof G!=='undefined')G.lastInput=now;}st.dir=dir;}
+  else if(dir&&now-st.dirT>380){pressed[dir]=1;pressedT[dir]=now;st.dirT=now-250;}}
 function pollGamepad(){if(!navigator.getGamepads)return;const pads=navigator.getGamepads();let g=null;for(const p of pads)if(p&&p.connected){g=p;break;}if(!g)return;
   const b=i=>!!(g.buttons[i]&&g.buttons[i].pressed);const ax=g.axes[0]||0,ay=g.axes[1]||0;
   if(Math.hypot(ax,ay)>0.25){joy.on=true;joy.x=ax;joy.y=ay;gp.joy=true;}else if(gp.joy){joy.on=false;joy.x=joy.y=0;gp.joy=false;}
+  stickDir(gp,ax,ay);
   const map={a:b(0),b:b(1),item:b(3),c:b(2)||b(4)||b(5),run:b(10)||b(11),start:b(9),up:b(12),down:b(13),left:b(14),right:b(15)};
   for(const k in map){if(map[k]&&!gp.prev[k]){pressed[k]=1;pressedT[k]=performance.now();keys[k]=1;G.lastInput=performance.now();audio.unlock();}else if(!map[k]&&gp.prev[k]){keys[k]=0;released[k]=1;}gp.prev[k]=map[k];}}
 
@@ -1905,7 +1922,7 @@ function drawGear(){const rows=gearRows();G.gearIdx=Math.max(0,Math.min(rows.len
 function drawPauseStats(){const L=[['Buddies',freedCount()+'/6'],['Seals',G.seals+'/6'],['Badges',badgeCount()+'/'+BADGES.length],['Sprinkles',String(G.coins)],['Melts',String(G.deaths)],['Play time',fmtTime(G.playT)],['Mode',(hard()?'Hard':easy()?'Easy':'Normal')+(G.ngplus?' NG+':'')],['Clock',(nightAmount()>0.5?'Night':'Day')+(stormy()?', storm':'')],['Slot',curSlot()+(slotName(curSlot())?' '+slotName(curSlot()):'')],['Buddy',G.follower?BUDDY_NAMES[G.follower]:'none']];
   L.forEach(([k,v],i)=>{const y=28+i*13;text(k,20,y,'#b9a5c6');text(v,W-20,y,'#fffaf0','right');if(i<L.length-1){ctx.fillStyle='#2e2440';ctx.fillRect(20,y+10,W-40,1);}});
   pauseFooter([pauseKey('item')+': melt report   B: resume']);}
-function systemRows(){const touch=document.body.classList.contains('touch');return [{label:'Resume',act:()=>{G.paused=false;audio.sfx('menu');}},{label:'How to play',act:()=>{G.help=true;audio.sfx('menu');}},{label:'Melt report',act:()=>{G.showStats=true;audio.sfx('menu');}},{label:'Full screen',act:()=>{toggleFullscreen();audio.sfx('menu');}},
+function systemRows(){const touch=document.body.classList.contains('touch');return [{label:'Resume',act:()=>{G.paused=false;audio.sfx('menu');}},{label:'How to play',act:()=>{G.help=true;audio.sfx('menu');}},{label:'Melt report',act:()=>{G.showStats=true;audio.sfx('menu');}},{label:'Full screen: '+(fullOn()?'on':'off'),act:()=>{toggleFullscreen();audio.sfx('menu');}},
     {label:'Quit to title',act:()=>{G.paused=false;ask('Quit to the title? Progress is saved at every door.',['Keep playing','Quit'],i=>{if(i===1){saveGame();G.scene='title';G.menu=0;G.menuPage='main';G.paused=false;checkSave();loadOpts();audio.play('village');}});}}];}
 function drawSystem(){const rows=systemRows();G.sysIdx=Math.max(0,Math.min(rows.length-1,G.sysIdx||0));text('SYSTEM',14,28,'#ffb347');listRows(rows,G.sysIdx,42,14);text('Progress saves at every door.',14,110,'#8a7a8c');pauseFooter(['A: choose   B: resume']);}
 function drawPause(){
@@ -1953,7 +1970,7 @@ function menuItems(){const it=[];const page=menuPage();
     if(G.hasSave)it.push({id:'name',label:slotName(curSlot())?'RENAME SLOT':'NAME SLOT'});if(G.hasSave)it.push({id:'erase',label:'ERASE SAVE'});it.push({id:'back',label:'BACK'});return it;}
   if(page==='keys'){for(const act in ACTION_NAMES){it.push({id:'bind_'+act,label:(G.rebind===act?'> press a key...':ACTION_NAMES[act]+': '+bindingsFor(act).slice(0,2).join(' '))});}it.push({id:'keysreset',label:'RESET KEYS'});it.push({id:'back',label:'BACK'});return it;}
   if(page==='opts'){it.push({id:'diff',label:'DIFFICULTY: '+(hard()?'HARD':easy()?'EASY':'NORMAL')});it.push({id:'timer',label:'TIMER: '+(G.opts.timer?'ON':'OFF')});it.push({id:'flash',label:'FLASH: '+(G.opts.flash==='reduced'?'REDUCED':G.opts.flash==='normal'?'NORMAL':'AUTO')});it.push({id:'cool',label:'COOLING: '+(G.opts.cooling==='jars'?'JARS ONLY':'NORMAL')});it.push({id:'attract',label:'TITLE DEMO: '+(G.opts.attract===false?'OFF':'ON')});it.push({id:'screenmenu',label:'SCREEN & DISPLAY'});if(!document.body.classList.contains('touch'))it.push({id:'keysmenu',label:'KEY BINDINGS'});it.push({id:'back',label:'BACK'});return it;}
-  if(page==='screen'){it.push({id:'wide',label:'SCREEN: '+(G.opts.wide?'WIDE':'CLASSIC')});it.push({id:'full',label:'FULL SCREEN'+(document.fullscreenElement?': ON':'')});it.push({id:'install',label:'INSTALL AS APP'});it.push({id:'savefile',label:'SAVE GAME FILE'});
+  if(page==='screen'){it.push({id:'wide',label:'SCREEN: '+(G.opts.wide?'WIDE':'CLASSIC')});it.push({id:'full',label:'FULL SCREEN: '+(fullOn()?'ON':'OFF')});it.push({id:'install',label:'INSTALL AS APP'});it.push({id:'savefile',label:'SAVE GAME FILE'});
     if(document.body.classList.contains('touch')){const t=touchOpts();it.push({id:'bsize',label:'BUTTONS: '+['SMALL','NORMAL','LARGE'][t.size]});it.push({id:'hand',label:'LAYOUT: '+(t.left?'LEFT-HANDED':'RIGHT-HANDED')});it.push({id:'swipe',label:'SWIPE ROLL: '+(t.swipe?'ON':'OFF')});}it.push({id:'back',label:'BACK'});return it;}
   if(G.hasSave)it.push({id:'cont',label:'CONTINUE'});it.push({id:'new',label:'NEW GAME'});if(G.savedCleared)it.push({id:'ngp',label:'NEW GAME+'});
   it.push({id:'slotsmenu',label:'SAVE SLOTS'+(slotName(curSlot())?': '+slotName(curSlot()):' '+curSlot())});it.push({id:'optsmenu',label:'OPTIONS'});it.push({id:'help',label:'HOW TO PLAY'});return it;}
@@ -1961,7 +1978,7 @@ function setMenuPage(p){G.menuPage=p;G.menu=0;audio.sfx('menu');}
 function touchOpts(){if(!G.opts.touch)G.opts.touch={size:1,left:false,swipe:true};return G.opts.touch;}
 function applyTouchOpts(){const t=touchOpts();document.documentElement.style.setProperty('--btnscale',[0.85,1,1.2][t.size]);document.body.classList.toggle('lefty',!!t.left);if(typeof fit==='function')fit();}
 function saveOpts(){try{localStorage.setItem('marshmallow-quest-opts',JSON.stringify({diff:G.diff,opts:G.opts}));}catch(e){}}
-function loadOpts(){try{const d=JSON.parse(localStorage.getItem('marshmallow-quest-opts'));if(d){G.diff=d.diff||'normal';G.opts=d.opts||G.opts;}if(!!G.opts.wide!==(W===384))setWide(!!G.opts.wide);const b=localStorage.getItem('marshmallow-quest-best');if(b)G.best=+b;const sv=JSON.parse(localStorage.getItem(saveKey()));G.savedCleared=!!(sv&&sv.cleared);}catch(e){}applyTouchOpts();}
+function loadOpts(){try{const d=JSON.parse(localStorage.getItem('marshmallow-quest-opts'));if(d){G.diff=d.diff||'normal';G.opts=d.opts||G.opts;}if(!!G.opts.wide!==(W===384))setWide(!!G.opts.wide);const b=localStorage.getItem('marshmallow-quest-best');if(b)G.best=+b;const sv=JSON.parse(localStorage.getItem(saveKey()));G.savedCleared=!!(sv&&sv.cleared);}catch(e){}applyTouchOpts();if(G.opts.full==null)G.opts.full=true;if(G.opts.full&&!fullOn())setFill(true);else if(!G.opts.full&&!document.fullscreenElement)setFill(false);}
 const INTRO=[{len:260,txt:'Donut Village, one warm summer night. Puff and the buddies are out watching the stars.'},
   {len:300,txt:'Fire monsters from EMBER KEEP! They grab every marshmallow they can reach...'},
   {len:260,txt:'...except Puff. Fluff, Mallo, Squish, Dot and Bibi are carried off to the castle in the north.'},
