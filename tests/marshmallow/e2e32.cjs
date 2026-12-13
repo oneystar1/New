@@ -13,8 +13,8 @@ const log=await pg.evaluate(()=>{const out={};const run=n=>{for(let i=0;i<n;i++)
   const rows=gearRows();out.gearRows=rows[0].label.startsWith('Hat:')&&rows.length===3;G.gearIdx=0;press('a');run(1);out.hatOn=G.hat==='ribbon';G.gearIdx=1;press('a');run(1);out.toppingOn=hasTop('honey');press('a');run(1);out.toppingOff=!hasTop('honey');
   G.gearIdx=0;press('down');run(1);press('down');run(1);press('down');run(1);out.gearWraps=G.gearIdx===0;
   // 4. system: Resume, How to play, Melt report, Quit; V on any tab opens the melt report
-  G.pauseTab='system';G.sysIdx=0;press('a');run(1);out.sysResume=!G.paused;G.paused=true;G.sysIdx=1;press('a');run(1);out.sysHelp=G.help===true;G.help=false;G.sysIdx=2;press('a');run(1);out.sysReport=G.showStats===true;G.showStats=false;
-  G.sysIdx=3;press('a');run(1);out.sysQuit=!G.paused&&!!G.choice&&/Quit/.test(G.choice.title);G.choice=null;G.paused=true;G.pauseTab='stats';press('item');run(1);out.vReport=G.showStats===true;G.showStats=false;
+  G.pauseTab='system';G.sysIdx=0;press('a');run(1);out.sysResume=!G.paused;G.paused=true;G.sysIdx=1;press('a');run(1);out.sysHelp=G.help===true;G.help=false;G.sysIdx=systemRows().findIndex(r=>/Melt report/.test(r.label));press('a');run(1);out.sysReport=G.showStats===true;G.showStats=false;
+  G.sysIdx=systemRows().findIndex(r=>/Quit/.test(r.label));press('a');run(1);out.sysQuit=!G.paused&&!!G.choice&&/Quit/.test(G.choice.title);G.choice=null;G.paused=true;G.pauseTab='stats';press('item');run(1);out.vReport=G.showStats===true;G.showStats=false;
   // 5. no tab reacts to A outside gear and system (no accidental quit from the map)
   G.pauseTab='map';press('a');run(1);out.mapAInert=G.paused&&!G.choice;G.pauseTab='quests';press('a');run(1);out.questsAInert=G.paused&&!G.choice;G.paused=false;
   return out;});

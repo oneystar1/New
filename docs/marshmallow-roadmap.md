@@ -86,6 +86,7 @@ up next to the SNES classics. Single HTML file, no build step, phone-first.
 - Fixed Dec 2: the Magma Toad sign sat in the fight lane and A read it mid-fight. Signs now step aside while a boss fight is on or an enemy is within 72 px, and the sign moved to the corridor mouth.
 
 ## Notes for the next passes
+- Screen: W is a live binding (let). setWide() resizes the canvas and buffers; uiShift(fn) draws a 256-wide screen centred on a wider canvas (temporarily sets W=256, translates, and shifts the tap zones it registered). Backgrounds and HUD bars use the real W; menus, pause tabs and the HUD body draw through uiShift.
 - Corners: ROUND lists the tile kinds; roundCorners() clips the diagonal (or edge) neighbour's tile into a five-pixel notch at each open outer corner and traces the edge colour. Tiles stay cached; the bite is painted per frame in drawMap.
 - NG+ boss moves are gated on G.ngplus inside each boss case; tests toggle G.ngplus around mkEnemy/step to compare normal and NG+ behaviour.
 - NG+: loadMap maps the enemy list and marks every third entry elite; mkEnemy applies the elite bonus only to regular kinds. Extras in m.ngplus are nudged with nearestFree(), so placements need only be close to open floor.
@@ -118,6 +119,7 @@ up next to the SNES classics. Single HTML file, no build step, phone-first.
 - In Puff's home, tile (8,1) faces the bed when looking down; tests must face up (dir 1) to hit the wall.
 
 ## Log
+- Dec 13 (feedback): widescreen 384 option, full screen option and F key, install-as-app with a data-URL manifest and prompt capture, save game file download (all under OPTIONS > SCREEN & DISPLAY, with the touch settings, so no title page overflows)
 - Dec 13: rounded terrain corners, enemy sprites beside the enemy code
 - Dec 12: NG+ boss moves and hp, elite sprinkle drops, roll ghosts
 - Dec 11: New Game+ elites and per-region extras, portrait hats, Nibs' beanie

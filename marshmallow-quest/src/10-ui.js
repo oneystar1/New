@@ -56,7 +56,8 @@ function drawQuests(){const qs=questList();const per=4;const pages=Math.max(1,Ma
 function goalArea(){if(!G.flags.sword)return'village';if(!G.freed.fluff&&!G.flags.spear)return'woods';if(!G.flags.spear)return'cave';return'keep';}
 function drawBanner(){if(!G.banner)return;G.banner.t--;if(G.banner.t<=0){G.banner=null;return;}const lines=wrap(G.banner.text,27);const h=14+lines.length*11;const y=4-(G.banner.t>190?(G.banner.t-190)*2:0);
   drawBox(8,y,W-16,h);text(G.banner.title||'NEW GOAL',16,y+4,'#ffb347');lines.forEach((l,i)=>text(l,16,y+14+i*11));}
-function drawHUD(){ctx.fillStyle='#17111c';ctx.fillRect(0,H-HUD,W,HUD);ctx.fillStyle='#4a3756';ctx.fillRect(0,H-HUD,W,1);
+function drawHUD(){ctx.fillStyle='#17111c';ctx.fillRect(0,H-HUD,W,HUD);ctx.fillStyle='#4a3756';ctx.fillRect(0,H-HUD,W,1);uiShift(drawHUDBody);}
+function drawHUDBody(){
   drawMallow(3,H-21,0,0,P.toast/P.cap,P.toast/P.cap>0.7?'sad':'ok',0,P.soggy?'soggy':undefined);text(P.soggy?'SOGGY':'TOAST',22,H-21,P.soggy?'#8fc0ff':'#b9a5c6');
   let capV=P.cap,flash=false;if(G.capAnim){const a=G.capAnim;a.t++;const k=Math.min(1,a.t/30);const e=1-Math.pow(1-k,3);capV=a.from+(a.to-a.from)*(e*1.15-(k>0.6?(k-0.6)*0.375:0));flash=a.t<48&&(a.t>>2&1);if(a.t>70)G.capAnim=null;}
   const bw=Math.round(60+(capV-1)*18);ctx.fillStyle='#2a1a14';ctx.fillRect(22,H-12,bw+2,8);const g=ctx.createLinearGradient(23,0,23+bw,0);g.addColorStop(0,'#fffaf0');g.addColorStop(0.5,'#deaa5a');g.addColorStop(1,'#40160f');
@@ -91,7 +92,8 @@ function pauseHeader(tab){ctx.fillStyle='#17111c';ctx.fillRect(0,0,W,21);ctx.fil
     tapZones.push({x,y:0,w:48,h:22,cb:()=>{if(G.pauseTab!==t){G.pauseTab=t;audio.sfx('menu');}}});});}
 function pauseFooter(lines){const h=6+lines.length*10;ctx.fillStyle='#17111c';ctx.fillRect(0,H-HUD-h,W,h);ctx.fillStyle='#4a3756';ctx.fillRect(0,H-HUD-h,W,1);lines.forEach((l,i)=>text(l,W/2,H-HUD-h+4+i*10,i===0&&lines.length>1?'#fffaf0':'#7a5a30','center'));}
 function pauseKey(k){const touch=document.body.classList.contains('touch');return k==='item'?(touch?'ITEM':'V'):k;}
-function drawPauseScreen(){ctx.fillStyle='rgba(23,17,28,0.92)';ctx.fillRect(0,0,W,H-HUD);const tab=PAUSE_TABS.includes(G.pauseTab)?G.pauseTab:'map';pauseHeader(tab);
+function drawPauseScreen(){ctx.fillStyle='rgba(23,17,28,0.92)';ctx.fillRect(0,0,W,H-HUD);uiShift(drawPauseBody);}
+function drawPauseBody(){const tab=PAUSE_TABS.includes(G.pauseTab)?G.pauseTab:'map';pauseHeader(tab);
   if(tab==='map')drawPause();else if(tab==='quests')drawQuests();else if(tab==='gear')drawGear();else if(tab==='stats')drawPauseStats();else drawSystem();}
 function listRows(rows,idx,y0,x0){rows.forEach((r,i)=>{const sel=i===idx;if(sel){ctx.fillStyle='#2e2440';ctx.fillRect(x0-6,y0+i*12-2,W-x0*2+12,12);}text((sel?'> ':'  ')+r.label,x0,y0+i*12,r.act?(sel?'#fffaf0':'#e9d6c4'):'#8a7a8c');
     tapZones.push({x:0,y:y0+i*12-2,w:W,h:12,cb:()=>{if(r.act){if(G.pauseTab==='gear')G.gearIdx=i;else G.sysIdx=i;pressed.a=1;pressedT.a=performance.now();}}});});}
@@ -106,7 +108,7 @@ function drawGear(){const rows=gearRows();G.gearIdx=Math.max(0,Math.min(rows.len
 function drawPauseStats(){const L=[['Buddies',freedCount()+'/6'],['Seals',G.seals+'/6'],['Badges',badgeCount()+'/'+BADGES.length],['Sprinkles',String(G.coins)],['Melts',String(G.deaths)],['Play time',fmtTime(G.playT)],['Mode',(hard()?'Hard':easy()?'Easy':'Normal')+(G.ngplus?' NG+':'')],['Clock',(nightAmount()>0.5?'Night':'Day')+(stormy()?', storm':'')],['Slot',curSlot()+(slotName(curSlot())?' '+slotName(curSlot()):'')],['Buddy',G.follower?BUDDY_NAMES[G.follower]:'none']];
   L.forEach(([k,v],i)=>{const y=28+i*13;text(k,20,y,'#b9a5c6');text(v,W-20,y,'#fffaf0','right');if(i<L.length-1){ctx.fillStyle='#2e2440';ctx.fillRect(20,y+10,W-40,1);}});
   pauseFooter([pauseKey('item')+': melt report   B: resume']);}
-function systemRows(){const touch=document.body.classList.contains('touch');return [{label:'Resume',act:()=>{G.paused=false;audio.sfx('menu');}},{label:'How to play',act:()=>{G.help=true;audio.sfx('menu');}},{label:'Melt report',act:()=>{G.showStats=true;audio.sfx('menu');}},
+function systemRows(){const touch=document.body.classList.contains('touch');return [{label:'Resume',act:()=>{G.paused=false;audio.sfx('menu');}},{label:'How to play',act:()=>{G.help=true;audio.sfx('menu');}},{label:'Melt report',act:()=>{G.showStats=true;audio.sfx('menu');}},{label:'Full screen',act:()=>{toggleFullscreen();audio.sfx('menu');}},
     {label:'Quit to title',act:()=>{G.paused=false;ask('Quit to the title? Progress is saved at every door.',['Keep playing','Quit'],i=>{if(i===1){saveGame();G.scene='title';G.menu=0;G.menuPage='main';G.paused=false;checkSave();loadOpts();audio.play('village');}});}}];}
 function drawSystem(){const rows=systemRows();G.sysIdx=Math.max(0,Math.min(rows.length-1,G.sysIdx||0));text('SYSTEM',14,28,'#ffb347');listRows(rows,G.sysIdx,42,14);text('Progress saves at every door.',14,110,'#8a7a8c');pauseFooter(['A: choose   B: resume']);}
 function drawPause(){

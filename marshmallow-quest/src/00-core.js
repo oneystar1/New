@@ -3,10 +3,28 @@
 // carried off to Ember Keep by the fire monsters. Get too close to fire and you
 // toast; toast all the way and you melt. Find the Fire Spear to put flames out.
 'use strict';
-const W=256,H=224,T=16,HUD=24;
+let W=256;const H=224,T=16,HUD=24;const UW=256; // UW: the classic width the menus were laid out for
+const PAGE_SRC=(()=>{try{return '<!doctype html>\n'+document.documentElement.outerHTML;}catch(e){return '';}})(); // pristine copy of this file, for SAVE GAME FILE
 const cv=document.getElementById('c'),ctx=cv.getContext('2d');
 ctx.imageSmoothingEnabled=false;
 const buf=document.createElement('canvas');buf.width=W;buf.height=H;const bctx=buf.getContext('2d');
+// ---------- screen: classic 256 wide or wide 384; full screen; install as an app; save a copy of the game file ----------
+function setWide(on){W=on?384:256;cv.width=W;buf.width=W;snap.width=W;if(typeof fit==='function')fit();}
+function toggleFullscreen(){try{if(document.fullscreenElement)document.exitFullscreen();else{const p=document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen();if(p&&p.catch)p.catch(()=>{});}}catch(e){}}
+function uiShift(fn){const real=W;const ux=Math.round((real-UW)/2);const n0=tapZones.length;W=UW;ctx.save();ctx.translate(ux,0);try{fn();}finally{ctx.restore();W=real;}for(let k=n0;k<tapZones.length;k++)tapZones[k].x+=ux;}
+let installPrompt=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e;});
+function appIcon(size){const c=document.createElement('canvas');c.width=c.height=size;const x=c.getContext('2d');x.fillStyle='#17111c';x.fillRect(0,0,size,size);x.imageSmoothingEnabled=false;const s=size/24;x.fillStyle='#3a2420';x.fillRect(4*s,3*s,16*s,18*s);x.fillStyle='#fffaf0';x.fillRect(5*s,4*s,14*s,16*s);x.fillStyle='#3a2420';x.fillRect(8*s,9*s,2*s,3*s);x.fillRect(14*s,9*s,2*s,3*s);x.fillRect(10*s,14*s,4*s,s);x.fillStyle='#ff9bb0';x.fillRect(6*s,13*s,s,s);x.fillRect(17*s,13*s,s,s);return c.toDataURL('image/png');}
+function setManifest(){try{const mf=document.getElementById('mf');if(!mf)return;const m={name:'Marshmallow Quest',short_name:'Marshmallow',description:'A 16-bit top-down adventure. Free the buddies, douse the fire.',start_url:location.href,scope:location.href.replace(/[^/]*$/,''),display:'standalone',orientation:'any',background_color:'#17111c',theme_color:'#ffb347',icons:[{src:appIcon(192),sizes:'192x192',type:'image/png'},{src:appIcon(512),sizes:'512x512',type:'image/png'}]};mf.href='data:application/manifest+json,'+encodeURIComponent(JSON.stringify(m));}catch(e){}}
+// claude.ai viewer capabilities (resolved once at start; null anywhere else)
+let capDownloads=null,capDesktop=null,capDesktopState='unavailable';
+function initCaps(){if(!(window.claude&&typeof claude.use==='function'))return;try{claude.use('downloads').then(d=>{capDownloads=d||null;},()=>{});claude.use('desktop').then(d=>{if(d&&d.install){capDesktop=d;return d.install.state().then(st=>{capDesktopState=st;});}},()=>{});}catch(e){}}
+function installApp(){if(installPrompt){const p=installPrompt;installPrompt=null;p.prompt();return 'prompt';}
+  if(capDesktop&&capDesktopState==='available'){capDesktop.install.request().then(r=>{if(r==='installed'){capDesktopState='installed';say(['Marshmallow Quest is installing as a desktop app. Look for it in your apps.'],null,'INSTALL');}},()=>{});return 'desktop';}
+  if(capDesktop&&capDesktopState==='installed'&&capDesktop.install.open){capDesktop.install.open().catch(()=>{});return 'desktop';}
+  const file=location.protocol==='file:';say(file?["To install from this file: open it in Chrome or Edge, open the browser menu, then 'Cast, save and share' > 'Install page as app' (Chrome) or 'Apps' > 'Install this site as an app' (Edge).","Tick 'Open as window' if asked. A desktop icon appears and the game runs in its own window."]:["Open the browser menu and look for 'Install Marshmallow Quest' or 'Install page as app' (Chrome), or 'Apps' > 'Install this site as an app' (Edge).","No install option? Use SAVE GAME FILE, open the saved file in Chrome or Edge, and install from there."],null,'INSTALL');return 'help';}
+function gameFileBlob(){return new Blob([PAGE_SRC||('<!doctype html>\n'+document.documentElement.outerHTML)],{type:'text/html'});}
+function saveGameFile(){if(capDownloads){capDownloads.save({filename:'marshmallow-quest.html',data:gameFileBlob()}).then(()=>say(["Saved marshmallow-quest.html. Double-click it on your PC to play offline, or install it as an app from Chrome or Edge."],null,'SAVED'),e=>{if(!e||e.code!=='declined')say(["Could not save the file here. Open the game in a browser tab and try again."],null,'SAVED');});return true;}
+  try{const a=document.createElement('a');a.href=URL.createObjectURL(gameFileBlob());a.download='marshmallow-quest.html';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},2000);say(["Saved marshmallow-quest.html. Double-click it on your PC to play offline, or install it as an app from Chrome or Edge."],null,'SAVED');return true;}catch(e){say(["The browser blocked the download. Use the browser's Save page option instead."],null,'SAVED');return false;}}
 const snap=document.createElement('canvas');snap.width=W;snap.height=H;const sctx=snap.getContext('2d');
 
 // ---------- input ----------
@@ -19,7 +37,7 @@ const ACTION_NAMES={up:'Up',down:'Down',left:'Left',right:'Right',a:'Sword/talk'
 function keyAction(code){const c=(typeof G!=='undefined'&&G.opts&&G.opts.keys)||null;return (c&&c[code])||KEYMAP[code];}
 function keyShort(code){return code.replace(/^Key|^Arrow|^Digit/,'').replace('Left','L').replace('Right','R').replace('Escape','Esc').replace('Space','Spc');}
 function bindingsFor(act){const c=(G.opts&&G.opts.keys)||{};const custom=Object.keys(c).filter(k=>c[k]===act);const defs=Object.keys(KEYMAP).filter(k=>KEYMAP[k]===act&&!c[k]);return custom.concat(defs).map(keyShort);}
-addEventListener('keydown',e=>{if(typeof G!=='undefined'&&G.rebind){e.preventDefault();if(!G.opts.keys)G.opts.keys={};G.opts.keys[e.code]=G.rebind;G.rebind=null;saveOpts();audio.sfx('item');return;}const k=keyAction(e.code);if(!k)return;e.preventDefault();if(!keys[k]){pressed[k]=1;pressedT[k]=performance.now();}keys[k]=1;if(typeof G!=='undefined')G.lastInput=performance.now();audio.unlock();});
+addEventListener('keydown',e=>{if(e.code==='KeyF'&&!e.repeat&&!(typeof G!=='undefined'&&G.rebind)&&!keyAction('KeyF')){e.preventDefault();toggleFullscreen();return;}if(typeof G!=='undefined'&&G.rebind){e.preventDefault();if(!G.opts.keys)G.opts.keys={};G.opts.keys[e.code]=G.rebind;G.rebind=null;saveOpts();audio.sfx('item');return;}const k=keyAction(e.code);if(!k)return;e.preventDefault();if(!keys[k]){pressed[k]=1;pressedT[k]=performance.now();}keys[k]=1;if(typeof G!=='undefined')G.lastInput=performance.now();audio.unlock();});
 addEventListener('keyup',e=>{const k=keyAction(e.code);if(!k)return;e.preventDefault();keys[k]=0;released[k]=1;});
 function justReleased(k){const v=released[k];released[k]=0;return !!v;}
 // a press is remembered for about 8 frames so an attack queued at the end of a roll still fires, but stale presses do not

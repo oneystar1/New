@@ -231,7 +231,15 @@ The title menu is short: Continue, New Game, New Game+, Save Slots,
 Options, How to Play. SAVE SLOTS opens a page to cycle the slot, see
 SLOT DETAILS (buddies, seals, bosses, badges, time, difficulty, melts),
 copy, name or erase a slot; OPTIONS holds difficulty, timer, flash,
-cooling, the touch settings and KEY BINDINGS. On the keys page pick an
+cooling, KEY BINDINGS, and a SCREEN & DISPLAY sub-page with the touch
+settings and four screen items: SCREEN
+(CLASSIC 256 wide or WIDE 384 for widescreen displays), FULL SCREEN (also
+the F key, or the pause System tab), INSTALL AS APP (uses the browser's
+install prompt when it offers one, otherwise explains the Chrome or Edge
+menu steps; inside the claude.ai viewer it uses the Claude desktop app's
+own Install as app when offered), and SAVE GAME FILE (downloads this
+whole game as one HTML file to run offline; on claude.ai it goes through
+the viewer's download prompt). On the keys page pick an
 action, press the key you want, and it is bound on top of the defaults;
 RESET KEYS clears custom bindings. B or BACK returns. Continue, New
 Game, Erase and New Game+ all act on the chosen slot, and the pause
