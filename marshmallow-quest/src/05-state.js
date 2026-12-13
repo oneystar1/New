@@ -48,6 +48,8 @@ function updateMeteors(){for(const mt of G.meteors){mt.t--;if(mt.t===0){G.shake=
 function drawMeteors(cx,cy,f){for(const mt of G.meteors){const k=1-mt.t/55;const x=Math.round(mt.x-cx),y=Math.round(mt.y-cy);ctx.fillStyle='rgba(40,0,0,'+(0.25+0.45*k)+')';ctx.beginPath();ctx.ellipse(x,y+2,4+10*k,2+5*k,0,0,7);ctx.fill();
     if(k>0.15){ctx.strokeStyle='rgba(255,140,26,'+(0.4+0.5*k)+')';ctx.lineWidth=1;ctx.beginPath();ctx.ellipse(x,y+2,4+10*k,2+5*k,0,0,7);ctx.stroke();}
     const fy=y-mt.t*3-3;ctx.drawImage(FIREBALL[f],x-3,fy);ctx.drawImage(FIREBALL[f^1],x-2,fy-6);lights.push({x,y:fy+3,r:16+8*k});}}
+const FLYERS=new Set(['bat','icebat','gull','wisp','jelly','crumb']);
+function spawnTile(m,i,j){const ok=(a,b)=>{const ch=m.t[b]?.[a];return ch!=null&&!SOLID.has(ch);};if(ok(i,j))return{i,j};for(let r=1;r<5;r++)for(let a=-r;a<=r;a++)for(let b=-r;b<=r;b++){if(Math.max(Math.abs(a),Math.abs(b))!==r)continue;if(ok(i+a,j+b))return{i:i+a,j:j+b};}return{i,j};}
 function loadMap(name,tx,ty,dir){const m=MAPS[name];G.map=m;if(name==='castle'&&m.ringOn)throneRing(false);G.mapName=name;G.visited[name]=true;
   m.objs=m.objs.filter(o=>!o.drop);G.ents=[];G.shots=[];G.fx=[];G.amb=[];G.patches=[];G.steam=[];G.goo=[];G.meteors=[];G.frozen={};G.ash=[];P.spearOut=null;P.carried=null;P.vault=0;P.hop=null;P.squeeze=null;P.dotUsed=false;P.slide=null;P.falling=0;
   if(G.gauntlet&&name!=='castle')G.gauntlet=null;
@@ -57,7 +59,9 @@ function loadMap(name,tx,ty,dir){const m=MAPS[name];G.map=m;if(name==='castle'&&
   const cooled=name==='castle'&&G.flags.bossDead&&!G.gauntlet;
   const extras=G.ngplus&&m.ngplus?m.ngplus.map(e=>{const t=nearestFree(e.x,e.y);return Object.assign({},e,{x:t.i,y:t.j});}):[];
   const list=(cooled?[]:m.enemies).concat(!cooled&&hard()&&m.hard?m.hard:[]).concat(extras).map((e,i)=>G.ngplus&&i%3===2?Object.assign({},e,{elite:true}):e);
-  for(const e of list){if(e.kind==='boss'||e.kind==='marshal'||e.kind==='kraken'||e.kind==='ovenlord')continue;if(e.kind==='toad'&&G.flags.toadDead)continue;G.ents.push(mkEnemy(e));}
+  for(const e0 of list){if(e0.kind==='boss'||e0.kind==='marshal'||e0.kind==='kraken'||e0.kind==='ovenlord')continue;if(e0.kind==='toad'&&G.flags.toadDead)continue;let e=e0;
+    if(!FLYERS.has(e0.kind)){const t=spawnTile(m,e0.x,e0.y);if(t.i!==e0.x||t.j!==e0.y)e=Object.assign({},e0,{x:t.i,y:t.j});} // walkers placed on a solid tile step to the nearest open one
+    G.ents.push(mkEnemy(e));}
   if(name==='sky')G.flags.skySeen=true;
   if(name==='oven'){m.heat=G.flags.ovenDead?0.3:1.0;if(!G.flags.ovenDead)G.flags.trig_ovenlord=false;}
   if(name==='glacier'&&!G.flags.marshalDead)G.flags.trig_marshal=false;if(name==='wreck'&&!G.flags.krakenDead)G.flags.trig_kraken=false;G.lastTide=tideHigh();

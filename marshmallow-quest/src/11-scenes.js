@@ -10,14 +10,14 @@ function villageBack(){for(let i=0;i<Math.ceil(W/16);i++)for(let j=0;j<5;j++)ctx
 function drawTitle(){nightSky();villageBack();uiShift(drawTitleBody);}
 function drawTitleBody(){drawMallow(120,162,0,(G.t>>4)&1?0:2,0,'happy',Math.sin(G.t/18)*1.3);ctx.drawImage(EMBER[(G.t>>3)&1],56,162);ctx.drawImage(EMBER[(G.t>>3)&1^1],180,162);lights=[{x:64,y:170,r:24},{x:188,y:170,r:24}];
   drawLogo(W/2,22,G.t);drawLights();
-  const items=menuItems();const rh=items.length>9?10:11;const by=items.length>12?62:items.length>9?70:80;const page=menuPage();
+  const items=menuItems();const rh=items.length>9?10:11;const by=items.length>11?62:items.length>9?70:80;const page=menuPage();
   const head=page!=='main'?12:0;drawBox(36,by,184,18+head+items.length*rh);if(head){text(page==='slots'?'SAVE SLOTS':page==='keys'?'KEYS':page==='screen'?'SCREEN':'OPTIONS',44,by+5,'#ffb347','left');text(document.body.classList.contains('touch')?'B:back':'X:back',212,by+5,'#7a5a30','right');}
   tapZones=items.map((s,i)=>({x:36,y:by+head+4+i*rh,w:184,h:rh,cb:()=>{if(G.menu===i)pressed.a=1;else{G.menu=i;audio.sfx('menu');}}}));
   items.forEach((s,i)=>{const sel=G.menu===i;text((sel?'> ':'')+s.label,W/2,by+head+6+i*rh,sel?'#fffaf0':'#b9a5c6','center');});
   if(G.t>>5&1)text('A to choose',W/2,by+head+6+items.length*rh,'#7a5a30','center');}
 function drawHelp(){const touch=document.body.classList.contains('touch');ctx.fillStyle='rgba(23,17,28,0.96)';ctx.fillRect(0,0,W,H);text('HOW TO PLAY',W/2,6,'#ffb347','center');
-  const rows=touch?[['Move','Joystick'],['Sword, talk','A'],['Spear thrust','B'],['Spear throw','B twice fast'],['Frost sweep','hold B, release'],['Vault gap','B while rolling'],['Roll (dodge)','ROLL'],['Item / Mallo','ITEM'],['Pause, map','START'],['Menus','flick stick, tap']]
-    :[['Move','Arrows / WASD'],['Sword, talk','Z or J'],['Spear thrust','X or K'],['Spear throw','X twice fast'],['Frost sweep','hold X, release'],['Vault gap','X while rolling'],['Roll (dodge)','C / L / Shift'],['Item / Mallo','V or I'],['Pause, map','Enter'],['Mute','M']];
+  const rows=touch?[['Move','Joystick'],['Sword, talk','A'],['Spear thrust','B'],['Spear throw','B twice fast'],['Frost sweep','hold B, release'],['Vault gap','B while rolling'],['Roll / sprint','ROLL tap / hold'],['Item / Mallo','ITEM'],['Pause, map','START'],['Menus','flick stick, tap']]
+    :[['Move','Arrows / WASD'],['Sword, talk','Z or J'],['Spear thrust','X or K'],['Spear throw','X twice fast'],['Frost sweep','hold X, release'],['Vault gap','X while rolling'],['Roll / sprint','C / L, hold Shift'],['Item / Mallo','V or I'],['Pause, map','Enter'],['Mute','M']];
   rows.forEach((r,i)=>{text(r[0],14,20+i*11,'#b9a5c6');text(r[1],118,20+i*11,'#fffaf0');});
   ctx.fillStyle='#4a3756';ctx.fillRect(14,132,W-28,1);
   ['Fire TOASTS you. Full = melt.','Jars, water, houses cool you.','Soggy Puff cannot be toasted.','Half toasted: slow but tough.'].forEach((l,i)=>text(l,14,138+i*11,'#e9d6c4'));

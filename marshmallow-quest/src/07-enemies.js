@@ -9,11 +9,28 @@ function hurtPlayer(amt,from,kb=3.5,cause){if(P.hurt||P.roll||P.carried||P.hop||
 function chill(amt,from){if(P.hurt||P.roll||P.carried||P.hop)return;if(G.items.mitten)amt*=0.3;P.hurt=40;P.cold=Math.min(1,P.cold+amt);P.lastHurt={cause:from&&from.kind?(from.kind==='marshal'?'Frost Marshal':from.kind==='icebat'?'icicle bat':'snow slime'):'icicle',t:G.t};audio.sfx('hurt');G.shake=4;
   if(from){const a=Math.atan2(P.y+P.h/2-(from.y+from.h/2),P.x+P.w/2-(from.x+from.w/2));P.kb.x=Math.cos(a)*3;P.kb.y=Math.sin(a)*3;}}
 function target(e){if(G.F&&G.F.id==='bibi'&&!G.F.parked&&dist(e,G.F)<70)return G.F;return P;}
-function wander(e){e.think--;if(e.think<0){e.think=40+Math.random()*60;const a=Math.random()*6.28;const go=Math.random()<0.7;e.vx=go?Math.cos(a)*e.speed*0.6:0;e.vy=go?Math.sin(a)*e.speed*0.6:0;}
+function leash(e,base){return e.path&&e.path.length?base*1.8:base;} // a chaser on a detour keeps chasing a bit farther
+function wander(e){e.path=null;e.think--;if(e.think<0){e.think=40+Math.random()*60;const a=Math.random()*6.28;const go=Math.random()<0.7;e.vx=go?Math.cos(a)*e.speed*0.6:0;e.vy=go?Math.sin(a)*e.speed*0.6:0;}
   if((e.vx||e.vy)&&!moveEnt(e,e.vx,e.vy)){const a=Math.random()*6.28;e.vx=Math.cos(a)*e.speed*0.6;e.vy=Math.sin(a)*e.speed*0.6;e.think=30;}}
+// A* over free tiles (Manhattan heuristic, binary heap); returns tile centres from the enemy to the target, or null
+function findPath(si,sj,ti,tj,limit=1500){const m=G.map;if(ti<0||tj<0||ti>=m.w||tj>=m.h)return null;const idx=(i,j)=>j*m.w+i;const prev=new Map(),gs=new Map();const h=(i,j)=>Math.abs(i-ti)+Math.abs(j-tj);
+  const heap=[];const push=(f,i,j)=>{heap.push([f,i,j]);let c=heap.length-1;while(c>0){const q=(c-1)>>1;if(heap[q][0]<=heap[c][0])break;[heap[q],heap[c]]=[heap[c],heap[q]];c=q;}};
+  const pop=()=>{const top=heap[0],last=heap.pop();if(heap.length){heap[0]=last;let c=0;for(;;){let l=c*2+1,r=l+1,s=c;if(l<heap.length&&heap[l][0]<heap[s][0])s=l;if(r<heap.length&&heap[r][0]<heap[s][0])s=r;if(s===c)break;[heap[s],heap[c]]=[heap[c],heap[s]];c=s;}}return top;};
+  const s0=idx(si,sj);prev.set(s0,-1);gs.set(s0,0);push(h(si,sj),si,sj);let n=0;const near=tileFree(ti,tj)?0:1; // a target standing on a sign or in a doorway: stop beside it
+  while(heap.length&&n++<limit){const [,i,j]=pop();const g=gs.get(idx(i,j));if(h(i,j)<=near){const out=[];let k=idx(i,j);while(k!==-1){out.push({x:(k%m.w)*T+T/2,y:Math.floor(k/m.w)*T+T/2});k=prev.get(k);}out.reverse();out.shift();return out;}
+    for(const [a,b] of [[1,0],[-1,0],[0,1],[0,-1]]){const ni=i+a,nj=j+b;if(!tileFree(ni,nj))continue;const k=idx(ni,nj);if(gs.has(k)&&gs.get(k)<=g+1)continue;gs.set(k,g+1);prev.set(k,idx(i,j));push(g+1+h(ni,nj),ni,nj);}}
+  return null;}
+// next point to walk to when the straight line is blocked: a cached path, refreshed every half second
+function pathWaypoint(e,tg){const si=Math.floor((e.x+e.w/2)/T),sj=Math.floor((e.y+e.h/2)/T),ti=Math.floor((tg.x+tg.w/2)/T),tj=Math.floor((tg.y+tg.h/2)/T);const to=ti+','+tj;
+  if(!e.path||e.pathTo!==to||G.t-e.pathT>30){e.pathT=G.t;e.pathTo=to;e.path=findPath(si,sj,ti,tj);}
+  if(!e.path)return null;while(e.path.length&&Math.abs(e.path[0].x-(e.x+e.w/2))<3&&Math.abs(e.path[0].y-(e.y+e.h/2))<3)e.path.shift();return e.path[0]||null;}
 function chase(e,sp,tg){tg=tg||target(e);const a=Math.atan2(tg.y+tg.h/2-(e.y+e.h/2),tg.x+tg.w/2-(e.x+e.w/2));
   if(e.blocked>0){e.blocked--;moveEnt(e,Math.cos(e.bA)*sp,Math.sin(e.bA)*sp);return;}
-  if(!moveEnt(e,Math.cos(a)*sp,Math.sin(a)*sp)){e.blocked=20;e.bA=a+(Math.random()<0.5?1:-1)*Math.PI/2;}}
+  if(e.path&&e.path.length&&G.t-e.pathT<=30){const wp=pathWaypoint(e,tg);if(wp){const b=Math.atan2(wp.y-(e.y+e.h/2),wp.x-(e.x+e.w/2));if(moveEnt(e,Math.cos(b)*sp,Math.sin(b)*sp))return;}}
+  const ox=e.x,oy=e.y;moveEnt(e,Math.cos(a)*sp,Math.sin(a)*sp);if(Math.hypot(e.x-ox,e.y-oy)>=sp*0.6)return;
+  // straight line blocked by trees, rock or water (or only creeping along them): walk the tile grid around it
+  const wp=pathWaypoint(e,tg);if(wp){const b=Math.atan2(wp.y-(e.y+e.h/2),wp.x-(e.x+e.w/2));if(moveEnt(e,Math.cos(b)*sp,Math.sin(b)*sp))return;}
+  e.blocked=20;e.bA=a+(Math.random()<0.5?1:-1)*Math.PI/2;}
 function updateEnemy(e){const tg=target(e);const d=dist(e,tg);e.st++;const calm=inSteam(e);
   const ignore=(e.kind==='ember'||e.kind==='blue')&&tg===P&&toastRatio()>0.6; // embers leave well-toasted marshmallows alone
   switch(e.kind){
@@ -26,7 +43,7 @@ function updateEnemy(e){const tg=target(e);const d=dist(e,tg);e.st++;const calm=
     case 'knight':
       if(calm){wander(e);e.state='wander';break;}
       if(e.state==='wander'){wander(e);if(d<90){e.state='chase';e.st=0;}}
-      else if(e.state==='chase'){chase(e,e.speed,tg);if(d<26){e.state='windup';e.st=0;e.sw=tg.x+tg.w/2>e.x+e.w/2?1:-1;}else if(d>120){e.state='wander';}}
+      else if(e.state==='chase'){chase(e,e.speed,tg);if(d<26){e.state='windup';e.st=0;e.sw=tg.x+tg.w/2>e.x+e.w/2?1:-1;}else if(d>leash(e,120)){e.state='wander';}}
       else if(e.state==='windup'){if(e.st===1&&e.kind==='knight')tip('knight','Knights raise their sword before swinging. Roll past it, then strike.');if(e.st>22){e.state='swing';e.st=0;audio.sfx('sword',e);}}
       else if(e.state==='swing'){const sb=swingBox(e);if(e.st<10){if(overlap(sb,P))hurtPlayer(0.14,e,4,e.kind==='candle'?'Candle Knight sword':'knight sword');if(G.F&&overlap(sb,G.F))G.F.toast+=0.15;}if(e.st>18){e.state='chase';e.st=0;}}break;
     case 'candle':{ // patrols the gallery, relighting doused torches
@@ -48,7 +65,7 @@ function updateEnemy(e){const tg=target(e);const d=dist(e,tg);e.st++;const calm=
       else{e.x+=e.vx;e.y+=e.vy;if(e.st>22){e.state='wander';e.st=0;}}
       e.x=Math.max(16,Math.min(G.map.w*T-32,e.x));e.y=Math.max(16,Math.min(G.map.h*T-32,e.y));break;}
     case 'snail':
-      if(d<120&&!calm)chase(e,e.speed,tg);else wander(e);
+      if(d<leash(e,120)&&!calm)chase(e,e.speed,tg);else wander(e);
       if(e.st%34===0){G.patches.push({x:Math.floor((e.x+e.w/2)/T),y:Math.floor((e.y+e.h/2)/T),ttl:320});}break;
     case 'crab':{ // sidesteps, then pinches with a short horizontal dash
       if(calm){wander(e);e.state='wander';break;}

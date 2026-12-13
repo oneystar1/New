@@ -16,7 +16,7 @@ const log=await pg.evaluate(()=>{const out={};const run=n=>{for(let i=0;i<n;i++)
   out.mainWithSave=ids()[0]==='cont'&&!ids().includes('erase')&&!ids().includes('name')&&/SAVE SLOTS 1/.test(menuItems().find(i=>i.id==='slotsmenu').label);
   G.menuPage='slots';out.slotsWithSave=ids().includes('erase')&&ids().includes('name')&&ids().length<=6;
   // 5. nothing on either page overflows the screen
-  const fits=()=>{const n=menuItems().length;const rh=n>9?10:11;const by=n>12?62:n>9?70:80;const head=menuPage()!=='main'?12:0;return by+18+head+n*rh<=H-8;};G.menuPage='main';const f1=fits();G.menuPage='slots';const f2=fits();G.menuPage='opts';const f3=fits();G.menuPage='screen';const f4=fits();G.menuPage='keys';const f5=fits();out.fits=f1&&f2&&f3&&f4&&f5;
+  const fits=()=>{const n=menuItems().length;const rh=n>9?10:11;const by=n>11?62:n>9?70:80;const head=menuPage()!=='main'?12:0;return by+18+head+n*rh<=H-8;};G.menuPage='main';const f1=fits();G.menuPage='slots';const f2=fits();G.menuPage='opts';const f3=fits();G.menuPage='screen';const f4=fits();G.menuPage='keys';const f5=fits();out.fits=f1&&f2&&f3&&f4&&f5;
   // 6. quitting back to the title lands on the main page even if a sub page was open last
   G.menuPage='opts';G.scene='play';G.scene='title';G.menu=0;G.menuPage='main';checkSave();out.resetOnReturn=menuPage()==='main';
   localStorage.removeItem(SAVE_KEY);return out;});

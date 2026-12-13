@@ -17,7 +17,8 @@ play the published page.
 | Spear throw            | X twice quickly       | B twice               |
 | Frost sweep            | hold X, release       | hold B                |
 | Vault a gap            | X while rolling       | B while rolling       |
-| Roll                   | C, L or Shift         | ROLL / X              |
+| Roll                   | C or L                | ROLL / X              |
+| Sprint (1.5x speed)    | hold Shift            | hold ROLL / X, L3, R3 |
 | Item (frost jar, Mallo)| V or I                | ITEM / Y              |
 | Pause menu             | Enter                 | START                 |
 | Pause: switch tab      | Left/Right            | flick stick, tap tab  |
@@ -38,6 +39,9 @@ play the published page.
   can't toast you, but the sword swings slowly. Douse a flame while soggy and
   the steam cloud confuses monsters. Frost Jars freeze lava into walkable crust
   and snuff any flame, including blue ones the spear can't touch.
+- **Sprint.** Hold Shift (or keep the roll button held, or click a stick) to
+  run at one and a half times walking speed. Sprinting is free; it just
+  cannot be combined with a spear charge or a frozen Puff.
 - **Squish and stick.** Walk into a narrow gap to squeeze through it. Roll into
   a one-tile cliff to vault it. Roll into a fire bat to hitch a ride.
 - **Buddies help.** Ask a rescued buddy in the village to come along. Fluff

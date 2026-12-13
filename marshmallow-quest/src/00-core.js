@@ -28,12 +28,12 @@ function saveGameFile(){if(capDownloads){capDownloads.save({filename:'marshmallo
 const snap=document.createElement('canvas');snap.width=W;snap.height=H;const sctx=snap.getContext('2d');
 
 // ---------- input ----------
-const keys={up:0,down:0,left:0,right:0,a:0,b:0,c:0,item:0,start:0,mute:0};const released={};
+const keys={up:0,down:0,left:0,right:0,a:0,b:0,c:0,run:0,item:0,start:0,mute:0};const released={};
 const pressed={};
 const KEYMAP={ArrowUp:'up',KeyW:'up',ArrowDown:'down',KeyS:'down',ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',
-  KeyZ:'a',KeyJ:'a',Space:'a',KeyX:'b',KeyK:'b',KeyC:'c',KeyL:'c',ShiftLeft:'c',ShiftRight:'c',KeyV:'item',KeyI:'item',Enter:'start',Escape:'start',KeyM:'mute'};
+  KeyZ:'a',KeyJ:'a',Space:'a',KeyX:'b',KeyK:'b',KeyC:'c',KeyL:'c',ShiftLeft:'run',ShiftRight:'run',KeyV:'item',KeyI:'item',Enter:'start',Escape:'start',KeyM:'mute'};
 const pressedT={};
-const ACTION_NAMES={up:'Up',down:'Down',left:'Left',right:'Right',a:'Sword/talk',b:'Spear',c:'Roll',item:'Item',start:'Pause'};
+const ACTION_NAMES={up:'Up',down:'Down',left:'Left',right:'Right',a:'Sword/talk',b:'Spear',c:'Roll',run:'Sprint',item:'Item',start:'Pause'};
 function keyAction(code){const c=(typeof G!=='undefined'&&G.opts&&G.opts.keys)||null;return (c&&c[code])||KEYMAP[code];}
 function keyShort(code){return code.replace(/^Key|^Arrow|^Digit/,'').replace('Left','L').replace('Right','R').replace('Escape','Esc').replace('Space','Spc');}
 function bindingsFor(act){const c=(G.opts&&G.opts.keys)||{};const custom=Object.keys(c).filter(k=>c[k]===act);const defs=Object.keys(KEYMAP).filter(k=>KEYMAP[k]===act&&!c[k]);return custom.concat(defs).map(keyShort);}
@@ -69,11 +69,11 @@ cv.addEventListener('pointerdown',e=>{e.preventDefault();audio.unlock();const r=
   for(const z of tapZones){if(x>=z.x&&x<z.x+z.w&&y>=z.y&&y<z.y+z.h){z.cb();return;}}
   if(typeof G!=='undefined'&&(G.msg||G.scene==='intro'||G.scene==='ending'))pressed.a=1;});
 if(matchMedia('(pointer:coarse)').matches)document.body.classList.add('touch');
-// gamepad: standard mapping. Left stick or d-pad moves, A sword, B/Y spear, X roll, Start pauses.
+// gamepad: standard mapping. Left stick or d-pad moves, A sword, B/Y spear, X roll (hold to sprint), L3/R3 sprint, Start pauses.
 const gp={prev:{}};
 function pollGamepad(){if(!navigator.getGamepads)return;const pads=navigator.getGamepads();let g=null;for(const p of pads)if(p&&p.connected){g=p;break;}if(!g)return;
   const b=i=>!!(g.buttons[i]&&g.buttons[i].pressed);const ax=g.axes[0]||0,ay=g.axes[1]||0;
   if(Math.hypot(ax,ay)>0.25){joy.on=true;joy.x=ax;joy.y=ay;gp.joy=true;}else if(gp.joy){joy.on=false;joy.x=joy.y=0;gp.joy=false;}
-  const map={a:b(0),b:b(1),item:b(3),c:b(2)||b(4)||b(5),start:b(9),up:b(12),down:b(13),left:b(14),right:b(15)};
+  const map={a:b(0),b:b(1),item:b(3),c:b(2)||b(4)||b(5),run:b(10)||b(11),start:b(9),up:b(12),down:b(13),left:b(14),right:b(15)};
   for(const k in map){if(map[k]&&!gp.prev[k]){pressed[k]=1;pressedT[k]=performance.now();keys[k]=1;G.lastInput=performance.now();audio.unlock();}else if(!map[k]&&gp.prev[k]){keys[k]=0;released[k]=1;}gp.prev[k]=map[k];}}
 

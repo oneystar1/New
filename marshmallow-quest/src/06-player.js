@@ -128,7 +128,9 @@ function updatePlayer(){
   let dx=0,dy=0;if(keys.left)dx=-1;else if(keys.right)dx=1;if(keys.up)dy=-1;else if(keys.down)dy=1;
   if(dx&&dy){dx*=0.7071;dy*=0.7071;}
   if(joy.on&&(joy.x||joy.y)){const m=Math.hypot(joy.x,joy.y);const k=0.45+0.55*Math.min(1,m);dx=joy.x/m*k;dy=joy.y/m*k;}
-  const spd=P.speed*(toastRatio()>0.5?0.85:1)*(P.charge>0?0.5:1)*(P.frozen?0.5:1);
+  // sprint: hold Shift (or hold the roll button, or click a stick) to run at one and a half speed
+  P.cHold=keys.c?(P.cHold||0)+1:0;P.sprint=!!((keys.run||P.cHold>14)&&(dx||dy)&&!P.charge&&!P.frozen&&!P.slide);
+  const spd=P.speed*(toastRatio()>0.5?0.85:1)*(P.charge>0?0.5:1)*(P.frozen?0.5:1)*(P.sprint?1.5:1);
   // ice: one step on and you slide until something stops you
   {const ici=Math.floor((P.x+5)/T),icj=Math.floor((P.y+5)/T);const onIce=G.map.t[icj]?.[ici]==='i';
     if(P.slide){const moved=moveEnt(P,P.slide.x*1.9,P.slide.y*1.9);P.anim++;const ni=Math.floor((P.x+5)/T),nj=Math.floor((P.y+5)/T);if(!moved||G.map.t[nj]?.[ni]!=='i'){P.slide=null;if(G.map.t[nj]?.[ni]==='o'&&G.mapName==='glacier'&&!G.flags.glacierDoor){G.flags.glacierDoor=true;audio.sfx('switch');refreshSolids();G.shake=4;say(["The plate clicks under the ice. Far off, a frozen door cracks open."]);saveGame();}}dx=dy=0;}
@@ -136,7 +138,8 @@ function updatePlayer(){
   if(dx||dy){const ax=Math.abs(dx),ay=Math.abs(dy);
     if(ax>ay*1.15)P.dir=dx<0?2:3;else if(ay>ax*1.15)P.dir=dy<0?1:0;else if(P.dir!==(dx<0?2:3)&&P.dir!==(dy<0?1:0))P.dir=dy<0?1:0;
     P.dir8=(ax>0.3&&ay>0.3)?(dy>0?(dx<0?4:5):(dx<0?6:7)):P.dir;P.dir8For=P.dir;
-    const ox=P.x,oy=P.y;slideMove(P,dx*spd,dy*spd);P.anim++;P.idle=0;if(P.anim%6===0){P.frame=(P.frame+1)%6;if(P.frame%3===1)audio.step(surfaceAt());}
+    const ox=P.x,oy=P.y;slideMove(P,dx*spd,dy*spd);P.anim+=P.sprint?2:1;P.idle=0;if(P.anim%6===0){P.frame=(P.frame+1)%6;if(P.frame%3===1)audio.step(surfaceAt());}
+    if(P.sprint&&(P.x!==ox||P.y!==oy)){tip('sprint','Sprinting! Hold SHIFT, click a stick, or keep ROLL held to run.');if(G.t%7===0)G.fx.push({x:P.x+3+Math.random()*4,y:P.y+9,vx:-dx*0.4,vy:-0.2,life:14,col:'#d9c7a0'});}
     if(P.x===ox&&P.y===oy){const d=dirVec(P.dir);if(!tryPush(d[0],d[1])){P.pushT=0;if(trySqueeze())return;}}else P.pushT=0;
     if(toastRatio()>0.8&&++P.gooT%10===0)G.goo.push({x:P.x+2,y:P.y+8,ttl:240});}
   // wind pushes Puff across the clouds unless he wears the Cloud Glaze; open air drops him

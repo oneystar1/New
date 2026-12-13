@@ -81,6 +81,8 @@ up next to the SNES classics. Single HTML file, no build step, phone-first.
 
 ## Open bugs
 - none known
+- Fixed Dec 13: walkers that spawned inside trees, rock, lava or water (six on the overworld alone) now step to the nearest open tile at load (spawnTile in loadMap). Chasers that pressed into trees or only crept along a wall now path around it: chase() runs A* over free tiles (findPath/pathWaypoint, refreshed every 30 frames) once the straight move gains less than 0.6 of its speed; a chaser on a detour keeps a 1.8x leash (leash()).
+- Fixed Dec 13: the one-tile path stub south of the east road (30,29) led into the woods and stopped. It is now a squeeze gap (q at 30,31) into a nook with the jar that was already buried at 30,34, with a sign beside the stub.
 - The runner now writes every suite's output to tests/marshmallow/.logs/ (gitignored), so a flaky suite can be named. Likely past cause: the title demo starting under automation; it is now off unless a test opts in (Dec 10)
 - e2e19 flake found: a random lightning strike during its fade check; the test now pins Math.random for that window (Dec 8)
 - Fixed Dec 2: the Magma Toad sign sat in the fight lane and A read it mid-fight. Signs now step aside while a boss fight is on or an enemy is within 72 px, and the sign moved to the corridor mouth.
@@ -119,6 +121,7 @@ up next to the SNES classics. Single HTML file, no build step, phone-first.
 - In Puff's home, tile (8,1) faces the bed when looking down; tests must face up (dir 1) to hit the wall.
 
 ## Log
+- Dec 13 (feedback): sprint on Shift / held roll / stick click, enemy path finding around scenery, spawn nudging off solid tiles, the overworld path stub became a squeeze nook (e2e38); e2e16 gust check pins Math.random
 - Dec 13 (feedback): widescreen 384 option, full screen option and F key, install-as-app with a data-URL manifest and prompt capture, save game file download (all under OPTIONS > SCREEN & DISPLAY, with the touch settings, so no title page overflows)
 - Dec 13: rounded terrain corners, enemy sprites beside the enemy code
 - Dec 12: NG+ boss moves and hp, elite sprinkle drops, roll ghosts
