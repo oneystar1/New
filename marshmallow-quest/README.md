@@ -75,6 +75,14 @@ play the published page.
   tide to open the cabin, then face the Kraken: it surfaces to spit blinding
   ink and submerges to slap tentacles up through the deck. Reward: the
   Captain's Compass, an on-screen arrow toward your goal in the overworld.
+- **Sugar Lighthouse** (optional). An island south of the seal islet, reached
+  by a second causeway at low tide. Its lamp went dark the night the Kraken
+  woke, and Keeper Shelby is too old for the stairs. Three floors: push the
+  crate onto the plate in the hall to open the stair door, cross the gallery
+  planks over open air between gusts of sea wind (a fall drops you back on
+  the strip), then light the lamp at the top. Reward: the Keeper's Glaze (a
+  longer TOAST meter), the Lamplighter badge, a thankful keeper, and from
+  then on the lighthouse sweeps a beam over the bay every night.
 - **Frosted Peaks.** West past the pond: snow, pines, frozen lakes you slide
   across, and a COLD meter that replaces toast. Away from fire Puff stiffens;
   frozen stiff he moves at half speed and cannot roll. Campfires thaw him.

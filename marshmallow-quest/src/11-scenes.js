@@ -88,6 +88,8 @@ const VIGNETTES=[
     drive(t){if(t<50)keys.right=1;else if(t<120){keys.right=1;if(windStrength(G.map.wind[0])>0.5)keys.right=0;}else if(t<200)keys.right=1;else if(t===210)tapKey('a');else if(t>230)keys.up=1;}},
   {map:'coast',tx:3,ty:14,dir:3,dur:300,cap:'Caramel Coast: low tide',setup(){G.weather='clear';G.dayT=200;G.lastTide=tideHigh();refreshSolids();},
     drive(t){if(t<110)keys.right=1;else if(t<150){keys.right=1;keys.down=1;}else if(t===155)tapKey('a');else if(t>170&&t<230)keys.down=1;else if(t===235)tapKey('c');else if(t>250)keys.right=1;}},
+  {map:'coast',tx:36,ty:27,dir:1,dur:260,cap:'Sugar Lighthouse: the lamp is lit',setup(){G.weather='clear';G.dayT=10800;G.demoLit=!!G.flags.beaconLit;G.flags.beaconLit=true;G.lastTide=tideHigh();refreshSolids();},
+    drive(t){if(t<40)keys.up=1;else if(t<120)keys.left=1;else if(t<200)keys.right=1;else keys.up=1;}},
   {map:'castle',tx:19,ty:10,dir:1,dur:420,cap:'Ember Keep: the Pyre Lord',setup(){G.freed={fluff:1,mallo:1,squish:1,dot:1,bibi:1};G.flags.gate=true;G.flags.taunt=true;G.flags.trig_taunt=true;const e=G.map.enemies.find(x=>x.kind==='boss');const b=mkEnemy(e);b.hp=Math.ceil(b.maxhp/2);G.ents.push(b);G.flags.bossFight=true;refreshSolids();audio.play('boss');},
     drive(t){const k=t%160;if(k<40)keys.left=1;else if(k<80)keys.up=1;else if(k<120)keys.right=1;else keys.down=1;if(t%75===20)tapKey('c');if(t%50===10)tapKey('b');}}];
 function tapKey(k){pressed[k]=1;pressedT[k]=performance.now();}
@@ -96,7 +98,7 @@ function startDemo(){G.demoOn=true;G.demoStart=performance.now();G.demo={i:-1,t:
   nextVignette();}
 function nextVignette(){const d=G.demo;d.i++;d.t=0;if(d.i>=VIGNETTES.length){endDemo();return;}const v=VIGNETTES[d.i];for(const k in keys)keys[k]=0;clearActions();G.flags.bossFight=false;G.ents=[];G.meteors=[];G.cut=null;G.msg=null;
   loadMap(v.map,v.tx,v.ty,v.dir);P.toast=0;P.melting=0;P.hurt=0;P.cold=0;P.frozen=false;G.msg=null;G.banner=null;G.cut=null;G.goal=goalText();if(v.setup)v.setup();updateCam(true);}
-function endDemo(){if(!G.demoOn)return;G.demoOn=false;G.demo=null;for(const k in keys)keys[k]=0;clearActions();G.cut=null;G.msg=null;G.msgQ=[];G.msgCb=null;G.choice=null;G.paused=false;G.flags.bossFight=false;G.ents=[];G.meteors=[];if(MAPS.castle.ringOn)throneRing(false);G.weather='clear';G.puddles=null;G.zoom=1;
+function endDemo(){if(!G.demoOn)return;G.demoOn=false;G.demo=null;if(G.demoLit!=null){G.flags.beaconLit=G.demoLit;G.demoLit=null;}for(const k in keys)keys[k]=0;clearActions();G.cut=null;G.msg=null;G.msgQ=[];G.msgCb=null;G.choice=null;G.paused=false;G.flags.bossFight=false;G.ents=[];G.meteors=[];if(MAPS.castle.ringOn)throneRing(false);G.weather='clear';G.puddles=null;G.zoom=1;
   resetWorld();Object.assign(P,mkPlayer(0,0));G.scene='title';G.menu=0;G.menuPage='main';checkSave();loadOpts();audio.play('village');G.lastInput=performance.now();}
 function demoStep(){if((G.lastInput||0)>G.demoStart){endDemo();return;}const d=G.demo;const v=VIGNETTES[d.i];d.t++;
   if(P.melting||G.mapName!==v.map||d.t>=v.dur){nextVignette();return;}

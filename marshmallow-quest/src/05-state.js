@@ -75,11 +75,12 @@ function loadMap(name,tx,ty,dir){const m=MAPS[name];G.map=m;if(name==='castle'&&
   if(m.interior){G.lastHome={map:name,x:tx,y:ty};}
   audio.play(G.flags.bossFight&&name==='castle'?'boss':(cooled?'village':m.music));
   updateCam(true);}
-function npcVisible(o){return (!o.cond||G.freed[o.cond])&&(!o.req||G.flags[o.req]);}
+function npcVisible(o){return (!o.cond||G.freed[o.cond])&&(!o.req||G.flags[o.req])&&(!o.unless||!G.flags[o.unless]);}
 function refreshSolids(){const m=G.map;const s={};const add=(x,y,w=1)=>{for(let i=0;i<w;i++)s[(x+i)+','+y]=1;};
   for(const o of m.objs){switch(o.type){
     case 'buddy':if(!G.freed[o.id])add(o.x,o.y,o.w||1);break;
-    case 'chest':case 'sign':case 'torch':case 'block':case 'shelf':case 'pedestal':case 'trophy':case 'campfire':add(o.x,o.y);break;
+    case 'chest':case 'sign':case 'torch':case 'block':case 'shelf':case 'pedestal':case 'trophy':case 'campfire':case 'beacon':add(o.x,o.y);break;
+    case 'lighthouse':add(o.x,o.y,2);add(o.x,o.y+1,2);break;
     case 'statue':if(badgeCount()>=18)add(o.x,o.y);break;
     case 'bed':add(o.x,o.y);add(o.x,o.y+1);break;
     case 'curtain':if(P.toast/P.cap<0.5)add(o.x,o.y,o.w);break;

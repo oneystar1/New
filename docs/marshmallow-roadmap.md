@@ -29,6 +29,7 @@ up next to the SNES classics. Single HTML file, no build step, phone-first.
 - [x] Arrival scenes for all eight regions on first entry through a warp, via playScript() (Dec 3)
 - [x] Arrival vistas zoom in 25% and back (Dec 4)
 - [x] The Keep's arrival pans up the carpet to the boss door; arrivals take a pans list (Dec 5)
+- [x] Sugar Lighthouse: optional three-floor tower on an island off the Caramel Coast (second low-tide causeway); crate-and-plate hall with Keeper Shelby, windy gallery over open air with three planks, lamp room with the beacon; Keeper's Glaze, Lamplighter badge (19), quest entry, arrival card, night beam over the bay, demo vignette, lamp mark on the pause map (Dec 14)
 
 ### B. Systems
 - [x] Toast as health, soggy, steam, squeeze, vault, bat ride, followers, spear moves, frost jars, currency and shops, day/night, NG+, gauntlet
@@ -88,6 +89,8 @@ up next to the SNES classics. Single HTML file, no build step, phone-first.
 - Fixed Dec 2: the Magma Toad sign sat in the fight lane and A read it mid-fight. Signs now step aside while a boss fight is on or an enemy is within 72 px, and the sign moved to the corridor mouth.
 
 ## Notes for the next passes
+- Lighthouse: objects 'lighthouse' (solid 2x2, drawn 64 px tall over the sea) and 'beacon' (solid, lit by G.flags.beaconLit via lightBeacon(), a playScript with a card and a say step). NPCs take `unless:` (hidden while a flag is set) beside `req:`; the keeper is two NPCs on one tile. drawBeam() returns whether it drew (night only) so tests can check it. Plate doors are named per map in tryPush (lighthouseDoor).
+- Next major candidates: a Lighthouse-themed night event on the coast (jellies flee the beam, a rare night-only chest), the Sugar Mines under the Peaks (minecart rails as the new mechanic), or an assist-mode set (toggle damage, infinite rolls) for the Easy backlog.
 - Full screen: requestFullscreen needs a real click or key (gamepad input does not count) and an embedding iframe must allow it, so fill mode is the guaranteed part; fullOn() is the state, G.opts.full the saved wish, G.fsAsked stops repeat prompts. The pause System row and the Screen page both call toggleFullscreen().
 - Screen: W is a live binding (let). setWide() resizes the canvas and buffers; uiShift(fn) draws a 256-wide screen centred on a wider canvas (temporarily sets W=256, translates, and shifts the tap zones it registered). Backgrounds and HUD bars use the real W; menus, pause tabs and the HUD body draw through uiShift.
 - Corners: ROUND lists the tile kinds; roundCorners() clips the diagonal (or edge) neighbour's tile into a five-pixel notch at each open outer corner and traces the edge colour. Tiles stay cached; the bite is painted per frame in drawMap.
@@ -122,6 +125,7 @@ up next to the SNES classics. Single HTML file, no build step, phone-first.
 - In Puff's home, tile (8,1) faces the bed when looking down; tests must face up (dir 1) to hit the wall.
 
 ## Log
+- Dec 14: Sugar Lighthouse optional dungeon (e2e40); coast NG+ ember moved off the water; vignette seven; pause map lamp mark
 - Dec 13 (feedback): full screen is on by default as a 'fill' mode (body.fill: no strip, no frame, canvas fills the window) upgraded to true full screen on the first click or key; a gamepad stick drives menus with repeat (stickDir) (e2e39)
 - Dec 13 (feedback): sprint on Shift / held roll / stick click, enemy path finding around scenery, spawn nudging off solid tiles, the overworld path stub became a squeeze nook (e2e38); e2e16 gust check pins Math.random
 - Dec 13 (feedback): widescreen 384 option, full screen option and F key, install-as-app with a data-URL manifest and prompt capture, save game file download (all under OPTIONS > SCREEN & DISPLAY, with the touch settings, so no title page overflows)

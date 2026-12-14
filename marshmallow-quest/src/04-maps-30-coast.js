@@ -8,6 +8,10 @@
   const pools=[[22,14],[23,14],[24,14],[25,14],[26,14],[27,15],[28,15],[29,15],[30,16],[31,16],[32,16],[33,17],[34,17]];for(const[x,y]of pools){m.t[y][x]='s';m.objs.push({type:'tide',x,y});}
   rect(m,35,15,6,5,'d');rect(m,36,16,4,3,'k');m.t[18][38]='k';m.objs.push({type:'warp',x:38,y:16,to:'wreck',tx:15,ty:18,dir:1,w:1,h:1});
   m.objs.push({type:'sign',x:36,y:19,text:"THE SUGARPLUM, run aground. Her captain never came back up. Something in the hold still hums."});
+  // Lighthouse Island: a second causeway at low tide, south of the seal islet
+  const way=[[24,25],[25,25],[26,25],[27,26],[28,26],[29,26],[30,25],[31,25],[32,25],[33,26],[34,26]];for(const[x,y]of way){m.t[y][x]='s';m.objs.push({type:'tide',x,y});}
+  rect(m,35,23,7,5,'d');m.objs.push({type:'lighthouse',x:37,y:24});m.objs.push({type:'warp',x:37,y:26,to:'lighthouse',tx:11,ty:42,dir:1,w:1,h:1});
+  m.objs.push({type:'sign',x:40,y:26,text:"SUGAR LIGHTHOUSE. Dark since the night the Kraken woke. The keeper is inside, still trying."});m.objs.push({type:'coin',x:36,y:27});
   m.t[23][24]='s';m.objs.push({type:'tide',x:24,y:23});m.t[23][25]='d';m.objs.push({type:'seal',id:'seal6',x:25,y:23});   // a seal on an islet, reachable only at low tide
   m.objs.push({type:'sign',x:2,y:13,text:"CARAMEL COAST. The pools drain at LOW TIDE (morning and dusk) and flood at HIGH TIDE (midday and night)."});
   m.objs.push({type:'sign',x:21,y:13,text:"Low tide: wade across. High tide: wait, or swim home soggy."});
@@ -17,5 +21,5 @@
   [[23,12],[28,20],[25,26]].forEach(p=>m.enemies.push({kind:'jelly',x:p[0],y:p[1]}));
   m.enemies.push({kind:'ember',x:14,y:12});m.hard=[{kind:'crab',x:20,y:18},{kind:'jelly',x:30,y:8}];
   for(let k=0;k<24;k++){const i=1+(rnd()*22|0),j=2+(rnd()*27|0);if(m.t[j][i]==='d')m.objs.push({type:'shell',x:i,y:j});}
-  m.ngplus=[{kind:'crab',x:10,y:10},{kind:'jelly',x:24,y:14},{kind:'ember',x:34,y:20}];
+  m.ngplus=[{kind:'crab',x:10,y:10},{kind:'jelly',x:24,y:14},{kind:'ember',x:37,y:19}];
   m.spawn={x:2,y:14};MAPS.coast=m;}

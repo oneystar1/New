@@ -24,6 +24,12 @@ function drawMap(){const m=G.map,cx=Math.round(G.cam.x),cy=Math.round(G.cam.y);c
       case 'seal':if(!G.flags[o.id]){drawShadow(ox+8,oy+14,8);ctx.drawImage(SEAL,ox,oy-2+Math.sin(G.t/9)*1.5);lights.push({x:ox+8,y:oy+6,r:14});}break;
       case 'coin':if(!o.got&&(o.drop||!G.taken[takenKey(o)])){ctx.drawImage(COIN[(G.t>>3)&1],ox+4,oy+4-(G.t>>3&1));}break;
       case 'shelf':ctx.drawImage(SHELF,ox,oy-6);if(!G.flags[o.id]){ctx.drawImage(SEAL,ox,oy-20,16,16);lights.push({x:ox+8,y:oy-12,r:12});}break;
+      case 'lighthouse':{const lit=G.flags.beaconLit;ctx.fillStyle='#1a0d12';ctx.fillRect(ox-1,oy-49,34,66);ctx.fillStyle='#f3e6d0';ctx.fillRect(ox,oy-48,32,64);for(let k=0;k<4;k++){ctx.fillStyle='#d8484a';ctx.fillRect(ox,oy-40+k*16,32,6);}
+        ctx.fillStyle='#1a0d12';ctx.fillRect(ox+3,oy-56,26,9);ctx.fillStyle=lit?'#ffe08a':'#3a3244';ctx.fillRect(ox+5,oy-55,22,7);ctx.fillStyle='#1a0d12';ctx.fillRect(ox+1,oy-60,30,4);ctx.fillRect(ox+13,oy-64,6,4);
+        ctx.fillStyle='#4a2a14';ctx.fillRect(ox+11,oy+18,10,14);ctx.fillStyle='#2a1808';ctx.fillRect(ox+12,oy+19,8,12);ctx.fillStyle='#8a5a2a';ctx.fillRect(ox+6,oy+8,4,5);ctx.fillRect(ox+22,oy+8,4,5);
+        if(lit){ctx.fillStyle='rgba(255,230,150,'+(0.5+Math.sin(G.t/6)*0.2)+')';ctx.fillRect(ox+7,oy-54,18,5);lights.push({x:ox+16,y:oy-52,r:30});}break;}
+      case 'beacon':{const lit=G.flags.beaconLit;ctx.fillStyle='#1a0d12';ctx.fillRect(ox+2,oy+10,12,6);ctx.fillStyle='#d6a63a';ctx.fillRect(ox+3,oy+11,10,4);ctx.fillStyle='#1a0d12';ctx.fillRect(ox+5,oy-4,6,15);ctx.fillStyle=lit?'#fff2b0':'#5e5e78';ctx.fillRect(ox+6,oy-3,4,13);
+        ctx.fillStyle='#1a0d12';ctx.fillRect(ox+3,oy-8,10,5);ctx.fillStyle='#d6a63a';ctx.fillRect(ox+4,oy-7,8,3);if(lit){drawFlame(ox+3,oy-14,10,f);ctx.fillStyle='rgba(255,230,150,'+(0.25+Math.sin(G.t/7)*0.1)+')';ctx.fillRect(ox-6,oy-10,28,26);lights.push({x:ox+8,y:oy+2,r:40});}break;}
       case 'pedestal':ctx.drawImage(PEDESTAL,ox,oy);if(G.cleared){ctx.fillStyle='rgba(143,192,255,'+(0.4+Math.sin(G.t/8)*0.2)+')';ctx.fillRect(ox+5,oy+3,6,2);lights.push({x:ox+8,y:oy+4,r:16});}break;
       case 'bed':ctx.drawImage(BED,ox,oy);break;
       case 'ovendoor':{ctx.fillStyle='#2a2230';ctx.fillRect(ox-6,oy-10,28,26);ctx.fillStyle='#4a4058';ctx.fillRect(ox-5,oy-9,26,24);ctx.fillStyle='#1a0d12';ctx.fillRect(ox-3,oy-7,22,20);ctx.fillStyle=(G.t>>3&1)?'#ff8c1a':'#ffb347';ctx.fillRect(ox-2,oy-6,20,1);ctx.fillRect(ox-2,oy+12,20,1);ctx.fillRect(ox-2,oy-6,1,19);ctx.fillRect(ox+17,oy-6,1,19);ctx.fillStyle='#d6a63a';ctx.fillRect(ox+12,oy+2,3,3);lights.push({x:ox+8,y:oy+3,r:24});break;}
@@ -174,8 +180,13 @@ function drawScene(){if(reduced())G.shake=Math.min(G.shake,1);ctx.save();if(G.sh
   if(G.flags.bossFight&&G.bossPhase===2){ctx.fillStyle='rgba(30,0,10,'+(reduced()?0.28:0.28+Math.sin(G.t/9)*0.06)+')';ctx.fillRect(0,0,W,H);}
   if(G.ink>0){G.ink--;ctx.fillStyle='rgba(20,8,40,'+Math.min(0.85,G.ink/60)+')';ctx.fillRect(0,0,W,H);}
   drawDarkness();if(G.mapName==='overworld'){const n=nightAmount();if(n>0){ctx.fillStyle=`rgba(20,20,90,${0.18*n})`;ctx.fillRect(0,0,W,H);}}
+  if(G.mapName==='coast'&&G.flags.beaconLit)drawBeam();
   if(rainHere()){ctx.fillStyle='rgba(30,50,90,0.16)';ctx.fillRect(0,0,W,H);}if(G.lightning>0){ctx.fillStyle='rgba(235,240,255,'+lightningAlpha()+')';ctx.fillRect(0,0,W,H);}if(blizzardHere()){ctx.fillStyle='rgba(225,236,255,'+(0.2+(reduced()?0:Math.sin(G.t/40)*0.04))+')';ctx.fillRect(0,0,W,H);}
   ctx.restore();}
+// once lit, the lighthouse sweeps a bar of light over the bay at night
+function drawBeam(){const n=nightAmount();if(n<=0)return false;const o=G.map.objs.find(q=>q.type==='lighthouse');if(!o)return false;const x=o.x*T+16-G.cam.x,y=o.y*T-52-G.cam.y;const a=G.t/110;const L=230,sp=0.16;
+  ctx.save();ctx.globalCompositeOperation='lighter';ctx.fillStyle='rgba(255,220,120,'+(0.22*n)+')';ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+Math.cos(a-sp)*L,y+Math.sin(a-sp)*L*0.55);ctx.lineTo(x+Math.cos(a+sp)*L,y+Math.sin(a+sp)*L*0.55);ctx.closePath();ctx.fill();
+  ctx.fillStyle='rgba(255,240,180,'+(0.5*n)+')';ctx.fillRect(x-3,y-2,6,4);ctx.restore();return true;}
 // cave darkness and night: a dark layer with a hole around Puff (bigger with the lamp) and soft holes around fires
 function drawDarkness(){const night=G.mapName==='overworld'?nightAmount():0;const cave=G.mapName==='cave';if(!cave&&night<=0)return;
   const alpha=cave?0.62:0.5*night;const px=Math.round(P.x-G.cam.x)+5,py=Math.round(P.y-G.cam.y)+5;const r=G.items.lamp?78:34;

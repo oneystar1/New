@@ -626,6 +626,10 @@ MAPS.home=interior('Puff\'s Home',3,null,{ox:38,oy:48,objs:[{type:'bed',x:8,y:1,
   const pools=[[22,14],[23,14],[24,14],[25,14],[26,14],[27,15],[28,15],[29,15],[30,16],[31,16],[32,16],[33,17],[34,17]];for(const[x,y]of pools){m.t[y][x]='s';m.objs.push({type:'tide',x,y});}
   rect(m,35,15,6,5,'d');rect(m,36,16,4,3,'k');m.t[18][38]='k';m.objs.push({type:'warp',x:38,y:16,to:'wreck',tx:15,ty:18,dir:1,w:1,h:1});
   m.objs.push({type:'sign',x:36,y:19,text:"THE SUGARPLUM, run aground. Her captain never came back up. Something in the hold still hums."});
+  // Lighthouse Island: a second causeway at low tide, south of the seal islet
+  const way=[[24,25],[25,25],[26,25],[27,26],[28,26],[29,26],[30,25],[31,25],[32,25],[33,26],[34,26]];for(const[x,y]of way){m.t[y][x]='s';m.objs.push({type:'tide',x,y});}
+  rect(m,35,23,7,5,'d');m.objs.push({type:'lighthouse',x:37,y:24});m.objs.push({type:'warp',x:37,y:26,to:'lighthouse',tx:11,ty:42,dir:1,w:1,h:1});
+  m.objs.push({type:'sign',x:40,y:26,text:"SUGAR LIGHTHOUSE. Dark since the night the Kraken woke. The keeper is inside, still trying."});m.objs.push({type:'coin',x:36,y:27});
   m.t[23][24]='s';m.objs.push({type:'tide',x:24,y:23});m.t[23][25]='d';m.objs.push({type:'seal',id:'seal6',x:25,y:23});   // a seal on an islet, reachable only at low tide
   m.objs.push({type:'sign',x:2,y:13,text:"CARAMEL COAST. The pools drain at LOW TIDE (morning and dusk) and flood at HIGH TIDE (midday and night)."});
   m.objs.push({type:'sign',x:21,y:13,text:"Low tide: wade across. High tide: wait, or swim home soggy."});
@@ -635,7 +639,7 @@ MAPS.home=interior('Puff\'s Home',3,null,{ox:38,oy:48,objs:[{type:'bed',x:8,y:1,
   [[23,12],[28,20],[25,26]].forEach(p=>m.enemies.push({kind:'jelly',x:p[0],y:p[1]}));
   m.enemies.push({kind:'ember',x:14,y:12});m.hard=[{kind:'crab',x:20,y:18},{kind:'jelly',x:30,y:8}];
   for(let k=0;k<24;k++){const i=1+(rnd()*22|0),j=2+(rnd()*27|0);if(m.t[j][i]==='d')m.objs.push({type:'shell',x:i,y:j});}
-  m.ngplus=[{kind:'crab',x:10,y:10},{kind:'jelly',x:24,y:14},{kind:'ember',x:34,y:20}];
+  m.ngplus=[{kind:'crab',x:10,y:10},{kind:'jelly',x:24,y:14},{kind:'ember',x:37,y:19}];
   m.spawn={x:2,y:14};MAPS.coast=m;}
 // ---- The Sugarplum (shipwreck) 30x20: flooded hold, crate puzzle, the Kraken ----
 {const m=newMap(30,20,'#');m.name='The Sugarplum';m.music='cave';m.heat=1.0;m.wall='#';
@@ -652,6 +656,31 @@ MAPS.home=interior('Puff\'s Home',3,null,{ox:38,oy:48,objs:[{type:'bed',x:8,y:1,
   m.rooms=[[11,13,19,19],[3,8,26,13],[9,1,20,7]];
   m.ngplus=[{kind:'jelly',x:8,y:10},{kind:'crab',x:20,y:14}];
   m.spawn={x:15,y:18};MAPS.wreck=m;}
+// ---- Sugar Lighthouse 24x46: three floors stacked. A crate puzzle in the hall, a windy gallery over open air, the lamp room ----
+{const m=newMap(24,46,'#');m.name='Sugar Lighthouse';m.music='keep';m.heat=0.9;m.wall='#';
+  // ground floor: the keeper's hall, a crate and a plate that opens the stair door
+  rect(m,5,32,14,12,'_');rect(m,11,26,1,6,'_');m.t[34][15]='o';
+  m.objs.push({type:'warp',x:11,y:43,to:'coast',tx:37,ty:27,dir:0,w:1,h:1});
+  m.objs.push({type:'block',x:9,y:38});m.objs.push({type:'pdoor',id:'lighthouse',x:11,y:31,w:1});
+  m.objs.push({type:'npc',id:'keeper',name:'Keeper Shelby',x:7,y:34,style:0,unless:'beaconLit',lines:["Oh! A visitor. I'm Shelby, keeper of this lighthouse. Or I was, until the night the Kraken woke and the lamp went out.","I'm old and round, Puff. Three floors of stairs take me a season. Could YOU light the lamp? Shove that crate onto the floor plate and the stair door opens.","Mind the gallery on the way up. The sea wind gusts through the arches, and it is a long way down."],after:["Crate on the plate, stairs up, mind the gusts. The lamp is at the very top."]});
+  m.objs.push({type:'npc',id:'keeper2',name:'Keeper Shelby',x:7,y:34,style:0,req:'beaconLit',lines:["The lamp! I can see it from down here. Oh, Puff. Ships will find the bay again, and the jellies hate the light.","Keep the glaze. It was my grandmother's. She'd want it worn by someone brave."],after:["Thank you, Puff. The bay is bright again."]});
+  m.objs.push({type:'sign',x:14,y:42,text:"SUGAR LIGHTHOUSE. Keeper on duty: S. Shelby. Lamp: OUT. Visitors: mind the wind."});
+  m.objs.push({type:'torch',x:6,y:32});m.objs.push({type:'torch',x:17,y:32});m.objs.push({type:'jar',x:17,y:42});m.objs.push({type:'coin',x:6,y:42});
+  [[14,40],[7,41]].forEach(p=>m.enemies.push({kind:'crab',x:p[0],y:p[1]}));
+  // gallery: strips of floor north and south, open air between, three planks with gusts across them
+  rect(m,4,14,16,12,'_');rect(m,8,17,8,6,'A');rect(m,4,17,4,6,'#');rect(m,16,17,4,6,'#');
+  rect(m,9,20,1,3,'E');rect(m,9,20,6,1,'E');rect(m,14,17,1,4,'E');
+  m.wind=[{x:9,y:20,w:1,h:3,dx:-1,dy:0,gusty:true,ph:0},{x:10,y:20,w:5,h:1,dx:0,dy:1,gusty:true,ph:2.2},{x:14,y:17,w:1,h:3,dx:1,dy:0,gusty:true,ph:4.4}];
+  m.objs.push({type:'sign',x:5,y:24,text:"THE GALLERY. The planks were the keeper's shortcut. The wind comes in gusts: wait for the lull, then cross."});
+  m.objs.push({type:'torch',x:5,y:14});m.objs.push({type:'torch',x:18,y:14});m.objs.push({type:'coin',x:18,y:24});m.objs.push({type:'coin',x:5,y:15});
+  [[6,16],[17,24]].forEach(p=>m.enemies.push({kind:'jelly',x:p[0],y:p[1]}));m.enemies.push({kind:'ember',x:12,y:15});
+  // lamp room
+  rect(m,7,2,10,6,'_');rect(m,11,8,1,6,'_');m.objs.push({type:'beacon',x:11,y:3});
+  m.objs.push({type:'torch',x:8,y:2});m.objs.push({type:'torch',x:15,y:2});m.objs.push({type:'chest',id:'lhfrost',x:16,y:7,item:'frost3'});
+  m.objs.push({type:'sign',x:8,y:7,text:"THE LAMP ROOM. Brass plate: 'Turn the key and the bay is yours.'"});
+  m.hard=[{kind:'crab',x:16,y:36}];m.ngplus=[{kind:'crab',x:8,y:40},{kind:'jelly',x:12,y:24},{kind:'ember',x:9,y:4}];
+  m.rooms=[[5,26,18,43],[4,14,19,25],[7,2,16,13]];
+  m.spawn={x:11,y:42};MAPS.lighthouse=m;}
 // ---- Frosted Peaks 44x36: snow, ice, pines; cold stiffens Puff unless a fire is near ----
 {const m=newMap(44,36,'n');m.name='Frosted Peaks';m.music='peaks';m.heat=0.8;m.cold=true;m.wall='r';const rnd=seeded(77);
   rect(m,0,0,44,36,'P');rect(m,2,2,40,32,'n');
@@ -840,11 +869,12 @@ function loadMap(name,tx,ty,dir){const m=MAPS[name];G.map=m;if(name==='castle'&&
   if(m.interior){G.lastHome={map:name,x:tx,y:ty};}
   audio.play(G.flags.bossFight&&name==='castle'?'boss':(cooled?'village':m.music));
   updateCam(true);}
-function npcVisible(o){return (!o.cond||G.freed[o.cond])&&(!o.req||G.flags[o.req]);}
+function npcVisible(o){return (!o.cond||G.freed[o.cond])&&(!o.req||G.flags[o.req])&&(!o.unless||!G.flags[o.unless]);}
 function refreshSolids(){const m=G.map;const s={};const add=(x,y,w=1)=>{for(let i=0;i<w;i++)s[(x+i)+','+y]=1;};
   for(const o of m.objs){switch(o.type){
     case 'buddy':if(!G.freed[o.id])add(o.x,o.y,o.w||1);break;
-    case 'chest':case 'sign':case 'torch':case 'block':case 'shelf':case 'pedestal':case 'trophy':case 'campfire':add(o.x,o.y);break;
+    case 'chest':case 'sign':case 'torch':case 'block':case 'shelf':case 'pedestal':case 'trophy':case 'campfire':case 'beacon':add(o.x,o.y);break;
+    case 'lighthouse':add(o.x,o.y,2);add(o.x,o.y+1,2);break;
     case 'statue':if(badgeCount()>=18)add(o.x,o.y);break;
     case 'bed':add(o.x,o.y);add(o.x,o.y+1);break;
     case 'curtain':if(P.toast/P.cap<0.5)add(o.x,o.y,o.w);break;
@@ -943,6 +973,8 @@ function interact(){const f=facingTile();let o=objAt(f.i,f.j);const danger=inDan
   if(o.type==='shelf'&&!G.flags[o.id]){if(!G.F||G.F.parked){say(["A high shelf. Something glints on top, far out of reach. If only someone could give Puff a boost..."],null,'SHELF');return true;}
     G.flags[o.id]=true;giveSeal();say([`Puff climbs onto ${BUDDY_NAMES[G.F.id]}'s head and grabs the MARSHMALLOW SEAL!`],null,'SHELF');return true;}
   if(o.type==='bed'){ask('Sleep until morning?',['Sleep','Not now'],i=>{if(i===0){G.dayT=2600;bump('sleeps');rollWeather();P.toast=0;P.soggy=0;audio.sfx('glaze');startFade(()=>{say(["Puff sleeps like a log. A soft, white, well-rested log. It is morning."]);saveGame();});}});return true;}
+  if(o.type==='beacon'){if(G.flags.beaconLit){say(["The lamp burns steady and bright, sweeping the bay."],null,'LAMP');return true;}
+    lightBeacon();return true;}
   if(o.type==='pedestal'){if(!G.cleared){say(["A stone pedestal with two empty plinths. An inscription: 'When the Keep is cool, the brave may fight the flames again.'"],null,'PEDESTAL');return true;}
     const best=G.best!=null?'Best time: '+fmtTime(G.best)+'.':'No time set yet.';
     ask('GAUNTLET: Magma Toad, then the Pyre Lord. '+best,['Begin','Not now'],i=>{if(i===0)startGauntlet();});return true;}
@@ -989,7 +1021,7 @@ function talk(o){const first=!o.talked;o.talked=true;let lines=first?o.lines:o.a
 function tryPush(dx,dy){const f=facingTile();const b=objAt(f.i,f.j,'block');if(!b)return false;P.pushT++;if(P.pushT<12)return true;
   const nx=b.x+dx,ny=b.y+dy;const m=G.map;if(!tileFree(nx,ny)||objAt(nx,ny,'buddy'))return true;
   b.ax=-dx*16;b.ay=-dy*16;b.x=nx;b.y=ny;P.pushT=0;audio.sfx('push');refreshSolids();
-  if(m.t[ny][nx]==='o'){const id=G.mapName==='grotto'?'grottoEastDoor':G.mapName==='wreck'?'wreckDoor':'eastDoor';if(!G.flags[id]){G.flags[id]=true;audio.sfx('switch');refreshSolids();G.shake=4;say(["The plate sinks with a clunk. Somewhere, a door grinds open."]);saveGame();}}
+  if(m.t[ny][nx]==='o'){const id=G.mapName==='grotto'?'grottoEastDoor':G.mapName==='wreck'?'wreckDoor':G.mapName==='lighthouse'?'lighthouseDoor':'eastDoor';if(!G.flags[id]){G.flags[id]=true;audio.sfx('switch');refreshSolids();G.shake=4;say(["The plate sinks with a clunk. Somewhere, a door grinds open."]);saveGame();}}
   return true;}
 function trySqueeze(){const f=facingTile();if(G.map.t[f.j]?.[f.i]!=='q')return false;const f2=facingTile(2);if(!tileFree(f2.i,f2.j))return false;
   P.squeeze={t:0,dur:hasFollower('squish')?16:40,fx:P.x,fy:P.y,tx:f2.i*T+3,ty:f2.j*T+3};clearActions();audio.sfx('squeeze');tip('squeeze','Narrow gaps: Puff squeezes through on his own. Squish makes it quick.');return true;}
@@ -1063,7 +1095,7 @@ function updatePlayer(){
   if(justPressed('item'))useItem();
   const ci=Math.floor((P.x+P.w/2)/T),cj=Math.floor((P.y+P.h/2)/T);
   P.prompt=null;{const f=facingTile();let o=objAt(f.i,f.j);if(!o){for(const[a,b2]of[[0,1],[0,-1],[1,0],[-1,0]]){const sg=objAt(ci+a,cj+b2,'sign');if(sg){o=sg;break;}}}
-    const usable=o&&((o.type==='sign')||(o.type==='statue'&&badgeCount()>=18)||(o.type==='npc')||(o.type==='chest'&&!G.opened[o.id])||o.type==='bed'||(o.type==='shelf'&&!G.flags[o.id])||o.type==='pedestal'||(o.type==='trophy'&&G.flags[o.what])||(o.type==='portrait'&&G.freed[o.who])||o.type==='badges'||o.type==='ovendoor'||o.type==='campfire'||o.type==='block');
+    const usable=o&&((o.type==='sign')||(o.type==='statue'&&badgeCount()>=18)||(o.type==='npc')||(o.type==='chest'&&!G.opened[o.id])||o.type==='bed'||(o.type==='shelf'&&!G.flags[o.id])||o.type==='pedestal'||(o.type==='trophy'&&G.flags[o.what])||(o.type==='portrait'&&G.freed[o.who])||o.type==='badges'||o.type==='ovendoor'||o.type==='campfire'||o.type==='block'||(o.type==='beacon'&&!G.flags.beaconLit));
     if(usable)P.prompt={x:o.x*T+((o.w||1)*T)/2,y:o.y*T-(o.type==='bed'?6:0),push:o.type==='block'};}
   // shallow water: instant cool-down, soggy for a while
   if(puddleAt(ci,cj)&&!P.soggy&&!P.hop&&!P.roll&&!P.falling){P.toast=Math.max(0,P.toast-0.3);P.soggy=300;audio.sfx('splash');puff(P.x+5,P.y+8,'#8fc0ff',6);}
@@ -1090,6 +1122,7 @@ const BADGES=[
   {id:'reunion',name:'Reunion',desc:'Free your first buddy.',col:'#ff5aa5',cond:()=>freedCount()>=1},
   {id:'home',name:'Everyone Home',desc:'Bring all six buddies back.',col:'#ff5aa5',cond:()=>freedCount()>=6},
   {id:'toad',name:'Toad Tamer',desc:'Deflate the Magma Toad.',col:'#ff8c3a',cond:()=>!!G.flags.toadDead},
+  {id:'lamplighter',name:'Lamplighter',desc:'Light the Sugar Lighthouse.',col:'#ffd23f',cond:()=>!!G.flags.beaconLit},
   {id:'pyre',name:'Ember Snuffed',desc:'Put out the Pyre Lord.',col:'#ff8c3a',cond:()=>!!G.flags.bossDead},
   {id:'marshal',name:'Thawed Out',desc:'Melt the Frost Marshal.',col:'#8fc0ff',cond:()=>!!G.flags.marshalDead},
   {id:'kraken',name:'Deep Fried',desc:'Sink the Kraken.',col:'#8fc0ff',cond:()=>!!G.flags.krakenDead},
@@ -1152,10 +1185,13 @@ function bossIntro(name,sub,tx,ty,after){const cam0={x:G.cam.x,y:G.cam.y};const 
 // ---------- scripted cutscenes: a list of steps (say, actor, walk, pan, wait, card, sfx, shake, fn) run in order ----------
 // ---------- arrivals: the first time Puff walks into a region, the camera shows it off under a name card ----------
 const ARRIVALS={cave:{name:'CINDER CAVE',sub:'where the ground glows',tx:12,ty:10},castle:{name:'EMBER KEEP',sub:'the Pyre Lord\'s seat',tx:19,ty:22,pans:[{tx:19,ty:22,dur:40},{tx:19,ty:14,dur:50}]},grotto:{name:'GLAZE GROTTO',sub:'sweet, dark and dripping',tx:15,ty:14},
-  peaks:{name:'FROSTED PEAKS',sub:'where marshmallows stiffen',tx:28,ty:12},glacier:{name:'SUGAR GLACIER',sub:'the ice sings',tx:15,ty:10},coast:{name:'CARAMEL COAST',sub:'the tide keeps time',tx:22,ty:12},wreck:{name:'THE SUGARPLUM',sub:'she went down sweet',tx:15,ty:8},sky:{name:'SKY BAKERY',sub:'mind the gap',tx:22,ty:8}};
+  peaks:{name:'FROSTED PEAKS',sub:'where marshmallows stiffen',tx:28,ty:12},glacier:{name:'SUGAR GLACIER',sub:'the ice sings',tx:15,ty:10},coast:{name:'CARAMEL COAST',sub:'the tide keeps time',tx:22,ty:12},wreck:{name:'THE SUGARPLUM',sub:'she went down sweet',tx:15,ty:8},lighthouse:{name:'SUGAR LIGHTHOUSE',sub:'dark since the Kraken woke',tx:11,ty:36},sky:{name:'SKY BAKERY',sub:'mind the gap',tx:22,ty:8}};
 function arrive(name){const a=ARRIVALS[name];if(!a||G.gauntlet||G.cut)return;const px=Math.floor((P.x+5)/T),py=Math.floor((P.y+5)/T);
   const pans=(a.pans||[{tx:a.tx,ty:a.ty,dur:50}]).map(q=>({type:'pan',tx:q.tx,ty:q.ty,dur:q.dur||50}));
   playScript([{type:'wait',dur:10},{type:'sfx',n:'grow'},{type:'zoom',to:1.25,dur:60,bg:true},...pans,{type:'card',name:a.name,sub:a.sub,dur:110},{type:'zoom',to:1,dur:35,bg:true},{type:'pan',tx:px,ty:py,dur:35}],()=>updateCam(true));}
+// lighting the lamp: a short scene, then the keeper's glaze and a badge
+function lightBeacon(){audio.sfx('switch');playScript([{type:'wait',dur:12},{type:'sfx',n:'grow'},{type:'shake',n:5},{type:'wait',dur:24},{type:'card',name:'THE SUGAR LIGHTHOUSE',sub:'shines again',dur:110},
+    {type:'fn',fn:()=>{G.flags.beaconLit=true;bump('beacons');refreshSolids();}},{type:'say',lines:["The lamp catches with a whump. Brass turns, glass hums, and a bar of light rolls out over the bay.","Tucked under the lamp: the KEEPER'S GLAZE. Puff's TOAST meter is longer."],who:'LAMP'}],()=>{giveCap(0.3);checkBadges();saveGame();});}
 function playScript(steps,after){G.cut={t:0,script:steps.map(x=>Object.assign({},x)),i:0,st:0,actors:[],from:{x:G.cam.x,y:G.cam.y},after};clearActions();}
 function scriptActor(id){return G.cut&&G.cut.actors?G.cut.actors.find(a=>a.id===id):null;}
 function endScript(){const c=G.cut;G.cut=null;G.zoom=1;G.msg=null;G.msgQ=[];G.msgCb=null;clearActions();if(c.after)c.after();}
@@ -1652,6 +1688,12 @@ function drawMap(){const m=G.map,cx=Math.round(G.cam.x),cy=Math.round(G.cam.y);c
       case 'seal':if(!G.flags[o.id]){drawShadow(ox+8,oy+14,8);ctx.drawImage(SEAL,ox,oy-2+Math.sin(G.t/9)*1.5);lights.push({x:ox+8,y:oy+6,r:14});}break;
       case 'coin':if(!o.got&&(o.drop||!G.taken[takenKey(o)])){ctx.drawImage(COIN[(G.t>>3)&1],ox+4,oy+4-(G.t>>3&1));}break;
       case 'shelf':ctx.drawImage(SHELF,ox,oy-6);if(!G.flags[o.id]){ctx.drawImage(SEAL,ox,oy-20,16,16);lights.push({x:ox+8,y:oy-12,r:12});}break;
+      case 'lighthouse':{const lit=G.flags.beaconLit;ctx.fillStyle='#1a0d12';ctx.fillRect(ox-1,oy-49,34,66);ctx.fillStyle='#f3e6d0';ctx.fillRect(ox,oy-48,32,64);for(let k=0;k<4;k++){ctx.fillStyle='#d8484a';ctx.fillRect(ox,oy-40+k*16,32,6);}
+        ctx.fillStyle='#1a0d12';ctx.fillRect(ox+3,oy-56,26,9);ctx.fillStyle=lit?'#ffe08a':'#3a3244';ctx.fillRect(ox+5,oy-55,22,7);ctx.fillStyle='#1a0d12';ctx.fillRect(ox+1,oy-60,30,4);ctx.fillRect(ox+13,oy-64,6,4);
+        ctx.fillStyle='#4a2a14';ctx.fillRect(ox+11,oy+18,10,14);ctx.fillStyle='#2a1808';ctx.fillRect(ox+12,oy+19,8,12);ctx.fillStyle='#8a5a2a';ctx.fillRect(ox+6,oy+8,4,5);ctx.fillRect(ox+22,oy+8,4,5);
+        if(lit){ctx.fillStyle='rgba(255,230,150,'+(0.5+Math.sin(G.t/6)*0.2)+')';ctx.fillRect(ox+7,oy-54,18,5);lights.push({x:ox+16,y:oy-52,r:30});}break;}
+      case 'beacon':{const lit=G.flags.beaconLit;ctx.fillStyle='#1a0d12';ctx.fillRect(ox+2,oy+10,12,6);ctx.fillStyle='#d6a63a';ctx.fillRect(ox+3,oy+11,10,4);ctx.fillStyle='#1a0d12';ctx.fillRect(ox+5,oy-4,6,15);ctx.fillStyle=lit?'#fff2b0':'#5e5e78';ctx.fillRect(ox+6,oy-3,4,13);
+        ctx.fillStyle='#1a0d12';ctx.fillRect(ox+3,oy-8,10,5);ctx.fillStyle='#d6a63a';ctx.fillRect(ox+4,oy-7,8,3);if(lit){drawFlame(ox+3,oy-14,10,f);ctx.fillStyle='rgba(255,230,150,'+(0.25+Math.sin(G.t/7)*0.1)+')';ctx.fillRect(ox-6,oy-10,28,26);lights.push({x:ox+8,y:oy+2,r:40});}break;}
       case 'pedestal':ctx.drawImage(PEDESTAL,ox,oy);if(G.cleared){ctx.fillStyle='rgba(143,192,255,'+(0.4+Math.sin(G.t/8)*0.2)+')';ctx.fillRect(ox+5,oy+3,6,2);lights.push({x:ox+8,y:oy+4,r:16});}break;
       case 'bed':ctx.drawImage(BED,ox,oy);break;
       case 'ovendoor':{ctx.fillStyle='#2a2230';ctx.fillRect(ox-6,oy-10,28,26);ctx.fillStyle='#4a4058';ctx.fillRect(ox-5,oy-9,26,24);ctx.fillStyle='#1a0d12';ctx.fillRect(ox-3,oy-7,22,20);ctx.fillStyle=(G.t>>3&1)?'#ff8c1a':'#ffb347';ctx.fillRect(ox-2,oy-6,20,1);ctx.fillRect(ox-2,oy+12,20,1);ctx.fillRect(ox-2,oy-6,1,19);ctx.fillRect(ox+17,oy-6,1,19);ctx.fillStyle='#d6a63a';ctx.fillRect(ox+12,oy+2,3,3);lights.push({x:ox+8,y:oy+3,r:24});break;}
@@ -1802,8 +1844,13 @@ function drawScene(){if(reduced())G.shake=Math.min(G.shake,1);ctx.save();if(G.sh
   if(G.flags.bossFight&&G.bossPhase===2){ctx.fillStyle='rgba(30,0,10,'+(reduced()?0.28:0.28+Math.sin(G.t/9)*0.06)+')';ctx.fillRect(0,0,W,H);}
   if(G.ink>0){G.ink--;ctx.fillStyle='rgba(20,8,40,'+Math.min(0.85,G.ink/60)+')';ctx.fillRect(0,0,W,H);}
   drawDarkness();if(G.mapName==='overworld'){const n=nightAmount();if(n>0){ctx.fillStyle=`rgba(20,20,90,${0.18*n})`;ctx.fillRect(0,0,W,H);}}
+  if(G.mapName==='coast'&&G.flags.beaconLit)drawBeam();
   if(rainHere()){ctx.fillStyle='rgba(30,50,90,0.16)';ctx.fillRect(0,0,W,H);}if(G.lightning>0){ctx.fillStyle='rgba(235,240,255,'+lightningAlpha()+')';ctx.fillRect(0,0,W,H);}if(blizzardHere()){ctx.fillStyle='rgba(225,236,255,'+(0.2+(reduced()?0:Math.sin(G.t/40)*0.04))+')';ctx.fillRect(0,0,W,H);}
   ctx.restore();}
+// once lit, the lighthouse sweeps a bar of light over the bay at night
+function drawBeam(){const n=nightAmount();if(n<=0)return false;const o=G.map.objs.find(q=>q.type==='lighthouse');if(!o)return false;const x=o.x*T+16-G.cam.x,y=o.y*T-52-G.cam.y;const a=G.t/110;const L=230,sp=0.16;
+  ctx.save();ctx.globalCompositeOperation='lighter';ctx.fillStyle='rgba(255,220,120,'+(0.22*n)+')';ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+Math.cos(a-sp)*L,y+Math.sin(a-sp)*L*0.55);ctx.lineTo(x+Math.cos(a+sp)*L,y+Math.sin(a+sp)*L*0.55);ctx.closePath();ctx.fill();
+  ctx.fillStyle='rgba(255,240,180,'+(0.5*n)+')';ctx.fillRect(x-3,y-2,6,4);ctx.restore();return true;}
 // cave darkness and night: a dark layer with a hole around Puff (bigger with the lamp) and soft holes around fires
 function drawDarkness(){const night=G.mapName==='overworld'?nightAmount():0;const cave=G.mapName==='cave';if(!cave&&night<=0)return;
   const alpha=cave?0.62:0.5*night;const px=Math.round(P.x-G.cam.x)+5,py=Math.round(P.y-G.cam.y)+5;const r=G.items.lamp?78:34;
@@ -1854,6 +1901,7 @@ function questList(){const fc=freedCount();const main={id:'main',name:'Free the 
     {id:'sprinkle',name:'Nibs\' golden sprinkle',area:'woods',status:G.q.sprinkle>=3?'done':G.q.sprinkle?'active':'new',line:G.q.sprinkle>=3?'Returned. Nibs is thrilled.':G.q.sprinkle===2?'Bring the sprinkle back to Nibs by the village path.':G.q.sprinkle===1?'Cut the bushes by the pond, west of the path.':'A kid named Nibs by the village path lost something.'},
     {id:'seals',name:'Marshmallow Seals',area:G.seals<1?'woods':G.seals<2?'cave':G.seals<4?'keep':G.seals<5?'peaks':'coast',status:G.seals>=6?'done':G.seals?'active':'new',line:G.seals>=6?'All six found. Puff is positively fluffy.':`${G.seals} of 6 found. Behind squeezes, flames, shelves, lava, ice and tides.`},
     {id:'coast',name:'Caramel Coast',area:'coast',status:G.items.compass?'done':G.visited.coast?'active':'new',line:G.items.compass?'The Kraken sleeps. Captain\'s Compass claimed.':G.visited.coast?'Cross the pools at low tide and board the Sugarplum.':'East of the woods. Hot sand, hotter crabs, and a wreck in the shallows.'},
+    {id:'lighthouse',name:'Sugar Lighthouse',area:'coast',status:G.flags.beaconLit?'done':G.visited.lighthouse?'active':G.visited.coast?'new':'locked',line:G.flags.beaconLit?'The lamp is lit. Keeper\'s Glaze earned.':G.visited.lighthouse?'Crate on the plate, cross the gallery in the lulls, light the lamp at the top.':'An island south of the pools, reached at low tide. Its lamp went dark.'},
     {id:'grotto',name:'Glaze Grotto',area:'grotto',status:G.items.boots?'done':G.visited.grotto?'active':G.flags.spear?'new':'locked',line:G.items.boots?'Sugar Boots claimed.':G.visited.grotto?'Freeze a path to the island for the Sugar Boots.':'A flame seals stairs east of the pond. The spear can douse it.'},
     {id:'peaks',name:'Frosted Peaks',area:'peaks',status:G.items.mitten?'done':G.visited.peaks?'active':'new',line:G.items.mitten?'The Frost Marshal is sugar dust. Mitten Charm claimed.':G.visited.peaks?'Slide to the plate in Sugar Glacier and face the Frost Marshal.':'West past the pond. Cold enough to stiffen a marshmallow.'},
     {id:'sky',name:'Sky Bakery',area:'sky',status:G.flags.ovenDead?'done':G.visited.sky?'active':G.items.mitten?'new':'locked',line:G.flags.ovenDead?'The Oven Lord is cold. Oven Mitt claimed.':tops().owned.cloud?'Cloud Glaze claimed. The Great Oven door is hot. Open it.':G.visited.sky?'Cross the planks between gusts. Something glints on the west cloud.':'An updraft on the Peaks, north of the glacier, lifts a warm marshmallow skyward.'},
@@ -1934,6 +1982,7 @@ function drawPause(){
     if(on){ctx.font='8px "Press Start 2P", monospace';ctx.textAlign='center';ctx.textBaseline='top';ctx.fillStyle='#e9d6c4';ctx.save();ctx.translate(a.x+a.w/2,a.y+a.h/2-3);ctx.scale(0.75,0.75);ctx.fillText(a.n,0,0);ctx.restore();}
     else text('?',a.x+a.w/2,a.y+a.h/2-4,'#4a3756','center');
     const bossLeft={keep:!G.flags.bossDead,cave:!G.flags.toadDead,peaks:!G.flags.marshalDead,coast:!G.flags.krakenDead,sky:!G.flags.ovenDead}[k];if(on&&bossLeft){ctx.fillStyle='#1a0d12';ctx.fillRect(a.x+a.w-9,a.y+a.h-8,7,6);ctx.fillStyle='#ff3b1f';ctx.fillRect(a.x+a.w-8,a.y+a.h-7,5,4);ctx.fillStyle='#ffd23f';ctx.fillRect(a.x+a.w-7,a.y+a.h-6,3,2);}
+    if(k==='coast'&&on&&G.flags.beaconLit){ctx.fillStyle='#ffd23f';ctx.fillRect(a.x+2,a.y+2,3,3);ctx.fillStyle='#fff2b0';ctx.fillRect(a.x+3,a.y+3,1,1);} // the lighthouse lamp
     if(goalArea()===k&&(G.t>>4&1)){ctx.fillStyle='#ffd23f';ctx.fillRect(a.x+a.w-7,a.y-3,5,5);ctx.fillStyle='#ff3b1f';ctx.fillRect(a.x+a.w-6,a.y-2,3,3);}
     const side=questList().filter(q=>q.id!=='main'&&q.area===k&&q.status!=='done');if(side.length&&on){ctx.fillStyle='#1a0d12';ctx.fillRect(a.x+2,a.y-4,8,9);ctx.fillStyle=side.some(q=>q.status==='active')?'#ffd23f':'#8fc0ff';ctx.fillRect(a.x+3,a.y-3,6,7);ctx.fillStyle='#1a0d12';ctx.fillRect(a.x+5,a.y-2,2,3);ctx.fillRect(a.x+5,a.y+2,2,1);}}
   const here=G.map.interior||(G.mapName==='overworld'&&P.y>40*T)?'village':G.mapName==='overworld'?'woods':G.mapName==='cave'?'cave':G.mapName==='grotto'?'grotto':G.mapName==='sky'?'sky':(G.mapName==='peaks'||G.mapName==='glacier')?'peaks':(G.mapName==='coast'||G.mapName==='wreck')?'coast':'keep';const a=areas[here];
@@ -2030,6 +2079,8 @@ const VIGNETTES=[
     drive(t){if(t<50)keys.right=1;else if(t<120){keys.right=1;if(windStrength(G.map.wind[0])>0.5)keys.right=0;}else if(t<200)keys.right=1;else if(t===210)tapKey('a');else if(t>230)keys.up=1;}},
   {map:'coast',tx:3,ty:14,dir:3,dur:300,cap:'Caramel Coast: low tide',setup(){G.weather='clear';G.dayT=200;G.lastTide=tideHigh();refreshSolids();},
     drive(t){if(t<110)keys.right=1;else if(t<150){keys.right=1;keys.down=1;}else if(t===155)tapKey('a');else if(t>170&&t<230)keys.down=1;else if(t===235)tapKey('c');else if(t>250)keys.right=1;}},
+  {map:'coast',tx:36,ty:27,dir:1,dur:260,cap:'Sugar Lighthouse: the lamp is lit',setup(){G.weather='clear';G.dayT=10800;G.demoLit=!!G.flags.beaconLit;G.flags.beaconLit=true;G.lastTide=tideHigh();refreshSolids();},
+    drive(t){if(t<40)keys.up=1;else if(t<120)keys.left=1;else if(t<200)keys.right=1;else keys.up=1;}},
   {map:'castle',tx:19,ty:10,dir:1,dur:420,cap:'Ember Keep: the Pyre Lord',setup(){G.freed={fluff:1,mallo:1,squish:1,dot:1,bibi:1};G.flags.gate=true;G.flags.taunt=true;G.flags.trig_taunt=true;const e=G.map.enemies.find(x=>x.kind==='boss');const b=mkEnemy(e);b.hp=Math.ceil(b.maxhp/2);G.ents.push(b);G.flags.bossFight=true;refreshSolids();audio.play('boss');},
     drive(t){const k=t%160;if(k<40)keys.left=1;else if(k<80)keys.up=1;else if(k<120)keys.right=1;else keys.down=1;if(t%75===20)tapKey('c');if(t%50===10)tapKey('b');}}];
 function tapKey(k){pressed[k]=1;pressedT[k]=performance.now();}
@@ -2038,7 +2089,7 @@ function startDemo(){G.demoOn=true;G.demoStart=performance.now();G.demo={i:-1,t:
   nextVignette();}
 function nextVignette(){const d=G.demo;d.i++;d.t=0;if(d.i>=VIGNETTES.length){endDemo();return;}const v=VIGNETTES[d.i];for(const k in keys)keys[k]=0;clearActions();G.flags.bossFight=false;G.ents=[];G.meteors=[];G.cut=null;G.msg=null;
   loadMap(v.map,v.tx,v.ty,v.dir);P.toast=0;P.melting=0;P.hurt=0;P.cold=0;P.frozen=false;G.msg=null;G.banner=null;G.cut=null;G.goal=goalText();if(v.setup)v.setup();updateCam(true);}
-function endDemo(){if(!G.demoOn)return;G.demoOn=false;G.demo=null;for(const k in keys)keys[k]=0;clearActions();G.cut=null;G.msg=null;G.msgQ=[];G.msgCb=null;G.choice=null;G.paused=false;G.flags.bossFight=false;G.ents=[];G.meteors=[];if(MAPS.castle.ringOn)throneRing(false);G.weather='clear';G.puddles=null;G.zoom=1;
+function endDemo(){if(!G.demoOn)return;G.demoOn=false;G.demo=null;if(G.demoLit!=null){G.flags.beaconLit=G.demoLit;G.demoLit=null;}for(const k in keys)keys[k]=0;clearActions();G.cut=null;G.msg=null;G.msgQ=[];G.msgCb=null;G.choice=null;G.paused=false;G.flags.bossFight=false;G.ents=[];G.meteors=[];if(MAPS.castle.ringOn)throneRing(false);G.weather='clear';G.puddles=null;G.zoom=1;
   resetWorld();Object.assign(P,mkPlayer(0,0));G.scene='title';G.menu=0;G.menuPage='main';checkSave();loadOpts();audio.play('village');G.lastInput=performance.now();}
 function demoStep(){if((G.lastInput||0)>G.demoStart){endDemo();return;}const d=G.demo;const v=VIGNETTES[d.i];d.t++;
   if(P.melting||G.mapName!==v.map||d.t>=v.dur){nextVignette();return;}
