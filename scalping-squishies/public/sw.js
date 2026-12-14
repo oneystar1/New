@@ -1,6 +1,6 @@
 // Minimal offline-first service worker so the web build installs as a PWA
 // and opens without a network connection (idle games must open instantly).
-const CACHE = 'scalp-street-v1';
+const CACHE = 'camp-the-line-v2'; // bump to drop caches from before the rename
 self.addEventListener('install', (e) => {
   self.skipWaiting();
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(['./', './index.html', './manifest.webmanifest', './icon.svg'])));

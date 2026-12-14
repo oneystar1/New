@@ -420,6 +420,25 @@ describe('streak at risk', () => {
   });
 });
 
+describe('nearest sets', () => {
+  it('lists unfinished started sets, fewest missing first, bigger bonus on ties', async () => {
+    const { nearestSets, setProgress } = await import('../src/engine/sim');
+    const { itemsForStore } = await import('../src/engine/data/items');
+    const s = initialState(T0);
+    expect(nearestSets(s)).toEqual([]); // nothing started
+    const dollar = itemsForStore('dollar');
+    for (const it of dollar) s.shelf[it.id] = 1; // Dollar standard complete
+    s.shelf[`${dollar[0].id}:glow`] = 1; // Dollar glow: 1 owned
+    const near = nearestSets(s, 5);
+    expect(near.every((x) => !x.done && x.have > 0)).toBe(true);
+    const missing = near.map((x) => x.total - x.have);
+    expect([...missing].sort((a, b) => a - b)).toEqual(missing);
+    expect(near.find((x) => x.id === 'dollar:standard')).toBeUndefined(); // done sets are excluded
+    expect(near.some((x) => x.id === 'dollar:glow')).toBe(true);
+    expect(setProgress(s).find((x) => x.id === 'dollar:standard')?.done).toBe(true);
+  });
+});
+
 describe('reminders setting', () => {
   it('defaults on and survives migration from saves without it', () => {
     expect(initialState(T0).settings.reminders).toBe(true);

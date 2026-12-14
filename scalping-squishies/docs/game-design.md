@@ -632,3 +632,14 @@ track move without finishing missions.
   can now opt in to the 8pm streak reminder.
 - Privacy policy and support FAQ describe the local notifications and how
   to stop them.
+
+## Dec 14 additions
+
+- **Almost there** (Shelf, All and family views). A card above the grid
+  lists up to two unfinished sets that have at least one piece, fewest
+  missing first, bigger bonus on ties (`nearestSets`). Tapping it opens the
+  Sets view. Hidden until a set is started.
+- The tutorial bubble adds bottom padding to the page while expanded, so
+  the last card scrolls clear of it.
+- Service worker cache is `camp-the-line-v2`; the old `scalp-street-v1`
+  cache is dropped on activation.

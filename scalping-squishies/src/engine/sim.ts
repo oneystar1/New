@@ -498,6 +498,14 @@ export function setProgress(s: GameState): SetProgress[] {
   return out;
 }
 
+/** Up to `n` unfinished sets with at least one piece, fewest missing first, then the bigger bonus. Powers the Shelf's "Almost there" card. */
+export function nearestSets(s: GameState, n = 2): SetProgress[] {
+  return setProgress(s)
+    .filter((x) => !x.done && x.have > 0)
+    .sort((a, b) => (a.total - a.have) - (b.total - b.have) || b.bonus - a.bonus || a.id.localeCompare(b.id))
+    .slice(0, n);
+}
+
 export function completedSets(s: GameState): SetProgress[] {
   return setProgress(s).filter((x) => x.done);
 }

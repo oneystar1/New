@@ -233,6 +233,7 @@ input.handle { flex: 1; background: var(--bg); color: var(--text); border: 1px s
 .splash-ver { position: absolute; bottom: calc(16px + var(--safe-b)); font-size: 11px; color: #6a5a9a; }
 .coach { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(var(--nav-h) + var(--safe-b) + 10px); width: calc(100% - 28px); max-width: 480px; background: linear-gradient(135deg, #103a30, var(--card2)); border: 1px solid var(--mint); border-radius: 14px; padding: 10px 12px; z-index: 40; font-size: 13px; box-shadow: 0 8px 24px rgba(0,0,0,0.45); }
 .coach.collapsed { padding: 8px 12px; }
+body.coach-open .main { padding-bottom: calc(var(--nav-h) + var(--safe-b) + 150px); }
 .tut-target { outline: 3px solid var(--mint); outline-offset: 3px; border-radius: 12px; animation: tutPulse 1.2s ease-in-out infinite; }
 @keyframes tutPulse { 0%, 100% { outline-color: var(--mint); } 50% { outline-color: var(--gold); } }
 .debug { font-size: 11px; color: var(--muted); margin-top: 20px; }

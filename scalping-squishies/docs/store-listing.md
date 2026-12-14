@@ -68,7 +68,7 @@ idle,tycoon,clicker,incremental,squishy,fidget,collect,flip,resale,toys,blindbox
 
 ## What's New (first version)
 
-First release. Camp the line, flip the dohs, get banned.
+First release. Restock the drops, flip the dohs, get banned. Weekly Scalper's Report, daily streak with milestone rewards, optional reminders you control in Settings.
 
 ## URLs
 
@@ -125,7 +125,10 @@ sandbox. Rewarded ads are optional; two interstitial placements run
 after a Relocate and after a restock, never during the first three
 restocks, never with Remove Ads or VIP. Mystery pulls use an in-game
 currency (Clout) and show odds before every pull. All store and product
-names are parodies; no real brands appear.
+names are invented; no real brands appear. Local notifications only
+(streak reminder at 8pm, restock ready, season start): scheduled on
+device, no push service, no token; Hustle → Settings → Reminders turns
+them off. No account, no login, no tracking without the ATT prompt.
 
 ## Screenshots
 

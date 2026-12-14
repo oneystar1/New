@@ -45,6 +45,13 @@ export function Coach() {
     if (s.tutorialChoice === 'on' && step && idx >= TUTORIAL.length - 1) setChoice('done');
   }, [s.tutorialChoice, step, idx, setChoice]);
 
+  // Reserve room under the content while the bubble is open, so the last card is never hidden behind it.
+  useEffect(() => {
+    const on = splashDone && active && !!step && !collapsed;
+    document.body.classList.toggle('coach-open', on);
+    return () => document.body.classList.remove('coach-open');
+  }, [splashDone, active, step, collapsed]);
+
   if (!splashDone) return null;
 
   if (s.tutorialChoice === 'pending') {

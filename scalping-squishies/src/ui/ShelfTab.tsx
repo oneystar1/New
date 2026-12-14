@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useGame } from '../engine/store';
 import { ITEMS, ITEM_BY_ID, RARITY_LABEL, RARITY_ORDER, RARITY_SHELF_BONUS, VARIANTS, VARIANT_LABEL, VARIANT_ICON, VARIANT_BONUS_MULT, shelfKey } from '../engine/data/items';
 import { CLOUT_COSTS } from '../engine/data/shop';
-import { dupeSaleValue, computeModifiers, highestUnlockedStore, rollRarity, setProgress } from '../engine/sim';
+import { dupeSaleValue, computeModifiers, highestUnlockedStore, rollRarity, setProgress, nearestSets } from '../engine/sim';
 import { STORE_BY_ID, STORES } from '../engine/data/stores';
 import { formatCash } from '../engine/math';
 import type { ItemFamily, Variant } from '../engine/types';
@@ -36,6 +36,7 @@ export function ShelfTab() {
   const adReady = (s.adCooldowns.free_pull ?? 0) <= now;
   const sets = setProgress(s);
   const setsDone = sets.filter((x) => x.done).length;
+  const nearest = (fam === 'all' || fam === 'squish' || fam === 'doh') ? nearestSets(s, 2) : [];
 
   // Approximate odds for display (2k sample).
   const odds: Record<string, number> = {};
@@ -165,6 +166,18 @@ export function ShelfTab() {
           ))}
         </div>
       ) : (
+        <>
+        {nearest.length > 0 && (
+          <button className="card row between" style={{ width: '100%', textAlign: 'left', cursor: 'pointer' }} onClick={() => setFam('sets')} aria-label="Open sets">
+            <div className="grow">
+              <h3>📚 Almost there</h3>
+              {nearest.map((x) => (
+                <div className="sub" key={x.id}>{x.label} · <b>{x.total - x.have} to go</b> ({x.have}/{x.total}) · +{(x.bonus * 100).toFixed(0)}% profit</div>
+              ))}
+            </div>
+            <span className="small">›</span>
+          </button>
+        )}
         <div className="grid">
           {list.map((it) => {
             const c = s.shelf[it.id] ?? 0;
@@ -180,6 +193,7 @@ export function ShelfTab() {
             );
           })}
         </div>
+        </>
       )}
 
       {selected && (

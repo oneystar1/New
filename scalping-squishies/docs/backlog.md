@@ -9,12 +9,16 @@ Mark done with the date. Add anything noticed during a cycle.
 | # | Area | Item | Size | Added |
 | --- | --- | --- | --- | --- |
 | 69 | launch | The family word "Doh" (Every Doh, Dohlidays, Dollar Dohjo, Mini/Giant Doh, hype meter) still points at NeeDoh and Play-Doh; pick a replacement family word alongside the title decision | small | 2026-12-11 |
+| 79 | retention | Set completion toast: when a pull or trade finishes a set, celebrate it (toast + confetti) and name the bonus; today it only shows on the Sets view | small | 2026-12-14 |
 | 44 | launch | Landing page store badges: swap the "Coming to" placeholders for real App Store and Google Play links once the listings exist (public/press/index.html) | tiny | 2026-12-02 |
 
 ## Done
 
 | # | Area | Item | Done |
 | --- | --- | --- | --- |
+| 76 | retention | Shelf "Almost there" card: the two unfinished started sets with the fewest pieces missing, tap opens the Sets view (nearestSets) | 2026-12-14 |
+| 77 | polish | Tour bubble no longer hides the last card: body.coach-open adds bottom padding to the main scroll while the bubble is expanded | 2026-12-14 |
+| 78 | launch | Service worker cache renamed (purges pre-rename caches on next visit); App Review notes cover local notifications and the Reminders switch; What's New text | 2026-12-14 |
 | 73 | retention | Settings → Reminders switch: shows the OS/browser permission state, asks once from a tap, turns all local reminders off; web players can now opt in | 2026-12-13 |
 | 74 | polish | Settings rows regrouped (sound, haptics, reminders, format, tour); stale "iCloud key-value" copy replaced | 2026-12-13 |
 | 75 | launch | Privacy policy section and support FAQ on local notifications (App Review asks what they are for and how to stop them) | 2026-12-13 |
