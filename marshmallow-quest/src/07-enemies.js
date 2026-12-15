@@ -77,7 +77,9 @@ function updateEnemy(e){const tg=target(e);const d=dist(e,tg);e.st++;const calm=
       if(e.vx===0&&e.vy===0)e.vx=1.3;const nx=e.x+e.vx,ny=e.y+e.vy;const ci=Math.floor((nx+e.w/2)/T),cj=Math.floor((ny+e.h/2)/T);
       if(FALL.has(G.map.t[cj]?.[ci])||!moveEnt(e,e.vx,e.vy)){if(e.st>6){e.vx=-e.vx;e.vy=-e.vy;e.st=0;if(Math.random()<0.3){const t=e.vx;e.vx=e.vy;e.vy=t;}}}
       break;}
-    case 'jelly':{e.ang+=0.05;if(!calm&&d<90){const a=Math.atan2(tg.y-e.y,tg.x-e.x);e.x+=Math.cos(a)*e.speed;e.y+=Math.sin(a)*e.speed;}else{e.x+=Math.cos(e.ang)*0.4;e.y+=Math.sin(e.ang*1.3)*0.3;}
+    case 'jelly':{e.ang+=0.05;
+      if(G.flags.beaconLit&&G.mapName==='coast'&&nightAmount()>0.5){const lh=G.map.objs.find(o=>o.type==='lighthouse');if(lh){const lx=lh.x*T+16,ly=lh.y*T-40;const dd=Math.hypot(e.x-lx,e.y-ly);if(dd<150){const a=Math.atan2(e.y-ly,e.x-lx);e.x+=Math.cos(a)*e.speed*1.3;e.y+=Math.sin(a)*e.speed*1.3;e.x=Math.max(16,Math.min(G.map.w*T-32,e.x));e.y=Math.max(16,Math.min(G.map.h*T-32,e.y));break;}}} // jellies hate the lamp
+      if(!calm&&d<90){const a=Math.atan2(tg.y-e.y,tg.x-e.x);e.x+=Math.cos(a)*e.speed;e.y+=Math.sin(a)*e.speed;}else{e.x+=Math.cos(e.ang)*0.4;e.y+=Math.sin(e.ang*1.3)*0.3;}
       e.x=Math.max(16,Math.min(G.map.w*T-32,e.x));e.y=Math.max(16,Math.min(G.map.h*T-32,e.y));break;}
     case 'tent':{if(e.st>30&&e.st<40&&overlap(e,P))hurtPlayer(0.15,e,3,'Kraken tentacle');if(e.st>80){e.dead=10;}break;}
     case 'kraken':{e.phase++;const p2=e.hp<=Math.ceil(e.maxhp/2);
@@ -176,7 +178,7 @@ function updateEnemies(){
   for(let j=cj-1;j<=cj+1;j++)for(let i=ci-1;i<=ci+1;i++){if(j>=0&&i>=0&&j<G.map.h&&i<G.map.w&&G.map.t[j][i]==='L'&&!(G.frozen[i+','+j]>0))addH(0.5*lavaMul,'lava');}
   if(heat>0)P.heatSrc=topSrc;
   heat*=G.map.heat*(hard()?1.4:easy()?0.7:1);
-  if(P.soggy||P.carried||P.hop)heat=0;
+  if(P.soggy||P.carried||P.hop||P.ride)heat=0;
   if(G.map.cold){if(G.items.mitten)P.cold=Math.max(0,P.cold-0.02);else if(heat>0)P.cold=Math.max(0,P.cold-0.012);else P.cold=Math.min(1,P.cold+0.0012*(hasTop('mint')?0.5:1)*(blizzardHere()?1.6:1));
     P.toast=Math.max(0,P.toast-0.01);if(heat>0)heat*=0.15;
     if(P.cold>=1&&!P.frozen){P.frozen=true;audio.sfx('freeze');tip('frozen','FROZEN STIFF: half speed, no rolling. Get to a campfire to thaw.');}if(P.frozen&&P.cold<0.6)P.frozen=false;}

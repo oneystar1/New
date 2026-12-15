@@ -10,11 +10,14 @@ function tileFree(i,j){const m=G.map;const ch=m.t[j]?.[i];if(ch==null)return fal
 function giveCap(n){const from=P.cap;P.cap+=n;P.toast=Math.max(0,P.toast-0.3);G.capAnim={from,to:P.cap,t:0};audio.sfx('grow');for(let k=0;k<12;k++)G.fx.push({x:P.x+5,y:P.y+5,vx:Math.cos(k/12*6.28)*1.4,vy:Math.sin(k/12*6.28)*1.4-0.5,life:26,col:k%2?'#fffaf0':'#ffd23f'});}
 function toastRatio(){return P.toast/P.cap;}
 function inDanger(){return !!G.flags.bossFight||G.ents.some(e=>e.type==='enemy'&&!e.dead&&!e.gone&&dist(e,P)<72);}
-function interact(){const f=facingTile();let o=objAt(f.i,f.j);const danger=inDanger();
+function chestHidden(o){return !!o.night&&!(G.flags.beaconLit&&nightAmount()>0.5);} // night chests surface only once the lighthouse is lit
+function interact(){const f=facingTile();let o=objAt(f.i,f.j);const danger=inDanger();if(o&&o.type==='chest'&&chestHidden(o))o=null;
   if(!o&&!danger){const ci=Math.floor((P.x+5)/T),cj=Math.floor((P.y+5)/T);for(const[a,b]of[[0,1],[0,-1],[1,0],[-1,0]]){const sgn=objAt(ci+a,cj+b,'sign');if(sgn){o=sgn;break;}}}
   if(!o)return false;
   if(o.type==='sign'){if(danger)return false;say(o.text,null,'SIGN');return true;}
   if(o.type==='npc'){talk(o);return true;}
+  if(o.type==='cart')return boardCart(o);
+  if(o.type==='lever'){const k='lever_'+o.id;G.flags[k]=!G.flags[k];audio.sfx('switch');G.shake=2;say([G.flags[k]?o.onText:o.offText],null,'LEVER');saveGame();return true;}
   if(o.type==='chest'&&!G.opened[o.id]){if(o.needs&&!G.flags[o.needs]){say(["The chest is sealed by heat. Something nearby is keeping it hot."],null,'CHEST');return true;}
     G.opened[o.id]=true;audio.sfx('item');
     if(o.item==='spear'){G.flags.spear=true;say(["Puff got the FIRE SPEAR! Press B to thrust it. One poke puts any flame out, and a doused cage turns a toasted buddy white again."],null,'ITEM');}
@@ -27,6 +30,8 @@ function interact(){const f=facingTile();let o=objAt(f.i,f.j);const danger=inDan
     else if(o.item==='compass'){G.items.compass=true;say(["Puff found the CAPTAIN'S COMPASS! Out in the open, an arrow on the screen edge points toward your current goal."],null,'ITEM');}
     else if(o.item==='mitten'){G.items.mitten=true;say(["Puff found the MITTEN CHARM! The cold can't stiffen him any more, and icy monsters barely sting."],null,'ITEM');}
     else if(o.item==='boots'){G.items.boots=true;say(["Puff found the SUGAR BOOTS! Rolls recover twice as fast and go a little farther."],null,'ITEM');}
+    else if(o.item==='helmet'){G.flags.hat_helmet=true;giveCap(0.3);say(["Puff found the MINER'S HELMET! Its little lamp lights dark places, and the padding makes the TOAST meter longer.","Wear it from the badge wall at home (B cycles hats)."],null,'ITEM');}
+    else if(o.item==='pearl'){G.coins+=25;say(["A pearl the size of a gumdrop, left by the tide under the lamp's light. Worth 25 sprinkles to anyone in the village."],null,'ITEM');}
     else if(o.item==='frost3'){G.items.frost+=3;say(["Puff found three FROST JARS! Press V (ITEM) to throw one. It freezes lava into a crust you can walk on, and puts out any flame it touches."],null,'ITEM');}
     saveGame();return true;}
   if(o.type==='shelf'&&!G.flags[o.id]){if(!G.F||G.F.parked){say(["A high shelf. Something glints on top, far out of reach. If only someone could give Puff a boost..."],null,'SHELF');return true;}
@@ -82,6 +87,23 @@ function tryPush(dx,dy){const f=facingTile();const b=objAt(f.i,f.j,'block');if(!
   b.ax=-dx*16;b.ay=-dy*16;b.x=nx;b.y=ny;P.pushT=0;audio.sfx('push');refreshSolids();
   if(m.t[ny][nx]==='o'){const id=G.mapName==='grotto'?'grottoEastDoor':G.mapName==='wreck'?'wreckDoor':G.mapName==='lighthouse'?'lighthouseDoor':'eastDoor';if(!G.flags[id]){G.flags[id]=true;audio.sfx('switch');refreshSolids();G.shake=4;say(["The plate sinks with a clunk. Somewhere, a door grinds open."]);saveGame();}}
   return true;}
+// ---------- mine carts: ride the rail set tile to tile; levers choose the branch at a fork ----------
+const RAIL_SPEED=2.4;
+function railHas(i,j){const r=G.map.rail;return !!(r&&r.has(i+','+j));}
+function leverAt(i,j){return G.map.objs.find(o=>o.type==='lever'&&o.at[0]===i&&o.at[1]===j)||null;}
+function railNext(i,j,di,dj){const cands=[[1,0],[-1,0],[0,1],[0,-1]].filter(([a,b])=>!(a===-di&&b===-dj)&&railHas(i+a,j+b));if(!cands.length)return null;
+  const lv=leverAt(i,j);const pick=d=>d&&cands.find(([a,b])=>a===d[0]&&b===d[1])||null;
+  if(lv&&G.flags['lever_'+lv.id]&&pick(lv.on))return pick(lv.on);if(pick([di,dj]))return pick([di,dj]);if(lv&&pick(lv.off))return pick(lv.off);return cands[0];}
+function boardCart(o){const pi=Math.floor((P.x+5)/T),pj=Math.floor((P.y+5)/T);let d=[o.x-pi,o.y-pj];if(Math.abs(d[0])+Math.abs(d[1])!==1)d=[0,0];const nx=railNext(o.x,o.y,d[0],d[1]);
+  if(!nx){say(["The cart sits at the end of its line. Nothing to ride from here."],null,'CART');return true;}
+  P.ride={cart:o,i:o.x,j:o.y,di:nx[0],dj:nx[1],t:0};P.roll=0;P.atk=0;P.charge=0;P.slide=null;clearActions();refreshSolids();audio.sfx('push');bump('rides');tip('cart','Mine carts roll away from you along the rails. A lever throws the fork where the rails split.');return true;}
+function updateRide(){const r=P.ride,o=r.cart;r.t+=RAIL_SPEED/T;
+  if(r.t>=1){r.t=0;r.i+=r.di;r.j+=r.dj;o.x=r.i;o.y=r.j;const nx=railNext(r.i,r.j,r.di,r.dj);if(!nx){endRide();return;}if(nx[0]!==r.di||nx[1]!==r.dj)audio.step('stone');r.di=nx[0];r.dj=nx[1];}
+  const px=(r.i+r.di*r.t)*T,py=(r.j+r.dj*r.t)*T;o.px=px;o.py=py;P.x=px+3;P.y=py+3;P.dir=r.di<0?2:r.di>0?3:r.dj<0?1:0;P.anim++;if(G.t%9===0)audio.step('stone');}
+function endRide(){const r=P.ride,o=r.cart;P.ride=null;o.px=o.py=null;refreshSolids();audio.sfx('hop');
+  const dirs=[[r.di,r.dj],[r.dj,r.di],[-r.dj,-r.di],[-r.di,-r.dj]];let t=null;for(const[a,b]of dirs){if(tileFree(r.i+a,r.j+b)&&!railHas(r.i+a,r.j+b)){t={i:r.i+a,j:r.j+b};break;}}
+  if(!t)for(const[a,b]of dirs){if(tileFree(r.i+a,r.j+b)){t={i:r.i+a,j:r.j+b};break;}}if(!t)t=nearestFree(r.i,r.j);
+  hopTo(t.i,t.j,14);P.safe={x:t.i*T+3,y:t.j*T+3};}
 function trySqueeze(){const f=facingTile();if(G.map.t[f.j]?.[f.i]!=='q')return false;const f2=facingTile(2);if(!tileFree(f2.i,f2.j))return false;
   P.squeeze={t:0,dur:hasFollower('squish')?16:40,fx:P.x,fy:P.y,tx:f2.i*T+3,ty:f2.j*T+3};clearActions();audio.sfx('squeeze');tip('squeeze','Narrow gaps: Puff squeezes through on his own. Squish makes it quick.');return true;}
 // ---------- weather: some days a storm rolls in. Rain in the lowlands, a blizzard on the Peaks ----------
@@ -108,6 +130,7 @@ function updatePlayer(){
   if(P.carried){const b=P.carried;if(b.dead||b.gone||P.carryT++>120||(P.carryT>8&&(justPressed('a')||justPressed('b')||justPressed('c')))){const t=nearestFree(Math.floor((P.x+5)/T),Math.floor((P.y+5)/T));P.x=t.i*T+3;P.y=t.j*T+3;P.carried=null;P.hurt=30;audio.sfx('hop');}
     else{P.x=b.x+1;P.y=b.y+6;}return;}
   if(P.squeeze){const s=P.squeeze;s.t++;const k=s.t/s.dur;P.x=s.fx+(s.tx-s.fx)*k;P.y=s.fy+(s.ty-s.fy)*k;if(s.t>=s.dur){P.x=s.tx;P.y=s.ty;P.squeeze=null;}return;}
+  if(P.ride){updateRide();return;}
   if(P.hop){const h=P.hop;h.t++;const k=h.t/h.dur;P.x=h.fx+(h.tx-h.fx)*k;P.y=h.fy+(h.ty-h.fy)*k;P.z=Math.sin(k*Math.PI)*12;if(h.t>=h.dur){P.x=h.tx;P.y=h.ty;P.hop=null;P.z=0;P.roll=0;}return;}
   if(P.kb.x||P.kb.y){moveEnt(P,P.kb.x,P.kb.y);P.kb.x*=0.8;P.kb.y*=0.8;if(Math.abs(P.kb.x)<0.1)P.kb.x=0;if(Math.abs(P.kb.y)<0.1)P.kb.y=0;}
   if(P.roll>0){P.roll--;const k=(P.roll>10?2.4:1.6)*(hasFollower('squish')?1.3:1)*(G.items.boots?1.15:1)*(hasTop('star')?1.2:1);if(G.flags.spear&&P.roll===15)tip('vault','Press B while rolling to VAULT over a gap or lava.');const ox=P.x,oy=P.y;slideMove(P,P.rollDir.x*k,P.rollDir.y*k);P.anim++;
@@ -154,7 +177,7 @@ function updatePlayer(){
   if(justPressed('item'))useItem();
   const ci=Math.floor((P.x+P.w/2)/T),cj=Math.floor((P.y+P.h/2)/T);
   P.prompt=null;{const f=facingTile();let o=objAt(f.i,f.j);if(!o){for(const[a,b2]of[[0,1],[0,-1],[1,0],[-1,0]]){const sg=objAt(ci+a,cj+b2,'sign');if(sg){o=sg;break;}}}
-    const usable=o&&((o.type==='sign')||(o.type==='statue'&&badgeCount()>=18)||(o.type==='npc')||(o.type==='chest'&&!G.opened[o.id])||o.type==='bed'||(o.type==='shelf'&&!G.flags[o.id])||o.type==='pedestal'||(o.type==='trophy'&&G.flags[o.what])||(o.type==='portrait'&&G.freed[o.who])||o.type==='badges'||o.type==='ovendoor'||o.type==='campfire'||o.type==='block'||(o.type==='beacon'&&!G.flags.beaconLit));
+    const usable=o&&((o.type==='sign')||(o.type==='statue'&&badgeCount()>=18)||(o.type==='npc')||(o.type==='chest'&&!G.opened[o.id])||o.type==='bed'||(o.type==='shelf'&&!G.flags[o.id])||o.type==='pedestal'||(o.type==='trophy'&&G.flags[o.what])||(o.type==='portrait'&&G.freed[o.who])||o.type==='badges'||o.type==='ovendoor'||o.type==='campfire'||o.type==='block'||(o.type==='beacon'&&!G.flags.beaconLit)||o.type==='cart'||o.type==='lever')&&!(o.type==='chest'&&chestHidden(o));
     if(usable)P.prompt={x:o.x*T+((o.w||1)*T)/2,y:o.y*T-(o.type==='bed'?6:0),push:o.type==='block'};}
   // shallow water: instant cool-down, soggy for a while
   if(puddleAt(ci,cj)&&!P.soggy&&!P.hop&&!P.roll&&!P.falling){P.toast=Math.max(0,P.toast-0.3);P.soggy=300;audio.sfx('splash');puff(P.x+5,P.y+8,'#8fc0ff',6);}
@@ -182,6 +205,7 @@ const BADGES=[
   {id:'home',name:'Everyone Home',desc:'Bring all six buddies back.',col:'#ff5aa5',cond:()=>freedCount()>=6},
   {id:'toad',name:'Toad Tamer',desc:'Deflate the Magma Toad.',col:'#ff8c3a',cond:()=>!!G.flags.toadDead},
   {id:'lamplighter',name:'Lamplighter',desc:'Light the Sugar Lighthouse.',col:'#ffd23f',cond:()=>!!G.flags.beaconLit},
+  {id:'railrider',name:'Rail Rider',desc:"Ride the carts to the foreman's locker.",col:'#c9a0ff',cond:()=>!!G.opened.helmet},
   {id:'pyre',name:'Ember Snuffed',desc:'Put out the Pyre Lord.',col:'#ff8c3a',cond:()=>!!G.flags.bossDead},
   {id:'marshal',name:'Thawed Out',desc:'Melt the Frost Marshal.',col:'#8fc0ff',cond:()=>!!G.flags.marshalDead},
   {id:'kraken',name:'Deep Fried',desc:'Sink the Kraken.',col:'#8fc0ff',cond:()=>!!G.flags.krakenDead},
@@ -201,13 +225,14 @@ function stat(k){return (G.stats&&G.stats[k])||0;}
 function bump(k,n=1){G.stats=G.stats||{melts:{},causes:{},time:{}};G.stats[k]=(G.stats[k]||0)+n;}
 function badgeCount(){return BADGES.filter(b=>G.badges&&G.badges[b.id]).length;}
 // rewards: wear a ribbon at 9 badges and a sprinkle crown at 18; a golden statue appears at home at 18
-const HATS={ribbon:{name:'Badge Ribbon',need:9},crown:{name:'Sprinkle Crown',need:18},nightcap:{name:'Nightcap',flag:'hat_nightcap'},chefhat:{name:'Chef Hat',flag:'hat_chefhat'},bonnet:{name:'Knit Bonnet',flag:'hat_bonnet'},beanie:{name:"Nibs' Beanie",flag:'hat_beanie'}};
+const HATS={ribbon:{name:'Badge Ribbon',need:9},crown:{name:'Sprinkle Crown',need:18},nightcap:{name:'Nightcap',flag:'hat_nightcap'},chefhat:{name:'Chef Hat',flag:'hat_chefhat'},bonnet:{name:'Knit Bonnet',flag:'hat_bonnet'},beanie:{name:"Nibs' Beanie",flag:'hat_beanie'},helmet:{name:"Miner's Helmet",flag:'hat_helmet'}};
 function hatUnlocked(id){const h=HATS[id];if(!h)return false;return h.need?badgeCount()>=h.need:!!G.flags[h.flag];}
 function cycleHat(){const list=[null].concat(Object.keys(HATS).filter(hatUnlocked));const i=list.indexOf(G.hat||null);G.hat=list[(i+1)%list.length];audio.sfx(G.hat?'item':'menu');saveGame();}
 function drawHat(x,y,dir){if(!G.hat||!hatUnlocked(G.hat))return;if(G.hat==='ribbon'){const ox=dir===2?2:dir===3?-2:0;ctx.fillStyle='#1a0d12';ctx.fillRect(x+4+ox,y-3,8,4);ctx.fillStyle='#ff5aa5';ctx.fillRect(x+5+ox,y-2,2,2);ctx.fillRect(x+9+ox,y-2,2,2);ctx.fillStyle='#ffb6d9';ctx.fillRect(x+7+ox,y-2,2,2);ctx.fillRect(x+5+ox,y-2,1,1);}
   else if(G.hat==='crown'){drawCrown(x+1,y-6);ctx.fillStyle='#ff5aa5';ctx.fillRect(x+4,y-4,1,1);ctx.fillStyle='#8fc0ff';ctx.fillRect(x+8,y-5,1,1);ctx.fillStyle='#8fe38f';ctx.fillRect(x+11,y-4,1,1);}
   else if(G.hat==='nightcap'){ctx.fillStyle='#1a0d12';ctx.fillRect(x+3,y-4,10,5);ctx.fillRect(x+8,y-6,5,3);ctx.fillRect(x+12,y-8,4,3);ctx.fillStyle='#3e6fd8';ctx.fillRect(x+4,y-3,8,2);ctx.fillRect(x+9,y-5,3,2);ctx.fillStyle='#fffaf0';ctx.fillRect(x+4,y-1,8,1);ctx.fillRect(x+13,y-7,2,2);ctx.fillStyle='#8fc0ff';ctx.fillRect(x+6,y-3,1,2);ctx.fillRect(x+10,y-3,1,1);}
   else if(G.hat==='chefhat'){ctx.fillStyle='#1a0d12';ctx.fillRect(x+3,y-8,10,9);ctx.fillRect(x+2,y-6,12,3);ctx.fillStyle='#fffaf0';ctx.fillRect(x+4,y-7,8,6);ctx.fillRect(x+3,y-5,10,2);ctx.fillStyle='#e9d6c4';ctx.fillRect(x+4,y-1,8,1);ctx.fillRect(x+7,y-7,1,5);}
+  else if(G.hat==='helmet'){ctx.fillStyle='#1a0d12';ctx.fillRect(x+3,y-5,10,5);ctx.fillStyle='#ffd23f';ctx.fillRect(x+4,y-4,8,3);ctx.fillRect(x+5,y-5,6,1);ctx.fillStyle='#e0a020';ctx.fillRect(x+4,y-1,8,1);ctx.fillStyle='#fffaf0';ctx.fillRect(x+7,y-4,2,2);}
   else if(G.hat==='beanie'){ctx.fillStyle='#1a0d12';ctx.fillRect(x+3,y-5,10,6);ctx.fillStyle='#3fa34d';ctx.fillRect(x+4,y-4,8,3);ctx.fillStyle='#6fd070';ctx.fillRect(x+5,y-4,6,1);ctx.fillStyle='#246b2e';ctx.fillRect(x+4,y-1,8,1);ctx.fillStyle='#ffd23f';ctx.fillRect(x+7,y-6,2,1);}
   else if(G.hat==='bonnet'){ctx.fillStyle='#1a0d12';ctx.fillRect(x+3,y-5,10,6);ctx.fillStyle='#b78ad8';ctx.fillRect(x+4,y-4,8,3);ctx.fillStyle='#d8b4f0';ctx.fillRect(x+5,y-4,6,1);ctx.fillStyle='#8a5fb0';ctx.fillRect(x+4,y-1,8,1);ctx.fillStyle='#ffd23f';ctx.fillRect(x+10,y-6,2,2);ctx.fillStyle='#ff5aa5';ctx.fillRect(x+9,y-6,1,1);ctx.fillRect(x+12,y-6,1,1);ctx.fillRect(x+10,y-7,1,1);ctx.fillRect(x+11,y-4,1,1);}}
 function checkBadges(){if(G.demoOn)return;if(!G.badges)G.badges={};for(const b of BADGES){if(G.badges[b.id])continue;let ok=false;try{ok=b.cond();}catch(e){}
@@ -244,7 +269,7 @@ function bossIntro(name,sub,tx,ty,after){const cam0={x:G.cam.x,y:G.cam.y};const 
 // ---------- scripted cutscenes: a list of steps (say, actor, walk, pan, wait, card, sfx, shake, fn) run in order ----------
 // ---------- arrivals: the first time Puff walks into a region, the camera shows it off under a name card ----------
 const ARRIVALS={cave:{name:'CINDER CAVE',sub:'where the ground glows',tx:12,ty:10},castle:{name:'EMBER KEEP',sub:'the Pyre Lord\'s seat',tx:19,ty:22,pans:[{tx:19,ty:22,dur:40},{tx:19,ty:14,dur:50}]},grotto:{name:'GLAZE GROTTO',sub:'sweet, dark and dripping',tx:15,ty:14},
-  peaks:{name:'FROSTED PEAKS',sub:'where marshmallows stiffen',tx:28,ty:12},glacier:{name:'SUGAR GLACIER',sub:'the ice sings',tx:15,ty:10},coast:{name:'CARAMEL COAST',sub:'the tide keeps time',tx:22,ty:12},wreck:{name:'THE SUGARPLUM',sub:'she went down sweet',tx:15,ty:8},lighthouse:{name:'SUGAR LIGHTHOUSE',sub:'dark since the Kraken woke',tx:11,ty:36},sky:{name:'SKY BAKERY',sub:'mind the gap',tx:22,ty:8}};
+  peaks:{name:'FROSTED PEAKS',sub:'where marshmallows stiffen',tx:28,ty:12},glacier:{name:'SUGAR GLACIER',sub:'the ice sings',tx:15,ty:10},coast:{name:'CARAMEL COAST',sub:'the tide keeps time',tx:22,ty:12},wreck:{name:'THE SUGARPLUM',sub:'she went down sweet',tx:15,ty:8},lighthouse:{name:'SUGAR LIGHTHOUSE',sub:'dark since the Kraken woke',tx:11,ty:36},mines:{name:'SUGAR MINES',sub:'rock candy and rails',tx:8,ty:24},sky:{name:'SKY BAKERY',sub:'mind the gap',tx:22,ty:8}};
 function arrive(name){const a=ARRIVALS[name];if(!a||G.gauntlet||G.cut)return;const px=Math.floor((P.x+5)/T),py=Math.floor((P.y+5)/T);
   const pans=(a.pans||[{tx:a.tx,ty:a.ty,dur:50}]).map(q=>({type:'pan',tx:q.tx,ty:q.ty,dur:q.dur||50}));
   playScript([{type:'wait',dur:10},{type:'sfx',n:'grow'},{type:'zoom',to:1.25,dur:60,bg:true},...pans,{type:'card',name:a.name,sub:a.sub,dur:110},{type:'zoom',to:1,dur:35,bg:true},{type:'pan',tx:px,ty:py,dur:35}],()=>updateCam(true));}

@@ -20,6 +20,7 @@ play the published page.
 | Roll                   | C or L                | ROLL / X              |
 | Sprint (1.5x speed)    | hold Shift            | hold ROLL / X, L3, R3 |
 | Item (frost jar, Mallo)| V or I                | ITEM / Y              |
+| Ride a minecart        | face it, Z/J/Space    | A                     |
 | Pause menu             | Enter                 | START                 |
 | Pause: switch tab      | Left/Right            | flick stick, tap tab  |
 | Menus                  | Arrows                | stick or d-pad; hold to repeat |
@@ -82,7 +83,16 @@ play the published page.
   planks over open air between gusts of sea wind (a fall drops you back on
   the strip), then light the lamp at the top. Reward: the Keeper's Glaze (a
   longer TOAST meter), the Lamplighter badge, a thankful keeper, and from
-  then on the lighthouse sweeps a beam over the bay every night.
+  then on the lighthouse sweeps a beam over the bay every night. Jellies
+  shy away from the lit lamp, and on lit nights a chest surfaces on the
+  island sand with a pearl worth 25 sprinkles.
+- **Sugar Mines** (optional). A mine mouth in the rock below the Peaks'
+  pine wall. Carts ride rails over the magma rivers: face a cart and press
+  A to climb in, it rolls to the end of the line and Puff hops out on the
+  far side, scorch-free. The rail forks under the north landing; throw the
+  lever there and the next cart turns SOUTH to the foreman's locker. Reward:
+  the Miner's Helmet (a hat with a head lamp and a longer meter), the Rail
+  Rider badge, and a quest entry. Riding back is always possible.
 - **Frosted Peaks.** West past the pond: snow, pines, frozen lakes you slide
   across, and a COLD meter that replaces toast. Away from fire Puff stiffens;
   frozen stiff he moves at half speed and cannot roll. Campfires thaw him.

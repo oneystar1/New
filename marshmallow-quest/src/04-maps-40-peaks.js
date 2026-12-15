@@ -12,12 +12,13 @@
   m.objs.push({type:'sign',x:40,y:17,text:"FROSTED PEAKS. Every step away from a fire, Puff stiffens. Campfires thaw him. Stand close."});
   for(const[x,y]of[[20,12],[13,22],[34,28],[6,33],[38,6],[27,8]])m.objs.push({type:'coin',x,y});
   m.objs.push({type:'jar',x:16,y:30});m.objs.push({type:'qitem',q:'knit',x:17,y:31});
-  [[18,10],[22,14],[16,22],[34,22],[10,30]].forEach(p=>m.enemies.push({kind:'snowslime',x:p[0],y:p[1]}));
+  [[18,10],[22,14],[16,22],[34,22],[13,31]].forEach(p=>m.enemies.push({kind:'snowslime',x:p[0],y:p[1]}));
   [[20,4],[36,18],[12,26]].forEach(p=>m.enemies.push({kind:'icebat',x:p[0],y:p[1]}));
   m.enemies.push({kind:'ember',x:30,y:30});
   m.hard=[{kind:'snowslime',x:26,y:24},{kind:'icebat',x:8,y:8}];
   for(let k=0;k<30;k++){const i=2+(rnd()*40|0),j=2+(rnd()*32|0);if(m.t[j][i]==='n')m.objs.push({type:'tuft',x:i,y:j,snow:true});}
   rect(m,21,2,3,1,'C');m.t[3][22]='n';m.t[4][22]='n';m.t[5][22]='n';m.t[6][22]='n';m.objs.push({type:'warp',x:22,y:2,to:'sky',tx:6,ty:26,dir:1,w:1,h:1,needsItem:'mitten'});
   m.objs.push({type:'sign',x:23,y:3,text:"UPDRAFT. A warm wind climbs from this cloud to the SKY BAKERY. It only lifts a Puff who cannot freeze on the way up."});
+  rect(m,6,29,5,4,'r');m.t[32][8]='x';m.objs.push({type:'warp',x:8,y:32,to:'mines',tx:6,ty:26,dir:1,w:1,h:1});m.objs.push({type:'sign',x:10,y:33,text:"SUGAR MINES. Rock candy, lava seams and carts that still run. Warmer down there than up here."}); // the mine mouth in the south pines
   m.ngplus=[{kind:'icebat',x:24,y:10},{kind:'snowslime',x:30,y:26},{kind:'ember',x:14,y:20}];
   m.spawn={x:42,y:18};MAPS.peaks=m;}

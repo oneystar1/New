@@ -11,7 +11,7 @@
   // Lighthouse Island: a second causeway at low tide, south of the seal islet
   const way=[[24,25],[25,25],[26,25],[27,26],[28,26],[29,26],[30,25],[31,25],[32,25],[33,26],[34,26]];for(const[x,y]of way){m.t[y][x]='s';m.objs.push({type:'tide',x,y});}
   rect(m,35,23,7,5,'d');m.objs.push({type:'lighthouse',x:37,y:24});m.objs.push({type:'warp',x:37,y:26,to:'lighthouse',tx:11,ty:42,dir:1,w:1,h:1});
-  m.objs.push({type:'sign',x:40,y:26,text:"SUGAR LIGHTHOUSE. Dark since the night the Kraken woke. The keeper is inside, still trying."});m.objs.push({type:'coin',x:36,y:27});
+  m.objs.push({type:'sign',x:40,y:26,text:"SUGAR LIGHTHOUSE. Dark since the night the Kraken woke. The keeper is inside, still trying."});m.objs.push({type:'coin',x:36,y:27});m.objs.push({type:'chest',id:'nightpearl',x:40,y:24,item:'pearl',night:true}); // surfaces only on lit nights
   m.t[23][24]='s';m.objs.push({type:'tide',x:24,y:23});m.t[23][25]='d';m.objs.push({type:'seal',id:'seal6',x:25,y:23});   // a seal on an islet, reachable only at low tide
   m.objs.push({type:'sign',x:2,y:13,text:"CARAMEL COAST. The pools drain at LOW TIDE (morning and dusk) and flood at HIGH TIDE (midday and night)."});
   m.objs.push({type:'sign',x:21,y:13,text:"Low tide: wade across. High tide: wait, or swim home soggy."});

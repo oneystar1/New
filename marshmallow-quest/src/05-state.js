@@ -55,7 +55,7 @@ function loadMap(name,tx,ty,dir){const m=MAPS[name];G.map=m;if(name==='castle'&&
   if(G.gauntlet&&name!=='castle')G.gauntlet=null;
   if(G.ngplus&&m.ngplus){for(const e of m.ngplus)m.enemies.includes(e)||0;}
   if(G.ngplus&&m.ngPatches)for(const[x,y]of m.ngPatches)G.patches.push({x,y,ttl:1e9});
-  for(const o of m.objs){if(o.type==='block'){o.x=o.ox!=null?o.ox:(o.ox=o.x);o.y=o.oy!=null?o.oy:(o.oy=o.y);o.ax=o.ay=0;}}
+  P.ride=null;for(const o of m.objs){if(o.type==='cart'){o.x=o.ox!=null?o.ox:(o.ox=o.x);o.y=o.oy!=null?o.oy:(o.oy=o.y);o.px=o.py=null;}if(o.type==='block'){o.x=o.ox!=null?o.ox:(o.ox=o.x);o.y=o.oy!=null?o.oy:(o.oy=o.y);o.ax=o.ay=0;}}
   const cooled=name==='castle'&&G.flags.bossDead&&!G.gauntlet;
   const extras=G.ngplus&&m.ngplus?m.ngplus.map(e=>{const t=nearestFree(e.x,e.y);return Object.assign({},e,{x:t.i,y:t.j});}):[];
   const list=(cooled?[]:m.enemies).concat(!cooled&&hard()&&m.hard?m.hard:[]).concat(extras).map((e,i)=>G.ngplus&&i%3===2?Object.assign({},e,{elite:true}):e);
@@ -77,7 +77,9 @@ function loadMap(name,tx,ty,dir){const m=MAPS[name];G.map=m;if(name==='castle'&&
   updateCam(true);}
 function npcVisible(o){return (!o.cond||G.freed[o.cond])&&(!o.req||G.flags[o.req])&&(!o.unless||!G.flags[o.unless]);}
 function refreshSolids(){const m=G.map;const s={};const add=(x,y,w=1)=>{for(let i=0;i<w;i++)s[(x+i)+','+y]=1;};
-  for(const o of m.objs){switch(o.type){
+  for(const o of m.objs){if(o.type==='chest'&&chestHidden(o))continue;switch(o.type){
+    case 'cart':if(!(P.ride&&P.ride.cart===o))add(o.x,o.y);break;
+    case 'lever':add(o.x,o.y);break;
     case 'buddy':if(!G.freed[o.id])add(o.x,o.y,o.w||1);break;
     case 'chest':case 'sign':case 'torch':case 'block':case 'shelf':case 'pedestal':case 'trophy':case 'campfire':case 'beacon':add(o.x,o.y);break;
     case 'lighthouse':add(o.x,o.y,2);add(o.x,o.y+1,2);break;

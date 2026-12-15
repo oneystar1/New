@@ -30,6 +30,7 @@ up next to the SNES classics. Single HTML file, no build step, phone-first.
 - [x] Arrival vistas zoom in 25% and back (Dec 4)
 - [x] The Keep's arrival pans up the carpet to the boss door; arrivals take a pans list (Dec 5)
 - [x] Sugar Lighthouse: optional three-floor tower on an island off the Caramel Coast (second low-tide causeway); crate-and-plate hall with Keeper Shelby, windy gallery over open air with three planks, lamp room with the beacon; Keeper's Glaze, Lamplighter badge (19), quest entry, arrival card, night beam over the bay, demo vignette, lamp mark on the pause map (Dec 14)
+- [x] Sugar Mines: optional cart-rail dungeon under the Frosted Peaks; entry hall, a cart over the magma river, a junction with a fork lever that sends the next cart to the north landing or the foreman's locker; Miner's Helmet hat (head lamp, longer meter), Rail Rider badge (20), quest entry, arrival card (Dec 15)
 
 ### B. Systems
 - [x] Toast as health, soggy, steam, squeeze, vault, bat ride, followers, spear moves, frost jars, currency and shops, day/night, NG+, gauntlet
@@ -89,8 +90,10 @@ up next to the SNES classics. Single HTML file, no build step, phone-first.
 - Fixed Dec 2: the Magma Toad sign sat in the fight lane and A read it mid-fight. Signs now step aside while a boss fight is on or an enemy is within 72 px, and the sign moved to the corridor mouth.
 
 ## Notes for the next passes
+- Rails: rail(m, pts) stamps straight segments into m.rail (a Set of 'i,j'); railNext(i,j,di,dj) picks the next direction (a lever's on-direction when G.flags['lever_'+id] is set, else straight, else the lever's off-direction, else the first open branch, never backward). Carts ride with boardCart()/updateRide()/endRide(): the cart rolls away from Puff, o.px/o.py hold its pixel spot while moving (null when parked), heat is zero while riding, and loadMap parks every cart back on ox/oy and clears P.ride. Lever flags persist across loads. reach.cjs flags rail-only platforms as UNREACHABLE by design; the e2e41 rides prove them.
+- Night chests: chest.night hides the chest (chestHidden) until the beacon is lit and nightAmount() > 0.5; refreshSolids skips hidden chests and interact ignores them, drawChest shows a sparkle for a hidden one at night.
 - Lighthouse: objects 'lighthouse' (solid 2x2, drawn 64 px tall over the sea) and 'beacon' (solid, lit by G.flags.beaconLit via lightBeacon(), a playScript with a card and a say step). NPCs take `unless:` (hidden while a flag is set) beside `req:`; the keeper is two NPCs on one tile. drawBeam() returns whether it drew (night only) so tests can check it. Plate doors are named per map in tryPush (lighthouseDoor).
-- Next major candidates: a Lighthouse-themed night event on the coast (jellies flee the beam, a rare night-only chest), the Sugar Mines under the Peaks (minecart rails as the new mechanic), or an assist-mode set (toggle damage, infinite rolls) for the Easy backlog.
+- Next major candidates: an assist-mode set (toggle damage, infinite rolls, auto-ride) for the Easy backlog; a second rail loop in the mines with a mini-boss (a Coal Golem on the locker platform) and a lever puzzle with two forks; a mines demo vignette.
 - Full screen: requestFullscreen needs a real click or key (gamepad input does not count) and an embedding iframe must allow it, so fill mode is the guaranteed part; fullOn() is the state, G.opts.full the saved wish, G.fsAsked stops repeat prompts. The pause System row and the Screen page both call toggleFullscreen().
 - Screen: W is a live binding (let). setWide() resizes the canvas and buffers; uiShift(fn) draws a 256-wide screen centred on a wider canvas (temporarily sets W=256, translates, and shifts the tap zones it registered). Backgrounds and HUD bars use the real W; menus, pause tabs and the HUD body draw through uiShift.
 - Corners: ROUND lists the tile kinds; roundCorners() clips the diagonal (or edge) neighbour's tile into a five-pixel notch at each open outer corner and traces the edge colour. Tiles stay cached; the bite is painted per frame in drawMap.
@@ -125,6 +128,7 @@ up next to the SNES classics. Single HTML file, no build step, phone-first.
 - In Puff's home, tile (8,1) faces the bed when looking down; tests must face up (dir 1) to hit the wall.
 
 ## Log
+- Dec 15: Sugar Mines optional dungeon with minecart rails and a fork lever (e2e41); coast night pearl chest; jellies flee the lit lighthouse; the cart draws over Puff's feet while riding; a Peaks slime that spawned on the new mine rock moved to open snow
 - Dec 14: Sugar Lighthouse optional dungeon (e2e40); coast NG+ ember moved off the water; vignette seven; pause map lamp mark
 - Dec 13 (feedback): full screen is on by default as a 'fill' mode (body.fill: no strip, no frame, canvas fills the window) upgraded to true full screen on the first click or key; a gamepad stick drives menus with repeat (stickDir) (e2e39)
 - Dec 13 (feedback): sprint on Shift / held roll / stick click, enemy path finding around scenery, spawn nudging off solid tiles, the overworld path stub became a squeeze nook (e2e38); e2e16 gust check pins Math.random
