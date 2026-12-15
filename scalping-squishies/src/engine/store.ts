@@ -14,7 +14,7 @@ import { initialState, deserialize, serialize, SAVE_KEY } from './state';
 import {
   tick, computeModifiers, applyOfflineOnLoad, claimOffline, claimComeback, storeUnlocked, startCycle, earn, tapValue,
   pullItem, highestUnlockedStore, sellDuplicate, prestige, credForRun, rollMissions, claimMission,
-  claimDaily, claimPassTier, addBoost, timeSkip, grantReward, bumpMission, isVip, isAdFree, interstitialDue, setRemoteConfig, remoteConfig, remoteRefreshDue, rewardLabel, weeklyReport, weeklyReportText, weeklyReportDue, markReportShown, claimPersonalBest, PERSONAL_BEST_CLOUT, rollCityOffer, unpull,
+  claimDaily, claimPassTier, addBoost, timeSkip, grantReward, bumpMission, isVip, isAdFree, interstitialDue, setRemoteConfig, remoteConfig, remoteRefreshDue, rewardLabel, weeklyReport, weeklyReportText, weeklyReportDue, markReportShown, claimPersonalBest, PERSONAL_BEST_CLOUT, rollCityOffer, unpull, completedSets, newlyCompletedSets,
 } from './sim';
 import { STORE_BY_ID } from './data/stores';
 import { MANAGER_BY_STORE } from './data/managers';
@@ -166,6 +166,20 @@ export const useGame = create<GameStore>((set, get) => {
     setTimeout(() => get().dismissToast(id), tab ? 6000 : 3500);
   };
   const track = (event: string, props?: Record<string, string | number | boolean>) => get().provider?.analytics.track(event, props);
+  // Set-complete celebration: compare the finished set ids against the last check (once a second from frame()).
+  // Null means "unknown" (fresh or replaced save): the first check only records, so loaded saves never re-celebrate.
+  let knownSets: string[] | null = null;
+  const forgetSets = () => { knownSets = null; };
+  const celebrateSets = (s: GameState) => {
+    if (knownSets === null) { knownSets = completedSets(s).map((x) => x.id); return; }
+    const fresh = newlyCompletedSets(s, knownSets);
+    if (fresh.length === 0) return;
+    knownSets = completedSets(s).map((x) => x.id);
+    for (const x of fresh) toast(`Set complete: ${x.label}! +${Math.round(x.bonus * 100)}% profit on every flip.`, '📚', 'rare', 'shelf');
+    sfx.achievement();
+    fx({ kind: 'confetti', intensity: fresh.some((x) => x.variant === 'family') ? 4 : 2 });
+    track('set_complete', { count: fresh.length, id: fresh[0].id });
+  };
 
   const adAllowed = (s: GameState, placement: AdPlacement, now: number): string | null => {
     const today = todayKey(now);
@@ -238,6 +252,7 @@ export const useGame = create<GameStore>((set, get) => {
       } catch {
         s = initialState(now);
       }
+      forgetSets();
       applyOfflineOnLoad(s, now);
       rollMissions(s, now, rand);
       const reportDue = weeklyReportDue(s, now);
@@ -367,6 +382,7 @@ export const useGame = create<GameStore>((set, get) => {
     adoptSave: (json) => {
       const now = Date.now();
       const s = deserialize(json, now);
+      forgetSets();
       applyOfflineOnLoad(s, now);
       rollMissions(s, now, rand);
       set({ s, now });
@@ -375,6 +391,7 @@ export const useGame = create<GameStore>((set, get) => {
 
     reset: () => {
       const s = initialState();
+      forgetSets();
       rollMissions(s, Date.now(), rand);
       set({ s, lastPulls: null, huntMeter: 0 });
       get().save();
@@ -385,6 +402,7 @@ export const useGame = create<GameStore>((set, get) => {
       try {
         const json = decodeURIComponent(escape(atob(b64.trim())));
         const s = deserialize(json);
+        forgetSets();
         applyOfflineOnLoad(s, Date.now());
         set({ s });
         get().save();
@@ -422,6 +440,7 @@ export const useGame = create<GameStore>((set, get) => {
         toast(`Achievement: ${a?.name ?? id} (+${a?.clout ?? 0} Clout)`, a?.icon ?? '🏅', 'rare');
         sfx.achievement();
       }
+      if (Math.floor(now / 1000) !== Math.floor(st.now / 1000)) celebrateSets(s);
       set({ s: { ...s }, now });
     },
 
@@ -522,7 +541,7 @@ export const useGame = create<GameStore>((set, get) => {
       if (fakes) toast(`${fakes} of those were counterfeit. Check the Deals tab.`, '🔦', 'bad');
       pullFx(results);
       track('pull', { count, free, fakes });
-      set({ s: { ...s }, lastPulls: results });
+      set({ s: { ...s }, lastPulls: results.length ? results : null }); // an all-counterfeit batch has nothing to reveal
     },
 
     postWantedAd: (itemId) => mutate((s) => {

@@ -653,3 +653,11 @@ track move without finishing missions.
   tests keep working. Preflight guards against the word coming back.
   OG card, feature graphic, store shots, app preview and press trailer
   regenerated.
+- **Set complete celebration.** The store compares finished set ids once a
+  second against the last check; any new one gets a toast ("Set complete:
+  Dollar Glob Stop · standard! +5% profit on every flip", tap opens the
+  Shelf), the achievement sting and confetti (bigger for a family set). The
+  first check after a load, import, cloud adopt or reset only records, so an
+  existing save never re-celebrates.
+- An all-counterfeit pull batch no longer opens an empty reveal overlay.
+- `public/404.html` is the Pages site's not-found page.

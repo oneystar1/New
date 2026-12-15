@@ -623,3 +623,21 @@ describe('remote config', () => {
     expect(remoteRefreshDue(T0, T0 + REMOTE_REFRESH_MS)).toBe(true);
   });
 });
+
+describe('set completion', () => {
+  it('reports only sets finished since the last check', async () => {
+    const { newlyCompletedSets, completedSets } = await import('../src/engine/sim');
+    const { itemsForStore } = await import('../src/engine/data/items');
+    const s = initialState(T0);
+    expect(newlyCompletedSets(s, [])).toEqual([]);
+    const dollar = itemsForStore('dollar');
+    for (const it of dollar) s.shelf[it.id] = 1;
+    const fresh = newlyCompletedSets(s, []);
+    expect(fresh.map((x) => x.id)).toEqual(['dollar:standard']);
+    expect(fresh[0].bonus).toBeGreaterThan(0);
+    const known = completedSets(s).map((x) => x.id);
+    expect(newlyCompletedSets(s, known)).toEqual([]); // nothing new
+    for (const it of dollar) s.shelf[`${it.id}:glow`] = 1;
+    expect(newlyCompletedSets(s, known).map((x) => x.id)).toEqual(['dollar:glow']);
+  });
+});

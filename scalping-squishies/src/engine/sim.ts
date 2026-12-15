@@ -510,6 +510,12 @@ export function completedSets(s: GameState): SetProgress[] {
   return setProgress(s).filter((x) => x.done);
 }
 
+/** Sets that are complete now and were not in `beforeIds` (the ids from the last check). Powers the set-complete celebration. */
+export function newlyCompletedSets(s: GameState, beforeIds: readonly string[]): SetProgress[] {
+  const before = new Set(beforeIds);
+  return completedSets(s).filter((x) => !before.has(x.id));
+}
+
 export function rollVariant(luck: number, rand: () => number): Variant {
   const w: Partial<Record<Variant, number>> = {};
   VARIANTS.forEach((v, i) => { w[v] = VARIANT_WEIGHTS[v] * (1 + luck * i * 0.5); });

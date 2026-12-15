@@ -8,13 +8,16 @@ Mark done with the date. Add anything noticed during a cycle.
 
 | # | Area | Item | Size | Added |
 | --- | --- | --- | --- | --- |
-| 79 | retention | Set completion toast: when a pull or trade finishes a set, celebrate it (toast + confetti) and name the bonus; today it only shows on the Sets view | small | 2026-12-14 |
+| 82 | retention | Set toast should land on the Sets view, not just the Shelf tab: let requestTab carry a sub-view | tiny | 2026-12-15 |
 | 44 | launch | Landing page store badges: swap the "Coming to" placeholders for real App Store and Google Play links once the listings exist (public/press/index.html) | tiny | 2026-12-02 |
 
 ## Done
 
 | # | Area | Item | Done |
 | --- | --- | --- | --- |
+| 79 | retention | Set completion celebration: when any set finishes (pull, trade, season buy, daily) a toast names the set and its bonus, confetti and the achievement sting play; checked once a second, loaded saves never re-celebrate (newlyCompletedSets) | 2026-12-15 |
+| 80 | polish | Bug: a Pull x10 where every pull was counterfeit opened an empty "Found one!" overlay; now no overlay, only the counterfeit toast | 2026-12-15 |
+| 81 | launch | Branded 404 page for the Pages site (public/404.html, absolute links, noindex, preflight check) | 2026-12-15 |
 | 69 | launch | Family word "Doh" replaced by "Globs" everywhere a player sees it (Every Glob, Globlidays, Globoween, Dollar Glob Stop, five item names, Glob Dealer, store copy, press page, art assets); ids unchanged; preflight guard added | 2026-12-15 |
 | 76 | retention | Shelf "Almost there" card: the two unfinished started sets with the fewest pieces missing, tap opens the Sets view (nearestSets) | 2026-12-14 |
 | 77 | polish | Tour bubble no longer hides the last card: body.coach-open adds bottom padding to the main scroll while the bubble is expanded | 2026-12-14 |
