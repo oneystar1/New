@@ -492,7 +492,7 @@ export function setProgress(s: GameState): SetProgress[] {
   for (const fam of ['squish', 'doh'] as ItemFamily[]) {
     const items = ITEMS.filter((i) => i.family === fam);
     const have = items.filter((i) => (s.shelf[i.id] ?? 0) > 0).length;
-    out.push({ id: `family:${fam}`, label: fam === 'squish' ? 'Every Squishy' : 'Every Doh', variant: 'family', have, total: items.length, bonus: FAMILY_SET_BONUS, done: have === items.length });
+    out.push({ id: `family:${fam}`, label: fam === 'squish' ? 'Every Squishy' : 'Every Glob', variant: 'family', have, total: items.length, bonus: FAMILY_SET_BONUS, done: have === items.length });
   }
   for (const r of seasonSets(s)) out.push({ id: `season:${r.season.id}`, label: `${r.season.icon} ${r.season.name} set`, variant: 'season', have: r.have, total: r.total, bonus: r.season.setBonus, done: r.done });
   return out;

@@ -29,7 +29,7 @@ describe('season calendar', () => {
     }
     for (const s of SEASONS) expect(itemsForSeason(s.id).length).toBe(6);
   });
-  it('windows recur yearly and Dohlidays wraps the new year', () => {
+  it('windows recur yearly and Globlidays wraps the new year', () => {
     expect(activeSeason(at(2026, 11, 9))).toBeNull();
     expect(activeSeason(at(2026, 11, 20))?.id).toBe('dohlidays');
     expect(activeSeason(at(2026, 12, 25))?.id).toBe('dohlidays');

@@ -643,3 +643,13 @@ track move without finishing missions.
   the last card scrolls clear of it.
 - Service worker cache is `camp-the-line-v2`; the old `scalp-street-v1`
   cache is dropped on activation.
+
+## Dec 15 additions
+
+- Family word "Doh" replaced by **Globs** (user decision). Every Glob,
+  Globlidays, Globoween, Dollar Glob Stop, Mini Glob, Giant Glob, Glob
+  Heartz, Press-Glob, Mop-Top Glob, Glob Dealer, "Flip the globs" tagline.
+  Ids (`doh_*`, family key `doh`, season ids) are unchanged, so saves and
+  tests keep working. Preflight guards against the word coming back.
+  OG card, feature graphic, store shots, app preview and press trailer
+  regenerated.

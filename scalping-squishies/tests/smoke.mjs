@@ -49,7 +49,7 @@ try {
   await page.locator('.card .ico-lg').first().click();
   await page.waitForTimeout(600);
   await shot('02-routes.png');
-  // Restock run: Dollar Dohjo has units, so a line is ready.
+  // Restock run: Dollar Glob Stop has units, so a line is ready.
   await tab('Hunt');
   await page.locator('.card .btn.gold', { hasText: 'Camp' }).first().click();
   await page.waitForSelector('.overlay.run');

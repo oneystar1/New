@@ -52,6 +52,9 @@ ok('no console.log in engine', !srcFiles.some((f) => /console\.log/.test(read(f)
 // The old title must not come back in anything a player or reviewer sees
 const titleFiles = ['index.html', 'public/manifest.webmanifest', 'public/privacy.html', 'public/support.html', 'public/press/index.html', 'capacitor.config.ts', 'src/ui/Splash.tsx', 'src/ui/Header.tsx', 'src/ui/BoostTab.tsx', 'src/ui/reportImage.ts', 'src/engine/sim.ts', 'fastlane/Fastfile'];
 ok('no "Scalping Squishies" left in player-facing files', !titleFiles.some((f) => /Scalping Squishies|scalpingsquishies/.test(read(f))), 'the game is Camp the Line (docs/naming.md)');
+// The old family word "Doh" (NeeDoh / Play-Doh) must not come back in names or copy; ids like doh_kube stay
+const famFiles = ['src/engine/data/items.ts', 'src/engine/data/stores.ts', 'src/engine/data/seasons.ts', 'src/engine/data/events.ts', 'src/engine/data/upgrades.ts', 'src/engine/data/cities.ts', 'src/engine/data/tutorial.ts', 'src/engine/data/achievements.ts', 'src/engine/sim.ts', 'src/ui/Splash.tsx', 'public/press/index.html', 'docs/store-listing.md', 'docs/play-listing.md'];
+ok('no "Doh" family word left in player-facing text', !famFiles.some((f) => /\bDoh\w*|\bdohs\b|\bdoh (alternative|profit|demand)/.test(read(f))), 'the family is Globs (docs/naming.md)');
 // Version
 const pkg = JSON.parse(read('package.json'));
 ok('package version set', /^\d+\.\d+\.\d+$/.test(pkg.version ?? ''), pkg.version);

@@ -16,7 +16,7 @@ Idle flip tycoon. Camp. Hoard.
 
 ## Promotional text (170, editable without review)
 
-Dohlidays is on: six holiday exclusives, Candy Canes from every restock,
+Globlidays is on: six holiday exclusives, Candy Canes from every restock,
 and a Glow-Nose Reindeer Glob that is already sold out everywhere else.
 
 ## Description (4000)
@@ -36,7 +36,7 @@ who think a dough cube is a drop. Price fair and sleep well. Price insane
 and watch the community heat climb until they post your listings.
 
 COLLECT
-• 87 parody squishies and dohs, four variants each, from Off-Brand Dough
+• 87 parody squishies and globs, four variants each, from Off-Brand Dough
   Ball to the One-of-One Rainbow Kube
 • Mystery pulls with odds shown up front, counterfeits included
 • Store pages, family sets and seasonal sets that pay profit forever
@@ -48,13 +48,13 @@ CAMP
 • Get banned. Come back in ten minutes.
 
 GROW
-• Ten stores from the Dollar Dohjo to the Factory Back Door
+• Ten stores from the Dollar Glob Stop to the Factory Back Door
 • Relocate when the community finds you: keep your Street Cred, start
   fresh in a new city with a new perk
 • Daily missions, a season pass, weekly Con Weekend leaderboards
 
 SEASONS
-• Dohlidays, Squishy Hearts and Dohlloween each bring six exclusives,
+• Globlidays, Squishy Hearts and Globoween each bring six exclusives,
   their own tokens and an event shop. Miss one and it comes back next
   year.
 
@@ -68,7 +68,7 @@ idle,tycoon,clicker,incremental,squishy,fidget,collect,flip,resale,toys,blindbox
 
 ## What's New (first version)
 
-First release. Restock the drops, flip the dohs, get banned. Weekly Scalper's Report, daily streak with milestone rewards, optional reminders you control in Settings.
+First release. Restock the drops, flip the globs, get banned. Weekly Scalper's Report, daily streak with milestone rewards, optional reminders you control in Settings.
 
 ## URLs
 
@@ -136,7 +136,7 @@ them off. No account, no login, no tracking without the ATT prompt.
 1290×2796 framed images (6.7-inch) with captions in `docs/store/`:
 
 1. Camp the line at 6am
-2. Flip the dohs, hoard the nanas
+2. Flip the globs, hoard the nanas
 3. Buy out the block
 4. Sell to Karens (or don't)
 5. Collect 87 parodies

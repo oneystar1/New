@@ -14,8 +14,8 @@ mkdirSync(OUT, { recursive: true });
 
 const SHOTS = [
   { src: '03b-camp.png', out: '01-camp.png', title: 'Camp the line at 6am', sub: 'Moms, kids, sneaker bros. Hold your spot till the doors open.' },
-  { src: '01-hunt.png', out: '02-flip.png', title: 'Flip the dohs, hoard the nanas', sub: 'Tap the shelf. Runners keep flipping while you sleep.' },
-  { src: '02-routes.png', out: '03-stores.png', title: 'Buy out the block', sub: 'Ten stores, from the Dollar Dohjo to the Factory Back Door.' },
+  { src: '01-hunt.png', out: '02-flip.png', title: 'Flip the globs, hoard the nanas', sub: 'Tap the shelf. Runners keep flipping while you sleep.' },
+  { src: '02-routes.png', out: '03-stores.png', title: 'Buy out the block', sub: 'Ten stores, from the Dollar Glob Stop to the Factory Back Door.' },
   { src: '06-deals.png', out: '04-deals.png', title: 'Sell to Karens (or don\'t)', sub: 'Lowballers, ghosts, scammers. Price fair or get Called Out.' },
   { src: '07-shelf.png', out: '05-collect.png', title: 'Collect 87 parodies', sub: 'Four variants each. Sets pay profit forever.' },
   { src: '08-hustle.png', out: '06-grow.png', title: 'Seasons, pass, leaderboards', sub: 'Relocate, keep your Street Cred, start again bigger.' },

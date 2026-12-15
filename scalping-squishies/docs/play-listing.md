@@ -10,7 +10,7 @@ Camp the Line
 
 ## Short description (80)
 
-Idle flip tycoon. Camp the restock line, hoard the nanas, flip the dohs.
+Idle flip tycoon. Camp the restock line, hoard the nanas, flip the globs.
 
 ## Full description (4000)
 
@@ -29,7 +29,7 @@ who think a dough cube is a drop. Price fair and sleep well. Price insane
 and watch the community heat climb until they post your listings.
 
 COLLECT
-- 87 parody squishies and dohs, four variants each
+- 87 parody squishies and globs, four variants each
 - Mystery pulls with odds shown up front, counterfeits included
 - Store pages, family sets and seasonal sets that pay profit forever
 - A trade board where collectors swap your dupes for the pieces you lack
@@ -41,13 +41,13 @@ CAMP
 - Get banned. Come back in ten minutes.
 
 GROW
-- Ten stores from the Dollar Dohjo to the Factory Back Door
+- Ten stores from the Dollar Glob Stop to the Factory Back Door
 - Relocate when the community finds you: keep your Street Cred, start
   fresh in a new city with a new perk
 - Daily missions, a rotating Hustle Pass, weekly Con Weekend leaderboards
 
 SEASONS
-- Dohlidays, Squishy Hearts and Dohlloween each bring six exclusives,
+- Globlidays, Squishy Hearts and Globoween each bring six exclusives,
   their own tokens and an event shop. Miss one and it comes back next
   year.
 
@@ -114,7 +114,7 @@ with child-directed treatment off.
 
 ## Release notes (first version)
 
-First release. Camp the line, flip the dohs, get banned.
+First release. Camp the line, flip the globs, get banned.
 
 ## Before the first upload
 

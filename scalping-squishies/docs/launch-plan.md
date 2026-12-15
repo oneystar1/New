@@ -73,7 +73,8 @@ Start the Apple one today; approval can take several days.
       alternatives in `docs/naming.md`). Applied everywhere on the same day,
       bundle id `com.oneycollectibles.camptheline`. A clearance opinion from
       a trademark attorney is still worth $300 to $600 before the listing
-      goes live; the family word "Doh" is the one open naming item.
+      goes live; the family word is now "Globs" (Dec 15), so naming is closed
+      pending the attorney opinion.
 
 ## Phase 2: first device build (no Mac needed, you + me)
 
@@ -97,8 +98,8 @@ Start the Apple one today; approval can take several days.
 - [ ] I fix in priority order: anything that blocks progress, anything
       confusing in the first 10 minutes, then balance (the bot's 51/29/16
       income split is a guess until humans play).
-- [x] First timed event: Dohlidays (Nov 20 to Jan 5) is built, with
-      Squishy Hearts and Dohlloween queued on the same calendar system.
+- [x] First timed event: Globlidays (Nov 20 to Jan 5) is built, with
+      Squishy Hearts and Globoween queued on the same calendar system.
       Test it any day with `?season=dohlidays`.
 
 ## Phase 4: soft launch (2 to 4 weeks)

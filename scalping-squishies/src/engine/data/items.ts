@@ -14,7 +14,7 @@ export const RARITY_LABEL: Record<Rarity, string> = {
 };
 
 /** Display names for the two product families. */
-export const FAMILY_LABEL = { squish: 'Squishies', doh: 'Dohs' } as const;
+export const FAMILY_LABEL = { squish: 'Squishies', doh: 'Globs' } as const;
 export const FAMILY_ICON = { squish: '🍌', doh: '🧊' } as const;
 
 /** Shelf bonus: each unique item owned adds this % to global profit. */
@@ -60,13 +60,13 @@ const doh = (
 ): ItemDef => ({ id, name, family: 'doh', rarity, icon, retail, resaleMult, storeId, blurb });
 
 // Two families of squeezable fidgets, loosely inspired by the 2026 fidget
-// craze. Names are invented: none is a real product name (see docs/naming.md). Dohs are the stretchy-dough globs and cubes that caused the 2026
+// craze. Names are invented: none is a real product name (see docs/naming.md). Globs are the stretchy-dough globs and cubes that caused the 2026
 // shortage. Squishies are the slow-rise and jumbo squeezy toys: the viral
 // 14 to 17 inch bananas, cheese cubes, butter sticks, blind-box dumplings,
 // mochi minis and the sold-out Smoosh sets. Resale multipliers follow the
 // research: commons move near retail, grails go 50x to 300x.
 export const ITEMS: ItemDef[] = [
-  // ---- Dohs (stretchy dough globs and cubes) ----
+  // ---- Globs (stretchy dough globs and cubes) ----
   doh('doh_generic', 'Off-Brand Dough Ball', 'common', '🟢', 1, 0.8, 'dollar', 'It leaks. It is sticky. It is one dollar.'),
   doh('doh_panic', 'Pop-Eye Pal', 'common', '😳', 3, 1.2, 'dollar', 'Squeeze him and his eyes pop out. Relatable.'),
   doh('doh_gumdrop', 'Jelly Drop', 'common', '🍬', 6, 1.5, 'fiveunder', 'Translucent, jiggly, and gone from every shelf in the county.'),
@@ -84,33 +84,33 @@ export const ITEMS: ItemDef[] = [
   doh('doh_swirl', 'Chill Kube Swirl', 'rare', '🍥', 8, 5.0, 'hallmarq', 'Only the card shop gets these. Only you know that.'),
   doh('doh_candy', 'Candy Swirl Kube', 'rare', '🍭', 8, 5.5, 'hallmarq', 'Spotted at the card shop with a 2-per-person sign taped to the bin.'),
   doh('doh_berg', 'Berg Kube', 'rare', '🧊', 13, 3.0, 'hallmarq', 'The jumbo cube. Titanic demand.'),
-  doh('doh_knitten', 'Sweater Kitten', 'uncommon', '🧶', 7, 2.6, 'hallmarq', 'A dough kitten in a Christmas sweater. Dohlidays exclusive.'),
+  doh('doh_knitten', 'Sweater Kitten', 'uncommon', '🧶', 7, 2.6, 'hallmarq', 'A dough kitten in a Christmas sweater. Globlidays exclusive.'),
   doh('doh_glitter', 'Glitter Kube', 'rare', '✨', 8, 4.0, 'wholesale', 'Sparkles when squeezed. Also when listed.'),
-  doh('doh_ghost', 'Glowy Ghost', 'rare', '👻', 7, 4.5, 'wholesale', 'Dohlloween drop. Glows. Haunts your inventory spreadsheet.'),
+  doh('doh_ghost', 'Glowy Ghost', 'rare', '👻', 7, 4.5, 'wholesale', 'Globoween drop. Glows. Haunts your inventory spreadsheet.'),
   doh('doh_lantern', 'Jack-Glow-Lantern', 'ultra', '🎃', 8, 7.0, 'wholesale', 'Seasonal, glow in the dark, sold out before October.'),
   doh('doh_glow', 'Glow Glob', 'ultra', '🌙', 9, 9.0, 'claw', 'Glows in the dark, like your resale listings at 3am.'),
-  doh('doh_reindeer', 'Squisher the Reindeer', 'ultra', '🦌', 9, 8.0, 'claw', 'Dohlidays 2026. Red nose, zero restocks.'),
+  doh('doh_reindeer', 'Squisher the Reindeer', 'ultra', '🦌', 9, 8.0, 'claw', 'Globlidays 2026. Red nose, zero restocks.'),
   doh('doh_superkube', 'Super Chill Kube', 'ultra', '🔷', 15, 8.0, 'botfarm', 'Limited run. Serial numbered. Already in a bot cart.'),
   doh('doh_snowglobe', 'Dough Snow Globe', 'select', '🔮', 12, 20.0, 'botfarm', 'A snow globe you can squeeze. Online-only. Carted in 0.4 seconds.'),
   doh('doh_advent', 'Squish-O-Ween Countdown', 'select', '📅', 30, 15.0, 'con', '24 doors of dough. Scalpers open door one and relist the rest.'),
   doh('doh_holo', 'Holo Kube', 'select', '💎', 12, 25.0, 'con', 'Convention exclusive. 500 made. 499 flipped.'),
   doh('doh_proto', 'Prototype Kube', 'grail', '🏆', 6, 150.0, 'factory', 'Never released. Walked out of the factory in a coat pocket.'),
   // The rest of the real catalog, satirized.
-  doh('doh_mini', 'Mini Doh', 'common', '🫘', 3, 1.2, 'dollar', 'Keychain-sized. Loses its keychain in a week.'),
-  doh('doh_pressdoh', 'Press-Doh', 'common', '🤏', 4, 1.3, 'dollar', 'Press it. It presses back. That is the whole product.'),
+  doh('doh_mini', 'Mini Glob', 'common', '🫘', 3, 1.2, 'dollar', 'Keychain-sized. Loses its keychain in a week.'),
+  doh('doh_pressdoh', 'Press-Glob', 'common', '🤏', 4, 1.3, 'dollar', 'Press it. It presses back. That is the whole product.'),
   doh('doh_crunchy', 'Krunchy Kube', 'uncommon', '🧊', 7, 2.6, 'fiveunder', 'Filled with beads that crunch. The sound is the hype.'),
   doh('doh_marbleez', 'Marbleezy', 'uncommon', '🔵', 7, 2.7, 'fiveunder', 'Swirled like a marble. Every one is "one of one" according to the listing.'),
-  doh('doh_hearts', 'Doh Heartz', 'common', '❤️', 5, 1.4, 'hallmarq', 'Card-shop checkout bait. Grandma buys six.'),
+  doh('doh_hearts', 'Glob Heartz', 'common', '❤️', 5, 1.4, 'hallmarq', 'Card-shop checkout bait. Grandma buys six.'),
   doh('doh_jewel', 'Groovy Jool', 'rare', '💠', 8, 3.8, 'hallmarq', 'Faceted like a gem. Priced like one on Marketplace.'),
  doh('doh_lava', 'Lava Squish n\' Flow', 'rare', '🌋', 9, 3.6, 'wallymart', 'Glitter lava inside. Do not microwave. Someone microwaved it.'),
   doh('doh_fuzz', 'Lint Ball', 'uncommon', '🧶', 7, 2.3, 'wallymart', 'Fuzzy on the outside, dough on the inside, lint forever.'),
-  doh('doh_shaggy', 'Mop-Top Doh', 'uncommon', '🦁', 7, 2.4, 'wallymart', 'Long strands. Sheds on everything you own.'),
+  doh('doh_shaggy', 'Mop-Top Glob', 'uncommon', '🦁', 7, 2.4, 'wallymart', 'Long strands. Sheds on everything you own.'),
   doh('doh_dazzler', 'Dippin\' Dazzlr', 'rare', '🍦', 9, 4.2, 'wholesale', 'Dipped in glitter. Looks like ice cream. Tastes like a lawsuit.'),
   doh('doh_sicle', 'Chill-Sickle', 'rare', '🍡', 8, 4.0, 'wholesale', 'Popsicle-shaped. Summer exclusive. Melts in resale value by September.'),
   doh('doh_jellyhops', 'Jelly Hopz', 'uncommon', '🐰', 6, 2.5, 'claw', 'Easter bunny dough. Hops once, then it is yours.'),
   doh('doh_ripples', 'Wavy Blob', 'uncommon', '〰️', 6, 2.2, 'claw', 'Ridged for texture. Also for "ASMR content".'),
   doh('doh_funkypup', 'Lil\' Shades Pup', 'rare', '🐶', 8, 3.5, 'claw', 'Sunglasses on a dough dog. The claw loves him. The claw lies.'),
-  doh('doh_giant', 'Giant Doh', 'ultra', '🟣', 25, 5.0, 'wholesale', 'The size of a cantaloupe. Pallet-only. Sold with a forklift.'),
+  doh('doh_giant', 'Giant Glob', 'ultra', '🟣', 25, 5.0, 'wholesale', 'The size of a cantaloupe. Pallet-only. Sold with a forklift.'),
   // Sneaker-bro colorways: what happens when the Dunk guys discover dough.
   doh('doh_bred', '"Bred" Chill Kube', 'ultra', '🟥', 6, 15.0, 'botfarm', 'Black and red colorway. The sneaker bros named it. The sneaker bros bought it.'),
   doh('doh_panda', '"Panda" Rain Drip', 'rare', '🐼', 6, 6.0, 'botfarm', 'Black and white. Restocks monthly. Still "sold out" on the app.'),
@@ -122,13 +122,13 @@ export const ITEMS: ItemDef[] = [
   squish('sq_mochi', 'Mochi Mini', 'common', '🍡', 0.3, 1.0, 'dollar', 'Thirty for eight bucks. Lose twenty-nine in the couch.'),
   squish('sq_stress', 'Smiley Stress Ball', 'common', '🙂', 2, 1.1, 'dollar', 'The one from the dentist\'s office.'),
   squish('sq_butter', 'Butter Stick Slow-Rise', 'common', '🧈', 5, 1.5, 'fiveunder', 'Press it flat. Watch it ooze back. Repeat for six hours.'),
-  squish('sq_cheese', 'Cheeze Kube', 'uncommon', '🧀', 6, 2.4, 'fiveunder', 'Climbing the charts while the dohs are sold out. Holes included.'),
+  squish('sq_cheese', 'Cheeze Kube', 'uncommon', '🧀', 6, 2.4, 'fiveunder', 'Climbing the charts while the globs are sold out. Holes included.'),
   squish('sq_dumpling', 'Blind-Box Dumpling', 'uncommon', '🥟', 5, 2.8, 'fiveunder', 'Comes in a tiny steamer. You will buy the whole case for the chase.'),
   squish('sq_toast', 'Slow-Rise Toast', 'common', '🍞', 6, 1.4, 'bullseye', 'Smells like vanilla. Tastes like regret. Do not eat.'),
   squish('sq_avocado', 'Avocado Squeezy', 'uncommon', '🥑', 8, 1.9, 'bullseye', 'Half fruit, half stress relief, all shelf filler.'),
   squish('sq_nana', 'Jumbo Squeezy Nana', 'rare', '🍌', 13, 1.8, 'bullseye', 'Fourteen inches of banana weirdness. Blame the algorithm.'),
   squish('sq_laffy', 'Snack Attack Nana', 'rare', '🍌', 15, 2.2, 'wallymart', 'The 17-inch one. "Sold out on the app" is part of the listing title now.'),
-  squish('sq_taba', 'Pillow Puff Squish', 'uncommon', '🫧', 9, 2.0, 'wallymart', 'Pillowy. Zero resistance. The doh alternative for soft people.'),
+  squish('sq_taba', 'Pillow Puff Squish', 'uncommon', '🫧', 9, 2.0, 'wallymart', 'Pillowy. Zero resistance. The glob alternative for soft people.'),
   squish('sq_megaball', 'Mega Squeezy Ball (Silver)', 'ultra', '🪩', 20, 4.5, 'wallymart', 'Mega. Huge. Sealed. Silver. Rare, allegedly.'),
   squish('sq_strawb', 'Strawberry Mochi Jumbo', 'uncommon', '🍓', 10, 2.0, 'wholesale', 'Mochi, but the size of your head.'),
   squish('sq_nana17', '17-inch Smoosh Nana', 'ultra', '🍌', 25, 2.5, 'wholesale', 'The big one. Ships worse than a fridge. Buyers do not care.'),

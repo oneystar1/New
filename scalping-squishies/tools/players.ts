@@ -148,7 +148,7 @@ function play(p: Profile): Report {
 }
 
 const reports = PROFILES.filter((p) => !only || p.name === only).map(play);
-const md = ['| Profile | First wall | Minutes stuck | First relocate | Relocations | Pass tier | Dohlidays set | Shelf slots | Trades | Restocks | Earned | Spent |', '| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |',
+const md = ['| Profile | First wall | Minutes stuck | First relocate | Relocations | Pass tier | Globlidays set | Shelf slots | Trades | Restocks | Earned | Spent |', '| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |',
   ...reports.map((r) => `| ${r.profile} | ${r.firstWallAt ?? 'never'} | ${r.wallMinutes} | ${r.firstRelocate ?? 'never'} | ${r.relocations} | ${r.passTier} | ${r.seasonSet} | ${r.shelfSlots} | ${r.trades} | ${r.restocks} | ${r.earned} | $${r.spentUsd.toFixed(2)} |`)].join('\n');
 console.log(`Player simulations, ${days} day(s)\n\n${md}`);
 for (const r of reports) for (const st of r.stalls) console.log(`  ${r.profile}: ${st}`);

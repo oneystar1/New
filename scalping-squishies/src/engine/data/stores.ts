@@ -6,7 +6,7 @@ import type { StoreDef } from '../types';
 export const STORES: StoreDef[] = [
   {
     id: 'dollar',
-    name: 'Dollar Dohjo',
+    name: 'Dollar Glob Stop',
     tagline: 'Bins of off-brand dough balls and mochi minis. Somebody has to start somewhere.',
     icon: '🏪',
     family: 'doh',

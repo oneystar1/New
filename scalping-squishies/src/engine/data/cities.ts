@@ -20,7 +20,7 @@ export const CITIES: CityDef[] = [
   { id: 'jersey', name: 'Jersey City, NJ', icon: '🗽', blurb: 'Across the river from the warehouses. Trucks "fall off" constantly.', perk: 'Offers arrive 30% more often.', effect: { kind: 'offerRate', mult: 1.3 } },
   { id: 'boise', name: 'Boise, ID', icon: '🥔', blurb: 'Nobody here has heard of a cook group. The shelves are full.', perk: 'Skip 3 people in every line.', effect: { kind: 'linePosition', add: 3 } },
   { id: 'phoenix', name: 'Phoenix, AZ', icon: '🌵', blurb: 'Minivans everywhere. Yours is bigger.', perk: 'Carry 4 more per restock.', effect: { kind: 'carry', add: 4 } },
-  { id: 'orlando', name: 'Orlando, FL', icon: '🎢', blurb: 'Tourists buy anything at any price. Especially dough.', perk: 'Squishy and doh profit x1.25.', effect: { kind: 'globalProfit', mult: 1.25 } },
+  { id: 'orlando', name: 'Orlando, FL', icon: '🎢', blurb: 'Tourists buy anything at any price. Especially dough.', perk: 'Squishy and glob profit x1.25.', effect: { kind: 'globalProfit', mult: 1.25 } },
   { id: 'seattle', name: 'Seattle, WA', icon: '☕', blurb: 'The bot farm has fiber. The moms have umbrellas.', perk: 'Bot Farm 2x faster.', effect: { kind: 'storeSpeed', storeId: 'botfarm', mult: 2 } },
   { id: 'nola', name: 'New Orleans, LA', icon: '🎺', blurb: 'The convention never ends. Neither does the line.', perk: 'Convention Floor 2x faster.', effect: { kind: 'storeSpeed', storeId: 'con', mult: 2 } },
 ];

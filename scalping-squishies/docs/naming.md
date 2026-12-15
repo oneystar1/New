@@ -4,7 +4,10 @@
 `com.oneycollectibles.camptheline`, subtitle "Idle Flip Tycoon", tagline
 "Restock. Flip. Get banned."). The repo folder, package name and workflow
 file names keep `scalping-squishies` so CI paths and the daily task stay
-valid. The family word "Doh" is still open (backlog #69).
+valid. The family word is **Globs** (chosen 2026-12-15, backlog #69): "Every
+Glob", Globlidays, Globoween, Dollar Glob Stop, Mini/Giant Glob, Glob
+Heartz, Press-Glob, Mop-Top Glob, Glob Dealer. Item ids (`doh_*`) and the
+family key `doh` are unchanged in code and saves.
 
 Plain-English summary of a web search into whether the working title
 "Scalping Squishies" and the in-game product names are safe to ship.
@@ -41,7 +44,7 @@ before the first store submission. Sources are linked at the end.
 ## Verdict on the in-game items
 
 **Update 2026-12-11:** the item renames below shipped (backlog #65). The
-family word "Doh" itself is still open (backlog #69) pending the title
+family word "Doh" was replaced by "Globs" on 2026-12-15 (backlog #69) after the title
 decision.
 
 The **"Doh" family copies real NeeDoh product names** from Schylling Inc.,

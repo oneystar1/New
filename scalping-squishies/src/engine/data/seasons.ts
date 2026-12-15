@@ -36,7 +36,7 @@ export const SEASON_TOKENS_PER_CLOUT = 20;
 export const SEASONS: SeasonDef[] = [
   {
     id: 'dohlidays',
-    name: 'Dohlidays',
+    name: 'Globlidays',
     icon: '🎄',
     blurb: 'The holiday wave. Candy canes drop from every restock, pull and deal. Spend them on the seasonal set before the trucks stop.',
     start: [11, 20],
@@ -68,7 +68,7 @@ export const SEASONS: SeasonDef[] = [
   },
   {
     id: 'dohlloween',
-    name: 'Dohlloween',
+    name: 'Globoween',
     icon: '🎃',
     blurb: 'Glow-in-the-dark season. Everything that glows sells, and the line forms in costume.',
     start: [10, 10],
@@ -92,7 +92,7 @@ const dh = (season: string, id: string, name: string, rarity: Rarity, icon: stri
 
 /** Six items per season: 2 common, 1 uncommon, 1 rare, 1 ultra, 1 limited run. */
 export const SEASON_ITEMS: ItemDef[] = [
-  // Dohlidays
+  // Globlidays
   dh('dohlidays', 'xm_candycane', 'Candy Cane Kube', 'common', '🍬', 6, 1.6, 'Red and white swirl. Peppermint scent lasts a week. The hype lasts a day.'),
   sq('dohlidays', 'xm_gingernana', 'Gingerbread Nana', 'common', '🍪', 13, 1.5, 'A banana shaped like a gingerbread man. Nobody asked. Everybody bought.'),
   dh('dohlidays', 'xm_snowkube', 'Snow Day Kube', 'uncommon', '❄️', 7, 2.8, 'White with glitter flakes. "Limited" according to a sign that is up every year.'),
@@ -106,7 +106,7 @@ export const SEASON_ITEMS: ItemDef[] = [
   sq('squishyhearts', 'vd_rosemochi', 'Rose Mochi Bouquet', 'rare', '🌹', 16, 3.4, 'Twelve mochi roses. Smells like a candle aisle. Outsold real roses.'),
   dh('squishyhearts', 'vd_lovekube', 'Love Letter Kube', 'ultra', '💌', 9, 8.5, 'Has a tiny note inside. Every note says "restock soon".'),
   sq('squishyhearts', 'vd_goldheart', 'Gold Heart Nana', 'select', '💛', 40, 14.0, 'Gold foil. Numbered to 2,000. "Sold out" was the marketing plan.'),
-  // Dohlloween
+  // Globoween
   dh('dohlloween', 'hw_pumpkube', 'Pumpkin Kube', 'common', '🎃', 6, 1.6, 'Orange, ribbed, slightly sticky. Like the real thing, but it bounces.'),
   sq('dohlloween', 'hw_mummynana', 'Mummy-Wrapped Nana', 'common', '🧻', 13, 1.5, 'A banana in bandages. The bandages are the product.'),
   dh('dohlloween', 'hw_batglob', 'Bat Glob', 'uncommon', '🦇', 7, 2.8, 'Wings stretch. Wings tear. Wings are the whole listing photo.'),

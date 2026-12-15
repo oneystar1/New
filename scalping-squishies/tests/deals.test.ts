@@ -46,7 +46,7 @@ describe('offer feed', () => {
     const s = rich();
     const m = computeModifiers(s, T0);
     const o = makeOffer(s, m, T0, makeRng(2))!;
-    expect(['doh_kube', 'doh_generic']).toContain(o.itemId); // the Kube dupe or the Dollar Dohjo run item
+    expect(['doh_kube', 'doh_generic']).toContain(o.itemId); // the Kube dupe or the Dollar Glob Stop run item
     const empty = initialState(T0);
     expect(makeOffer(empty, computeModifiers(empty, T0), T0, makeRng(2))).toBeNull(); // nothing listed, nobody messages
     const fair = offerOfKind('fair', s).o;

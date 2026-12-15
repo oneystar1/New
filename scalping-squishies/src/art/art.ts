@@ -39,7 +39,7 @@ export const ART: Record<string, ArtDef> = {
   hw_cauldron: d('mochi', '#a9f58a', '#2f4f2f', 'jelly', 'wink', '#111111'),
   hw_ghostglow: d('ghost', '#e9ffe9', '#7dff9c', 'clear', 'sleepy'),
   hw_witchnana: d('banana', '#f5e663', '#6b3fa0', 'matte', 'wink', '#6b3fa0'),
-  // Dohs
+  // Globs
   doh_generic: d('ball', '#b8f0a0', '#5fa84a', 'matte', 'sleepy'),
   doh_panic: d('ball', '#ffd9a8', '#e0914a', 'matte', 'panic'),
   doh_gumdrop: d('gumdrop', '#ffb6e6', '#e04fb0', 'jelly'),
