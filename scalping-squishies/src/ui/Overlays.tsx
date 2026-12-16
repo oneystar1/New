@@ -146,7 +146,7 @@ export function Overlays() {
       )}
       <div className="toasts">
         {!CONFIG.quiet && toasts.map((t) => (
-          <div key={t.id} className={`toast ${t.kind ?? ''} ${t.tab ? 'link' : ''}`} onClick={() => { if (t.tab) { requestTab(t.tab); dismissToast(t.id); } }}>
+          <div key={t.id} className={`toast ${t.kind ?? ''} ${t.tab ? 'link' : ''}`} onClick={() => { if (t.tab) { requestTab(t.tab, t.view); dismissToast(t.id); } }}>
             {t.icon && <span>{t.icon}</span>}
             {t.text}
           </div>

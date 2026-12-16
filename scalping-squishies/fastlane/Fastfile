@@ -1,5 +1,6 @@
 # Camp the Line iOS lanes. Run by .github/workflows/scalping-squishies-ios.yml
 # on a macOS runner; also works on a Mac with the same env vars exported.
+require "json"
 default_platform(:ios)
 
 APP_ID = "com.oneycollectibles.camptheline"
@@ -36,6 +37,10 @@ platform :ios do
 
     build = latest_testflight_build_number(api_key: api_key, app_identifier: APP_ID, initial_build_number: 0) + 1
     increment_build_number(build_number: build, xcodeproj: XCODEPROJ)
+    # Marketing version: the same 0.1.N the web bundle shows in Settings (VITE_APP_VERSION),
+    # otherwise TestFlight shows Capacitor's default 1.0 next to an app that says 0.1.N.
+    version = ENV.fetch("VITE_APP_VERSION", JSON.parse(File.read(File.expand_path("../package.json", __dir__)))["version"])
+    increment_version_number(version_number: version, xcodeproj: XCODEPROJ)
 
     update_code_signing_settings(
       path: XCODEPROJ,
@@ -64,7 +69,7 @@ platform :ios do
     upload_to_testflight(
       api_key: api_key,
       skip_waiting_for_build_processing: true,
-      changelog: "CI build #{build}"
+      changelog: ENV.fetch("TESTFLIGHT_NOTES", "CI build #{build}")
     )
   end
 end

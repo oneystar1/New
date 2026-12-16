@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useGame } from '../engine/store';
 import { ITEMS, ITEM_BY_ID, RARITY_LABEL, RARITY_ORDER, RARITY_SHELF_BONUS, VARIANTS, VARIANT_LABEL, VARIANT_ICON, VARIANT_BONUS_MULT, shelfKey } from '../engine/data/items';
 import { CLOUT_COSTS } from '../engine/data/shop';
@@ -14,6 +14,9 @@ import { tradeableDupes } from '../engine/trades';
 import { itemsForStore } from '../engine/data/items';
 import { parseShelfKey } from '../engine/data/items';
 
+/** Spoken names for the emoji filter buttons. */
+const SHELF_VIEW_LABEL = { all: 'All items', squish: 'Squishies', doh: 'Globs', sets: 'Sets', trades: 'Trade board', season: 'Season shop' } as const;
+
 export function ShelfTab() {
   const s = useGame((g) => g.s);
   const now = useGame((g) => g.now);
@@ -21,6 +24,10 @@ export function ShelfTab() {
   const sellDupe = useGame((g) => g.sellDupe);
   const watchAd = useGame((g) => g.watchAd);
   const [fam, setFam] = useState<ItemFamily | 'all' | 'sets' | 'season' | 'trades'>('all');
+  const viewReq = useGame((g) => g.shelfViewRequest);
+  const clearShelfView = useGame((g) => g.clearShelfView);
+  // A toast or deep link asked for a sub-view (e.g. the set-complete toast opens Sets).
+  useEffect(() => { if (viewReq) { setFam(viewReq); clearShelfView(); } }, [viewReq, clearShelfView]);
   const acceptTradeOffer = useGame((g) => g.acceptTradeOffer);
   const postWantedAd = useGame((g) => g.postWantedAd);
   const [sel, setSel] = useState<string | null>(null);
@@ -78,7 +85,7 @@ export function ShelfTab() {
 
       <div className="seg">
         {(['all', 'squish', 'doh', 'sets', 'trades', 'season'] as const).filter((f) => f !== 'season' || seasonItems.length > 0).map((f) => (
-          <button key={f} className={fam === f ? 'active' : ''} onClick={() => setFam(f)}>
+          <button key={f} className={fam === f ? 'active' : ''} onClick={() => setFam(f)} aria-pressed={fam === f} aria-label={SHELF_VIEW_LABEL[f] + (f === 'trades' && openTrades.length ? `, ${openTrades.length} open` : f === 'season' && liveSeason ? `, ${liveSeason.name}` : '')} title={SHELF_VIEW_LABEL[f]}>
             {f === 'all' ? 'All' : f === 'squish' ? '🍌' : f === 'doh' ? '🧊' : f === 'sets' ? '📚 Sets' : f === 'trades' ? `🔄${openTrades.length ? ` ${openTrades.length}` : ''}` : `${liveSeason?.icon ?? '🎁'}`}
           </button>
         ))}

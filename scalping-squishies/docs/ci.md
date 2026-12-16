@@ -91,7 +91,10 @@ lane; it declares AdMob tracking, the collected data types from the
 privacy label, and the UserDefaults / file-timestamp reason codes), and
 `tools/ios-plist.sh` adds `GADApplicationIdentifier`,
 `NSUserTrackingUsageDescription`, `ITSAppUsesNonExemptEncryption=false`
-and the SKAdNetwork list. The `ios/` folder is never committed.
+and the SKAdNetwork list. The beta lane sets the marketing version to
+`VITE_APP_VERSION` (0.1.N, N = workflow run number, the same number the
+app shows in Settings) and uses the commit message as the TestFlight
+"what to test" note. The `ios/` folder is never committed.
 
 Still manual in App Store Connect: in-app purchase products (ids in
 `src/engine/data/shop.ts`), the age rating questionnaire, screenshots and

@@ -31,6 +31,9 @@ import { AD_RULES, type AdPlacement, type MonetizationProvider } from '../moneti
 
 export type TabId = 'hunt' | 'stores' | 'deals' | 'shelf' | 'boost' | 'shop';
 
+/** Sub-view of the Shelf tab a toast or deep link can open. */
+export type ShelfView = 'all' | 'squish' | 'doh' | 'sets' | 'trades' | 'season';
+
 export interface Toast {
   id: number;
   text: string;
@@ -38,6 +41,8 @@ export interface Toast {
   kind?: 'info' | 'good' | 'bad' | 'rare';
   /** Tapping the toast jumps to this tab. */
   tab?: TabId;
+  /** With tab 'shelf': the Shelf sub-view to open. */
+  view?: ShelfView;
 }
 
 export type BuyAmount = 1 | 10 | 100 | 'max';
@@ -95,7 +100,10 @@ interface GameStore {
   /** Leaderboard snapshot for the Con Weekend goal card: top rows and your rank. */
   onlineBoard: { top: { name: string; score: number; you: boolean }[]; yourRank: number | null } | null;
   tabRequest: TabId | null;
-  requestTab: (t: TabId | null) => void;
+  /** Pending Shelf sub-view, consumed by ShelfTab once it mounts or sees it. */
+  shelfViewRequest: ShelfView | null;
+  requestTab: (t: TabId | null, view?: ShelfView) => void;
+  clearShelfView: () => void;
   /** When remote config was last fetched (0 = never). */
   remoteFetchedAt: number;
   /** Fetch live-ops dials; `force` skips the staleness check. */
@@ -141,7 +149,7 @@ interface GameStore {
   apologize: () => void;
   fakeToss: (idx: number) => void;
   fakeFlip: (idx: number) => void;
-  toast: (text: string, icon?: string, kind?: Toast['kind'], tab?: TabId) => void;
+  toast: (text: string, icon?: string, kind?: Toast['kind'], tab?: TabId, view?: ShelfView) => void;
   dismissToast: (id: number) => void;
   setSetting: <K extends keyof GameState['settings']>(k: K, v: GameState['settings'][K]) => void;
 }
@@ -160,9 +168,9 @@ export const useGame = create<GameStore>((set, get) => {
     fn(s);
     set({ s: { ...s } });
   };
-  const toast = (text: string, icon?: string, kind: Toast['kind'] = 'info', tab?: TabId) => {
+  const toast = (text: string, icon?: string, kind: Toast['kind'] = 'info', tab?: TabId, view?: ShelfView) => {
     const id = toastSeq++;
-    set((st) => ({ toasts: [...st.toasts.slice(-4), { id, text, icon, kind, tab }] }));
+    set((st) => ({ toasts: [...st.toasts.slice(-4), { id, text, icon, kind, tab, view }] }));
     setTimeout(() => get().dismissToast(id), tab ? 6000 : 3500);
   };
   const track = (event: string, props?: Record<string, string | number | boolean>) => get().provider?.analytics.track(event, props);
@@ -175,7 +183,7 @@ export const useGame = create<GameStore>((set, get) => {
     const fresh = newlyCompletedSets(s, knownSets);
     if (fresh.length === 0) return;
     knownSets = completedSets(s).map((x) => x.id);
-    for (const x of fresh) toast(`Set complete: ${x.label}! +${Math.round(x.bonus * 100)}% profit on every flip.`, '📚', 'rare', 'shelf');
+    for (const x of fresh) toast(`Set complete: ${x.label}! +${Math.round(x.bonus * 100)}% profit on every flip.`, '📚', 'rare', 'shelf', 'sets');
     sfx.achievement();
     fx({ kind: 'confetti', intensity: fresh.some((x) => x.variant === 'family') ? 4 : 2 });
     track('set_complete', { count: fresh.length, id: fresh[0].id });
@@ -235,7 +243,9 @@ export const useGame = create<GameStore>((set, get) => {
     onlineRivals: [],
     onlineBoard: null,
     tabRequest: null,
-    requestTab: (t) => set({ tabRequest: t }),
+    shelfViewRequest: null,
+    requestTab: (t, view) => set({ tabRequest: t, ...(view ? { shelfViewRequest: view } : {}) }),
+    clearShelfView: () => set({ shelfViewRequest: null }),
     remoteFetchedAt: 0,
     pendingReport: null,
     provider: null,

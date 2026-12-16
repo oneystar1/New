@@ -8,13 +8,16 @@ Mark done with the date. Add anything noticed during a cycle.
 
 | # | Area | Item | Size | Added |
 | --- | --- | --- | --- | --- |
-| 82 | retention | Set toast should land on the Sets view, not just the Shelf tab: let requestTab carry a sub-view | tiny | 2026-12-15 |
+| 85 | polish | Audit the other tabs for emoji-only buttons (Hunt, Deals, Shop) and give them aria-labels the same way | small | 2026-12-16 |
 | 44 | launch | Landing page store badges: swap the "Coming to" placeholders for real App Store and Google Play links once the listings exist (public/press/index.html) | tiny | 2026-12-02 |
 
 ## Done
 
 | # | Area | Item | Done |
 | --- | --- | --- | --- |
+| 82 | retention | Set-complete toast opens the Shelf's Sets view directly: requestTab carries an optional Shelf sub-view (shelfViewRequest), consumed once by ShelfTab | 2026-12-16 |
+| 83 | polish | Shelf filter buttons (emoji only) now have spoken names, aria-pressed and a tooltip: All items, Squishies, Globs, Sets, Trade board (with open count), Season shop (with season name) | 2026-12-16 |
+| 84 | launch | iOS marketing version set from VITE_APP_VERSION (0.1.N, the number Settings shows) instead of Capacitor's default 1.0; TestFlight notes come from the commit message; preflight check | 2026-12-16 |
 | 79 | retention | Set completion celebration: when any set finishes (pull, trade, season buy, daily) a toast names the set and its bonus, confetti and the achievement sting play; checked once a second, loaded saves never re-celebrate (newlyCompletedSets) | 2026-12-15 |
 | 80 | polish | Bug: a Pull x10 where every pull was counterfeit opened an empty "Found one!" overlay; now no overlay, only the counterfeit toast | 2026-12-15 |
 | 81 | launch | Branded 404 page for the Pages site (public/404.html, absolute links, noindex, preflight check) | 2026-12-15 |

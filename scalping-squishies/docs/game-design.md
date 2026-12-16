@@ -661,3 +661,12 @@ track move without finishing missions.
   existing save never re-celebrates.
 - An all-counterfeit pull batch no longer opens an empty reveal overlay.
 - `public/404.html` is the Pages site's not-found page.
+
+## Dec 16 additions
+
+- `requestTab(tab, view?)` can carry a Shelf sub-view; ShelfTab consumes
+  `shelfViewRequest` once and switches its filter. The set-complete toast
+  uses it to land on Sets.
+- Shelf filter buttons carry aria-labels, aria-pressed and tooltips.
+- iOS builds set CFBundleShortVersionString from `VITE_APP_VERSION` so
+  TestFlight, the Android build and the in-app Settings line agree.

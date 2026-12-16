@@ -46,6 +46,7 @@ const pm = existsSync(path.join(root, 'ios-assets/PrivacyInfo.xcprivacy')) ? rea
 ok('iOS privacy manifest present', Boolean(pm));
 ok('privacy manifest declares tracking and UserDefaults reason', pm.includes('NSPrivacyTracking') && pm.includes('CA92.1'));
 ok('fastlane adds the privacy manifest', read('fastlane/Fastfile').includes('add_privacy_manifest'));
+ok('fastlane sets the marketing version', read('fastlane/Fastfile').includes('increment_version_number'));
 // No leftover TODOs, no console.log in engine
 const srcFiles = ['src/engine/sim.ts', 'src/engine/store.ts', 'src/engine/restock.ts', 'src/engine/deals.ts', 'src/engine/season.ts', 'src/engine/trades.ts'];
 ok('no TODO/FIXME in engine', !srcFiles.some((f) => /TODO|FIXME/.test(read(f))));

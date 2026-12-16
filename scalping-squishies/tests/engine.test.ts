@@ -641,3 +641,20 @@ describe('set completion', () => {
     expect(newlyCompletedSets(s, known).map((x) => x.id)).toEqual(['dollar:glow']);
   });
 });
+
+describe('shelf view requests', () => {
+  it('a tab request can carry a Shelf sub-view that is consumed once', async () => {
+    const { useGame } = await import('../src/engine/store');
+    const g = useGame.getState();
+    g.requestTab('shelf', 'sets');
+    expect(useGame.getState().tabRequest).toBe('shelf');
+    expect(useGame.getState().shelfViewRequest).toBe('sets');
+    useGame.getState().clearShelfView();
+    expect(useGame.getState().shelfViewRequest).toBeNull();
+    g.requestTab('hunt'); // no view: the pending sub-view is untouched
+    expect(useGame.getState().shelfViewRequest).toBeNull();
+    g.toast('Set complete', '📚', 'rare', 'shelf', 'sets');
+    const t = useGame.getState().toasts.at(-1)!;
+    expect(t).toMatchObject({ tab: 'shelf', view: 'sets' });
+  });
+});
