@@ -9,7 +9,8 @@ const cv=document.getElementById('c'),ctx=cv.getContext('2d');
 ctx.imageSmoothingEnabled=false;
 const buf=document.createElement('canvas');buf.width=W;buf.height=H;const bctx=buf.getContext('2d');
 // ---------- screen: classic 256 wide or wide 384; full screen; install as an app; save a copy of the game file ----------
-function setWide(on){W=on?384:256;cv.width=W;buf.width=W;snap.width=W;if(typeof fit==='function')fit();}
+function wideW(v){return v==='cinema'?400:v?384:256;} // classic 256, wide 384, 16:9 400
+function setWide(on){W=wideW(on);cv.width=W;buf.width=W;snap.width=W;if(typeof fit==='function')fit();}
 // full screen: the real thing where the browser allows it (needs a click or key first), and always 'fill' mode,
 // where the canvas takes the whole window with no strip or frame. Inside an embedded viewer only fill mode is possible.
 function fullOn(){return !!document.fullscreenElement||document.body.classList.contains('fill');}

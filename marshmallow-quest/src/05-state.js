@@ -8,6 +8,9 @@ const BUDDIES=['fluff','mallo','squish','dot','bibi','king'];
 function freedCount(){return BUDDIES.filter(b=>G.freed[b]).length;}
 function reduced(){return G.opts.flash==='reduced'||(G.opts.flash!=='normal'&&matchMedia('(prefers-reduced-motion: reduce)').matches);}
 function hard(){return G.diff==='hard';}function easy(){return G.diff==='easy';}
+// assist mode: four independent toggles saved with the options; none of them touches badges, timers or the save
+const ASSISTS=[{id:'nodmg',label:'NO DAMAGE',text:'Monsters, fire and falls cannot toast or chill Puff'},{id:'rolls',label:'ENDLESS ROLLS',text:'No wait between rolls'},{id:'slow',label:'SLOW MONSTERS',text:'Every monster moves at 70% speed'},{id:'cool',label:'FAST COOLING',text:'Toast cools three times as fast, cold creeps slower'}];
+function assist(k){return !!(G.opts&&G.opts.assist&&G.opts.assist[k]);}function assistOn(){return ASSISTS.some(a=>assist(a.id));}function setAssist(k,on){if(!G.opts.assist)G.opts.assist={};G.opts.assist[k]=!!on;}
 
 // ---------- entities ----------
 function mkPlayer(x,y){return{type:'player',x,y,w:10,h:10,dir:0,frame:0,anim:0,toast:0,cap:1,hurt:0,atk:0,atkType:null,speed:1.1,kb:{x:0,y:0},roll:0,rollCd:0,rollDir:{x:0,y:1},idle:0,heating:false,melting:0,pushT:0,equip:'sword',

@@ -249,14 +249,23 @@ to page), GEAR (toggle toppings and your hat with A, see your items), STATS
 and SYSTEM (Resume, How to play, Melt report, Quit to title). B or START
 resumes from any tab. C still jumps straight to GEAR.
 
+ASSIST MODE holds four toggles that can be mixed freely and are saved with
+the options: NO DAMAGE (monsters, fire, cold and falls cannot raise the
+meter; knockback and the hurt flash still happen), ENDLESS ROLLS (no wait
+between rolls), SLOW MONSTERS (every monster at 70% speed) and FAST COOLING
+(toast cools three times as fast, cold creeps at half speed). An ASSIST tag
+sits beside the meter while any of them is on; badges, timers and saves
+are unaffected.
+
 Progress saves to the browser automatically, into one of three SAVE SLOTS.
 The title menu is short: Continue, New Game, New Game+, Save Slots,
 Options, How to Play. SAVE SLOTS opens a page to cycle the slot, see
 SLOT DETAILS (buddies, seals, bosses, badges, time, difficulty, melts),
 copy, name or erase a slot; OPTIONS holds difficulty, timer, flash,
-cooling, KEY BINDINGS, and a SCREEN & DISPLAY sub-page with the touch
-settings and four screen items: SCREEN
-(CLASSIC 256 wide or WIDE 384 for widescreen displays), FULL SCREEN: ON/OFF
+cooling, KEY BINDINGS, an ASSIST MODE sub-page and a SCREEN & DISPLAY
+sub-page with the touch settings and four screen items: SCREEN
+(CLASSIC 256 wide, WIDE 384, or 16:9 at 400 wide to match a widescreen
+monitor), FULL SCREEN: ON/OFF
 (on by default: the canvas fills the window with no frame or key strip, and
 the first click or key press asks the browser for true full screen where it
 allows one; also the F key, or the pause System tab; Esc returns to the

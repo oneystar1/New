@@ -40,7 +40,8 @@ up next to the SNES classics. Single HTML file, no build step, phone-first.
 - [x] Save slots (3) with a details page; slot 1 keeps the original key (Nov 30)
 - [x] Copy a slot (Dec 2)
 - [x] Name slots (Dec 3)
-- [x] Easy mode (Nov 22); assist toggles still open
+- [x] Easy mode (Nov 22)
+- [x] Assist mode: NO DAMAGE, ENDLESS ROLLS, SLOW MONSTERS, FAST COOLING under OPTIONS > ASSIST MODE, saved with the options, ASSIST tag on the HUD, badges and saves untouched (Dec 16)
 - [x] New Game+ curve: extra placements in every region (nudged onto free tiles) and every third monster an elite with +1 hp, +12% speed and a violet tint (Dec 11)
 - [x] NG+ bosses: +2 hp and one extra move each (toad rehop, Pyre spiral, Marshal nova, Kraken undertow, Oven Lord blast); elites drop a sprinkle (Dec 12)
 
@@ -70,6 +71,10 @@ up next to the SNES classics. Single HTML file, no build step, phone-first.
 - [x] Key rebinding: KEY BINDINGS page under Options, custom codes override defaults, reset (Dec 7)
 - [x] Sprinkle economy: monster coin chance 55/75% -> 60/80%, bush 40% -> 50% (Nov 24); watch for prices feeling cheap
 - [x] Rounded outer corners for cliffs, water, woods and clouds via roundCorners() in drawMap (Dec 13)
+- [x] 16:9 screen option: SCREEN cycles CLASSIC 256, WIDE 384, 16:9 400 (Dec 16)
+- [x] Eighth demo vignette: the Sugar Mines cart ride out and back (Dec 16)
+- [ ] Assist mode from the pause menu (today it lives under the title OPTIONS only)
+- [ ] A melt-report line that says assists were on during a run
 
 ### E. Tech
 - [x] Headless Playwright suites in tests/marshmallow, npm run test:mq (Nov 19)
@@ -90,10 +95,13 @@ up next to the SNES classics. Single HTML file, no build step, phone-first.
 - Fixed Dec 2: the Magma Toad sign sat in the fight lane and A read it mid-fight. Signs now step aside while a boss fight is on or an enemy is within 72 px, and the sign moved to the corridor mouth.
 
 ## Notes for the next passes
+- Assists: ASSISTS lists {id,label,text}; assist(id) reads G.opts.assist, assistOn() any, setAssist(id,on). nodmg zeroes amt inside hurtPlayer/chill (so knockback and P.hurt still fire) and skips the aura heat, the cold creep and the fall toast; rolls zeroes P.rollCd in startRoll; slow scales e.speed from e.baseSpeed every frame in updateEnemies (so a toggle applies at once); cool multiplies the idle cooling rate by 3 and halves the cold creep. Sub-pages under OPTIONS: 'screen', 'keys' and 'assist' all return to 'opts' from BACK, and the box title switches on the page.
+- Screen: G.opts.wide is false, true or 'cinema'; wideW(v) maps it to 256/384/400 and setWide(v) applies it. fit() snaps to whole device pixels, so even 16:9 leaves a thin band on most monitors.
+- Demo vignettes that board a cart must clear enemies off the landing platform in setup(), or a knockback leaves Puff off the rail line when the drive taps A again.
 - Rails: rail(m, pts) stamps straight segments into m.rail (a Set of 'i,j'); railNext(i,j,di,dj) picks the next direction (a lever's on-direction when G.flags['lever_'+id] is set, else straight, else the lever's off-direction, else the first open branch, never backward). Carts ride with boardCart()/updateRide()/endRide(): the cart rolls away from Puff, o.px/o.py hold its pixel spot while moving (null when parked), heat is zero while riding, and loadMap parks every cart back on ox/oy and clears P.ride. Lever flags persist across loads. reach.cjs flags rail-only platforms as UNREACHABLE by design; the e2e41 rides prove them.
 - Night chests: chest.night hides the chest (chestHidden) until the beacon is lit and nightAmount() > 0.5; refreshSolids skips hidden chests and interact ignores them, drawChest shows a sparkle for a hidden one at night.
 - Lighthouse: objects 'lighthouse' (solid 2x2, drawn 64 px tall over the sea) and 'beacon' (solid, lit by G.flags.beaconLit via lightBeacon(), a playScript with a card and a say step). NPCs take `unless:` (hidden while a flag is set) beside `req:`; the keeper is two NPCs on one tile. drawBeam() returns whether it drew (night only) so tests can check it. Plate doors are named per map in tryPush (lighthouseDoor).
-- Next major candidates: an assist-mode set (toggle damage, infinite rolls, auto-ride) for the Easy backlog; a second rail loop in the mines with a mini-boss (a Coal Golem on the locker platform) and a lever puzzle with two forks; a mines demo vignette.
+- Next major candidates: a second rail loop in the mines with a mini-boss (a Coal Golem on the locker platform) and a two-fork lever puzzle; a Candy Cane Forest region east of the pond with a new enemy family; a photo mode (pause, hide HUD, save a PNG through the downloads capability).
 - Full screen: requestFullscreen needs a real click or key (gamepad input does not count) and an embedding iframe must allow it, so fill mode is the guaranteed part; fullOn() is the state, G.opts.full the saved wish, G.fsAsked stops repeat prompts. The pause System row and the Screen page both call toggleFullscreen().
 - Screen: W is a live binding (let). setWide() resizes the canvas and buffers; uiShift(fn) draws a 256-wide screen centred on a wider canvas (temporarily sets W=256, translates, and shifts the tap zones it registered). Backgrounds and HUD bars use the real W; menus, pause tabs and the HUD body draw through uiShift.
 - Corners: ROUND lists the tile kinds; roundCorners() clips the diagonal (or edge) neighbour's tile into a five-pixel notch at each open outer corner and traces the edge colour. Tiles stay cached; the bite is painted per frame in drawMap.
@@ -128,6 +136,7 @@ up next to the SNES classics. Single HTML file, no build step, phone-first.
 - In Puff's home, tile (8,1) faces the bed when looking down; tests must face up (dir 1) to hit the wall.
 
 ## Log
+- Dec 16: assist mode with four toggles (e2e42); 16:9 screen option; Sugar Mines demo vignette; sub-page titles
 - Dec 15: Sugar Mines optional dungeon with minecart rails and a fork lever (e2e41); coast night pearl chest; jellies flee the lit lighthouse; the cart draws over Puff's feet while riding; a Peaks slime that spawned on the new mine rock moved to open snow
 - Dec 14: Sugar Lighthouse optional dungeon (e2e40); coast NG+ ember moved off the water; vignette seven; pause map lamp mark
 - Dec 13 (feedback): full screen is on by default as a 'fill' mode (body.fill: no strip, no frame, canvas fills the window) upgraded to true full screen on the first click or key; a gamepad stick drives menus with repeat (stickDir) (e2e39)

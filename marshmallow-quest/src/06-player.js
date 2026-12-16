@@ -124,7 +124,7 @@ function updateWeather(){const t=G.dayT%14400;if(t===0||t===7200)rollWeather();
 function windAt(px,py){const w=G.map.wind;if(!w)return null;const i=Math.floor(px/T),j=Math.floor(py/T);for(const r of w){if(i>=r.x&&i<r.x+r.w&&j>=r.y&&j<r.y+r.h)return r;}return null;}
 function windStrength(w){const st=stormy()&&G.mapName==='sky';return w.gusty?Math.max(st?0.25:0,Math.sin(G.t/(st?50:70)+(w.ph||0))):0.6;}
 function updatePlayer(){
-  if(P.falling){P.falling--;if(P.falling<=0){const s=P.safe||{x:G.map.spawn.x*T+3,y:G.map.spawn.y*T+3};P.x=s.x;P.y=s.y;P.hurt=45;P.toast=Math.min(P.cap,P.toast+0.12);P.lastHurt={cause:'a long fall',t:G.t};P.kb.x=P.kb.y=0;audio.sfx('hit');G.shake=3;tip('fall','Open sky does not hold a marshmallow. Cross planks during a lull in the wind.');}return;}
+  if(P.falling){P.falling--;if(P.falling<=0){const s=P.safe||{x:G.map.spawn.x*T+3,y:G.map.spawn.y*T+3};P.x=s.x;P.y=s.y;P.hurt=45;if(!assist('nodmg'))P.toast=Math.min(P.cap,P.toast+0.12);P.lastHurt={cause:'a long fall',t:G.t};P.kb.x=P.kb.y=0;audio.sfx('hit');G.shake=3;tip('fall','Open sky does not hold a marshmallow. Cross planks during a lull in the wind.');}return;}
   if(P.hurt>0)P.hurt--;if(P.rollCd>0)P.rollCd--;if(P.soggy>0)P.soggy--;if(P.bossCool>0)P.bossCool--;
   const tt=toastRatio()>=0.5;if(tt!==P.wasToasted){P.wasToasted=tt;refreshSolids();}
   if(P.carried){const b=P.carried;if(b.dead||b.gone||P.carryT++>120||(P.carryT>8&&(justPressed('a')||justPressed('b')||justPressed('c')))){const t=nearestFree(Math.floor((P.x+5)/T),Math.floor((P.y+5)/T));P.x=t.i*T+3;P.y=t.j*T+3;P.carried=null;P.hurt=30;audio.sfx('hop');}
@@ -247,7 +247,7 @@ function drawBadges(){ctx.fillStyle='rgba(23,17,28,0.96)';ctx.fillRect(0,0,W,H);
   if(G.t>>4&1)text(document.body.classList.contains('touch')?'ITEM OR A TO CLOSE':'V OR A TO CLOSE',W/2,H-16,'#ffb347','center');
   tapZones=[{x:0,y:0,w:W/3,h:H,cb:()=>{pressed.left=1;pressedT.left=performance.now();}},{x:W*2/3,y:0,w:W/3,h:H,cb:()=>{pressed.right=1;pressedT.right=performance.now();}},{x:W/3,y:0,w:W/3,h:H,cb:()=>{pressed.a=1;pressedT.a=performance.now();}}];}
 function tip(id,text){if(G.demoOn)return;if(G.flags['tip_'+id])return;G.flags['tip_'+id]=true;G.banner={title:'TIP',text,t:300};}
-function startRoll(rx,ry){if(P.frozen){tip('frozen2','Too stiff to roll. Warm up by a fire first.');return;}if(!rx&&!ry){const d=dirVec(P.dir);rx=d[0];ry=d[1];}const l=Math.hypot(rx,ry);P.rollDir={x:rx/l,y:ry/l};P.roll=16;P.rollCd=Math.round((hasFollower('squish')?15:30)*(G.items.boots?0.5:1)*(hasTop('cracker')?0.8:1));audio.sfx('roll');}
+function startRoll(rx,ry){if(P.frozen){tip('frozen2','Too stiff to roll. Warm up by a fire first.');return;}if(!rx&&!ry){const d=dirVec(P.dir);rx=d[0];ry=d[1];}const l=Math.hypot(rx,ry);P.rollDir={x:rx/l,y:ry/l};P.roll=16;P.rollCd=assist('rolls')?0:Math.round((hasFollower('squish')?15:30)*(G.items.boots?0.5:1)*(hasTop('cracker')?0.8:1));audio.sfx('roll');}
 function giveSeal(){G.seals++;giveCap(0.25);audio.sfx('seal');
   const lines=[`Puff found a MARSHMALLOW SEAL! (${G.seals} of 6) The TOAST meter grows.`];if(G.seals===6){giveCap(0.5);lines.push("All six Seals! Puff feels positively fluffy. A big bonus to the TOAST meter.");}
   say(lines,null,'SEAL');saveGame();}

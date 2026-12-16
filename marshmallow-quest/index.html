@@ -78,7 +78,8 @@ const cv=document.getElementById('c'),ctx=cv.getContext('2d');
 ctx.imageSmoothingEnabled=false;
 const buf=document.createElement('canvas');buf.width=W;buf.height=H;const bctx=buf.getContext('2d');
 // ---------- screen: classic 256 wide or wide 384; full screen; install as an app; save a copy of the game file ----------
-function setWide(on){W=on?384:256;cv.width=W;buf.width=W;snap.width=W;if(typeof fit==='function')fit();}
+function wideW(v){return v==='cinema'?400:v?384:256;} // classic 256, wide 384, 16:9 400
+function setWide(on){W=wideW(on);cv.width=W;buf.width=W;snap.width=W;if(typeof fit==='function')fit();}
 // full screen: the real thing where the browser allows it (needs a click or key first), and always 'fill' mode,
 // where the canvas takes the whole window with no strip or frame. Inside an embedded viewer only fill mode is possible.
 function fullOn(){return !!document.fullscreenElement||document.body.classList.contains('fill');}
@@ -825,6 +826,9 @@ const BUDDIES=['fluff','mallo','squish','dot','bibi','king'];
 function freedCount(){return BUDDIES.filter(b=>G.freed[b]).length;}
 function reduced(){return G.opts.flash==='reduced'||(G.opts.flash!=='normal'&&matchMedia('(prefers-reduced-motion: reduce)').matches);}
 function hard(){return G.diff==='hard';}function easy(){return G.diff==='easy';}
+// assist mode: four independent toggles saved with the options; none of them touches badges, timers or the save
+const ASSISTS=[{id:'nodmg',label:'NO DAMAGE',text:'Monsters, fire and falls cannot toast or chill Puff'},{id:'rolls',label:'ENDLESS ROLLS',text:'No wait between rolls'},{id:'slow',label:'SLOW MONSTERS',text:'Every monster moves at 70% speed'},{id:'cool',label:'FAST COOLING',text:'Toast cools three times as fast, cold creeps slower'}];
+function assist(k){return !!(G.opts&&G.opts.assist&&G.opts.assist[k]);}function assistOn(){return ASSISTS.some(a=>assist(a.id));}function setAssist(k,on){if(!G.opts.assist)G.opts.assist={};G.opts.assist[k]=!!on;}
 
 // ---------- entities ----------
 function mkPlayer(x,y){return{type:'player',x,y,w:10,h:10,dir:0,frame:0,anim:0,toast:0,cap:1,hurt:0,atk:0,atkType:null,speed:1.1,kb:{x:0,y:0},roll:0,rollCd:0,rollDir:{x:0,y:1},idle:0,heating:false,melting:0,pushT:0,equip:'sword',
@@ -1090,7 +1094,7 @@ function updateWeather(){const t=G.dayT%14400;if(t===0||t===7200)rollWeather();
 function windAt(px,py){const w=G.map.wind;if(!w)return null;const i=Math.floor(px/T),j=Math.floor(py/T);for(const r of w){if(i>=r.x&&i<r.x+r.w&&j>=r.y&&j<r.y+r.h)return r;}return null;}
 function windStrength(w){const st=stormy()&&G.mapName==='sky';return w.gusty?Math.max(st?0.25:0,Math.sin(G.t/(st?50:70)+(w.ph||0))):0.6;}
 function updatePlayer(){
-  if(P.falling){P.falling--;if(P.falling<=0){const s=P.safe||{x:G.map.spawn.x*T+3,y:G.map.spawn.y*T+3};P.x=s.x;P.y=s.y;P.hurt=45;P.toast=Math.min(P.cap,P.toast+0.12);P.lastHurt={cause:'a long fall',t:G.t};P.kb.x=P.kb.y=0;audio.sfx('hit');G.shake=3;tip('fall','Open sky does not hold a marshmallow. Cross planks during a lull in the wind.');}return;}
+  if(P.falling){P.falling--;if(P.falling<=0){const s=P.safe||{x:G.map.spawn.x*T+3,y:G.map.spawn.y*T+3};P.x=s.x;P.y=s.y;P.hurt=45;if(!assist('nodmg'))P.toast=Math.min(P.cap,P.toast+0.12);P.lastHurt={cause:'a long fall',t:G.t};P.kb.x=P.kb.y=0;audio.sfx('hit');G.shake=3;tip('fall','Open sky does not hold a marshmallow. Cross planks during a lull in the wind.');}return;}
   if(P.hurt>0)P.hurt--;if(P.rollCd>0)P.rollCd--;if(P.soggy>0)P.soggy--;if(P.bossCool>0)P.bossCool--;
   const tt=toastRatio()>=0.5;if(tt!==P.wasToasted){P.wasToasted=tt;refreshSolids();}
   if(P.carried){const b=P.carried;if(b.dead||b.gone||P.carryT++>120||(P.carryT>8&&(justPressed('a')||justPressed('b')||justPressed('c')))){const t=nearestFree(Math.floor((P.x+5)/T),Math.floor((P.y+5)/T));P.x=t.i*T+3;P.y=t.j*T+3;P.carried=null;P.hurt=30;audio.sfx('hop');}
@@ -1213,7 +1217,7 @@ function drawBadges(){ctx.fillStyle='rgba(23,17,28,0.96)';ctx.fillRect(0,0,W,H);
   if(G.t>>4&1)text(document.body.classList.contains('touch')?'ITEM OR A TO CLOSE':'V OR A TO CLOSE',W/2,H-16,'#ffb347','center');
   tapZones=[{x:0,y:0,w:W/3,h:H,cb:()=>{pressed.left=1;pressedT.left=performance.now();}},{x:W*2/3,y:0,w:W/3,h:H,cb:()=>{pressed.right=1;pressedT.right=performance.now();}},{x:W/3,y:0,w:W/3,h:H,cb:()=>{pressed.a=1;pressedT.a=performance.now();}}];}
 function tip(id,text){if(G.demoOn)return;if(G.flags['tip_'+id])return;G.flags['tip_'+id]=true;G.banner={title:'TIP',text,t:300};}
-function startRoll(rx,ry){if(P.frozen){tip('frozen2','Too stiff to roll. Warm up by a fire first.');return;}if(!rx&&!ry){const d=dirVec(P.dir);rx=d[0];ry=d[1];}const l=Math.hypot(rx,ry);P.rollDir={x:rx/l,y:ry/l};P.roll=16;P.rollCd=Math.round((hasFollower('squish')?15:30)*(G.items.boots?0.5:1)*(hasTop('cracker')?0.8:1));audio.sfx('roll');}
+function startRoll(rx,ry){if(P.frozen){tip('frozen2','Too stiff to roll. Warm up by a fire first.');return;}if(!rx&&!ry){const d=dirVec(P.dir);rx=d[0];ry=d[1];}const l=Math.hypot(rx,ry);P.rollDir={x:rx/l,y:ry/l};P.roll=16;P.rollCd=assist('rolls')?0:Math.round((hasFollower('squish')?15:30)*(G.items.boots?0.5:1)*(hasTop('cracker')?0.8:1));audio.sfx('roll');}
 function giveSeal(){G.seals++;giveCap(0.25);audio.sfx('seal');
   const lines=[`Puff found a MARSHMALLOW SEAL! (${G.seals} of 6) The TOAST meter grows.`];if(G.seals===6){giveCap(0.5);lines.push("All six Seals! Puff feels positively fluffy. A big bonus to the TOAST meter.");}
   say(lines,null,'SEAL');saveGame();}
@@ -1414,11 +1418,11 @@ const KNIGHT_L=KNIGHT.map(flipX),CANDLE_L=CANDLE.map(flipX),SNAIL_L=SNAIL.map(fl
 const CAUSE_NAMES={gull:'Sugar Gull',crumb:'Burnt Crumb',ovenlord:'Oven Lord',ember:'Ember lunge',blue:'blue flame',knight:'Torch Knight',candle:'Candle Knight',slime:'fire slime',bat:'fire bat',snail:'lava snail',toad:'Magma Toad',boss:'Pyre Lord'};
 function hurtPlayer(amt,from,kb=3.5,cause){if(P.hurt||P.roll||P.carried||P.hop||P.vault)return;
   P.lastHurt={cause:cause||(from&&from.kind?CAUSE_NAMES[from.kind]:'fireball'),t:G.t};
-  if(P.soggy)amt*=0.3;if(toastRatio()>0.5)amt*=0.6;
+  if(P.soggy)amt*=0.3;if(toastRatio()>0.5)amt*=0.6;if(assist('nodmg'))amt=0;
   if(hasTop('graham'))amt*=0.8;
   P.hurt=40;P.toast=Math.min(P.cap,P.toast+amt);audio.sfx('hurt');G.shake=5;if(navigator.vibrate)try{navigator.vibrate(40);}catch(e){}
   if(from){const a=Math.atan2(P.y+P.h/2-(from.y+from.h/2),P.x+P.w/2-(from.x+from.w/2));P.kb.x=Math.cos(a)*kb;P.kb.y=Math.sin(a)*kb;}}
-function chill(amt,from){if(P.hurt||P.roll||P.carried||P.hop)return;if(G.items.mitten)amt*=0.3;P.hurt=40;P.cold=Math.min(1,P.cold+amt);P.lastHurt={cause:from&&from.kind?(from.kind==='marshal'?'Frost Marshal':from.kind==='icebat'?'icicle bat':'snow slime'):'icicle',t:G.t};audio.sfx('hurt');G.shake=4;
+function chill(amt,from){if(P.hurt||P.roll||P.carried||P.hop)return;if(G.items.mitten)amt*=0.3;if(assist('nodmg'))amt=0;P.hurt=40;P.cold=Math.min(1,P.cold+amt);P.lastHurt={cause:from&&from.kind?(from.kind==='marshal'?'Frost Marshal':from.kind==='icebat'?'icicle bat':'snow slime'):'icicle',t:G.t};audio.sfx('hurt');G.shake=4;
   if(from){const a=Math.atan2(P.y+P.h/2-(from.y+from.h/2),P.x+P.w/2-(from.x+from.w/2));P.kb.x=Math.cos(a)*3;P.kb.y=Math.sin(a)*3;}}
 function target(e){if(G.F&&G.F.id==='bibi'&&!G.F.parked&&dist(e,G.F)<70)return G.F;return P;}
 function leash(e,base){return e.path&&e.path.length?base*1.8:base;} // a chaser on a detour keeps chasing a bit farther
@@ -1520,7 +1524,7 @@ function updateEnemy(e){const tg=target(e);const d=dist(e,tg);e.st++;const calm=
       else if(e.state==='charge'){if(!moveEnt(e,e.vx,e.vy)||e.st>34){e.state='wander';e.st=0;G.shake=4;if(G.ngplus&&!calm){for(let k=0;k<8;k++){const b=k*Math.PI/4;G.shots.push({x:e.x+8,y:e.y+8,vx:Math.cos(b)*1.5,vy:Math.sin(b)*1.5,life:90,ice:true});}audio.sfx('freeze');}}} // NG+: the charge ends in a frost nova
       else if(e.state==='rain'){if(e.st%10===0&&e.st<60){G.shots.push({x:tg.x-30+Math.random()*60,y:tg.y-90,vx:0,vy:1.6,life:80,ice:true});}if(e.st>70){e.state='wander';e.st=0;}}
       if(p2&&!e.spawned){e.spawned=true;for(const[x,y]of[[11,2],[19,2]])G.ents.push(mkEnemy({kind:'snowslime',x,y}));}
-      if(d<e.aura&&!P.frozen&&!G.items.mitten)P.cold=Math.min(1,P.cold+0.002);break;}
+      if(d<e.aura&&!P.frozen&&!G.items.mitten&&!assist('nodmg'))P.cold=Math.min(1,P.cold+0.002);break;}
     case 'toad':
       if(e.state==='wander'){if(e.st>45){e.state='hop';e.st=0;const a=Math.atan2(tg.y-e.y,tg.x-e.x);e.vx=Math.cos(a)*e.speed;e.vy=Math.sin(a)*e.speed;}
         if(e.st===20&&d<150&&!calm){for(let k=-1;k<=1;k++){const a=Math.atan2(tg.y-e.y,tg.x-e.x)+k*0.3;G.shots.push({x:e.x+8,y:e.y+4,vx:Math.cos(a)*1.5,vy:Math.sin(a)*1.5,life:110});}audio.sfx('boss',e);}}
@@ -1551,7 +1555,7 @@ function nearLava(x,y){const i=Math.floor(x/T),j=Math.floor(y/T);for(let a=-2;a<
 function updateEnemies(){
   for(const e of G.ents){if(e.type!=='enemy')continue;
     if(e.flash)e.flash--;
-    e.speed=e.baseSpeed*(inGoo(e)?0.4:1)*(e.kind==='ember'&&G.mapName==='overworld'&&nightAmount()>0.5?1.3:1)*(rainHere()&&e.flame?0.8:1);
+    e.speed=e.baseSpeed*(assist('slow')?0.7:1)*(inGoo(e)?0.4:1)*(e.kind==='ember'&&G.mapName==='overworld'&&nightAmount()>0.5?1.3:1)*(rainHere()&&e.flame?0.8:1);
     if(e.dead){e.dead--;if(e.dead<=0){e.gone=true;if(!e.tent)bump('kills');if(!e.boss&&!e.mini&&!e.tent){const tx=Math.floor((e.x+e.w/2)/T),ty=Math.floor((e.y+e.h/2)/T);const r=Math.random();
         if(e.elite)G.map.objs.push({type:'coin',x:tx,y:ty,drop:G.t});
         const night=G.mapName==='overworld'&&nightAmount()>0.5;if(r<0.1)G.map.objs.push({type:'jar',x:tx,y:ty,drop:G.t});else if(r<(night?0.8:0.6)+(hasTop('gold')?0.2:0))G.map.objs.push({type:'coin',x:tx,y:ty,drop:G.t});
@@ -1591,13 +1595,13 @@ function updateEnemies(){
   if(heat>0)P.heatSrc=topSrc;
   heat*=G.map.heat*(hard()?1.4:easy()?0.7:1);
   if(P.soggy||P.carried||P.hop||P.ride)heat=0;
-  if(G.map.cold){if(G.items.mitten)P.cold=Math.max(0,P.cold-0.02);else if(heat>0)P.cold=Math.max(0,P.cold-0.012);else P.cold=Math.min(1,P.cold+0.0012*(hasTop('mint')?0.5:1)*(blizzardHere()?1.6:1));
+  if(G.map.cold){if(G.items.mitten)P.cold=Math.max(0,P.cold-0.02);else if(heat>0)P.cold=Math.max(0,P.cold-0.012);else if(!assist('nodmg'))P.cold=Math.min(1,P.cold+0.0012*(hasTop('mint')?0.5:1)*(assist('cool')?0.5:1)*(blizzardHere()?1.6:1));
     P.toast=Math.max(0,P.toast-0.01);if(heat>0)heat*=0.15;
     if(P.cold>=1&&!P.frozen){P.frozen=true;audio.sfx('freeze');tip('frozen','FROZEN STIFF: half speed, no rolling. Get to a campfire to thaw.');}if(P.frozen&&P.cold<0.6)P.frozen=false;}
   else{P.cold=Math.max(0,P.cold-0.02);P.frozen=false;}
-  if(heat>0){P.toast=Math.min(P.cap,P.toast+heat*0.0022);P.heating=true;}
+  if(heat>0){if(!assist('nodmg'))P.toast=Math.min(P.cap,P.toast+heat*0.0022);P.heating=true;}
   else{P.heating=false;if(G.opts.cooling!=='jars'||G.map.interior){ // toast always cools: slowly with fire in view, faster when the screen is clear, fastest indoors; a fresh hit pauses it
-      const recent=P.lastHurt&&G.t-P.lastHurt.t<120;const rate=G.map.interior?0.004:recent?0:(G.fireNear&&!easy()?0.00015:0.0004);P.toast=Math.max(0,P.toast-rate*(G.flags.charm?2:1)*(hasTop('honey')?1.5:1));}}
+      const recent=P.lastHurt&&G.t-P.lastHurt.t<120;const rate=G.map.interior?0.004:recent?0:(G.fireNear&&!easy()?0.00015:0.0004);P.toast=Math.max(0,P.toast-rate*(G.flags.charm?2:1)*(hasTop('honey')?1.5:1)*(assist('cool')?3:1));}}
   if(G.t%10===0)G.fireNear=fireOnScreen();
   audio.sizzle(P.heating?0.4+heat*0.3:0);audio.drone(toastRatio()>0.6?(toastRatio()-0.6)/0.4:0);
   G.alert=G.ents.some(e=>e.type==='enemy'&&!e.dead&&dist(e,P)<110&&(e.boss||e.mini||e.state==='windup'||e.state==='lunge'||e.state==='dive'||e.state==='swing'));
@@ -1982,12 +1986,12 @@ function drawBanner(){if(!G.banner)return;G.banner.t--;if(G.banner.t<=0){G.banne
   drawBox(8,y,W-16,h);text(G.banner.title||'NEW GOAL',16,y+4,'#ffb347');lines.forEach((l,i)=>text(l,16,y+14+i*11));}
 function drawHUD(){ctx.fillStyle='#17111c';ctx.fillRect(0,H-HUD,W,HUD);ctx.fillStyle='#4a3756';ctx.fillRect(0,H-HUD,W,1);uiShift(drawHUDBody);}
 function drawHUDBody(){
-  drawMallow(3,H-21,0,0,P.toast/P.cap,P.toast/P.cap>0.7?'sad':'ok',0,P.soggy?'soggy':undefined);text(P.soggy?'SOGGY':'TOAST',22,H-21,P.soggy?'#8fc0ff':'#b9a5c6');
+  drawMallow(3,H-21,0,0,P.toast/P.cap,P.toast/P.cap>0.7?'sad':'ok',0,P.soggy?'soggy':undefined);text(P.soggy?'SOGGY':'TOAST',22,H-21,P.soggy?'#8fc0ff':'#b9a5c6');if(assistOn()&&!G.map.cold)text('ASSIST',70,H-21,'#8fc0ff');
   let capV=P.cap,flash=false;if(G.capAnim){const a=G.capAnim;a.t++;const k=Math.min(1,a.t/30);const e=1-Math.pow(1-k,3);capV=a.from+(a.to-a.from)*(e*1.15-(k>0.6?(k-0.6)*0.375:0));flash=a.t<48&&(a.t>>2&1);if(a.t>70)G.capAnim=null;}
   const bw=Math.round(60+(capV-1)*18);ctx.fillStyle='#2a1a14';ctx.fillRect(22,H-12,bw+2,8);const g=ctx.createLinearGradient(23,0,23+bw,0);g.addColorStop(0,'#fffaf0');g.addColorStop(0.5,'#deaa5a');g.addColorStop(1,'#40160f');
   ctx.fillStyle=g;ctx.fillRect(23,H-11,Math.round(bw*P.toast/P.cap),6);const warn=P.toast/P.cap>0.75&&(G.t>>3&1);ctx.fillStyle=flash?'#ffffff':warn?'#ff3b1f':'#8a5a2a';ctx.fillRect(22,H-12,bw+2,1);ctx.fillRect(22,H-5,bw+2,1);ctx.fillRect(22,H-12,1,8);ctx.fillRect(23+bw,H-12,1,8);
   if(P.heating&&(G.t>>3&1))text('HOT!',70,H-21,'#ff5a2b');
-  if(G.map.cold){ctx.fillStyle='#17111c';ctx.fillRect(0,H-23,128,22);drawMallow(3,H-21,0,0,0,P.frozen?'hurt':P.cold>0.6?'sad':'ok',0,P.cold>0.5?'frozen':undefined);text(P.frozen?'FROZEN':'COLD',22,H-21,P.frozen&&(G.t>>3&1)?'#ffffff':'#8fc0ff');
+  if(G.map.cold){ctx.fillStyle='#17111c';ctx.fillRect(0,H-23,128,22);drawMallow(3,H-21,0,0,0,P.frozen?'hurt':P.cold>0.6?'sad':'ok',0,P.cold>0.5?'frozen':undefined);text(P.frozen?'FROZEN':'COLD',22,H-21,P.frozen&&(G.t>>3&1)?'#ffffff':'#8fc0ff');if(assistOn())text('ASSIST',78,H-21,'#8fc0ff');
     ctx.fillStyle='#14203a';ctx.fillRect(22,H-12,72,8);const cg=ctx.createLinearGradient(23,0,93,0);cg.addColorStop(0,'#e6fbff');cg.addColorStop(1,'#3e6fd8');ctx.fillStyle=cg;ctx.fillRect(23,H-11,Math.round(70*P.cold),6);ctx.fillStyle=P.cold>0.75&&(G.t>>3&1)?'#ffffff':'#3e6fd8';ctx.fillRect(22,H-12,72,1);ctx.fillRect(22,H-5,72,1);ctx.fillRect(22,H-12,1,8);ctx.fillRect(93,H-12,1,8);if(G.items.mitten)ctx.drawImage(MITTEN,98,H-22,12,12);}
   if(G.flags.charm){ctx.fillStyle='#ff5aa5';ctx.fillRect(112,H-21,5,5);ctx.fillStyle='#ffb6d9';ctx.fillRect(113,H-20,2,2);}
   for(const[ix,lab,col,has,ic]of[[138,'A','#ff5a2b',G.flags.sword,SWORD],[160,'B','#5a7fc6',G.flags.spear&&!P.spearOut,SPEAR],[182,'V','#c9a0ff',G.items.frost>0,FROST]]){ctx.fillStyle='#241a2c';ctx.fillRect(ix,H-22,20,20);ctx.fillStyle='#4a3756';ctx.fillRect(ix,H-22,20,1);ctx.fillRect(ix,H-3,20,1);ctx.fillRect(ix,H-22,1,20);ctx.fillRect(ix+19,H-22,1,20);
@@ -2064,7 +2068,7 @@ function drawTitle(){nightSky();villageBack();uiShift(drawTitleBody);}
 function drawTitleBody(){drawMallow(120,162,0,(G.t>>4)&1?0:2,0,'happy',Math.sin(G.t/18)*1.3);ctx.drawImage(EMBER[(G.t>>3)&1],56,162);ctx.drawImage(EMBER[(G.t>>3)&1^1],180,162);lights=[{x:64,y:170,r:24},{x:188,y:170,r:24}];
   drawLogo(W/2,22,G.t);drawLights();
   const items=menuItems();const rh=items.length>9?10:11;const by=items.length>11?62:items.length>9?70:80;const page=menuPage();
-  const head=page!=='main'?12:0;drawBox(36,by,184,18+head+items.length*rh);if(head){text(page==='slots'?'SAVE SLOTS':page==='keys'?'KEYS':page==='screen'?'SCREEN':'OPTIONS',44,by+5,'#ffb347','left');text(document.body.classList.contains('touch')?'B:back':'X:back',212,by+5,'#7a5a30','right');}
+  const head=page!=='main'?12:0;drawBox(36,by,184,18+head+items.length*rh);if(head){text(page==='slots'?'SAVE SLOTS':page==='keys'?'KEYS':page==='screen'?'SCREEN':page==='assist'?'ASSIST':'OPTIONS',44,by+5,'#ffb347','left');text(document.body.classList.contains('touch')?'B:back':'X:back',212,by+5,'#7a5a30','right');}
   tapZones=items.map((s,i)=>({x:36,y:by+head+4+i*rh,w:184,h:rh,cb:()=>{if(G.menu===i)pressed.a=1;else{G.menu=i;audio.sfx('menu');}}}));
   items.forEach((s,i)=>{const sel=G.menu===i;text((sel?'> ':'')+s.label,W/2,by+head+6+i*rh,sel?'#fffaf0':'#b9a5c6','center');});
   if(G.t>>5&1)text('A to choose',W/2,by+head+6+items.length*rh,'#7a5a30','center');}
@@ -2080,8 +2084,9 @@ function menuItems(){const it=[];const page=menuPage();
   if(page==='slots'){it.push({id:'slot',label:slotLabel(curSlot())});it.push({id:'slots',label:'SLOT DETAILS'});const empty=G.hasSave?[1,2,3].find(n=>n!==curSlot()&&!slotInfo(n)):null;if(empty)it.push({id:'copy',label:'COPY TO SLOT '+empty});
     if(G.hasSave)it.push({id:'name',label:slotName(curSlot())?'RENAME SLOT':'NAME SLOT'});if(G.hasSave)it.push({id:'erase',label:'ERASE SAVE'});it.push({id:'back',label:'BACK'});return it;}
   if(page==='keys'){for(const act in ACTION_NAMES){it.push({id:'bind_'+act,label:(G.rebind===act?'> press a key...':ACTION_NAMES[act]+': '+bindingsFor(act).slice(0,2).join(' '))});}it.push({id:'keysreset',label:'RESET KEYS'});it.push({id:'back',label:'BACK'});return it;}
-  if(page==='opts'){it.push({id:'diff',label:'DIFFICULTY: '+(hard()?'HARD':easy()?'EASY':'NORMAL')});it.push({id:'timer',label:'TIMER: '+(G.opts.timer?'ON':'OFF')});it.push({id:'flash',label:'FLASH: '+(G.opts.flash==='reduced'?'REDUCED':G.opts.flash==='normal'?'NORMAL':'AUTO')});it.push({id:'cool',label:'COOLING: '+(G.opts.cooling==='jars'?'JARS ONLY':'NORMAL')});it.push({id:'attract',label:'TITLE DEMO: '+(G.opts.attract===false?'OFF':'ON')});it.push({id:'screenmenu',label:'SCREEN & DISPLAY'});if(!document.body.classList.contains('touch'))it.push({id:'keysmenu',label:'KEY BINDINGS'});it.push({id:'back',label:'BACK'});return it;}
-  if(page==='screen'){it.push({id:'wide',label:'SCREEN: '+(G.opts.wide?'WIDE':'CLASSIC')});it.push({id:'full',label:'FULL SCREEN: '+(fullOn()?'ON':'OFF')});it.push({id:'install',label:'INSTALL AS APP'});it.push({id:'savefile',label:'SAVE GAME FILE'});
+  if(page==='opts'){it.push({id:'diff',label:'DIFFICULTY: '+(hard()?'HARD':easy()?'EASY':'NORMAL')});it.push({id:'timer',label:'TIMER: '+(G.opts.timer?'ON':'OFF')});it.push({id:'flash',label:'FLASH: '+(G.opts.flash==='reduced'?'REDUCED':G.opts.flash==='normal'?'NORMAL':'AUTO')});it.push({id:'cool',label:'COOLING: '+(G.opts.cooling==='jars'?'JARS ONLY':'NORMAL')});it.push({id:'attract',label:'TITLE DEMO: '+(G.opts.attract===false?'OFF':'ON')});it.push({id:'assistmenu',label:'ASSIST MODE'+(assistOn()?' *':'')});it.push({id:'screenmenu',label:'SCREEN & DISPLAY'});if(!document.body.classList.contains('touch'))it.push({id:'keysmenu',label:'KEY BINDINGS'});it.push({id:'back',label:'BACK'});return it;}
+  if(page==='assist'){for(const a of ASSISTS)it.push({id:'as_'+a.id,label:a.label+': '+(assist(a.id)?'ON':'OFF')});it.push({id:'back',label:'BACK'});return it;}
+  if(page==='screen'){it.push({id:'wide',label:'SCREEN: '+(G.opts.wide==='cinema'?'16:9':G.opts.wide?'WIDE':'CLASSIC')});it.push({id:'full',label:'FULL SCREEN: '+(fullOn()?'ON':'OFF')});it.push({id:'install',label:'INSTALL AS APP'});it.push({id:'savefile',label:'SAVE GAME FILE'});
     if(document.body.classList.contains('touch')){const t=touchOpts();it.push({id:'bsize',label:'BUTTONS: '+['SMALL','NORMAL','LARGE'][t.size]});it.push({id:'hand',label:'LAYOUT: '+(t.left?'LEFT-HANDED':'RIGHT-HANDED')});it.push({id:'swipe',label:'SWIPE ROLL: '+(t.swipe?'ON':'OFF')});}it.push({id:'back',label:'BACK'});return it;}
   if(G.hasSave)it.push({id:'cont',label:'CONTINUE'});it.push({id:'new',label:'NEW GAME'});if(G.savedCleared)it.push({id:'ngp',label:'NEW GAME+'});
   it.push({id:'slotsmenu',label:'SAVE SLOTS'+(slotName(curSlot())?': '+slotName(curSlot()):' '+curSlot())});it.push({id:'optsmenu',label:'OPTIONS'});it.push({id:'help',label:'HOW TO PLAY'});return it;}
@@ -2089,7 +2094,7 @@ function setMenuPage(p){G.menuPage=p;G.menu=0;audio.sfx('menu');}
 function touchOpts(){if(!G.opts.touch)G.opts.touch={size:1,left:false,swipe:true};return G.opts.touch;}
 function applyTouchOpts(){const t=touchOpts();document.documentElement.style.setProperty('--btnscale',[0.85,1,1.2][t.size]);document.body.classList.toggle('lefty',!!t.left);if(typeof fit==='function')fit();}
 function saveOpts(){try{localStorage.setItem('marshmallow-quest-opts',JSON.stringify({diff:G.diff,opts:G.opts}));}catch(e){}}
-function loadOpts(){try{const d=JSON.parse(localStorage.getItem('marshmallow-quest-opts'));if(d){G.diff=d.diff||'normal';G.opts=d.opts||G.opts;}if(!!G.opts.wide!==(W===384))setWide(!!G.opts.wide);const b=localStorage.getItem('marshmallow-quest-best');if(b)G.best=+b;const sv=JSON.parse(localStorage.getItem(saveKey()));G.savedCleared=!!(sv&&sv.cleared);}catch(e){}applyTouchOpts();if(G.opts.full==null)G.opts.full=true;if(G.opts.full&&!fullOn())setFill(true);else if(!G.opts.full&&!document.fullscreenElement)setFill(false);}
+function loadOpts(){try{const d=JSON.parse(localStorage.getItem('marshmallow-quest-opts'));if(d){G.diff=d.diff||'normal';G.opts=d.opts||G.opts;}if(wideW(G.opts.wide)!==W)setWide(G.opts.wide);const b=localStorage.getItem('marshmallow-quest-best');if(b)G.best=+b;const sv=JSON.parse(localStorage.getItem(saveKey()));G.savedCleared=!!(sv&&sv.cleared);}catch(e){}applyTouchOpts();if(G.opts.full==null)G.opts.full=true;if(G.opts.full&&!fullOn())setFill(true);else if(!G.opts.full&&!document.fullscreenElement)setFill(false);}
 const INTRO=[{len:260,txt:'Donut Village, one warm summer night. Puff and the buddies are out watching the stars.'},
   {len:300,txt:'Fire monsters from EMBER KEEP! They grab every marshmallow they can reach...'},
   {len:260,txt:'...except Puff. Fluff, Mallo, Squish, Dot and Bibi are carried off to the castle in the north.'},
@@ -2143,6 +2148,8 @@ const VIGNETTES=[
     drive(t){if(t<110)keys.right=1;else if(t<150){keys.right=1;keys.down=1;}else if(t===155)tapKey('a');else if(t>170&&t<230)keys.down=1;else if(t===235)tapKey('c');else if(t>250)keys.right=1;}},
   {map:'coast',tx:36,ty:27,dir:1,dur:260,cap:'Sugar Lighthouse: the lamp is lit',setup(){G.weather='clear';G.dayT=10800;G.demoLit=!!G.flags.beaconLit;G.flags.beaconLit=true;G.lastTide=tideHigh();refreshSolids();},
     drive(t){if(t<40)keys.up=1;else if(t<120)keys.left=1;else if(t<200)keys.right=1;else keys.up=1;}},
+  {map:'mines',tx:8,ty:24,dir:3,dur:300,cap:'Sugar Mines: ride the rails',setup(){G.weather='clear';G.ents=G.ents.filter(e=>e.x<14*T);}, // the far platform is clear so the ride back is not a brawl
+    drive(t){if(t===6)tapKey('a');else if(t>80&&t<110)keys.up=1;else if(t>110&&t<140)keys.down=1;else if(t>150&&t<162)keys.left=1;else if(t===168)tapKey('a');else if(t>235)keys.left=1;}},
   {map:'castle',tx:19,ty:10,dir:1,dur:420,cap:'Ember Keep: the Pyre Lord',setup(){G.freed={fluff:1,mallo:1,squish:1,dot:1,bibi:1};G.flags.gate=true;G.flags.taunt=true;G.flags.trig_taunt=true;const e=G.map.enemies.find(x=>x.kind==='boss');const b=mkEnemy(e);b.hp=Math.ceil(b.maxhp/2);G.ents.push(b);G.flags.bossFight=true;refreshSolids();audio.play('boss');},
     drive(t){const k=t%160;if(k<40)keys.left=1;else if(k<80)keys.up=1;else if(k<120)keys.right=1;else keys.down=1;if(t%75===20)tapKey('c');if(t%50===10)tapKey('b');}}];
 function tapKey(k){pressed[k]=1;pressedT[k]=performance.now();}
@@ -2151,7 +2158,7 @@ function startDemo(){G.demoOn=true;G.demoStart=performance.now();G.demo={i:-1,t:
   nextVignette();}
 function nextVignette(){const d=G.demo;d.i++;d.t=0;if(d.i>=VIGNETTES.length){endDemo();return;}const v=VIGNETTES[d.i];for(const k in keys)keys[k]=0;clearActions();G.flags.bossFight=false;G.ents=[];G.meteors=[];G.cut=null;G.msg=null;
   loadMap(v.map,v.tx,v.ty,v.dir);P.toast=0;P.melting=0;P.hurt=0;P.cold=0;P.frozen=false;G.msg=null;G.banner=null;G.cut=null;G.goal=goalText();if(v.setup)v.setup();updateCam(true);}
-function endDemo(){if(!G.demoOn)return;G.demoOn=false;G.demo=null;if(G.demoLit!=null){G.flags.beaconLit=G.demoLit;G.demoLit=null;}for(const k in keys)keys[k]=0;clearActions();G.cut=null;G.msg=null;G.msgQ=[];G.msgCb=null;G.choice=null;G.paused=false;G.flags.bossFight=false;G.ents=[];G.meteors=[];if(MAPS.castle.ringOn)throneRing(false);G.weather='clear';G.puddles=null;G.zoom=1;
+function endDemo(){if(!G.demoOn)return;G.demoOn=false;G.demo=null;if(G.demoLit!=null){G.flags.beaconLit=G.demoLit;G.demoLit=null;}for(const k in keys)keys[k]=0;clearActions();P.ride=null;G.cut=null;G.msg=null;G.msgQ=[];G.msgCb=null;G.choice=null;G.paused=false;G.flags.bossFight=false;G.ents=[];G.meteors=[];if(MAPS.castle.ringOn)throneRing(false);G.weather='clear';G.puddles=null;G.zoom=1;
   resetWorld();Object.assign(P,mkPlayer(0,0));G.scene='title';G.menu=0;G.menuPage='main';checkSave();loadOpts();audio.play('village');G.lastInput=performance.now();}
 function demoStep(){if((G.lastInput||0)>G.demoStart){endDemo();return;}const d=G.demo;const v=VIGNETTES[d.i];d.t++;
   if(P.melting||G.mapName!==v.map||d.t>=v.dur){nextVignette();return;}
@@ -2169,12 +2176,12 @@ function step(){G.t++;pollGamepad();if(G.demoOn)demoStep();
     if(justPressed('b')&&menuPage()!=='main'){G.rebind=null;setMenuPage(menuPage()==='keys'||menuPage()==='screen'?'opts':'main');pressed.b=0;return;}const items=menuItems();const n=items.length;if(justPressed('up')){G.menu=(G.menu+n-1)%n;audio.sfx('menu');}if(justPressed('down')){G.menu=(G.menu+1)%n;audio.sfx('menu');}G.menu=Math.min(G.menu,n-1);
     if(justPressed('start')||justPressed('a')){audio.unlock();const id=items[G.menu].id;
       const startNew=()=>{if(G.opts.introSeen)ask('Play the opening again?',['Watch it','Skip it'],i=>{if(i===1){newGame();}else{G.scene='intro';G.introPhase=0;G.introT=0;audio.play('village');}});else{G.scene='intro';G.introPhase=0;G.introT=0;audio.play('village');}};
-      if(id==='help'){G.help=true;audio.sfx('menu');}else if(id==='cont')continueGame();else if(id==='slotsmenu')setMenuPage('slots');else if(id==='optsmenu')setMenuPage('opts');else if(id==='keysmenu')setMenuPage('keys');else if(id==='screenmenu')setMenuPage('screen');else if(id==='back')setMenuPage(menuPage()==='keys'||menuPage()==='screen'?'opts':'main');else if(id==='keysreset'){G.opts.keys={};G.rebind=null;saveOpts();audio.sfx('douse');}else if(id.startsWith('bind_')){G.rebind=id.slice(5);audio.sfx('menu');}
+      if(id==='help'){G.help=true;audio.sfx('menu');}else if(id==='cont')continueGame();else if(id==='slotsmenu')setMenuPage('slots');else if(id==='optsmenu')setMenuPage('opts');else if(id==='keysmenu')setMenuPage('keys');else if(id==='screenmenu')setMenuPage('screen');else if(id==='assistmenu')setMenuPage('assist');else if(id.startsWith('as_')){setAssist(id.slice(3),!assist(id.slice(3)));audio.sfx('menu');saveOpts();}else if(id==='back')setMenuPage(menuPage()==='keys'||menuPage()==='screen'||menuPage()==='assist'?'opts':'main');else if(id==='keysreset'){G.opts.keys={};G.rebind=null;saveOpts();audio.sfx('douse');}else if(id.startsWith('bind_')){G.rebind=id.slice(5);audio.sfx('menu');}
       else if(id==='new'){if(G.hasSave)ask('Start a new game? Your saved game will be replaced at the first auto-save.',['Keep my save','Start new'],i=>{if(i===1)startNew();});else startNew();}
       else if(id==='erase'){ask('Erase the saved game? This cannot be undone.',['Keep it','Erase'],i=>{if(i===1){try{localStorage.removeItem(saveKey());}catch(e){}G.hasSave=false;G.savedCleared=false;G.menu=0;audio.sfx('douse');}});}
       else if(id==='ngp')newGame(true);
       else if(id==='slot'){setSlot(curSlot()%3+1);G.menu=menuItems().findIndex(i=>i.id==='slot');audio.sfx('menu');}else if(id==='slots'){G.showSlots=true;audio.sfx('menu');}else if(id==='name'){ask('Name slot '+curSlot()+'?',['Type a name','Clear name','Cancel'],i=>{if(i===0){let nm=null;try{nm=window.prompt('Name for slot '+curSlot()+' (8 letters):',slotName(curSlot()));}catch(e){}if(nm!=null){setSlotName(curSlot(),nm);audio.sfx('item');}}else if(i===1){setSlotName(curSlot(),'');audio.sfx('douse');}G.menu=Math.min(G.menu,menuItems().length-1);});}else if(id==='copy'){const to=[1,2,3].find(n=>n!==curSlot()&&!slotInfo(n));ask('Copy slot '+curSlot()+' into slot '+to+'?',['Copy','Not now'],i=>{if(i===0){try{localStorage.setItem(slotKey(to),localStorage.getItem(saveKey()));}catch(e){}audio.sfx('item');G.menu=Math.min(G.menu,menuItems().length-1);}});}
-      else if(id==='diff'){G.diff=G.diff==='normal'?'hard':G.diff==='hard'?'easy':'normal';audio.sfx('menu');saveOpts();}else if(id==='timer'){G.opts.timer=!G.opts.timer;audio.sfx('menu');saveOpts();}else if(id==='flash'){G.opts.flash=G.opts.flash==='reduced'?'normal':G.opts.flash==='normal'?'auto':'reduced';audio.sfx('menu');saveOpts();}else if(id==='attract'){G.opts.attract=G.opts.attract===false?true:false;audio.sfx('menu');saveOpts();}else if(id==='wide'){G.opts.wide=!G.opts.wide;setWide(G.opts.wide);audio.sfx('menu');saveOpts();}else if(id==='full'){toggleFullscreen();audio.sfx('menu');}else if(id==='install'){audio.sfx('menu');installApp();}else if(id==='savefile'){audio.sfx('item');saveGameFile();}else if(id==='cool'){G.opts.cooling=G.opts.cooling==='jars'?'normal':'jars';audio.sfx('menu');saveOpts();}
+      else if(id==='diff'){G.diff=G.diff==='normal'?'hard':G.diff==='hard'?'easy':'normal';audio.sfx('menu');saveOpts();}else if(id==='timer'){G.opts.timer=!G.opts.timer;audio.sfx('menu');saveOpts();}else if(id==='flash'){G.opts.flash=G.opts.flash==='reduced'?'normal':G.opts.flash==='normal'?'auto':'reduced';audio.sfx('menu');saveOpts();}else if(id==='attract'){G.opts.attract=G.opts.attract===false?true:false;audio.sfx('menu');saveOpts();}else if(id==='wide'){G.opts.wide=G.opts.wide==='cinema'?false:G.opts.wide?'cinema':true;setWide(G.opts.wide);audio.sfx('menu');saveOpts();}else if(id==='full'){toggleFullscreen();audio.sfx('menu');}else if(id==='install'){audio.sfx('menu');installApp();}else if(id==='savefile'){audio.sfx('item');saveGameFile();}else if(id==='cool'){G.opts.cooling=G.opts.cooling==='jars'?'normal':'jars';audio.sfx('menu');saveOpts();}
       else if(id==='bsize'){const t=touchOpts();t.size=(t.size+1)%3;applyTouchOpts();audio.sfx('menu');saveOpts();}else if(id==='hand'){const t=touchOpts();t.left=!t.left;applyTouchOpts();audio.sfx('menu');saveOpts();}else if(id==='swipe'){const t=touchOpts();t.swipe=!t.swipe;audio.sfx('menu');saveOpts();}}
     pressed.b=0;pressed.c=0;pressed.item=0;return;}
   if(G.scene==='intro'){G.introT++;if(!G.opts.introSeen){G.opts.introSeen=true;saveOpts();}if(justPressed('start')){newGame();return;}
