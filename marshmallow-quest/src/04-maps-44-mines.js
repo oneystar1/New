@@ -14,6 +14,14 @@
   m.objs.push({type:'campfire',x:35,y:5});m.objs.push({type:'coin',x:37,y:9});
   m.objs.push({type:'chest',id:'helmet',x:33,y:15,item:'helmet'});m.objs.push({type:'jar',x:29,y:17});m.objs.push({type:'coin',x:34,y:17});m.objs.push({type:'coin',x:29,y:14});
   m.objs.push({type:'sign',x:31,y:17,text:"END OF THE LINE. 'Foreman's locker. Helmet inside. Hands off.'"});
+  rect(m,31,12,7,1,'L');rect(m,36,13,2,8,'L');rect(m,30,21,9,7,'x');                                                  // branch channel, lava shaft, Coal Hollow
+  rail(m,[[30,12],[36,12]]);rail(m,[[36,12],[36,24]]);
+  m.objs.push({type:'lever',id:'fork2',x:29,y:13,at:[30,12],off:[0,1],on:[1,0],onText:"The lever grinds over. Up the line, the second fork swings EAST toward the shaft.",offText:"The lever grinds back. The second fork points SOUTH to the locker again."});
+  m.objs.push({type:'sign',x:28,y:15,text:"SECOND FORK. 'Shaft line closed. Something in the Coal Hollow eats the carts.' Throw the lever and ride north to try it."});
+  m.objs.push({type:'trigger',id:'golem',x:33,y:23,w:6,h:5});m.objs.push({type:'campfire',x:31,y:27});
+  m.objs.push({type:'chest',id:'coalchest',x:32,y:22,item:'topcoal',needs:'golemDead'});m.objs.push({type:'coin',x:37,y:26});m.objs.push({type:'jar',x:30,y:22});
+  m.objs.push({type:'sign',x:34,y:22,text:"COAL HOLLOW. The miners' last dig. The heap in the corner used to be the furnace."});
+  m.enemies.push({kind:'golem',x:33,y:25});
   [[6,24],[16,22]].forEach(p=>m.enemies.push({kind:'slime',x:p[0],y:p[1]}));[[20,12],[24,7]].forEach(p=>m.enemies.push({kind:'bat',x:p[0],y:p[1]}));
   [[21,20],[18,26]].forEach(p=>m.enemies.push({kind:'ember',x:p[0],y:p[1]}));m.enemies.push({kind:'snail',x:36,y:4});
   m.hard=[{kind:'ember',x:22,y:8}];m.ngplus=[{kind:'bat',x:8,y:26},{kind:'ember',x:26,y:7},{kind:'slime',x:32,y:14}];

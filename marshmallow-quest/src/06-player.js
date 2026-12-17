@@ -4,7 +4,7 @@ function attackBox(){const r=P.atkType==='spear'?26:16;const cx=P.x+P.w/2,cy=P.y
   if(P.dir===2)return{x:cx-2-r,y:cy-7,w:r,h:14};return{x:cx+2,y:cy-7,w:r,h:14};}
 function dirVec(d){return[[0,1],[0,-1],[-1,0],[1,0]][d];}
 function facingTile(n=1){let i=Math.floor((P.x+P.w/2)/T),j=Math.floor((P.y+P.h/2)/T);const d=dirVec(P.dir);return{i:i+d[0]*n,j:j+d[1]*n};}
-function objAt(i,j,type){return G.map.objs.find(o=>(!type||o.type===type)&&i>=o.x&&i<o.x+(o.w||1)&&j>=o.y&&j<o.y+(o.h||1)&&(o.type!=='npc'||npcVisible(o)));}
+function objAt(i,j,type){return G.map.objs.find(o=>(type?o.type===type:o.type!=='trigger')&&i>=o.x&&i<o.x+(o.w||1)&&j>=o.y&&j<o.y+(o.h||1)&&(o.type!=='npc'||npcVisible(o)));}
 function surfaceAt(){const ch=G.map.t[Math.floor((P.y+P.h)/T)]?.[Math.floor((P.x+P.w/2)/T)];if(ch==='w'||ch==='@'||ch==='S'||ch==='E')return'wood';if(ch==='_'||ch==='x'||ch==='c'||ch==='g'||ch==='o')return'stone';if(ch==='p')return'path';if(ch==='s')return'water';return'grass';}
 function tileFree(i,j){const m=G.map;const ch=m.t[j]?.[i];if(ch==null)return false;if(SOLID.has(ch)&&!(ch==='L'&&G.frozen[i+','+j]>0))return false;return !m.solidObj[i+','+j];}
 function giveCap(n){const from=P.cap;P.cap+=n;P.toast=Math.max(0,P.toast-0.3);G.capAnim={from,to:P.cap,t:0};audio.sfx('grow');for(let k=0;k<12;k++)G.fx.push({x:P.x+5,y:P.y+5,vx:Math.cos(k/12*6.28)*1.4,vy:Math.sin(k/12*6.28)*1.4-0.5,life:26,col:k%2?'#fffaf0':'#ffd23f'});}
@@ -25,6 +25,7 @@ function interact(){const f=facingTile();let o=objAt(f.i,f.j);const danger=inDan
     else if(o.item==='frost5'){G.items.frost+=5;say(["Five FROST JARS, cold as a cellar. Press V (ITEM) to throw one three steps ahead."],null,'ITEM');}
     else if(o.item==='bigjar2'){giveCap(0.3);say(["Puff found a tub of GROTTO GLAZE! The TOAST meter is longer."],null,'ITEM');}
     else if(o.item==='topgold'){giveTopping('gold','CHEST');return true;}
+    else if(o.item==='topcoal'){giveTopping('coal','CHEST');return true;}
     else if(o.item==='topcloud'){giveTopping('cloud','CHEST');return true;}
     else if(o.item==='mitt'){G.items.mitt=true;giveCap(0.3);say(["Puff found the OVEN MITT! Lava, coils and burning trails toast him only half as fast, and the TOAST meter is longer."],null,'ITEM');}
     else if(o.item==='compass'){G.items.compass=true;say(["Puff found the CAPTAIN'S COMPASS! Out in the open, an arrow on the screen edge points toward your current goal."],null,'ITEM');}
@@ -220,7 +221,8 @@ const BADGES=[
   {id:'runner',name:'Gauntlet Runner',desc:'Finish the boss gauntlet.',col:'#ffd23f',cond:()=>G.best!=null},
   {id:'second',name:'Second Helping',desc:'Start New Game+.',col:'#b9a5c6',cond:()=>!!G.ngplus},
   {id:'sky',name:'Head in the Clouds',desc:'Ride the updraft to the sky.',col:'#8fc0ff',cond:()=>!!G.visited.sky},
-  {id:'oven',name:"Baker's Dozen",desc:'Shut the Oven Lord down.',col:'#ff8c3a',cond:()=>!!G.flags.ovenDead}];
+  {id:'oven',name:"Baker's Dozen",desc:'Shut the Oven Lord down.',col:'#ff8c3a',cond:()=>!!G.flags.ovenDead},
+  {id:'coal',name:'Coal Breaker',desc:'Crack the Coal Golem.',col:'#a8a8c4',cond:()=>!!G.flags.golemDead}];
 function stat(k){return (G.stats&&G.stats[k])||0;}
 function bump(k,n=1){G.stats=G.stats||{melts:{},causes:{},time:{}};G.stats[k]=(G.stats[k]||0)+n;}
 function badgeCount(){return BADGES.filter(b=>G.badges&&G.badges[b.id]).length;}
@@ -312,6 +314,9 @@ function fireTrigger(id){
     if(G.flags.taunt){G.flags.bossFight=true;G.ents.push(mkEnemy(e));refreshSolids();audio.play('boss');audio.sfx('boss');G.shake=10;G.banner={title:'PYRE LORD',text:'"Back for seconds, soft one?"',t:150};return;}
     G.flags.taunt=true;bossIntro('PYRE LORD','Keeper of the Ember',e.x+1,e.y+1,()=>say(["So. The little white one who douses my fires.","Your friends made FINE kindling, Puff. Come closer. Let me see how you toast!"],()=>{G.flags.bossFight=true;G.ents.push(mkEnemy(e));refreshSolids();audio.play('boss');audio.sfx('boss');G.shake=10;saveGame();},'Pyre Lord'));}
   if(id==='toad'){const t=G.ents.find(x=>x.kind==='toad');if(t)bossIntro('MAGMA TOAD','Warden of the Spear',Math.floor(t.x/T)+1,Math.floor(t.y/T),()=>say(["A great wet croak echoes off the stone. The MAGMA TOAD guards the spear!"]));else say(["A great wet croak echoes off the stone. The MAGMA TOAD guards the spear!"]);}
+  if(id==='golem'){if(G.flags.golemDead||G.ents.some(x=>x.golem))return;const e=G.map.enemies.find(x=>x.kind==='golem');const go=()=>{G.flags.bossFight=true;G.ents.push(mkEnemy(e));audio.play('boss');audio.sfx('boss');G.shake=8;};
+    if(G.flags.golemMet){go();G.banner={title:'COAL GOLEM',text:'The cinders stir. It remembers the taste of marshmallow.',t:150};return;}G.flags.golemMet=true;
+    bossIntro('COAL GOLEM','Keeper of the Coal Hollow',e.x+1,e.y+1,()=>say(["The cart stops dead. In the dark of the hollow a heap of cinders stands up, shoulders first, and glows from the inside.","It does not roar. It just starts walking."],go));}
   if(id==='kraken'){if(G.flags.krakenDead||G.ents.some(x=>x.boss3))return;const e=G.map.enemies.find(x=>x.kind==='kraken');const go=()=>{G.flags.bossFight=true;G.ents.push(mkEnemy(e));audio.play('boss');audio.sfx('boss');G.shake=8;};
     if(G.flags.krakenMet){go();G.banner={title:'KRAKEN',text:'The water churns. It remembers you.',t:150};return;}G.flags.krakenMet=true;
     bossIntro('KRAKEN','Terror of the Caramel Deep',e.x,e.y+1,()=>say(["The bilge heaves. Eight caramel arms slap the deck, and two great eyes rise from the black water.","It is hungry, and you are the only soft thing aboard."],go,'Kraken'));}
@@ -325,11 +330,13 @@ function douseAt(x,y){if(P.soggy){G.steam.push({x,y,r:34,ttl:180});audio.sfx('st
 function damageEnemy(e,dmg,spear){if(e.boss3&&e.sub){audio.sfx('hit');puff(e.x+11,e.y+10,'#8fc0ff',3);return;}
   if(e.boss){if(!spear){audio.sfx('hit');puff(e.x+11,e.y+11,'#ff8c1a',4);return;}e.hp-=1;e.hurt=30;e.flash=6;G.hitstop=5;audio.sfx('douse');puff(e.x+11,e.y+11,'#9cc8ff',10);G.shake=8;P.bossCool=90;G.steam.push({x:e.x+11,y:e.y+11,r:30,ttl:90});audio.sfx('steam');
     if(e.hp<=0){e.dead=70;G.meteors=[];if(G.gauntlet){G.gauntlet.stage=4;G.gauntlet.spawnT=G.t+90;}else{G.flags.bossDead=true;G.flags.bossFight=false;if(G.mapName==='castle')throneRing(false);G.patches=[];for(const x of G.ents)if(x.kind==='ember'&&!x.dead)x.dead=20;audio.sfx('win');audio.play('keep');}}return;}
+  if(e.golem&&e.state!=='stun'){audio.sfx('hit');puff(e.x+9,e.y+9,'#a8a8c4',4);const a=Math.atan2(P.y-e.y,P.x-e.x);P.kb.x=Math.cos(a)*2;P.kb.y=Math.sin(a)*2;if(G.t-(e.tipT||-999)>150){e.tipT=G.t;tip('golem','The COAL GOLEM is armored. Dodge its charge so it slams a wall, then strike while it is dazed.');}return;} // sword and spear clank off the coal
   if(e.mini){e.hp-=dmg;e.hurt=18;e.flash=5+Math.round(4*(1-e.hp/e.maxhp));G.hitstop=4;audio.sfx(e.hp<=0?'kill':'hit',e);puff(e.x+10,e.y+8,'#ffd23f',e.hp<=0?16:6);G.shake=e.hp<=0?8:4;const a=Math.atan2(e.y-P.y,e.x-P.x);e.vx=Math.cos(a)*1.5;e.vy=Math.sin(a)*1.5;
     if(e.hp<=0){e.dead=50;if(e.boss3){G.flags.krakenDead=true;G.flags.bossFight=false;audio.play('cave');say(["The Kraken lets out a long caramel sigh and sinks for good. The captain's chest creaks open at the bow."]);saveGame();}
       else if(e.boss4&&G.gauntlet){G.gauntlet.stage=3;}
       else if(e.boss4){G.flags.ovenDead=true;G.flags.bossFight=false;G.bossPhase=0;G.map.heat=0.3;audio.play('sky');for(const x of G.ents)if(x.kind==='crumb'&&!x.dead)x.dead=20;say(["The Oven Lord's door slams shut one last time. The coils dim, the heat bleeds out of the brick, and the chest at the back cools enough to open."]);saveGame();}
       else if(e.boss2){G.flags.marshalDead=true;G.flags.bossFight=false;audio.play('cave');say(["The Frost Marshal shatters into a thousand sugar crystals. The glacier sighs, and a chest thaws open by the fires."]);saveGame();}
+      else if(e.golem){G.flags.golemDead=true;G.flags.bossFight=false;audio.play('cave');say(["The Coal Golem cracks down the middle and slumps into a heap of warm cinders.","At the back of the hollow, the old furnace chest cools enough to open."]);saveGame();}
       else if(G.gauntlet){G.gauntlet.stage=2;G.gauntlet.spawnT=G.t+90;}else{G.flags.toadDead=true;say(["The Magma Toad deflates with a long, sad hiss. The chest in the corner cools and clicks open."]);saveGame();}}return;}
   if(spear&&e.flame){e.hp=0;e.dead=20;audio.sfx('douse',e);puff(e.x+5,e.y+5,'#9cc8ff',10);douseAt(e.x+5,e.y+5);return;}
   if(spear&&e.blue){audio.sfx('hit');puff(e.x+5,e.y+5,'#3e8cff',3);return;}

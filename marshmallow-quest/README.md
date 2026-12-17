@@ -63,7 +63,8 @@ play the published page.
   Blocks pushed into a dead corner grind back to their start after a moment.
 - **Toppings.** Three equipment slots: crust, glaze, sprinkle. Graham Crust
   (take less), Cracker Crust (roll sooner), Honey Glaze (cool faster), Mint
-  Glaze (chill slower), Gold Sprinkles (more drops, found in the Peaks), Fire
+  Glaze (chill slower), Gold Sprinkles (more drops, found in the Peaks), Coal Crust (lava half as
+  hot, from the Coal Hollow), Fire
   Sprinkles (sword hurts flames more), Star Sprinkles (longer rolls). Open the
   menu from the pause screen with C.
 - **Day and night.** Embers are faster at night, shops close, and the lamp
@@ -92,7 +93,15 @@ play the published page.
   far side, scorch-free. The rail forks under the north landing; throw the
   lever there and the next cart turns SOUTH to the foreman's locker. Reward:
   the Miner's Helmet (a hat with a head lamp and a longer meter), the Rail
-  Rider badge, and a quest entry. Riding back is always possible.
+  Rider badge, and a quest entry. Riding back is always possible. A second
+  fork by the locker, thrown from the lever there, sends a northbound cart
+  east and down a lava shaft into the **Coal Hollow**, where the Coal Golem
+  waits: an armored heap of cinders that sword and spear clank off. Dodge
+  its charge so it slams a wall, then strike while it is dazed (late in the
+  fight the impact throws coals; in New Game+ the charge leaves a burning
+  trail). Reward: the Coal Crust topping (lava and hot trails burn half as
+  hot), the Coal Breaker badge and a quest entry. The ride back from the
+  hollow always lands at the locker.
 - **Frosted Peaks.** West past the pond: snow, pines, frozen lakes you slide
   across, and a COLD meter that replaces toast. Away from fire Puff stiffens;
   frozen stiff he moves at half speed and cannot roll. Campfires thaw him.
@@ -249,13 +258,13 @@ to page), GEAR (toggle toppings and your hat with A, see your items), STATS
 and SYSTEM (Resume, How to play, Melt report, Quit to title). B or START
 resumes from any tab. C still jumps straight to GEAR.
 
-ASSIST MODE holds four toggles that can be mixed freely and are saved with
-the options: NO DAMAGE (monsters, fire, cold and falls cannot raise the
+ASSIST MODE (also an 'Assist mode' row on the pause System tab) holds four
+toggles that can be mixed freely and are saved with the options: NO DAMAGE (monsters, fire, cold and falls cannot raise the
 meter; knockback and the hurt flash still happen), ENDLESS ROLLS (no wait
 between rolls), SLOW MONSTERS (every monster at 70% speed) and FAST COOLING
 (toast cools three times as fast, cold creeps at half speed). An ASSIST tag
-sits beside the meter while any of them is on; badges, timers and saves
-are unaffected.
+sits beside the meter while any of them is on and the melt report lists
+them; badges, timers and saves are unaffected.
 
 Progress saves to the browser automatically, into one of three SAVE SLOTS.
 The title menu is short: Continue, New Game, New Game+, Save Slots,

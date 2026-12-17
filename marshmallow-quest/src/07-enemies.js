@@ -1,5 +1,5 @@
 // ---------- update: enemies, hazards, heat ----------
-const CAUSE_NAMES={gull:'Sugar Gull',crumb:'Burnt Crumb',ovenlord:'Oven Lord',ember:'Ember lunge',blue:'blue flame',knight:'Torch Knight',candle:'Candle Knight',slime:'fire slime',bat:'fire bat',snail:'lava snail',toad:'Magma Toad',boss:'Pyre Lord'};
+const CAUSE_NAMES={gull:'Sugar Gull',crumb:'Burnt Crumb',ovenlord:'Oven Lord',ember:'Ember lunge',blue:'blue flame',knight:'Torch Knight',candle:'Candle Knight',slime:'fire slime',bat:'fire bat',snail:'lava snail',toad:'Magma Toad',golem:'Coal Golem',boss:'Pyre Lord'};
 function hurtPlayer(amt,from,kb=3.5,cause){if(P.hurt||P.roll||P.carried||P.hop||P.vault)return;
   P.lastHurt={cause:cause||(from&&from.kind?CAUSE_NAMES[from.kind]:'fireball'),t:G.t};
   if(P.soggy)amt*=0.3;if(toastRatio()>0.5)amt*=0.6;if(assist('nodmg'))amt=0;
@@ -115,6 +115,14 @@ function updateEnemy(e){const tg=target(e);const d=dist(e,tg);e.st++;const calm=
       else if(e.state==='hop'){e.z=Math.sin(e.st/24*Math.PI)*10;if(!moveEnt(e,e.vx,e.vy)){e.vx=0;e.vy=0;}if(e.st>24){e.z=0;G.shake=3;
           if(G.ngplus&&!e.rehop){e.rehop=true;e.st=0;const a=Math.atan2(tg.y-e.y,tg.x-e.x);e.vx=Math.cos(a)*e.speed*1.2;e.vy=Math.sin(a)*e.speed*1.2;const tx=Math.floor((e.x+e.w/2)/T),ty=Math.floor((e.y+e.h)/T);if(G.map.t[ty]?.[tx]==='x')G.patches.push({x:tx,y:ty,ttl:120});audio.sfx('boss',e);} // NG+: a second, faster hop that leaves a hot patch
           else{e.rehop=false;e.state='wander';e.st=0;}}}break;
+    case 'golem':{e.phase++;e.face=tg.x<e.x?-1:1;const p2=e.hp<=Math.ceil(e.maxhp/2);
+      if(e.state==='wander'){if(d<140&&!calm){if(e.st>(p2?35:55)){e.state='windup';e.st=0;}else chase(e,e.speed,tg);}else wander(e);}
+      else if(e.state==='windup'){if(e.st>30){e.state='charge';e.st=0;const a=Math.atan2(tg.y+5-(e.y+9),tg.x+5-(e.x+9));e.vx=Math.cos(a)*2.4;e.vy=Math.sin(a)*2.4;audio.sfx('boss',e);}}
+      else if(e.state==='charge'){const ox=e.x,oy=e.y;moveEnt(e,e.vx,e.vy);const moved=Math.hypot(e.x-ox,e.y-oy)>0.6*Math.hypot(e.vx,e.vy); // a slide along a wall counts as stoppedif(G.ngplus&&e.st%5===0){const tx=Math.floor((e.x+e.w/2)/T),ty=Math.floor((e.y+e.h)/T);if(G.map.t[ty]?.[tx]==='x')G.patches.push({x:tx,y:ty,ttl:90});} // NG+: the charge leaves a burning trail
+        if(!moved){e.state='stun';e.st=0;G.shake=6;audio.sfx('hit',e);puff(e.x+9,e.y+9,'#a8a8c4',10);if(p2&&!calm){for(let k=0;k<4;k++){const b=k*Math.PI/2+Math.PI/4;G.shots.push({x:e.x+9,y:e.y+9,vx:Math.cos(b)*1.3,vy:Math.sin(b)*1.3,life:70});}}} // a wall stops it cold; late in the fight the impact throws coals
+        else if(e.st>50){e.state='wander';e.st=0;}}
+      else if(e.state==='stun'){if(e.st>(G.ngplus?70:110)){e.state='wander';e.st=0;}}
+      break;}
     case 'boss':{e.phase++;const a=Math.atan2(tg.y-e.y,tg.x-e.x);const p2=e.hp<=Math.ceil(e.maxhp/2);G.bossPhase=p2?2:1;const sp=e.speed*(p2?1.35:1);
       if(e.phase%180<100){chase(e,sp,tg);}
       else{moveEnt(e,Math.cos(a+Math.PI/2)*sp,Math.sin(a+Math.PI/2)*sp);
@@ -168,7 +176,7 @@ function updateEnemies(){
     if(G.F&&!G.F.parked&&overlap(sb,G.F)){s.life=0;G.F.toast+=0.1;}}
   G.shots=G.shots.filter(s=>s.life>0);
   // radiant heat
-  let heat=0;const lavaMul=(hasFollower('fluff')?0.5:1)*(G.items.mitt?0.5:1);
+  let heat=0;const lavaMul=(hasFollower('fluff')?0.5:1)*(G.items.mitt?0.5:1)*(hasTop('coal')?0.5:1);
   let topSrc=null,topH=0;const addH=(h,name)=>{heat+=h;if(h>topH){topH=h;topSrc=name;}};
   for(const e of G.ents){if(e.type!=='enemy'||e.dead)continue;if(e.boss&&P.bossCool>0)continue;const d=dist(e,P);if(d<e.radius)addH(e.heat*(1-d/e.radius)*(rainHere()?0.6:1),CAUSE_NAMES[e.kind]+' heat');}
   for(const o of G.map.objs){if((o.type==='torch'&&!o.out)||(o.type==='firegate'&&!G.flags[o.id])||(o.type==='buddy'&&o.cage==='fire'&&!G.freed[o.id])||(o.type==='vent'&&o.on)||o.type==='campfire'||(o.type==='curtain'&&toastRatio()>=0.5)){

@@ -129,6 +129,8 @@ function drawEnemy(e,x,y,f){const fl=e.flash>0;if(fl){ctx.save();ctx.filter='bri
     case 'bat':{drawShadow(x+6,y+14,8);ctx.drawImage(BAT[(G.t>>2)&1],x-2,y-4+Math.sin(G.t/5)*1.5);lights.push({x:x+6,y:y+2,r:16});break;}
     case 'wisp':{const fl2=e.state==='flare';if(fl2){ctx.save();ctx.filter='brightness(1.8)';}ctx.drawImage(WISP[(G.t>>3)&1],x-1,y-2+Math.sin(G.t/7)*2,fl2?14:10,fl2?14:10);if(fl2)ctx.restore();lights.push({x:x+4,y:y+2,r:fl2?36:18});break;}
     case 'snail':drawShadow(x+7,y+10,14);ctx.drawImage((e.face<0?SNAIL_L:SNAIL)[f],x-1+shakeX,y-7);lights.push({x:x+7,y:y-1,r:18});break;
+    case 'golem':{drawShadow(x+9,y+19,20);const img=(e.face<0?GOLEM_L:GOLEM)[e.state==='stun'?2:e.state==='charge'?1:0];ctx.drawImage(img,x-1+(e.state==='windup'?shakeX:0)+(e.state==='charge'?e.face*2:0),y-2+(e.state==='wander'&&(f&1)?1:0));
+      if(e.state!=='stun')lights.push({x:x+9,y:y+8,r:e.state==='windup'?30:22});else if(G.t>>3&1){ctx.fillStyle='#fffaf0';ctx.fillRect(x+1,y-6,2,2);ctx.fillRect(x+15,y-8,2,2);ctx.fillRect(x+8,y-9,2,2);}break;}
     case 'toad':{const z=e.z||0;drawShadow(x+10,y+16,22-z*0.5);ctx.drawImage((e.face<0?TOAD_L:TOAD)[e.state==='hop'?1:f],x-2,y-6-z);lights.push({x:x+10,y:y+2-z,r:30});break;}
     default:drawShadow(x+5,y+12,10);ctx.drawImage(EMBER[f],x-3+shakeX,y-4+(f?1:0)+(e.state==='windup'?-1:0));lights.push({x:x+5,y:y+3,r:e.state==='windup'?30:22});
       if(G.t%6===0)G.fx.push({x:e.x+3+Math.random()*4,y:e.y-2,vx:(Math.random()-0.5)*0.3,vy:-0.4-Math.random()*0.3,life:18,col:'#ffd23f'});}

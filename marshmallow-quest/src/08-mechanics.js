@@ -1,4 +1,5 @@
 // ---------- mechanics: choices, shops, followers, items, world clock, gauntlet ----------
+function assistAsk(){ask('ASSIST MODE',ASSISTS.map(a=>a.label+': '+(assist(a.id)?'ON':'OFF')).concat(['Done']),i=>{if(i<ASSISTS.length){setAssist(ASSISTS[i].id,!assist(ASSISTS[i].id));saveOpts();audio.sfx('menu');assistAsk();}});} // the pause menu's way into the assist toggles
 function ask(title,opts,cb){if(G.demoOn)return;G.choice={title,opts,idx:0,cb};pressed.up=0;pressed.down=0;pressed.a=0;pressed.b=0;}
 function hasFollower(id){return !!(G.F&&G.F.id===id&&!G.F.parked);}
 function tideHigh(){const t=(G.dayT%14400)/14400;return (t>0.1&&t<0.4)||(t>0.6&&t<0.9);}
@@ -17,7 +18,8 @@ const TOPPINGS={
   gold:{slot:'sprinkle',name:'Gold Sprinkles',desc:'Monsters drop 25% more sprinkles.'},
   fire:{slot:'sprinkle',name:'Fire Sprinkles',desc:'Sword hits flames +1.'},
   star:{slot:'sprinkle',name:'Star Sprinkles',desc:'Rolls go 20% farther.'},
-  cloud:{slot:'glaze',name:'Cloud Glaze',desc:'Wind cannot push Puff.'}};
+  cloud:{slot:'glaze',name:'Cloud Glaze',desc:'Wind cannot push Puff.'},
+  coal:{slot:'crust',name:'Coal Crust',desc:'Lava and hot trails burn half as hot.'}};
 function tops(){if(!G.toppings)G.toppings={owned:{},eq:{crust:null,glaze:null,sprinkle:null}};return G.toppings;}
 function hasTop(id){const t=tops();return t.eq[TOPPINGS[id].slot]===id;}
 function giveTopping(id,who){const t=tops();t.owned[id]=true;audio.sfx('item');const d=TOPPINGS[id];
