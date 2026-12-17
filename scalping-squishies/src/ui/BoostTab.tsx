@@ -4,6 +4,7 @@ import { getDeviceId } from '../net/identity';
 import { cloudEnabled } from '../net/api';
 import { useGame } from '../engine/store';
 import { reminderPermission, requestReminderPermission, type ReminderPermission } from '../platform/native';
+import { installState, promptInstall, onInstallChange, type InstallState } from '../platform/install';
 import { UPGRADES } from '../engine/data/upgrades';
 import { ACHIEVEMENTS } from '../engine/data/achievements';
 import { STORE_BY_ID } from '../engine/data/stores';
@@ -80,12 +81,12 @@ export function BoostTab() {
       <Rankings />
 
       <div className="seg">
-        <button className={view === 'cash' ? 'active' : ''} onClick={() => setView('cash')}>$ Gear</button>
-        <button className={view === 'sketchy' ? 'active' : ''} onClick={() => setView('sketchy')}>😈</button>
-        <button className={view === 'clout' ? 'active' : ''} onClick={() => setView('clout')}>💠 Perks</button>
-        <button className={view === 'cred' ? 'active' : ''} onClick={() => setView('cred')}>⭐ Rep</button>
-        <button className={view === 'ach' ? 'active' : ''} onClick={() => setView('ach')}>🏅</button>
-        <button className={view === 'settings' ? 'active' : ''} onClick={() => setView('settings')}>⚙️</button>
+        <button className={view === 'cash' ? 'active' : ''} onClick={() => setView('cash')} aria-pressed={view === 'cash'} aria-label="Cash gear" title="Cash gear">$ Gear</button>
+        <button className={view === 'sketchy' ? 'active' : ''} onClick={() => setView('sketchy')} aria-pressed={view === 'sketchy'} aria-label="Sketchy gear" title="Sketchy gear">😈</button>
+        <button className={view === 'clout' ? 'active' : ''} onClick={() => setView('clout')} aria-pressed={view === 'clout'} aria-label="Clout perks" title="Clout perks">💠 Perks</button>
+        <button className={view === 'cred' ? 'active' : ''} onClick={() => setView('cred')} aria-pressed={view === 'cred'} aria-label="Street Cred" title="Street Cred">⭐ Rep</button>
+        <button className={view === 'ach' ? 'active' : ''} onClick={() => setView('ach')} aria-pressed={view === 'ach'} aria-label="Achievements" title="Achievements">🏅</button>
+        <button className={view === 'settings' ? 'active' : ''} onClick={() => setView('settings')} aria-pressed={view === 'settings'} aria-label="Settings" title="Settings">⚙️</button>
       </div>
 
       {view === 'ach' && <Achievements />}
@@ -219,6 +220,7 @@ function Settings() {
         <RemindersRow enabled={s.settings.reminders} onChange={(v) => setSetting('reminders', v)} toast={toast} />
         <div className="row between mt"><span>Number format</span><button className="btn sm" onClick={() => setSetting('notation', s.settings.notation === 'short' ? 'scientific' : 'short')}>{s.settings.notation}</button></div>
         <div className="row between mt"><span>Tutorial tour</span><button className="btn sm" onClick={replayTutorial}>Replay</button></div>
+        <InstallRow toast={toast} />
       </div>
       <div className="card">
         <h3>Cloud-less save transfer</h3>
@@ -248,6 +250,24 @@ function Settings() {
       <div className="debug">
         Stats: taps {s.stats.taps} · pulls {s.stats.pulls} · units {s.stats.unitsBought} · cycles {s.stats.sales} · ads {s.stats.adsWatched} · relocations {s.stats.prestiges} · lifetime {formatCash(s.stats.lifetimeCashEarned)}
       </div>
+    </div>
+  );
+}
+
+/** Web only: offer the home-screen install. Chrome/Edge/Android get the native prompt; iOS Safari gets the Share-sheet steps. Hidden when installed or native. */
+function InstallRow({ toast }: { toast: (t: string, i?: string, k?: 'info' | 'good' | 'bad' | 'rare') => void }) {
+  const [st, setSt] = useState<InstallState>(() => installState());
+  useEffect(() => onInstallChange(setSt), []);
+  if (st === 'hidden') return null;
+  const go = async () => {
+    const r = await promptInstall();
+    if (r === 'accepted') toast('Installed. Open it from your home screen.', '📲', 'good');
+    else if (r === 'dismissed') toast('No problem. It stays here in Settings.', '📲', 'info');
+  };
+  return (
+    <div className="row between mt">
+      <span>Install app<div className="small" style={{ color: 'var(--muted)' }}>{st === 'ios' ? 'Safari: Share → Add to Home Screen' : 'Full screen, offline, no browser bar'}</div></span>
+      {st === 'prompt' && <button className="btn sm" onClick={() => void go()}>Install</button>}
     </div>
   );
 }

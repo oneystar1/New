@@ -658,3 +658,18 @@ describe('shelf view requests', () => {
     expect(t).toMatchObject({ tab: 'shelf', view: 'sets' });
   });
 });
+
+describe('install decision', () => {
+  it('hides on native and installed pages, prompts when the browser offers, instructs on iOS Safari', async () => {
+    const { installDecision } = await import('../src/platform/install');
+    const ios = 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1';
+    const chromeIos = 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) CriOS/120.0 Mobile/15E148 Safari/604.1';
+    const android = 'Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Mobile Safari/537.36';
+    expect(installDecision({ native: true, standalone: false, hasPrompt: true, ua: android })).toBe('hidden');
+    expect(installDecision({ native: false, standalone: true, hasPrompt: true, ua: android })).toBe('hidden');
+    expect(installDecision({ native: false, standalone: false, hasPrompt: true, ua: android })).toBe('prompt');
+    expect(installDecision({ native: false, standalone: false, hasPrompt: false, ua: android })).toBe('hidden');
+    expect(installDecision({ native: false, standalone: false, hasPrompt: false, ua: ios })).toBe('ios');
+    expect(installDecision({ native: false, standalone: false, hasPrompt: false, ua: chromeIos })).toBe('hidden');
+  });
+});

@@ -102,7 +102,7 @@ export function HuntTab() {
               <h3>{st.name}</h3>
               <div className="sub">{banned ? `BANNED · ${formatDuration((until - now) / 1000)} left` : ready ? 'Truck spotted. Line is forming. Grab what the moms leave.' : `Next restock in ${formatDuration((until - now) / 1000)}`}</div>
             </div>
-            <button className="btn gold sm" data-tut={ready ? 'camp' : undefined} disabled={!ready} onClick={() => restockStart(st.id)}>{banned ? '🚫' : ready ? '⛺ Camp' : '⏳'}</button>
+            <button className="btn gold sm" data-tut={ready ? 'camp' : undefined} disabled={!ready} onClick={() => restockStart(st.id)} aria-label={banned ? `Banned from ${st.name}` : ready ? `Camp the ${st.name} restock line` : `${st.name} restock not ready yet`}>{banned ? '🚫' : ready ? '⛺ Camp' : '⏳'}</button>
           </div>
         );
       })}
@@ -115,7 +115,7 @@ export function HuntTab() {
           <div className="sub">{daily ? `Today: ${rewardLabel(DAILY_REWARDS[nextDay - 1])}` : 'Claimed. Come back tomorrow for more.'}{streakShieldReady(s, now) ? ' · 🛡️ one missed day is forgiven' : ' · 🛡️ shield recharging'}</div>
           {(() => { const nm = nextStreakMilestone(s.dailyStreak); const left = nm.streak - s.dailyStreak; return <div className="sub" style={{ color: 'var(--gold)' }}>🏆 {left === 1 ? 'Tomorrow' : `${left} days`} to "{nm.label}": +{rewardLabel(nm.reward)}</div>; })()}
         </div>
-        <button className="btn mint sm" disabled={!daily} onClick={claimDailyReward}>{daily ? 'Claim' : '✓'}</button>
+        <button className="btn mint sm" disabled={!daily} onClick={claimDailyReward} aria-label={daily ? 'Claim daily reward' : 'Daily reward claimed'}>{daily ? 'Claim' : '✓'}</button>
       </div>
 
       <SeasonCard />

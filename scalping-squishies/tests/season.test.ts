@@ -196,3 +196,19 @@ describe('hustle pass seasons', () => {
     expect(migrate({ pass: { season: 1, xp: 5, premium: true, claimedFree: [], claimedPremium: [] } }).pass.premiumSeasons).toEqual([1]);
   });
 });
+
+describe('season mission names', () => {
+  it('every season names every mission, and the themed seasons do not reuse the holiday names', async () => {
+    const { SEASON_MISSION_POOL, SEASON_MISSION_NAMES, seasonMissionDef } = await import('../src/engine/data/seasons');
+    for (const season of SEASONS) {
+      for (const m of SEASON_MISSION_POOL) {
+        const d = seasonMissionDef(season.id, m.id)!;
+        expect(d).toMatchObject({ id: m.id, target: m.target, rewardTokens: m.rewardTokens });
+        expect(d.name.length).toBeGreaterThan(2);
+        if (SEASON_MISSION_NAMES[season.id]) expect(d.name).not.toBe(m.name);
+      }
+    }
+    expect(seasonMissionDef(null, 's_tap100')!.name).toBe('Holiday Rush'); // fallback is the pool name
+    expect(seasonMissionDef('squishyhearts', 'nope')).toBeUndefined();
+  });
+});

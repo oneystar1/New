@@ -134,6 +134,27 @@ export const SEASON_MISSION_POOL: MissionDef[] = [
 ];
 export const SEASON_MISSION_BY_ID: Record<string, MissionDef> = Object.fromEntries(SEASON_MISSION_POOL.map((m) => [m.id, m]));
 
+/** Themed mission names per season. Ids and targets never change, so saved progress carries over; only the words do.
+ *  Globlidays keeps the pool's own names. Any season or id missing here falls back to the pool name. */
+export const SEASON_MISSION_NAMES: Record<string, Record<string, string>> = {
+  squishyhearts: {
+    s_tap100: 'Crush Season', s_sales200: 'Love Letters', s_deals3: 'Secret Admirer', s_pull5: 'Box of Chocolates',
+    s_restock1: 'Early Bloomer', s_restock2: 'Double Date', s_units20: 'Stock the Candy Aisle', s_ads1: 'Sponsored Swoon',
+  },
+  dohlloween: {
+    s_tap100: 'Trick or Tap', s_sales200: 'Candy Haul', s_deals3: 'Ghosted Three Times', s_pull5: 'Grab Bag',
+    s_restock1: 'Graveyard Shift', s_restock2: 'Two Haunted Trucks', s_units20: 'Stock the Crypt', s_ads1: 'Sponsored Scream',
+  },
+};
+
+/** The mission definition as the current season shows it (themed name, same id, target and rewards). */
+export function seasonMissionDef(seasonId: string | null | undefined, missionId: string): MissionDef | undefined {
+  const base = SEASON_MISSION_BY_ID[missionId];
+  if (!base) return undefined;
+  const name = seasonId ? SEASON_MISSION_NAMES[seasonId]?.[missionId] : undefined;
+  return name ? { ...base, name } : base;
+}
+
 let override: string | null = null;
 /** Force a season on (dev/testing: `?season=dohlidays` or VITE_FORCE_SEASON). `'none'` forces off. */
 export function setSeasonOverride(id: string | null): void {

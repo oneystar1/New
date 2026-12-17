@@ -124,9 +124,9 @@ export function ShopTab() {
               <div className={`tier ${reached ? 'reached' : ''}`} key={t.tier}>
                 <b>T{t.tier}</b>
                 <div className="r">{rewardText(t.free)}</div>
-                <button className="btn sm" disabled={!reached || fDone} onClick={() => claimPass(t.tier, false)}>{fDone ? '✓' : 'Claim'}</button>
+                <button className="btn sm" disabled={!reached || fDone} onClick={() => claimPass(t.tier, false)} aria-label={fDone ? `Tier ${t.tier} free reward claimed` : `Claim tier ${t.tier} free reward`}>{fDone ? '✓' : 'Claim'}</button>
                 <div className="r p">{rewardText(t.premium)}</div>
-                <button className="btn gold sm" disabled={!reached || pDone || !s.pass.premium} onClick={() => claimPass(t.tier, true)}>{pDone ? '✓' : s.pass.premium ? 'Claim' : '🔒'}</button>
+                <button className="btn gold sm" disabled={!reached || pDone || !s.pass.premium} onClick={() => claimPass(t.tier, true)} aria-label={pDone ? `Tier ${t.tier} premium reward claimed` : s.pass.premium ? `Claim tier ${t.tier} premium reward` : `Tier ${t.tier} premium reward, needs the premium pass`}>{pDone ? '✓' : s.pass.premium ? 'Claim' : '🔒'}</button>
               </div>
             );
           })}

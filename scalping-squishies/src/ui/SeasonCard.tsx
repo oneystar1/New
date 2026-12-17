@@ -1,5 +1,5 @@
 import { useGame } from '../engine/store';
-import { SEASON_BY_ID, SEASON_MISSION_BY_ID, SEASON_TOKENS, seasonEndsAt } from '../engine/data/seasons';
+import { SEASON_BY_ID, seasonMissionDef, SEASON_TOKENS, seasonEndsAt } from '../engine/data/seasons';
 import { seasonShop, seasonSets } from '../engine/season';
 import { RARITY_LABEL } from '../engine/data/items';
 import { formatDuration } from '../engine/math';
@@ -49,7 +49,7 @@ export function SeasonCard() {
       <div className="card missions">
         <h3>Season missions</h3>
         {s.season.missions.map((ms) => {
-          const d = SEASON_MISSION_BY_ID[ms.id];
+          const d = seasonMissionDef(s.season.id, ms.id);
           if (!d) return null;
           const done = ms.progress >= d.target;
           return (

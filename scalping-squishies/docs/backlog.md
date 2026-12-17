@@ -8,13 +8,16 @@ Mark done with the date. Add anything noticed during a cycle.
 
 | # | Area | Item | Size | Added |
 | --- | --- | --- | --- | --- |
-| 85 | polish | Audit the other tabs for emoji-only buttons (Hunt, Deals, Shop) and give them aria-labels the same way | small | 2026-12-16 |
+| 88 | polish | Confetti and flash should respect prefers-reduced-motion (the scene already does); skip the canvas burst when the media query matches | tiny | 2026-12-17 |
 | 44 | launch | Landing page store badges: swap the "Coming to" placeholders for real App Store and Google Play links once the listings exist (public/press/index.html) | tiny | 2026-12-02 |
 
 ## Done
 
 | # | Area | Item | Done |
 | --- | --- | --- | --- |
+| 86 | retention | Season missions are named per season (Squishy Hearts and Globoween had Christmas names): SEASON_MISSION_NAMES + seasonMissionDef, ids and targets unchanged | 2026-12-17 |
+| 85 | polish | Emoji-only buttons on Hunt (camp, daily), Shop (pass tiers) and Boost (view switcher) have aria-labels, the switcher has aria-pressed and tooltips | 2026-12-17 |
+| 87 | launch | Web install: Settings offers "Install app" (captured beforeinstallprompt on Chrome/Edge/Android, Share-sheet steps on iOS Safari, hidden when native or already installed) | 2026-12-17 |
 | 82 | retention | Set-complete toast opens the Shelf's Sets view directly: requestTab carries an optional Shelf sub-view (shelfViewRequest), consumed once by ShelfTab | 2026-12-16 |
 | 83 | polish | Shelf filter buttons (emoji only) now have spoken names, aria-pressed and a tooltip: All items, Squishies, Globs, Sets, Trade board (with open count), Season shop (with season name) | 2026-12-16 |
 | 84 | launch | iOS marketing version set from VITE_APP_VERSION (0.1.N, the number Settings shows) instead of Capacitor's default 1.0; TestFlight notes come from the commit message; preflight check | 2026-12-16 |

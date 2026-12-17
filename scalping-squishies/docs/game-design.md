@@ -670,3 +670,15 @@ track move without finishing missions.
 - Shelf filter buttons carry aria-labels, aria-pressed and tooltips.
 - iOS builds set CFBundleShortVersionString from `VITE_APP_VERSION` so
   TestFlight, the Android build and the in-app Settings line agree.
+
+## Dec 17 additions
+
+- Season missions carry per-season names (`SEASON_MISSION_NAMES`): Squishy
+  Hearts ("Crush Season", "Secret Admirer", "Box of Chocolates"...) and
+  Globoween ("Trick or Tap", "Graveyard Shift"...). Globlidays keeps the
+  pool names. Ids, targets and rewards are shared, so saves carry over.
+- Web install: `src/platform/install.ts` captures `beforeinstallprompt`;
+  Settings shows an Install row with a button (Chrome, Edge, Android) or
+  Safari's Share-sheet steps (iOS). Hidden in the native apps and once the
+  page runs standalone.
+- Emoji-only buttons on Hunt, Shop and Boost have spoken labels.
