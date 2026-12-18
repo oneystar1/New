@@ -256,7 +256,7 @@ body.coach-open .main { padding-bottom: calc(var(--nav-h) + var(--safe-b) + 150p
 @keyframes rainFall { from { transform: translateY(0); } to { transform: translateY(240px); } }
 @keyframes snowFall { 0% { transform: translate(0, 0); } 50% { transform: translate(var(--sway, 8px), 110px); } 100% { transform: translate(0, 220px); } }
 @keyframes arrive { from { opacity: 0; transform: translateX(24px); } to { opacity: 1; transform: none; } }
-@media (prefers-reduced-motion: reduce) { .scene * { animation: none !important; transition: none !important; } }
+@media (prefers-reduced-motion: reduce) { .scene * { animation: none !important; transition: none !important; } body.shake .app { animation: none; } .fxcanvas { display: none; } }
 
 /* Season "what's new" card */
 .season-splash .modal { border-color: var(--gold); box-shadow: 0 0 40px rgba(255, 224, 102, 0.25); animation: pop 0.3s ease-out; }

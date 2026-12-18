@@ -682,3 +682,17 @@ track move without finishing missions.
   Safari's Share-sheet steps (iOS). Hidden in the native apps and once the
   page runs standalone.
 - Emoji-only buttons on Hunt, Shop and Boost have spoken labels.
+
+## Dec 18 additions
+
+- **Collection milestones** (`SHELF_MILESTONES`, `shelfCompletion`): 10, 25,
+  50, 75 and 100 percent of every item in every variant pay 10, 25, 60,
+  120 and 300 Clout once each, as achievements (Shelf Starter, Quarter
+  Binder, Half the Hobby, Serious Collector, Completionist). Season items
+  are not counted. The Shelf header shows the percent and slots to go.
+- Confetti and screen shake are skipped under prefers-reduced-motion.
+- Crash reporting: `src/net/crash.ts` turns uncaught errors, unhandled
+  rejections and render crashes into `client_error` events (5 per session,
+  de-duplicated by name and message). `ErrorBoundary` wraps the app with a
+  reload card. `/v1/admin/stats` returns `clientErrors` (total, users, top
+  messages) and `npm run dashboard` prints them.

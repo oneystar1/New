@@ -230,6 +230,11 @@ export function computeStats(db, days, now = Date.now()) {
   const starterBuyers = new Set(db.prepare("SELECT user_id FROM grants WHERE product_id = 'ss_starter'").all().map((r) => r.user_id));
   for (const r of db.prepare("SELECT DISTINCT user_id FROM events WHERE event = 'iap_purchase' AND props LIKE '%ss_starter%'").all()) starterBuyers.add(r.user_id);
   const starterConverted = starterEligible.filter((u) => starterBuyers.has(u.id)).length;
+  // Client crashes reported by the app (client_error events): count, affected users, top messages
+  const errRows = db.prepare("SELECT props, user_id FROM events WHERE event = 'client_error' AND at >= ? AND at <= ?").all(since, now + DAY);
+  const errByMsg = {};
+  for (const r of errRows) { let m = ''; try { const p = JSON.parse(r.props); m = `${p.name ?? ''}: ${p.message ?? ''}`.slice(0, 120); } catch { m = 'unparseable'; } errByMsg[m] = (errByMsg[m] ?? 0) + 1; }
+  const clientErrors = { total: errRows.length, users: new Set(errRows.map((r) => r.user_id)).size, top: Object.entries(errByMsg).sort((a, b) => b[1] - a[1]).slice(0, 5).map(([message, n]) => ({ message, n })) };
   const grantsByProduct = {};
   for (const r of db.prepare('SELECT product_id, COUNT(*) AS n FROM grants WHERE created_at >= ? GROUP BY product_id').all(since)) grantsByProduct[r.product_id] = r.n;
   const platforms = {};
@@ -239,7 +244,7 @@ export function computeStats(db, days, now = Date.now()) {
     generatedAt: now, days, totalUsers, installs: installs.length,
     d1: retention(1), d7: retention(7),
     starter: { eligible: starterEligible.length, converted: starterConverted, rate: starterEligible.length ? starterConverted / starterEligible.length : null },
-    daily, grantsByProduct, platforms,
+    daily, grantsByProduct, platforms, clientErrors,
   };
 }
 

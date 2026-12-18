@@ -2,11 +2,12 @@ import React from 'react';
 import { createRoot } from 'react-dom/client';
 import { App } from './ui/App';
 import { ArtSheet } from './art/ArtSheet';
+import { ErrorBoundary } from './ui/ErrorBoundary';
 import './styles.css';
 
 createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
-    {window.location.hash === '#art' ? <ArtSheet /> : <App />}
+    <ErrorBoundary>{window.location.hash === '#art' ? <ArtSheet /> : <App />}</ErrorBoundary>
   </React.StrictMode>,
 );
 

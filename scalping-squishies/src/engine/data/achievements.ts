@@ -1,7 +1,8 @@
-import type { AchievementDef } from '../types';
+import type { AchievementDef, GameState } from '../types';
 import { STORES } from './stores';
 import { ITEMS } from './items';
-import { completedSets } from '../sim';
+import { completedSets, shelfCompletion } from '../sim';
+import { SHELF_MILESTONES } from './milestones';
 
 const totalUnits = (s: { stores: Record<string, { units: number }> }) =>
   Object.values(s.stores).reduce((a, b) => a + b.units, 0);
@@ -70,4 +71,6 @@ export const ACHIEVEMENTS: AchievementDef[] = [
   { id: 'a_streak30', name: 'Thirty Mornings', blurb: 'Reach a 30-day login streak.', icon: '📅', clout: 40, check: (s) => s.dailyStreak >= 30 },
   { id: 'a_seasonset', name: 'Limited Time Only', blurb: 'Complete a seasonal set.', icon: '🎁', clout: 40, check: (s) => s.stats.seasonSetsDone >= 1 },
   { id: 'a_hour', name: 'Just One More Cycle', blurb: 'Play for a total of one hour.', icon: '⏳', clout: 10, check: (s) => s.stats.playSeconds >= 3600 },
+  // Collection milestones: percent of every item in every variant on the shelf.
+  ...SHELF_MILESTONES.map((m) => ({ id: `a_shelf${m.pct}`, name: m.label, blurb: `Own ${m.pct}% of every item in every variant.`, icon: m.pct === 100 ? '👑' : '🗄️', clout: m.clout, check: (s: GameState) => shelfCompletion(s).pct >= m.pct })),
 ];

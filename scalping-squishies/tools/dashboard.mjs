@@ -44,3 +44,7 @@ if (Object.keys(s.grantsByProduct).length) {
   console.log('');
   console.log('Grants by product: ' + Object.entries(s.grantsByProduct).map(([p, n]) => `${p}×${n}`).join(', ') + ` · gross $${gross.toFixed(2)}`);
 }
+if (s.clientErrors) {
+  console.log('');
+  console.log(`Client errors: ${s.clientErrors.total} from ${s.clientErrors.users} user${s.clientErrors.users === 1 ? '' : 's'}` + (s.clientErrors.top.length ? ' · ' + s.clientErrors.top.map((e) => `${e.message} ×${e.n}`).join(' · ') : ''));
+}

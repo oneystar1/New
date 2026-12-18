@@ -30,7 +30,9 @@ export function Fx() {
       }
       if (parts.length) raf = requestAnimationFrame(loop); else raf = 0;
     };
+    const reduced = () => typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const off = onFx((e) => {
+      if (reduced() && (e.kind === 'confetti' || e.kind === 'shake')) return; // respect the OS setting: no bursts, no shaking (the flash is a still color)
       if (e.kind === 'confetti') {
         const n = 40 * e.intensity;
         for (let i = 0; i < n; i++) {

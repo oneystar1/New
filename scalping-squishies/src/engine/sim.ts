@@ -1,6 +1,8 @@
 import type { GameState, ItemFamily, MarketEventKind, Rarity, Reward, Offer, UpgradeEffect, Variant, PullView, DayLog } from './types';
 import { tickOffers, tickHeat } from './deals';
 import { STORES, STORE_BY_ID } from './data/stores';
+import { SHELF_MILESTONES } from './data/milestones';
+export { SHELF_MILESTONES };
 import { UPGRADE_BY_ID } from './data/upgrades';
 import { EVENTS, EVENT_WEIGHTS } from './data/events';
 import { ITEMS, ALL_ITEMS, ITEM_BY_ID, RARITY_ORDER, RARITY_SHELF_BONUS, itemsForStore, VARIANTS, VARIANT_WEIGHTS, VARIANT_BONUS_MULT, VARIANT_VALUE_MULT, SET_BONUS, FAMILY_SET_BONUS, shelfKey, parseShelfKey } from './data/items';
@@ -504,6 +506,19 @@ export function nearestSets(s: GameState, n = 2): SetProgress[] {
     .filter((x) => !x.done && x.have > 0)
     .sort((a, b) => (a.total - a.have) - (b.total - b.have) || b.bonus - a.bonus || a.id.localeCompare(b.id))
     .slice(0, n);
+}
+
+export interface ShelfCompletion { owned: number; total: number; pct: number; next: { pct: number; clout: number; label: string; slotsToGo: number } | null }
+
+/** Owned slots over all slots, plus the next milestone and how many more slots it needs. Season items are not counted (they rotate). */
+export function shelfCompletion(s: GameState): ShelfCompletion {
+  const total = ITEMS.length * VARIANTS.length;
+  let owned = 0;
+  for (const it of ITEMS) for (const v of VARIANTS) if ((s.shelf[shelfKey(it.id, v)] ?? 0) > 0) owned++;
+  const pct = total === 0 ? 0 : (owned / total) * 100;
+  const nm = SHELF_MILESTONES.find((m) => pct < m.pct) ?? null;
+  const next = nm ? { ...nm, slotsToGo: Math.max(1, Math.ceil((nm.pct / 100) * total) - owned) } : null;
+  return { owned, total, pct, next };
 }
 
 export function completedSets(s: GameState): SetProgress[] {

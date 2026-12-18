@@ -2,6 +2,8 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useGame } from '../engine/store';
 import { createMockProvider, createCapacitorProvider } from '../monetization';
 import { createAnalytics } from '../net/analytics';
+import { installCrashReporter } from '../net/crash';
+import { setRenderCrashReporter } from './ErrorBoundary';
 import { getDeviceId } from '../net/identity';
 import { authAnon, getToken, cloudEnabled } from '../net/api';
 import { isNative, platform, onAppStateChange, scheduleReturnNotifications } from '../platform/native';
@@ -63,6 +65,7 @@ export function App() {
     if (loaded.current) return;
     loaded.current = true;
     const analytics = createAnalytics(getToken, platform());
+    setRenderCrashReporter(installCrashReporter((e, p) => analytics.track(e, p)));
     const mock = createMockProvider({
       analytics,
       onSimulatedAd: (placement, kind) => new Promise<boolean>((resolve) => setAdReq({ placement, kind, resolve })),

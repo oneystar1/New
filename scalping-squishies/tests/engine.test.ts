@@ -673,3 +673,51 @@ describe('install decision', () => {
     expect(installDecision({ native: false, standalone: false, hasPrompt: false, ua: chromeIos })).toBe('hidden');
   });
 });
+
+describe('shelf completion milestones', () => {
+  it('counts owned slots, names the next milestone and awards the achievements in order', async () => {
+    const { shelfCompletion, SHELF_MILESTONES } = await import('../src/engine/sim');
+    const { ACHIEVEMENTS } = await import('../src/engine/data/achievements');
+    const { ITEMS, VARIANTS, shelfKey } = await import('../src/engine/data/items');
+    const s = initialState(T0);
+    const c0 = shelfCompletion(s);
+    expect(c0).toMatchObject({ owned: 0, pct: 0 });
+    expect(c0.total).toBe(ITEMS.length * VARIANTS.length);
+    expect(c0.next).toMatchObject({ pct: 10, clout: 10 });
+    expect(c0.next!.slotsToGo).toBe(Math.ceil(c0.total * 0.1));
+    // fill exactly 10%
+    let n = 0;
+    outer: for (const it of ITEMS) for (const v of VARIANTS) { if (n >= Math.ceil(c0.total * 0.1)) break outer; s.shelf[shelfKey(it.id, v)] = 1; n++; }
+    const c1 = shelfCompletion(s);
+    expect(c1.pct).toBeGreaterThanOrEqual(10);
+    expect(c1.next!.pct).toBe(25);
+    const a10 = ACHIEVEMENTS.find((a) => a.id === 'a_shelf10')!;
+    const a25 = ACHIEVEMENTS.find((a) => a.id === 'a_shelf25')!;
+    expect(a10.check(s)).toBe(true);
+    expect(a25.check(s)).toBe(false);
+    for (const it of ITEMS) for (const v of VARIANTS) s.shelf[shelfKey(it.id, v)] = 1;
+    const full = shelfCompletion(s);
+    expect(full.pct).toBe(100);
+    expect(full.next).toBeNull();
+    expect(ACHIEVEMENTS.find((a) => a.id === 'a_shelf100')!.check(s)).toBe(true);
+    expect(SHELF_MILESTONES.map((m) => m.pct)).toEqual([10, 25, 50, 75, 100]);
+  });
+});
+
+describe('crash reporter', () => {
+  it('trims errors, caps per session and de-duplicates', async () => {
+    const { crashProps, installCrashReporter, CRASH_CAP } = await import('../src/net/crash');
+    const p = crashProps(new TypeError('x'.repeat(500)), 'render');
+    expect(p.name).toBe('TypeError');
+    expect(String(p.message).length).toBe(200);
+    expect(p.source).toBe('render');
+    expect(crashProps('plain string', 'error')).toMatchObject({ message: 'plain string', name: 'string' });
+    expect(crashProps(null, 'rejection').message).toBe('unknown');
+    const sent: string[] = [];
+    const report = installCrashReporter((ev, props) => sent.push(`${ev}:${props.message}`));
+    report(new Error('same')); report(new Error('same'));
+    expect(sent).toHaveLength(1);
+    for (let i = 0; i < CRASH_CAP + 3; i++) report(new Error(`e${i}`));
+    expect(sent).toHaveLength(CRASH_CAP);
+  });
+});

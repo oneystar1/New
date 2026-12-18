@@ -114,6 +114,7 @@ test('admin stats: gated by SS_ADMIN_TOKEN, computes retention and conversion', 
   assert.equal(s.installs, 3);
   assert.deepEqual([s.d1.eligible, s.d1.retained], [3, 2]);
   assert.deepEqual([s.d7.eligible, s.d7.retained], [3, 1]);
+  assert.deepEqual(s.clientErrors, { total: 0, users: 0, top: [] });
   assert.deepEqual([s.starter.eligible, s.starter.converted], [3, 1]);
   const day1 = s.daily.find((d) => d.day === new Date(now + DAY).toISOString().slice(0, 10));
   assert.equal(day1.dau, 2);

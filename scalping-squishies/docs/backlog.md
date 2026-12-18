@@ -8,13 +8,16 @@ Mark done with the date. Add anything noticed during a cycle.
 
 | # | Area | Item | Size | Added |
 | --- | --- | --- | --- | --- |
-| 88 | polish | Confetti and flash should respect prefers-reduced-motion (the scene already does); skip the canvas burst when the media query matches | tiny | 2026-12-17 |
+| 91 | retention | Milestone progress bar on the Shelf header (a thin bar under the percent line) and a toast with the label when a collection milestone lands | small | 2026-12-18 |
 | 44 | launch | Landing page store badges: swap the "Coming to" placeholders for real App Store and Google Play links once the listings exist (public/press/index.html) | tiny | 2026-12-02 |
 
 ## Done
 
 | # | Area | Item | Done |
 | --- | --- | --- | --- |
+| 89 | retention | Collection milestones: 10/25/50/75/100% of all shelf slots pay 10/25/60/120/300 Clout as achievements; the Shelf header shows percent collected and slots to the next milestone (shelfCompletion) | 2026-12-18 |
+| 88 | polish | Confetti and screen shake skip under prefers-reduced-motion; the fx canvas is hidden by CSS too | 2026-12-18 |
+| 90 | launch | Client crash reporting: uncaught errors, unhandled rejections and React render crashes post client_error events (capped at 5 per session, de-duplicated); an error boundary shows a reload card instead of a white screen; admin stats and the dashboard list crash counts and top messages | 2026-12-18 |
 | 86 | retention | Season missions are named per season (Squishy Hearts and Globoween had Christmas names): SEASON_MISSION_NAMES + seasonMissionDef, ids and targets unchanged | 2026-12-17 |
 | 85 | polish | Emoji-only buttons on Hunt (camp, daily), Shop (pass tiers) and Boost (view switcher) have aria-labels, the switcher has aria-pressed and tooltips | 2026-12-17 |
 | 87 | launch | Web install: Settings offers "Install app" (captured beforeinstallprompt on Chrome/Edge/Android, Share-sheet steps on iOS Safari, hidden when native or already installed) | 2026-12-17 |
