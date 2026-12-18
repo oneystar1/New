@@ -1,5 +1,5 @@
 // ---------- update: enemies, hazards, heat ----------
-const CAUSE_NAMES={gull:'Sugar Gull',crumb:'Burnt Crumb',ovenlord:'Oven Lord',ember:'Ember lunge',blue:'blue flame',knight:'Torch Knight',candle:'Candle Knight',slime:'fire slime',bat:'fire bat',snail:'lava snail',toad:'Magma Toad',golem:'Coal Golem',boss:'Pyre Lord'};
+const CAUSE_NAMES={gull:'Sugar Gull',crumb:'Burnt Crumb',ovenlord:'Oven Lord',ember:'Ember lunge',blue:'blue flame',knight:'Torch Knight',candle:'Candle Knight',slime:'fire slime',bat:'fire bat',snail:'lava snail',toad:'Magma Toad',golem:'Coal Golem',beetle:'peppermint beetle',vine:'licorice vine',boss:'Pyre Lord'};
 function hurtPlayer(amt,from,kb=3.5,cause){if(P.hurt||P.roll||P.carried||P.hop||P.vault)return;
   P.lastHurt={cause:cause||(from&&from.kind?CAUSE_NAMES[from.kind]:'fireball'),t:G.t};
   if(P.soggy)amt*=0.3;if(toastRatio()>0.5)amt*=0.6;if(assist('nodmg'))amt=0;
@@ -73,6 +73,18 @@ function updateEnemy(e){const tg=target(e);const d=dist(e,tg);e.st++;const calm=
       else if(e.state==='side'){const dy=tg.y-e.y;const dx=tg.x-e.x;if(Math.abs(dy)>6)moveEnt(e,0,Math.sign(dy)*e.speed*0.8);else if(Math.abs(dx)>40)moveEnt(e,Math.sign(dx)*e.speed,0);else if(e.st>30){e.state='windup';e.st=0;e.sw=dx<0?-1:1;}if(d>140){e.state='wander';}}
       else if(e.state==='windup'){if(e.st>18){e.state='lunge';e.st=0;e.vx=e.sw*2.4;e.vy=0;}}
       else if(e.state==='lunge'){if(!moveEnt(e,e.vx,0)||e.st>14){e.state='side';e.st=0;}}break;}
+    case 'beetle':{ // walks about, then curls up and rolls at Puff, bouncing off the canes; dizzy and soft after a roll
+      if(e.state==='wander'){wander(e);e.face=e.vx<0?-1:e.vx>0?1:e.face;if(d<110&&!calm&&e.st>40){e.state='windup';e.st=0;e.vx=e.vy=0;}}
+      else if(e.state==='windup'){if(e.st>20){e.state='roll';e.st=0;const a=Math.atan2(tg.y-e.y,tg.x-e.x);e.vx=Math.cos(a)*2.0;e.vy=Math.sin(a)*2.0;e.face=e.vx<0?-1:1;audio.sfx('roll');}}
+      else if(e.state==='roll'){const ox=e.x,oy=e.y;moveEnt(e,e.vx,e.vy);if(Math.abs(e.x-ox)<Math.abs(e.vx)*0.5)e.vx=-e.vx;if(Math.abs(e.y-oy)<Math.abs(e.vy)*0.5)e.vy=-e.vy;if(e.st>55){e.state='dizzy';e.st=0;e.vx=e.vy=0;}}
+      else if(e.state==='dizzy'){if(e.st>60){e.state='wander';e.st=0;}}
+      break;}
+    case 'vine':{ // hidden and harmless until Puff is close; rises, grabs for a moment, then rests in the open where it can be cut
+      if(e.state==='hide'){e.harmless=true;if(d<42&&!calm&&!P.roll){e.state='rise';e.st=0;}}
+      else if(e.state==='rise'){if(e.st>16){e.state='grab';e.st=0;e.harmless=false;audio.sfx('hit',e);}}
+      else if(e.state==='grab'){if(overlap(e,P)&&!P.roll&&!P.hop&&!P.snared){P.snared=50;hurtPlayer(0.12,e,1,'licorice vine');tip('vine','Licorice vines hold you a moment. Roll past the leaves, or cut the vine while it rests.');}if(e.st>28){e.state='rest';e.st=0;e.harmless=true;}}
+      else if(e.state==='rest'){if(e.st>70){e.state='hide';e.st=0;}}
+      break;}
     case 'crumb':{ // rolls in straight lines across the cloud and turns back at every edge
       if(e.vx===0&&e.vy===0)e.vx=1.3;const nx=e.x+e.vx,ny=e.y+e.vy;const ci=Math.floor((nx+e.w/2)/T),cj=Math.floor((ny+e.h/2)/T);
       if(FALL.has(G.map.t[cj]?.[ci])||!moveEnt(e,e.vx,e.vy)){if(e.st>6){e.vx=-e.vx;e.vy=-e.vy;e.st=0;if(Math.random()<0.3){const t=e.vx;e.vx=e.vy;e.vy=t;}}}
@@ -155,7 +167,7 @@ function updateEnemies(){
     if(e.pinned>0){e.pinned--;if(e.pinned%8===0)puff(e.x+5,e.y,'#8fc0ff',1);continue;}
     if(e.hurt){e.hurt--;moveEnt(e,e.vx,e.vy);e.vx*=0.8;e.vy*=0.8;continue;}
     const px=e.x;updateEnemy(e);const mdx=e.x-px;if(Math.abs(mdx)>0.15)e.face=mdx<0?-1:1;if((e.state==='windup'||e.state==='swing')&&e.sw)e.face=e.sw;if(e.kind==='knight'&&e.state==='chase'){const tgx=target(e).x;e.face=tgx<e.x?-1:1;}
-    if(!e.wisp&&!e.tent&&!(e.boss3&&e.sub)&&overlap(e,P)&&!((e.kind==='slime'||e.kind==='snowslime')&&e.z>3)&&P.carried!==e){if(e.cold)chill(e.cold,e);else hurtPlayer(e.boss?0.25:e.mini?0.2:0.15,e);}
+    if(!e.wisp&&!e.tent&&!e.harmless&&!(e.boss3&&e.sub)&&overlap(e,P)&&!((e.kind==='slime'||e.kind==='snowslime')&&e.z>3)&&P.carried!==e){if(e.cold)chill(e.cold,e);else hurtPlayer(e.boss?0.25:e.mini?0.2:0.15,e);}
     if(G.F&&!G.F.parked&&overlap(e,G.F)&&G.t%20===0)G.F.toast+=0.2;
   }
   G.ents=G.ents.filter(e=>!e.gone);

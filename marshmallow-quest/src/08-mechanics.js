@@ -19,7 +19,8 @@ const TOPPINGS={
   fire:{slot:'sprinkle',name:'Fire Sprinkles',desc:'Sword hits flames +1.'},
   star:{slot:'sprinkle',name:'Star Sprinkles',desc:'Rolls go 20% farther.'},
   cloud:{slot:'glaze',name:'Cloud Glaze',desc:'Wind cannot push Puff.'},
-  coal:{slot:'crust',name:'Coal Crust',desc:'Lava and hot trails burn half as hot.'}};
+  coal:{slot:'crust',name:'Coal Crust',desc:'Lava and hot trails burn half as hot.'},
+  cane:{slot:'sprinkle',name:'Cane Sprinkles',desc:'Sword swings 15% faster.'}};
 function tops(){if(!G.toppings)G.toppings={owned:{},eq:{crust:null,glaze:null,sprinkle:null}};return G.toppings;}
 function hasTop(id){const t=tops();return t.eq[TOPPINGS[id].slot]===id;}
 function giveTopping(id,who){const t=tops();t.owned[id]=true;audio.sfx('item');const d=TOPPINGS[id];

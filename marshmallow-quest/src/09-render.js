@@ -86,7 +86,7 @@ function drawAmbience(){const cx=Math.round(G.cam.x),cy=Math.round(G.cam.y);
     else if(a.kind==='dust'){ctx.fillStyle='rgba(255,230,200,'+(0.25+Math.sin(a.ph)*0.15)+')';ctx.fillRect(x,y,1,1);}
     else{ctx.fillStyle='rgba(255,255,255,'+(a.life/40*0.35)+')';ctx.fillRect(x,y,1,2);}}}
 // ---------- death animations, one per family ----------
-function deathStyle(e){if(e.boss||e.mini||e.tent)return 'boss';const k=e.kind;if(k==='snowslime'||k==='icebat')return 'shatter';if(k==='gull')return 'feathers';if(k==='jelly')return 'deflate';if(k==='crab'||k==='snail')return 'flip';return 'douse';}
+function deathStyle(e){if(e.boss||e.mini||e.tent)return 'boss';const k=e.kind;if(k==='snowslime'||k==='icebat')return 'shatter';if(k==='gull')return 'feathers';if(k==='jelly'||k==='vine')return 'deflate';if(k==='crab'||k==='snail'||k==='beetle')return 'flip';return 'douse';}
 function drawDeath(e,x,y,f){const max=e.boss?70:e.mini?50:e.tent?10:20;const k=Math.max(0,Math.min(1,e.dead/max));const st=deathStyle(e);const cx=x+e.w/2,cy=y+e.h/2;const seed=(e.home?e.home.x+e.home.y:0)|0;
   if(st==='boss'){ctx.globalAlpha=Math.min(1,e.dead/20);const s=e.boss?22:e.mini?20:10;ctx.fillStyle='#8fc0ff';ctx.fillRect(x-2,y+s-4,s+4,4);ctx.fillStyle='#bfefff';ctx.fillRect(x,y+s-3,s,2);ctx.globalAlpha=1;
     for(let i=0;i<4;i++){ctx.fillStyle='rgba(255,255,255,0.7)';ctx.fillRect(x+i*4+(G.t%5),y-e.dead/2-i*3,3,3);}
@@ -117,6 +117,8 @@ function drawEnemy(e,x,y,f){const fl=e.flash>0;if(fl){ctx.save();ctx.filter='bri
     case 'slime':{const z=e.z||0;drawShadow(x+6,y+9,12-z*0.4);ctx.drawImage(SLIME[e.state==='hop'?1:f],x-2,y-7-z);lights.push({x:x+6,y:y+2-z,r:20});break;}
     case 'snowslime':{const z=e.z||0;drawShadow(x+6,y+9,12-z*0.4);ctx.drawImage(SNOWSLIME[e.state==='hop'?1:f],x-2,y-7-z);break;}
     case 'icebat':{drawShadow(x+6,y+14,8);ctx.drawImage(ICEBAT[(G.t>>2)&1],x-2,y-4+Math.sin(G.t/5)*1.5);break;}
+    case 'beetle':{drawShadow(x+6,y+10,13);if(e.state==='roll'){ctx.save();ctx.translate(x+6,y+4);ctx.rotate(e.st*0.35*e.face);ctx.drawImage(BEETLE[2],-8,-8);ctx.restore();}else{ctx.drawImage((e.face<0?BEETLE_L:BEETLE)[e.state==='dizzy'?0:f],x-2+(e.state==='windup'?shakeX:0),y-6);if(e.state==='dizzy'&&(G.t>>3&1)){ctx.fillStyle='#fffaf0';ctx.fillRect(x,y-8,2,2);ctx.fillRect(x+10,y-9,2,2);}}break;}
+    case 'vine':{const st=e.state;ctx.drawImage(VINE[st==='hide'?0:st==='rise'?1:2],x-2+(st==='grab'?shakeX:0),y-6-(st==='rise'?Math.min(4,e.st/4):0));if(st==='rise'){ctx.fillStyle='rgba(255,182,217,0.5)';ctx.fillRect(x-2,y+10,16,2);}break;}
     case 'crab':{drawShadow(x+7,y+11,14);ctx.drawImage((e.face<0?CRAB_L:CRAB)[e.state==='lunge'?1:f],x-1+shakeX,y-5);break;}
     case 'gull':{drawShadow(x+6,y+14,10);ctx.drawImage(GULL[(G.t>>2)&1],x-2,y-6+Math.sin(G.t/6)*1.5);break;}
     case 'crumb':{drawShadow(x+6,y+9,12);ctx.drawImage(CRUMB[(G.t>>2)&1],x-2+shakeX,y-6);lights.push({x:x+6,y:y+2,r:12});break;}

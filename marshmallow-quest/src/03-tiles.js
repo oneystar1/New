@@ -1,5 +1,5 @@
 // ---------- auto-tiled terrain ----------
-const SOLID=new Set(['t','~','r','R','#','L','H','D','@','B','q','P','Y','O']);
+const SOLID=new Set(['t','~','r','R','#','L','H','D','@','B','q','P','Y','O','N']);
 const FALL=new Set(['A']);
 const GROUP={t:'t','~':'~',r:'r',R:'R','#':'#',c:'c',p:'p',L:'L',H:'H',s:'~',q:'t',P:'P',i:'i',Y:'Y',d:'d',C:'C',O:'O'};
 const tileCache={};
@@ -41,6 +41,7 @@ function tile(ch,mask,frame,v){const key=ch+mask+frame+v;if(tileCache[key])retur
       if(!N){px('#6a5a74',0,0,16,1);}if(!Wt)px('#2d2436',0,0,1,16);if(!E)px('#2d2436',15,0,1,16);break;}
     case '_':{ctx2(x,FLOOR[v],{a:'#8f88a2',b:'#9a93ad',c:'#a9a2bb',d:'#6f6882'});break;}
     case 'o':{ctx2(x,FLOOR[0],{a:'#8f88a2',b:'#9a93ad',c:'#a9a2bb',d:'#6f6882'});px('#3a3344',3,3,10,10);px('#d6a63a',4,4,8,8);px('#f4d26a',5,5,3,2);px('#a8701a',6,9,5,2);break;}
+    case 'N':{grass();px('#1a0d12',5,2,6,14);px('#fffaf0',6,3,4,13);for(let j=3;j<16;j+=4)px('#e0303c',6,j,4,2);px('#1a0d12',1,0,9,4);px('#fffaf0',2,1,7,2);px('#e0303c',2,1,2,2);px('#e0303c',6,1,2,2);px('#2b6b2b',3,13,2,3);px('#2b6b2b',10,14,2,2);px('#ffb6d9',12,4,1,1);break;} // candy cane pole: a striped post with a hook, solid like a tree
     case 'c':{px('#a0202c',0,0,16,16);px('#c0303c',2,2,12,12);px('#d9a63a',7,7,2,2);px('#8a1a24',4,4,1,1);px('#8a1a24',11,11,1,1);px('#8a1a24',11,4,1,1);px('#8a1a24',4,11,1,1);
       if(!N)px('#e0b040',0,0,16,2);if(!S)px('#e0b040',0,14,16,2);if(!Wt)px('#e0b040',0,0,2,16);if(!E)px('#e0b040',14,0,2,16);break;}
     case 'L':{px(frame?'#ff6a1a':'#ff7a24',0,0,16,16);px('#b03010',2,2,5,3);px('#b03010',9,8,5,4);px('#b03010',1,11,4,3);px(frame?'#ffe060':'#ffd23f',3+(frame?2:0),6,6,1);px(frame?'#ffd23f':'#ffe060',8,3,1,4);px('#fff5a8',11-(frame?3:0),12,3,1);

@@ -68,6 +68,7 @@ const audio={ctx:null,muted:false,music:{track:null,next:0,step:0,timer:null},si
     else if(m==='grotto'){if(Math.random()<0.6)this.tone(240+Math.random()*120,0.08,'sine',0.02,160);gap=0.4+Math.random()*0.8;}
     else if(m==='peaks'||m==='glacier'){this.noise(1.2,0.012+Math.random()*0.01,300);gap=1.0+Math.random()*0.6;}
     else if(m==='sky'){this.noise(1.6,0.016+Math.random()*0.012,240);gap=0.7+Math.random()*0.5;}
+    else if(m==='forest'){if(Math.random()<0.45){const f0=2300+Math.random()*900;this.tone(f0,0.05,'square',0.01,350);this.tone(f0*1.25,0.04,'square',0.008,-200,0.08);}gap=0.6+Math.random()*1.1;}
     else if(m==='coast'){this.noise(1.8,0.014,200);gap=1.6+Math.random()*0.8;}
     else if(m==='castle'||m==='wreck'){if(Math.random()<0.4)this.tone(55+Math.random()*10,0.6,'triangle',0.015,-10);gap=1.5+Math.random()*1.5;}
     else gap=2;this.ambNext=now+gap;},

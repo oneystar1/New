@@ -30,6 +30,8 @@ function mkEnemy(e){const base={type:'enemy',kind:e.kind,x:e.x*T+3,y:e.y*T+3,w:1
     case 'crumb':Object.assign(base,{hp:2,speed:1.3,heat:0.5,radius:14,flame:true,w:12,h:9,x:e.x*T+2,y:e.y*T+5,vx:Math.random()<0.5?1.3:-1.3,vy:0});break;
     case 'jelly':Object.assign(base,{hp:2,speed:0.35,heat:0.6,radius:20,flame:false,fly:true,w:12,h:8,x:e.x*T+2,y:e.y*T+4,ang:Math.random()*6.28});break;
     case 'tent':Object.assign(base,{hp:1,speed:0,heat:0,radius:0,flame:false,tent:true,w:12,h:10,x:e.x*T+2,y:e.y*T+4,st:0});break;
+    case 'beetle':Object.assign(base,{hp:3,speed:0.5,heat:0,radius:0,flame:false,w:12,h:9,x:e.x*T+2,y:e.y*T+5,face:1});break; // rolls like a barrel; armored while rolling, soft while dizzy
+    case 'vine':Object.assign(base,{hp:2,speed:0,heat:0,radius:0,flame:false,w:12,h:12,x:e.x*T+2,y:e.y*T+2,state:'hide',harmless:true});break; // sleeps under the leaves until Puff is close
     case 'kraken':Object.assign(base,{hp:10+(hard()?3:0),maxhp:10+(hard()?3:0),speed:0,heat:0,radius:0,flame:false,mini:true,boss3:true,w:22,h:20,x:e.x*T-3,y:e.y*T+6,phase:0,sub:false});break;
     case 'ovenlord':Object.assign(base,{hp:12+(hard()?4:0),maxhp:12+(hard()?4:0),speed:0.8,heat:1.0,radius:34,flame:true,boss4:true,mini:true,w:24,h:20,x:e.x*T-4,y:e.y*T+2,phase:0,face:1,cycle:0});break;
     case 'marshal':Object.assign(base,{hp:10+(hard()?3:0),maxhp:10+(hard()?3:0),speed:1.0,heat:0,radius:0,cold:0.35,aura:50,boss2:true,mini:true,w:20,h:18,x:e.x*T-2,y:e.y*T+2,phase:0});break;

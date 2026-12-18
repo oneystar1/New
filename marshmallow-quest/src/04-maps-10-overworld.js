@@ -24,6 +24,7 @@
   m.objs.push({type:'sign',x:36,y:21,text:"CINDER CAVE. Legend says the FIRE SPEAR sleeps inside, guarded by something big and hot."});
   rect(m,32,27,5,3,'.');m.objs.push({type:'buddy',id:'fluff',x:34,y:28,cage:'wood',name:'Fluff'});
   rect(m,30,29,1,2,'p');setTile(m,30,31,'q');rect(m,30,32,1,3,'.');m.objs.push({type:'sign',x:31,y:29,text:"The path stops at the trees. They look thin here, though. Something soft could squeeze through."});rect(m,26,20,1,1,'p');rect(m,34,22,2,6,'p');
+  rect(m,44,37,4,1,'p');m.objs.push({type:'warp',x:47,y:37,to:'forest',tx:1,ty:16,dir:3,w:1,h:1});m.objs.push({type:'sign',x:43,y:38,text:"SOUTHEAST: the CANDY CANE FOREST. Striped poles, rolling beetles, and vines that grab."});
   m.objs.push({type:'jar',x:11,y:26});m.objs.push({type:'jar',x:30,y:34});m.objs.push({type:'jar',x:20,y:12});
   // cuttable bushes: clearings with hidden jars, and the lost sprinkle by the pond
   rect(m,16,36,4,3,'.');rect(m,4,16,4,3,'.');rect(m,27,24,3,3,'.');rect(m,36,32,3,3,'.');

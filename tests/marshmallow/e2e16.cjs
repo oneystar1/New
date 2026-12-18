@@ -12,7 +12,7 @@ const log=await pg.evaluate(()=>{const out={};const run=n=>{for(let i=0;i<n;i++)
   G.items.mitten=true;P.x=22*16+3;P.y=2*16+3;run(40);out.lifted=G.mapName==='sky';out.arrival=!!G.cut&&!!G.cut.script;if(G.cut)endScript();out.checkpoint=G.checkpoint&&G.checkpoint.map==='sky';out.music=audio.music.track==='sky';
   // 3. wind: a gust at full strength pushes Puff down the first plank; Cloud Glaze stops it
   G.msg=null;G.ents=[];const bridge=()=>{P.x=14*16+3;P.y=26*16+3;P.safe={x:P.x,y:P.y};P.falling=0;P.hurt=0;};
-  G.t=Math.round(70*Math.PI/2);bridge();const y0=P.y;run(4);out.pushed=P.y>y0+2;out.gustFx=(()=>{const rr=Math.random;Math.random=()=>0.3;try{for(let i=0;i<30;i++){G.t=Math.round(70*Math.PI/2);step();if(G.amb.some(a=>a.kind==='gust'))return true;}return false;}finally{Math.random=rr;}})();bridge();
+  G.t=Math.round(70*Math.PI/2);bridge();const y0=P.y;run(4);out.pushed=P.y>y0+2;out.gustFx=(()=>{const rr=Math.random;Math.random=()=>0.3;const w0=G.weather;G.weather='clear';try{for(let i=0;i<120;i++){G.t=Math.round(70*Math.PI/2)-1+(i&1);step();if(G.amb.some(a=>a.kind==='gust'))return true;}return false;}finally{Math.random=rr;G.weather=w0;}})(); // gusts spawn on even frames at peak wind; weather and parity are pinned so the check cannot driftbridge();
   tops().owned.cloud=true;tops().eq.glaze='cloud';G.t=Math.round(70*Math.PI/2);bridge();run(4);out.glazeHolds=P.y===y0;tops().eq.glaze=null;
   // lull: strength near zero at t = 70*pi
   G.t=Math.round(70*Math.PI);bridge();run(4);out.lull=Math.abs(P.y-y0)<=1;

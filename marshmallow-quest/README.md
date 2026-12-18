@@ -64,7 +64,8 @@ play the published page.
 - **Toppings.** Three equipment slots: crust, glaze, sprinkle. Graham Crust
   (take less), Cracker Crust (roll sooner), Honey Glaze (cool faster), Mint
   Glaze (chill slower), Gold Sprinkles (more drops, found in the Peaks), Coal Crust (lava half as
-  hot, from the Coal Hollow), Fire
+  hot, from the Coal Hollow), Cane Sprinkles (faster sword, from the Candy
+  Cane Forest), Fire
   Sprinkles (sword hurts flames more), Star Sprinkles (longer rolls). Open the
   menu from the pause screen with C.
 - **Day and night.** Embers are faster at night, shops close, and the lamp
@@ -102,6 +103,17 @@ play the published page.
   trail). Reward: the Coal Crust topping (lava and hot trails burn half as
   hot), the Coal Breaker badge and a quest entry. The ride back from the
   hollow always lands at the locker.
+- **Candy Cane Forest** (optional). A path leaves Sugarfield to the
+  southeast, past the cave road. The trees here are striped candy cane
+  poles, solid as oaks. Peppermint Beetles wander, curl up and roll at you
+  like barrels, bouncing off the canes; the sword only rings off a rolling
+  one, so wait for the dizzy wobble after a roll. Licorice Vines sleep as a
+  tuft of dark leaves until you walk close, rise, and grab: a grab toasts a
+  little and holds you at half speed for a moment. Roll past them, or cut
+  one while it rests in the open after a grab. Minty, a hermit in a
+  clearing, explains both. The east trail ends at a wall of canes with one
+  gap, guarded by vines; the chest inside holds the Cane Sprinkles topping
+  (sword swings 15% faster). Cane Walker badge and a quest entry.
 - **Frosted Peaks.** West past the pond: snow, pines, frozen lakes you slide
   across, and a COLD meter that replaces toast. Away from fire Puff stiffens;
   frozen stiff he moves at half speed and cannot roll. Campfires thaw him.
