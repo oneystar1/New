@@ -114,6 +114,19 @@ play the published page.
   clearing, explains both. The east trail ends at a wall of canes with one
   gap, guarded by vines; the chest inside holds the Cane Sprinkles topping
   (sword swings 15% faster). Cane Walker badge and a quest entry.
+- **Gingerbread Manor** (optional). A gingerbread facade stands in the
+  north wall of the Candy Cane Forest, above the clearing; the door is
+  open. Inside: a foyer, a library to the west, a kitchen to the east and
+  the great hall beyond a locked door. The bookcases are on wheels. Push the
+  library bookcase onto the brass plate in its corner to open the hall; push
+  the kitchen cookbook onto the plate by the stove to open the pantry, which
+  holds three frost jars. Candles patrol the kitchen and a bat haunts the
+  library. In the great hall the Gumdrop Butler keeps a polite distance and
+  serves trays of three gumdrops that stick you in place for a moment; once
+  he is half beaten he follows each tray with a dash down the carpet. Catch
+  him between trays. Reward: the Butler's Bow Tie (a hat worn at the
+  collar), the Served Cold badge and a quest entry. The slot card now counts
+  every boss and mini-boss.
 - **Frosted Peaks.** West past the pond: snow, pines, frozen lakes you slide
   across, and a COLD meter that replaces toast. Away from fire Puff stiffens;
   frozen stiff he moves at half speed and cannot roll. Campfires thaw him.

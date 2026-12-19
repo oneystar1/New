@@ -18,7 +18,7 @@ function interact(){const f=facingTile();let o=objAt(f.i,f.j);const danger=inDan
   if(o.type==='npc'){talk(o);return true;}
   if(o.type==='cart')return boardCart(o);
   if(o.type==='lever'){const k='lever_'+o.id;G.flags[k]=!G.flags[k];audio.sfx('switch');G.shake=2;say([G.flags[k]?o.onText:o.offText],null,'LEVER');saveGame();return true;}
-  if(o.type==='chest'&&!G.opened[o.id]){if(o.needs&&!G.flags[o.needs]){say(["The chest is sealed by heat. Something nearby is keeping it hot."],null,'CHEST');return true;}
+  if(o.type==='chest'&&!G.opened[o.id]){if(o.needs&&!G.flags[o.needs]){say([G.mapName==='manor'?"The chest is locked tight. Someone in this house still has the key.":"The chest is sealed by heat. Something nearby is keeping it hot."],null,'CHEST');return true;}
     G.opened[o.id]=true;audio.sfx('item');
     if(o.item==='spear'){G.flags.spear=true;say(["Puff got the FIRE SPEAR! Press B to thrust it. One poke puts any flame out, and a doused cage turns a toasted buddy white again."],null,'ITEM');}
     else if(o.item==='bigjar'){giveCap(0.3);say(["Puff found the ROYAL GLAZE! Your TOAST meter is longer. You can take more heat before melting."],null,'ITEM');}
@@ -27,6 +27,7 @@ function interact(){const f=facingTile();let o=objAt(f.i,f.j);const danger=inDan
     else if(o.item==='topgold'){giveTopping('gold','CHEST');return true;}
     else if(o.item==='topcoal'){giveTopping('coal','CHEST');return true;}
     else if(o.item==='topcane'){giveTopping('cane','CHEST');return true;}
+    else if(o.item==='bowtie'){G.flags.hat_bowtie=true;say(["Puff found the BUTLER'S BOW TIE! Crisp, red, and very proper.","Wear it from the badge wall at home (B cycles hats)."],null,'ITEM');}
     else if(o.item==='topcloud'){giveTopping('cloud','CHEST');return true;}
     else if(o.item==='mitt'){G.items.mitt=true;giveCap(0.3);say(["Puff found the OVEN MITT! Lava, coils and burning trails toast him only half as fast, and the TOAST meter is longer."],null,'ITEM');}
     else if(o.item==='compass'){G.items.compass=true;say(["Puff found the CAPTAIN'S COMPASS! Out in the open, an arrow on the screen edge points toward your current goal."],null,'ITEM');}
@@ -87,7 +88,7 @@ function talk(o){const first=!o.talked;o.talked=true;let lines=first?o.lines:o.a
 function tryPush(dx,dy){const f=facingTile();const b=objAt(f.i,f.j,'block');if(!b)return false;P.pushT++;if(P.pushT<12)return true;
   const nx=b.x+dx,ny=b.y+dy;const m=G.map;if(!tileFree(nx,ny)||objAt(nx,ny,'buddy'))return true;
   b.ax=-dx*16;b.ay=-dy*16;b.x=nx;b.y=ny;P.pushT=0;audio.sfx('push');refreshSolids();
-  if(m.t[ny][nx]==='o'){const id=G.mapName==='grotto'?'grottoEastDoor':G.mapName==='wreck'?'wreckDoor':G.mapName==='lighthouse'?'lighthouseDoor':'eastDoor';if(!G.flags[id]){G.flags[id]=true;audio.sfx('switch');refreshSolids();G.shake=4;say(["The plate sinks with a clunk. Somewhere, a door grinds open."]);saveGame();}}
+  if(m.t[ny][nx]==='o'){const po=objAt(nx,ny,'plate');const id=po?po.id+'Door':G.mapName==='grotto'?'grottoEastDoor':G.mapName==='wreck'?'wreckDoor':G.mapName==='lighthouse'?'lighthouseDoor':'eastDoor';if(!G.flags[id]){G.flags[id]=true;audio.sfx('switch');refreshSolids();G.shake=4;say(["The plate sinks with a clunk. Somewhere, a door grinds open."]);saveGame();}}
   return true;}
 // ---------- mine carts: ride the rail set tile to tile; levers choose the branch at a fork ----------
 const RAIL_SPEED=2.4;
@@ -224,12 +225,13 @@ const BADGES=[
   {id:'sky',name:'Head in the Clouds',desc:'Ride the updraft to the sky.',col:'#8fc0ff',cond:()=>!!G.visited.sky},
   {id:'oven',name:"Baker's Dozen",desc:'Shut the Oven Lord down.',col:'#ff8c3a',cond:()=>!!G.flags.ovenDead},
   {id:'coal',name:'Coal Breaker',desc:'Crack the Coal Golem.',col:'#a8a8c4',cond:()=>!!G.flags.golemDead},
-  {id:'cane',name:'Cane Walker',desc:'Reach the sweet spot in the Candy Cane Forest.',col:'#e0303c',cond:()=>!!G.opened.canechest}];
+  {id:'cane',name:'Cane Walker',desc:'Reach the sweet spot in the Candy Cane Forest.',col:'#e0303c',cond:()=>!!G.opened.canechest},
+  {id:'butler',name:'Served Cold',desc:'Dismiss the Gumdrop Butler.',col:'#8fe38f',cond:()=>!!G.flags.butlerDead}];
 function stat(k){return (G.stats&&G.stats[k])||0;}
 function bump(k,n=1){G.stats=G.stats||{melts:{},causes:{},time:{}};G.stats[k]=(G.stats[k]||0)+n;}
 function badgeCount(){return BADGES.filter(b=>G.badges&&G.badges[b.id]).length;}
 // rewards: wear a ribbon at 9 badges and a sprinkle crown at 18; a golden statue appears at home at 18
-const HATS={ribbon:{name:'Badge Ribbon',need:9},crown:{name:'Sprinkle Crown',need:18},nightcap:{name:'Nightcap',flag:'hat_nightcap'},chefhat:{name:'Chef Hat',flag:'hat_chefhat'},bonnet:{name:'Knit Bonnet',flag:'hat_bonnet'},beanie:{name:"Nibs' Beanie",flag:'hat_beanie'},helmet:{name:"Miner's Helmet",flag:'hat_helmet'}};
+const HATS={ribbon:{name:'Badge Ribbon',need:9},crown:{name:'Sprinkle Crown',need:18},nightcap:{name:'Nightcap',flag:'hat_nightcap'},chefhat:{name:'Chef Hat',flag:'hat_chefhat'},bonnet:{name:'Knit Bonnet',flag:'hat_bonnet'},beanie:{name:"Nibs' Beanie",flag:'hat_beanie'},helmet:{name:"Miner's Helmet",flag:'hat_helmet'},bowtie:{name:"Butler's Bow Tie",flag:'hat_bowtie'}};
 function hatUnlocked(id){const h=HATS[id];if(!h)return false;return h.need?badgeCount()>=h.need:!!G.flags[h.flag];}
 function cycleHat(){const list=[null].concat(Object.keys(HATS).filter(hatUnlocked));const i=list.indexOf(G.hat||null);G.hat=list[(i+1)%list.length];audio.sfx(G.hat?'item':'menu');saveGame();}
 function drawHat(x,y,dir){if(!G.hat||!hatUnlocked(G.hat))return;if(G.hat==='ribbon'){const ox=dir===2?2:dir===3?-2:0;ctx.fillStyle='#1a0d12';ctx.fillRect(x+4+ox,y-3,8,4);ctx.fillStyle='#ff5aa5';ctx.fillRect(x+5+ox,y-2,2,2);ctx.fillRect(x+9+ox,y-2,2,2);ctx.fillStyle='#ffb6d9';ctx.fillRect(x+7+ox,y-2,2,2);ctx.fillRect(x+5+ox,y-2,1,1);}
@@ -237,6 +239,7 @@ function drawHat(x,y,dir){if(!G.hat||!hatUnlocked(G.hat))return;if(G.hat==='ribb
   else if(G.hat==='nightcap'){ctx.fillStyle='#1a0d12';ctx.fillRect(x+3,y-4,10,5);ctx.fillRect(x+8,y-6,5,3);ctx.fillRect(x+12,y-8,4,3);ctx.fillStyle='#3e6fd8';ctx.fillRect(x+4,y-3,8,2);ctx.fillRect(x+9,y-5,3,2);ctx.fillStyle='#fffaf0';ctx.fillRect(x+4,y-1,8,1);ctx.fillRect(x+13,y-7,2,2);ctx.fillStyle='#8fc0ff';ctx.fillRect(x+6,y-3,1,2);ctx.fillRect(x+10,y-3,1,1);}
   else if(G.hat==='chefhat'){ctx.fillStyle='#1a0d12';ctx.fillRect(x+3,y-8,10,9);ctx.fillRect(x+2,y-6,12,3);ctx.fillStyle='#fffaf0';ctx.fillRect(x+4,y-7,8,6);ctx.fillRect(x+3,y-5,10,2);ctx.fillStyle='#e9d6c4';ctx.fillRect(x+4,y-1,8,1);ctx.fillRect(x+7,y-7,1,5);}
   else if(G.hat==='helmet'){ctx.fillStyle='#1a0d12';ctx.fillRect(x+3,y-5,10,5);ctx.fillStyle='#ffd23f';ctx.fillRect(x+4,y-4,8,3);ctx.fillRect(x+5,y-5,6,1);ctx.fillStyle='#e0a020';ctx.fillRect(x+4,y-1,8,1);ctx.fillStyle='#fffaf0';ctx.fillRect(x+7,y-4,2,2);}
+  else if(G.hat==='bowtie'){const ox=dir===2?-1:dir===3?1:0;ctx.fillStyle='#1a0d12';ctx.fillRect(x+4+ox,y+9,8,4);ctx.fillStyle='#e0303c';ctx.fillRect(x+5+ox,y+10,2,2);ctx.fillRect(x+9+ox,y+10,2,2);ctx.fillStyle='#ff6a6a';ctx.fillRect(x+5+ox,y+10,1,1);ctx.fillRect(x+9+ox,y+10,1,1);ctx.fillStyle='#ffd23f';ctx.fillRect(x+7+ox,y+10,2,2);} // a bow at the collar rather than on the head
   else if(G.hat==='beanie'){ctx.fillStyle='#1a0d12';ctx.fillRect(x+3,y-5,10,6);ctx.fillStyle='#3fa34d';ctx.fillRect(x+4,y-4,8,3);ctx.fillStyle='#6fd070';ctx.fillRect(x+5,y-4,6,1);ctx.fillStyle='#246b2e';ctx.fillRect(x+4,y-1,8,1);ctx.fillStyle='#ffd23f';ctx.fillRect(x+7,y-6,2,1);}
   else if(G.hat==='bonnet'){ctx.fillStyle='#1a0d12';ctx.fillRect(x+3,y-5,10,6);ctx.fillStyle='#b78ad8';ctx.fillRect(x+4,y-4,8,3);ctx.fillStyle='#d8b4f0';ctx.fillRect(x+5,y-4,6,1);ctx.fillStyle='#8a5fb0';ctx.fillRect(x+4,y-1,8,1);ctx.fillStyle='#ffd23f';ctx.fillRect(x+10,y-6,2,2);ctx.fillStyle='#ff5aa5';ctx.fillRect(x+9,y-6,1,1);ctx.fillRect(x+12,y-6,1,1);ctx.fillRect(x+10,y-7,1,1);ctx.fillRect(x+11,y-4,1,1);}}
 function checkBadges(){if(G.demoOn)return;if(!G.badges)G.badges={};for(const b of BADGES){if(G.badges[b.id])continue;let ok=false;try{ok=b.cond();}catch(e){}
@@ -273,7 +276,7 @@ function bossIntro(name,sub,tx,ty,after){const cam0={x:G.cam.x,y:G.cam.y};const 
 // ---------- scripted cutscenes: a list of steps (say, actor, walk, pan, wait, card, sfx, shake, fn) run in order ----------
 // ---------- arrivals: the first time Puff walks into a region, the camera shows it off under a name card ----------
 const ARRIVALS={cave:{name:'CINDER CAVE',sub:'where the ground glows',tx:12,ty:10},castle:{name:'EMBER KEEP',sub:'the Pyre Lord\'s seat',tx:19,ty:22,pans:[{tx:19,ty:22,dur:40},{tx:19,ty:14,dur:50}]},grotto:{name:'GLAZE GROTTO',sub:'sweet, dark and dripping',tx:15,ty:14},
-  peaks:{name:'FROSTED PEAKS',sub:'where marshmallows stiffen',tx:28,ty:12},glacier:{name:'SUGAR GLACIER',sub:'the ice sings',tx:15,ty:10},coast:{name:'CARAMEL COAST',sub:'the tide keeps time',tx:22,ty:12},wreck:{name:'THE SUGARPLUM',sub:'she went down sweet',tx:15,ty:8},lighthouse:{name:'SUGAR LIGHTHOUSE',sub:'dark since the Kraken woke',tx:11,ty:36},forest:{name:'CANDY CANE FOREST',sub:'sweet, striped and watching',tx:20,ty:16},mines:{name:'SUGAR MINES',sub:'rock candy and rails',tx:8,ty:24},sky:{name:'SKY BAKERY',sub:'mind the gap',tx:22,ty:8}};
+  peaks:{name:'FROSTED PEAKS',sub:'where marshmallows stiffen',tx:28,ty:12},glacier:{name:'SUGAR GLACIER',sub:'the ice sings',tx:15,ty:10},coast:{name:'CARAMEL COAST',sub:'the tide keeps time',tx:22,ty:12},wreck:{name:'THE SUGARPLUM',sub:'she went down sweet',tx:15,ty:8},lighthouse:{name:'SUGAR LIGHTHOUSE',sub:'dark since the Kraken woke',tx:11,ty:36},forest:{name:'CANDY CANE FOREST',sub:'sweet, striped and watching',tx:20,ty:16},manor:{name:'GINGERBREAD MANOR',sub:'nobody has dusted in years',tx:14,ty:20},mines:{name:'SUGAR MINES',sub:'rock candy and rails',tx:8,ty:24},sky:{name:'SKY BAKERY',sub:'mind the gap',tx:22,ty:8}};
 function arrive(name){const a=ARRIVALS[name];if(!a||G.gauntlet||G.cut)return;const px=Math.floor((P.x+5)/T),py=Math.floor((P.y+5)/T);
   const pans=(a.pans||[{tx:a.tx,ty:a.ty,dur:50}]).map(q=>({type:'pan',tx:q.tx,ty:q.ty,dur:q.dur||50}));
   playScript([{type:'wait',dur:10},{type:'sfx',n:'grow'},{type:'zoom',to:1.25,dur:60,bg:true},...pans,{type:'card',name:a.name,sub:a.sub,dur:110},{type:'zoom',to:1,dur:35,bg:true},{type:'pan',tx:px,ty:py,dur:35}],()=>updateCam(true));}
@@ -316,6 +319,9 @@ function fireTrigger(id){
     if(G.flags.taunt){G.flags.bossFight=true;G.ents.push(mkEnemy(e));refreshSolids();audio.play('boss');audio.sfx('boss');G.shake=10;G.banner={title:'PYRE LORD',text:'"Back for seconds, soft one?"',t:150};return;}
     G.flags.taunt=true;bossIntro('PYRE LORD','Keeper of the Ember',e.x+1,e.y+1,()=>say(["So. The little white one who douses my fires.","Your friends made FINE kindling, Puff. Come closer. Let me see how you toast!"],()=>{G.flags.bossFight=true;G.ents.push(mkEnemy(e));refreshSolids();audio.play('boss');audio.sfx('boss');G.shake=10;saveGame();},'Pyre Lord'));}
   if(id==='toad'){const t=G.ents.find(x=>x.kind==='toad');if(t)bossIntro('MAGMA TOAD','Warden of the Spear',Math.floor(t.x/T)+1,Math.floor(t.y/T),()=>say(["A great wet croak echoes off the stone. The MAGMA TOAD guards the spear!"]));else say(["A great wet croak echoes off the stone. The MAGMA TOAD guards the spear!"]);}
+  if(id==='butler'){if(G.flags.butlerDead||G.ents.some(x=>x.butler))return;const e=G.map.enemies.find(x=>x.kind==='butler');const go=()=>{G.flags.bossFight=true;G.ents.push(mkEnemy(e));audio.play('boss');audio.sfx('boss');G.shake=5;};
+    if(G.flags.butlerMet){go();G.banner={title:'GUMDROP BUTLER',text:'"Back so soon? The kitchen never closes."',t:150};return;}G.flags.butlerMet=true;
+    bossIntro('GUMDROP BUTLER','Keeper of the Manor',e.x,e.y,()=>say(["A tall green gumdrop in a bow tie glides out from behind the table, tray held high.","\"A marshmallow. Unannounced. How... fresh. Do sit. Dessert is served, and it is sticky.\""],go));}
   if(id==='golem'){if(G.flags.golemDead||G.ents.some(x=>x.golem))return;const e=G.map.enemies.find(x=>x.kind==='golem');const go=()=>{G.flags.bossFight=true;G.ents.push(mkEnemy(e));audio.play('boss');audio.sfx('boss');G.shake=8;};
     if(G.flags.golemMet){go();G.banner={title:'COAL GOLEM',text:'The cinders stir. It remembers the taste of marshmallow.',t:150};return;}G.flags.golemMet=true;
     bossIntro('COAL GOLEM','Keeper of the Coal Hollow',e.x+1,e.y+1,()=>say(["The cart stops dead. In the dark of the hollow a heap of cinders stands up, shoulders first, and glows from the inside.","It does not roar. It just starts walking."],go));}
@@ -339,6 +345,7 @@ function damageEnemy(e,dmg,spear){if(e.boss3&&e.sub){audio.sfx('hit');puff(e.x+1
       else if(e.boss4&&G.gauntlet){G.gauntlet.stage=3;}
       else if(e.boss4){G.flags.ovenDead=true;G.flags.bossFight=false;G.bossPhase=0;G.map.heat=0.3;audio.play('sky');for(const x of G.ents)if(x.kind==='crumb'&&!x.dead)x.dead=20;say(["The Oven Lord's door slams shut one last time. The coils dim, the heat bleeds out of the brick, and the chest at the back cools enough to open."]);saveGame();}
       else if(e.boss2){G.flags.marshalDead=true;G.flags.bossFight=false;audio.play('cave');say(["The Frost Marshal shatters into a thousand sugar crystals. The glacier sighs, and a chest thaws open by the fires."]);saveGame();}
+      else if(e.butler){G.flags.butlerDead=true;G.flags.bossFight=false;audio.play('grotto');say(["The Gumdrop Butler sets down his tray, bows very low, and does not get up.","Up by the head of the table, a chest unlocks with a small, polite click."]);saveGame();}
       else if(e.golem){G.flags.golemDead=true;G.flags.bossFight=false;audio.play('cave');say(["The Coal Golem cracks down the middle and slumps into a heap of warm cinders.","At the back of the hollow, the old furnace chest cools enough to open."]);saveGame();}
       else if(G.gauntlet){G.gauntlet.stage=2;G.gauntlet.spawnT=G.t+90;}else{G.flags.toadDead=true;say(["The Magma Toad deflates with a long, sad hiss. The chest in the corner cools and clicks open."]);saveGame();}}return;}
   if(spear&&e.flame){e.hp=0;e.dead=20;audio.sfx('douse',e);puff(e.x+5,e.y+5,'#9cc8ff',10);douseAt(e.x+5,e.y+5);return;}

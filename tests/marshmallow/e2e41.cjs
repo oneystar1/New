@@ -8,7 +8,7 @@ const log=await pg.evaluate(()=>{const out={};const run=n=>{for(let i=0;i<n;i++)
   // 1. the mine mouth on the Peaks and the way back
   const pk=MAPS.peaks;out.mouth=pk.t[32][8]==='x'&&pk.t[31][8]==='r'&&pk.objs.some(o=>o.type==='warp'&&o.to==='mines'&&o.x===8&&o.y===32)&&pk.objs.some(o=>o.type==='sign'&&o.x===10&&o.y===33);
   const m=MAPS.mines;out.mapOk=m.w===40&&m.h===30&&m.rail instanceof Set&&m.rail.has('12,24')&&m.rail.has('30,12')&&!m.rail.has('12,23')&&m.objs.some(o=>o.type==='warp'&&o.to==='peaks');
-  out.arrival=!!ARRIVALS.mines&&m.t[ARRIVALS.mines.ty][ARRIVALS.mines.tx]==='x';out.badges20=BADGES.length===22&&!!HATS.helmet;
+  out.arrival=!!ARRIVALS.mines&&m.t[ARRIVALS.mines.ty][ARRIVALS.mines.tx]==='x';out.badges20=BADGES.length===23&&!!HATS.helmet;
   // 2. ride the first cart over the lava river without a scorch, step off on the far platform
   loadMap('mines',8,24,3);G.ents=[];G.msg=null;clearKeys();const cart=m.objs.find(o=>o.type==='cart'&&o.ox===9);out.cartSolid=!tileFree(9,24);P.toast=0;P.dir=3;
   out.boards=interact()===true&&!!P.ride&&P.ride.di===1;out.rideEnds=ride();const t1=tile();out.farSide=t1.i>=15&&t1.i<=24&&!P.ride&&!m.rail.has(t1.i+','+t1.j)&&tileFree(t1.i,t1.j);out.cartMoved=cart.x===16&&cart.y===24&&cart.px==null;out.noScorch=P.toast<0.02;out.rides=(G.stats.rides||0)===1;

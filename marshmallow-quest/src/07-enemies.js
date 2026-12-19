@@ -1,5 +1,5 @@
 // ---------- update: enemies, hazards, heat ----------
-const CAUSE_NAMES={gull:'Sugar Gull',crumb:'Burnt Crumb',ovenlord:'Oven Lord',ember:'Ember lunge',blue:'blue flame',knight:'Torch Knight',candle:'Candle Knight',slime:'fire slime',bat:'fire bat',snail:'lava snail',toad:'Magma Toad',golem:'Coal Golem',beetle:'peppermint beetle',vine:'licorice vine',boss:'Pyre Lord'};
+const CAUSE_NAMES={gull:'Sugar Gull',crumb:'Burnt Crumb',ovenlord:'Oven Lord',ember:'Ember lunge',blue:'blue flame',knight:'Torch Knight',candle:'Candle Knight',slime:'fire slime',bat:'fire bat',snail:'lava snail',toad:'Magma Toad',golem:'Coal Golem',beetle:'peppermint beetle',vine:'licorice vine',butler:'Gumdrop Butler',boss:'Pyre Lord'};
 function hurtPlayer(amt,from,kb=3.5,cause){if(P.hurt||P.roll||P.carried||P.hop||P.vault)return;
   P.lastHurt={cause:cause||(from&&from.kind?CAUSE_NAMES[from.kind]:'fireball'),t:G.t};
   if(P.soggy)amt*=0.3;if(toastRatio()>0.5)amt*=0.6;if(assist('nodmg'))amt=0;
@@ -127,6 +127,13 @@ function updateEnemy(e){const tg=target(e);const d=dist(e,tg);e.st++;const calm=
       else if(e.state==='hop'){e.z=Math.sin(e.st/24*Math.PI)*10;if(!moveEnt(e,e.vx,e.vy)){e.vx=0;e.vy=0;}if(e.st>24){e.z=0;G.shake=3;
           if(G.ngplus&&!e.rehop){e.rehop=true;e.st=0;const a=Math.atan2(tg.y-e.y,tg.x-e.x);e.vx=Math.cos(a)*e.speed*1.2;e.vy=Math.sin(a)*e.speed*1.2;const tx=Math.floor((e.x+e.w/2)/T),ty=Math.floor((e.y+e.h)/T);if(G.map.t[ty]?.[tx]==='x')G.patches.push({x:tx,y:ty,ttl:120});audio.sfx('boss',e);} // NG+: a second, faster hop that leaves a hot patch
           else{e.rehop=false;e.state='wander';e.st=0;}}}break;
+    case 'butler':{e.phase++;e.face=tg.x<e.x?-1:1;const p2=e.hp<=Math.ceil(e.maxhp/2);
+      if(e.state==='wander'){if(!calm){const a=Math.atan2(tg.y-e.y,tg.x-e.x);if(d<56)moveEnt(e,-Math.cos(a)*e.speed,-Math.sin(a)*e.speed);else if(d>120)chase(e,e.speed,tg);else moveEnt(e,Math.cos(a+Math.PI/2)*e.speed*0.6,Math.sin(a+Math.PI/2)*e.speed*0.6);} // keeps a polite distance and circles
+        if(!calm&&e.st>(p2?60:90)){e.state='windup';e.st=0;}}
+      else if(e.state==='windup'){if(e.st>22){e.state='wander';e.st=0;const a=Math.atan2(tg.y+5-(e.y+8),tg.x+5-(e.x+7));for(let k=-1;k<=1;k++){const b=a+k*0.28;G.shots.push({x:e.x+7,y:e.y+6,vx:Math.cos(b)*1.6,vy:Math.sin(b)*1.6,life:100,gum:true});}audio.sfx('boss',e);
+          if(p2){e.state='dash';e.st=0;e.vx=Math.cos(a)*2.6;e.vy=Math.sin(a)*2.6;}}} // a tray of gumdrops; late in the fight he follows it with the dessert cart
+      else if(e.state==='dash'){const ox=e.x,oy=e.y;moveEnt(e,e.vx,e.vy);if(Math.hypot(e.x-ox,e.y-oy)<0.6*Math.hypot(e.vx,e.vy)||e.st>26){e.state='wander';e.st=30;}}
+      break;}
     case 'golem':{e.phase++;e.face=tg.x<e.x?-1:1;const p2=e.hp<=Math.ceil(e.maxhp/2);
       if(e.state==='wander'){if(d<140&&!calm){if(e.st>(p2?35:55)){e.state='windup';e.st=0;}else chase(e,e.speed,tg);}else wander(e);}
       else if(e.state==='windup'){if(e.st>30){e.state='charge';e.st=0;const a=Math.atan2(tg.y+5-(e.y+9),tg.x+5-(e.x+9));e.vx=Math.cos(a)*2.4;e.vy=Math.sin(a)*2.4;audio.sfx('boss',e);}}
@@ -184,7 +191,7 @@ function updateEnemies(){
   for(const s of G.shots){s.x+=s.vx;s.y+=s.vy;s.life--;const sch=G.map.t[Math.floor((s.y+3)/T)]?.[Math.floor((s.x+3)/T)];if(solidAt(s.x+3,s.y+3)&&!G.map.solidObj[Math.floor((s.x+3)/T)+','+Math.floor((s.y+3)/T)]&&!(s.ink&&sch==='~'))s.life=0; // ink flies over the Kraken's pool
     const sb={x:s.x,y:s.y,w:6,h:6};
     if(P.atk&&P.atkType==='spear'&&overlap(attackBox(),sb)){s.life=0;puff(s.x+3,s.y+3,'#9cc8ff',4);audio.sfx('douse');continue;}
-    if(overlap(sb,P)&&!P.hurt&&!P.roll){s.life=0;if(s.ice)chill(0.2,s);else if(s.ink){G.ink=120;hurtPlayer(0.06,s,1,'Kraken ink');}else hurtPlayer(0.12,s,2);}
+    if(overlap(sb,P)&&!P.hurt&&!P.roll){s.life=0;if(s.ice)chill(0.2,s);else if(s.ink){G.ink=120;hurtPlayer(0.06,s,1,'Kraken ink');}else if(s.gum){P.snared=45;hurtPlayer(0.08,s,1,'Gumdrop Butler');}else hurtPlayer(0.12,s,2);}
     if(G.F&&!G.F.parked&&overlap(sb,G.F)){s.life=0;G.F.toast+=0.1;}}
   G.shots=G.shots.filter(s=>s.life>0);
   // radiant heat

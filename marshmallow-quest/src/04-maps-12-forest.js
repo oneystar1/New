@@ -17,4 +17,6 @@
   [[10,15],[26,14],[18,24],[24,21],[4,27],[37,18]].forEach(p=>m.enemies.push({kind:'beetle',x:p[0],y:p[1]}));
   [[14,16],[24,17],[20,12],[32,22],[36,28],[38,27]].forEach(p=>m.enemies.push({kind:'vine',x:p[0],y:p[1]}));
   m.hard=[{kind:'beetle',x:21,y:6},{kind:'beetle',x:33,y:30}];m.ngplus=[{kind:'vine',x:20,y:20},{kind:'vine',x:6,y:16},{kind:'beetle',x:40,y:14}];
+  rect(m,36,0,7,2,'G');m.t[1][39]='D';m.t[1][38]='D';rect(m,38,2,2,2,'p');m.objs.push({type:'warp',x:38,y:2,w:2,h:1,to:'manor',tx:14,ty:23,dir:1});  // Gingerbread Manor on the north edge
+  m.objs.push({type:'sign',x:40,y:3,text:"GINGERBREAD MANOR. 'Visitors by appointment.' The door is open anyway."});
   m.spawn={x:2,y:16};MAPS.forest=m;}

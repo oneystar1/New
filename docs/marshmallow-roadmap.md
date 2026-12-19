@@ -31,6 +31,7 @@ up next to the SNES classics. Single HTML file, no build step, phone-first.
 - [x] The Keep's arrival pans up the carpet to the boss door; arrivals take a pans list (Dec 5)
 - [x] Sugar Lighthouse: optional three-floor tower on an island off the Caramel Coast (second low-tide causeway); crate-and-plate hall with Keeper Shelby, windy gallery over open air with three planks, lamp room with the beacon; Keeper's Glaze, Lamplighter badge (19), quest entry, arrival card, night beam over the bay, demo vignette, lamp mark on the pause map (Dec 14)
 - [x] Candy Cane Forest: optional region southeast of Sugarfield with a new solid tile (N, candy cane pole) and a new enemy family: Peppermint Beetles (roll, armored while rolling, soft while dizzy) and Licorice Vines (hidden and harmless until close, grab and snare, rest in the open); Minty the hermit, the sweet spot chest with Cane Sprinkles, Cane Walker badge (22), quest entry, arrival card, pause map box, rain and bird ambience (Dec 18)
+- [x] Gingerbread Manor: optional mini-dungeon through a facade in the forest's north wall; new solid tile G (gingerbread wall), plate objects so one map can hold several plates (tryPush reads objAt(...,'plate').id+'Door', older maps keep their per-map ids), bookcase blocks (block look:'book'), a pantry with frost jars, the Gumdrop Butler mini-boss (keeps distance, circles, serves three gum shots that snare, dashes after a tray at half hp), the Butler's Bow Tie hat drawn at the collar, Served Cold badge, quest entry, arrival card, manor banner on re-entry (Dec 19)
 - [x] Coal Hollow: second fork lever by the locker, a lava shaft line, the Coal Golem mini-boss (armored, vulnerable only while dazed after slamming a wall; coals at half hp, NG+ burning trail), Coal Crust topping, Coal Breaker badge (21), quest entry (Dec 17)
 - [x] Sugar Mines: optional cart-rail dungeon under the Frosted Peaks; entry hall, a cart over the magma river, a junction with a fork lever that sends the next cart to the north landing or the foreman's locker; Miner's Helmet hat (head lamp, longer meter), Rail Rider badge (20), quest entry, arrival card (Dec 15)
 
@@ -77,8 +78,10 @@ up next to the SNES classics. Single HTML file, no build step, phone-first.
 - [x] Eighth demo vignette: the Sugar Mines cart ride out and back (Dec 16)
 - [x] Assist mode from the pause menu: System tab row opens an ask() list that re-opens after each toggle (Dec 17)
 - [x] Melt report lists the assists that are on (Dec 17)
-- [ ] Carts park at their home on every load, so a cart left in the Coal Hollow is gone on re-entry; fine today because the hollow is only reached by riding in, but a save/restore of cart spots would let a return trip start there
-- [ ] The Coal Golem sprite reads dark on the hollow floor; a lighter edge or a brighter crack glow would help
+- [ ] Carts park at their home on every load, so a cart left in the Coal Hollow is gone on re-entry. Looked at Dec 19 and left alone: a melt already sends Puff to the entrance and the carts home, which is consistent, and a saved cart spot would strand a player who saved on the far side and continued from home (the mines have no foot route back across the river). If it is ever done, restore saved spots only when Puff re-enters on the side the cart is on.
+- [x] The Coal Golem sprite reads dark on the hollow floor: GPAL lightens the slate, brightens the cracks, and the golem carries a crack glow light except while dazed (Dec 19)
+- [x] Slot card boss total was hard-coded at 5; BOSS_FLAGS now drives both the count and the total (Dec 19)
+- [x] Manor ambience: a slow clock tick and the odd creak (Dec 19)
 
 ### E. Tech
 - [x] Headless Playwright suites in tests/marshmallow, npm run test:mq (Nov 19)
@@ -111,7 +114,9 @@ up next to the SNES classics. Single HTML file, no build step, phone-first.
 - Rails: rail(m, pts) stamps straight segments into m.rail (a Set of 'i,j'); railNext(i,j,di,dj) picks the next direction (a lever's on-direction when G.flags['lever_'+id] is set, else straight, else the lever's off-direction, else the first open branch, never backward). Carts ride with boardCart()/updateRide()/endRide(): the cart rolls away from Puff, o.px/o.py hold its pixel spot while moving (null when parked), heat is zero while riding, and loadMap parks every cart back on ox/oy and clears P.ride. Lever flags persist across loads. reach.cjs flags rail-only platforms as UNREACHABLE by design; the e2e41 rides prove them.
 - Night chests: chest.night hides the chest (chestHidden) until the beacon is lit and nightAmount() > 0.5; refreshSolids skips hidden chests and interact ignores them, drawChest shows a sparkle for a hidden one at night.
 - Lighthouse: objects 'lighthouse' (solid 2x2, drawn 64 px tall over the sea) and 'beacon' (solid, lit by G.flags.beaconLit via lightBeacon(), a playScript with a card and a say step). NPCs take `unless:` (hidden while a flag is set) beside `req:`; the keeper is two NPCs on one tile. drawBeam() returns whether it drew (night only) so tests can check it. Plate doors are named per map in tryPush (lighthouseDoor).
-- Next major candidates: a Gingerbread Manor mini-dungeon at the far end of the Candy Cane Forest (sliding bookcase puzzles, a Gumdrop Butler mini-boss, a seal or a hat); a photo mode (pause, hide HUD, save a PNG through the downloads capability); a cart-spot save so return trips start where the cart was left.
+- Next major candidates: a photo mode (pause, hide HUD, save a PNG through the downloads capability, maybe a frame and a caption); a Marzipan Market in Donut Village (a second shop with hats and toppings traded for badges); a sheet exporter for the tile painter.
+- Plate objects: a map with more than one plate gives each 'o' tile a {type:'plate',id} object; the door it opens is a pdoor with the same id (flag id+'Door'). A plate object is not solid and has no draw case (the tile draws itself); objAt without a type will return it, which is harmless.
+- Hats can sit anywhere on Puff: drawHat is called after the body, so a collar piece (the bow tie at y+9..y+13) works the same as a head piece.
 - Full screen: requestFullscreen needs a real click or key (gamepad input does not count) and an embedding iframe must allow it, so fill mode is the guaranteed part; fullOn() is the state, G.opts.full the saved wish, G.fsAsked stops repeat prompts. The pause System row and the Screen page both call toggleFullscreen().
 - Screen: W is a live binding (let). setWide() resizes the canvas and buffers; uiShift(fn) draws a 256-wide screen centred on a wider canvas (temporarily sets W=256, translates, and shifts the tap zones it registered). Backgrounds and HUD bars use the real W; menus, pause tabs and the HUD body draw through uiShift.
 - Corners: ROUND lists the tile kinds; roundCorners() clips the diagonal (or edge) neighbour's tile into a five-pixel notch at each open outer corner and traces the edge colour. Tiles stay cached; the bite is painted per frame in drawMap.
@@ -146,6 +151,7 @@ up next to the SNES classics. Single HTML file, no build step, phone-first.
 - In Puff's home, tile (8,1) faces the bed when looking down; tests must face up (dir 1) to hit the wall.
 
 ## Log
+- Dec 19: Gingerbread Manor mini-dungeon with bookcase plates, the pantry and the Gumdrop Butler, bow tie hat (e2e45); golem palette and glow; slot card boss total; manor ambience; cart-spot save looked at and declined (strand risk)
 - Dec 18: Candy Cane Forest region with beetles and vines, candy cane tile, Cane Sprinkles (e2e44); e2e16 gust check made deterministic; map and badge counts updated
 - Dec 17: Coal Hollow with the Coal Golem mini-boss, second fork and lava shaft, Coal Crust topping (e2e43); assist toggles from the pause menu; melt report assist line; objAt ignores triggers; the hard-mode overworld slime moved off the rock
 - Dec 16: assist mode with four toggles (e2e42); 16:9 screen option; Sugar Mines demo vignette; sub-page titles
