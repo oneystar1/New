@@ -8,13 +8,16 @@ Mark done with the date. Add anything noticed during a cycle.
 
 | # | Area | Item | Size | Added |
 | --- | --- | --- | --- | --- |
-| 91 | retention | Milestone progress bar on the Shelf header (a thin bar under the percent line) and a toast with the label when a collection milestone lands | small | 2026-12-18 |
+| 94 | polish | Toast stack can hold 5; a milestone plus four set toasts at once pushes the milestone off first. Consider grouping set-complete toasts when more than two land in the same second | small | 2026-12-19 |
 | 44 | launch | Landing page store badges: swap the "Coming to" placeholders for real App Store and Google Play links once the listings exist (public/press/index.html) | tiny | 2026-12-02 |
 
 ## Done
 
 | # | Area | Item | Done |
 | --- | --- | --- | --- |
+| 91 | retention | Milestone progress bar under the Shelf header line (accessible progressbar, spans the current milestone band) and a dedicated milestone toast with confetti that opens the Shelf | 2026-12-19 |
+| 92 | polish | Bug: the service worker intercepted every GET including /v1/ API calls and third-party scripts, and offline it answered failed API calls with index.html; now same-origin only, API skipped, hashed assets cache-first, shell network-first (cache v3, vm-tested) | 2026-12-19 |
+| 93 | launch | Update flow for the web build: when a new deploy's service worker activates in an open tab, a sticky toast offers "New version ready. Tap to reload" (saves first); hourly update check for long idle sessions | 2026-12-19 |
 | 89 | retention | Collection milestones: 10/25/50/75/100% of all shelf slots pay 10/25/60/120/300 Clout as achievements; the Shelf header shows percent collected and slots to the next milestone (shelfCompletion) | 2026-12-18 |
 | 88 | polish | Confetti and screen shake skip under prefers-reduced-motion; the fx canvas is hidden by CSS too | 2026-12-18 |
 | 90 | launch | Client crash reporting: uncaught errors, unhandled rejections and React render crashes post client_error events (capped at 5 per session, de-duplicated); an error boundary shows a reload card instead of a white screen; admin stats and the dashboard list crash counts and top messages | 2026-12-18 |

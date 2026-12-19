@@ -721,3 +721,15 @@ describe('crash reporter', () => {
     expect(sent).toHaveLength(CRASH_CAP);
   });
 });
+
+describe('action toasts', () => {
+  it('toastAction stores a tap action and no tab', async () => {
+    const { useGame } = await import('../src/engine/store');
+    let ran = 0;
+    useGame.getState().toastAction('New version ready', '🆕', () => { ran++; });
+    const t = useGame.getState().toasts.at(-1)!;
+    expect(t.tab).toBeUndefined();
+    t.action!();
+    expect(ran).toBe(1);
+  });
+});

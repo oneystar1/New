@@ -696,3 +696,15 @@ track move without finishing missions.
   de-duplicated by name and message). `ErrorBoundary` wraps the app with a
   reload card. `/v1/admin/stats` returns `clientErrors` (total, users, top
   messages) and `npm run dashboard` prints them.
+
+## Dec 19 additions
+
+- Shelf header: a thin gold progress bar spans the current milestone band
+  (for example 10 to 25 percent). Crossing a milestone fires a dedicated
+  toast with confetti that opens the Shelf.
+- Toasts can carry an `action` (tap runs it) via `toastAction`; used for
+  the web update prompt.
+- Service worker v3: same-origin only, API paths skipped, `/assets/`
+  cache-first, everything else network-first with the cached shell as the
+  offline fallback for navigations. A new worker activating in an open tab
+  shows "New version ready. Tap to reload."

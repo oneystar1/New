@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { useGame } from '../engine/store';
 import { ITEMS, ITEM_BY_ID, RARITY_LABEL, RARITY_ORDER, RARITY_SHELF_BONUS, VARIANTS, VARIANT_LABEL, VARIANT_ICON, VARIANT_BONUS_MULT, shelfKey } from '../engine/data/items';
 import { CLOUT_COSTS } from '../engine/data/shop';
-import { dupeSaleValue, computeModifiers, highestUnlockedStore, rollRarity, setProgress, nearestSets, shelfCompletion } from '../engine/sim';
+import { dupeSaleValue, computeModifiers, highestUnlockedStore, rollRarity, setProgress, nearestSets, shelfCompletion, SHELF_MILESTONES } from '../engine/sim';
 import { STORE_BY_ID, STORES } from '../engine/data/stores';
 import { formatCash } from '../engine/math';
 import type { ItemFamily, Variant } from '../engine/types';
@@ -63,7 +63,18 @@ export function ShelfTab() {
           <div>
             <h3>Mystery pull · {hunting.name}</h3>
             <div className="sub">Shelf bonus: +{((m.shelfMult - 1) * 100).toFixed(1)}% profit · {ownedSlots}/{slots} slots · {setsDone}/{sets.length} sets</div>
-            {(() => { const c = shelfCompletion(s); return c.next ? <div className="sub" style={{ color: 'var(--gold)' }}>🗄️ {c.pct.toFixed(1)}% collected · {c.next.slotsToGo} slot{c.next.slotsToGo === 1 ? '' : 's'} to "{c.next.label}" (+{c.next.clout} Clout)</div> : <div className="sub" style={{ color: 'var(--gold)' }}>👑 Every slot filled. Completionist.</div>; })()}
+            {(() => {
+              const c = shelfCompletion(s);
+              const prevPct = c.next ? (SHELF_MILESTONES[SHELF_MILESTONES.indexOf(SHELF_MILESTONES.find((m) => m.pct === c.next!.pct)!) - 1]?.pct ?? 0) : 100;
+              const span = c.next ? c.next.pct - prevPct : 1;
+              const within = c.next ? Math.max(0, Math.min(1, (c.pct - prevPct) / span)) : 1;
+              return (
+                <>
+                  {c.next ? <div className="sub" style={{ color: 'var(--gold)' }}>🗄️ {c.pct.toFixed(1)}% collected · {c.next.slotsToGo} slot{c.next.slotsToGo === 1 ? '' : 's'} to "{c.next.label}" (+{c.next.clout} Clout)</div> : <div className="sub" style={{ color: 'var(--gold)' }}>👑 Every slot filled. Completionist.</div>}
+                  <div className="progress gold thin" role="progressbar" aria-valuemin={prevPct} aria-valuemax={c.next?.pct ?? 100} aria-valuenow={Number(c.pct.toFixed(1))} aria-label={c.next ? `Progress to ${c.next.label}` : 'Collection complete'}><i style={{ width: `${within * 100}%` }} /></div>
+                </>
+              );
+            })()}
           </div>
         </div>
         <div className="row mt">

@@ -43,6 +43,8 @@ export interface Toast {
   tab?: TabId;
   /** With tab 'shelf': the Shelf sub-view to open. */
   view?: ShelfView;
+  /** Runs on tap instead of a tab switch (e.g. reload for a new version). */
+  action?: () => void;
 }
 
 export type BuyAmount = 1 | 10 | 100 | 'max';
@@ -150,6 +152,8 @@ interface GameStore {
   fakeToss: (idx: number) => void;
   fakeFlip: (idx: number) => void;
   toast: (text: string, icon?: string, kind?: Toast['kind'], tab?: TabId, view?: ShelfView) => void;
+  /** A sticky toast with a tap action; stays until tapped or dismissed. */
+  toastAction: (text: string, icon: string, action: () => void) => void;
   dismissToast: (id: number) => void;
   setSetting: <K extends keyof GameState['settings']>(k: K, v: GameState['settings'][K]) => void;
 }
@@ -447,6 +451,14 @@ export const useGame = create<GameStore>((set, get) => {
       for (const id of res.overtook) { const r = RANKED_RIVALS.find((x) => x.id === id); toast(`You passed ${r?.name} in the local rankings! +${r?.clout} Clout`, r?.icon ?? '🏆', 'rare'); sfx.rare(); fx({ kind: 'confetti', intensity: 1 }); }
       for (const id of res.achievementsUnlocked) {
         const a = ACHIEVEMENTS.find((x) => x.id === id);
+        if (id.startsWith('a_shelf')) {
+          // collection milestone: bigger moment than a plain achievement, and it points at the Shelf
+          const pct = id.slice('a_shelf'.length);
+          toast(`Collection milestone: ${a?.name ?? id}! ${pct}% of every slot. +${a?.clout ?? 0} Clout`, a?.icon ?? '🗄️', 'rare', 'shelf');
+          fx({ kind: 'confetti', intensity: pct === '100' ? 4 : 2 });
+          sfx.haul();
+          continue;
+        }
         toast(`Achievement: ${a?.name ?? id} (+${a?.clout ?? 0} Clout)`, a?.icon ?? '🏅', 'rare');
         sfx.achievement();
       }
@@ -832,6 +844,7 @@ export const useGame = create<GameStore>((set, get) => {
     fakeToss: (idx) => mutate((s) => { tossFake(s, idx); toast('Tossed. Integrity intact.', '🗑️'); }),
     fakeFlip: (idx) => mutate((s) => { const v = flipFake(s, idx, Date.now()); if (v > 0) toast('Sold a fake as real. +8 heat.', '😬', 'bad'); }),
     toast,
+    toastAction: (text, icon, action) => { const id = toastSeq++; set((st) => ({ toasts: [...st.toasts.slice(-4), { id, text, icon, kind: 'info', action }] })); },
     dismissToast: (id) => set((st) => ({ toasts: st.toasts.filter((t) => t.id !== id) })),
     setSetting: (k, v) => mutate((s) => { s.settings = { ...s.settings, [k]: v }; if (k === 'sfx') setSfxEnabled(Boolean(v)); }),
   };

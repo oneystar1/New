@@ -93,6 +93,7 @@ h2.sec { font-size: 13px; text-transform: uppercase; letter-spacing: 1px; color:
 .progress { height: 10px; background: #1b1233; border-radius: 999px; overflow: hidden; border: 1px solid var(--line); }
 .progress > i { display: block; height: 100%; background: linear-gradient(90deg, var(--mint), var(--blue)); border-radius: 999px; transition: width 0.1s linear; }
 .progress.gold > i { background: linear-gradient(90deg, var(--gold), var(--pink)); }
+.progress.thin { height: 5px; margin-top: 4px; }
 
 .seg { display: flex; background: var(--card); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; margin-bottom: 10px; }
 .seg button { flex: 1; padding: 8px; font-weight: 800; font-size: 13px; color: var(--muted); }
