@@ -4,6 +4,7 @@
 //   node tools/sprites_mq.mjs import [--in DIR]    read the sheets and rewrite changed row arrays in 02-art.js
 //   node tools/sprites_mq.mjs list                 print every sprite with frame count and size
 //   node tools/sprites_mq.mjs sheet [--png FILE]   render every sprite at 3x into a PNG (needs the built index.html)
+//   node tools/sprites_mq.mjs tiles [--png FILE]   render every tile the painter knows (plain, animated frame, fully masked) at 3x into a PNG
 import fs from 'fs';import path from 'path';import {createRequire} from 'module';const requireCjs=createRequire(import.meta.url);
 const root=path.join(new URL('.',import.meta.url).pathname,'..');export const ART_FILES=['marshmallow-quest/src/02-art.js','marshmallow-quest/src/07-enemies-00-sprites.js'].map(f=>path.join(root,f));const DEF_DIR=path.join(root,'marshmallow-quest/art/sprites');
 const args=process.argv.slice(2);const cmd=args[0]||'list';const opt=(k,d)=>{const i=args.indexOf(k);return i>=0?args[i+1]:d;};
@@ -28,6 +29,12 @@ if(process.argv[1]&&process.argv[1].endsWith('sprites_mq.mjs')){const sites=[];f
   if(cmd==='list'){for(const n in byName){const f=byName[n];console.log(n.padEnd(12)+f.length+' frame'+(f.length>1?'s':'')+'  '+Math.max(...f[0].rows.map(r=>r.length))+'x'+f[0].rows.length);}console.log(Object.keys(byName).length+' sprites, '+sites.length+' frames');}
   else if(cmd==='export'){const dir=opt('--out',DEF_DIR);fs.mkdirSync(dir,{recursive:true});for(const n in byName)fs.writeFileSync(path.join(dir,n+'.txt'),toText(n,byName[n]));console.log('wrote '+Object.keys(byName).length+' sheets to '+path.relative(process.cwd(),dir));}
   else if(cmd==='import'){const dir=opt('--in',DEF_DIR);const n=importAll(dir);console.log(n+' frame(s) updated'+(n?'; run npm run build:mq':''));}
+  else if(cmd==='tiles'){const png=opt('--png',path.join(root,'marshmallow-quest/art/tiles.png'));const src=fs.readFileSync(path.join(root,'marshmallow-quest/src/03-tiles.js'),'utf8');
+    const chars=[...new Set([...src.matchAll(/case '(.)':/g)].map(m=>m[1]))];const {chromium}=requireCjs('playwright');const os=await import('os');const tmp=path.join(os.tmpdir(),'mq-tiles-'+process.pid+'.html');
+    fs.writeFileSync(tmp,'<!doctype html><html><head><meta charset="utf-8"></head><body>'+fs.readFileSync(path.join(root,'marshmallow-quest/index.html'),'utf8')+'</body></html>');const b=await chromium.launch();const pg=await b.newPage();await pg.goto('file://'+tmp);await pg.waitForTimeout(300);
+    const data=await pg.evaluate((chars)=>{const S=3,cell=16*S+6,cols=8,rowH=cell*3+18;const rows=Math.ceil(chars.length/cols);const c=document.createElement('canvas');c.width=cols*(cell+10)+10;c.height=rows*rowH+10;const x=c.getContext('2d');x.imageSmoothingEnabled=false;x.fillStyle='#2a1a2c';x.fillRect(0,0,c.width,c.height);x.font='10px monospace';x.textBaseline='top';
+      chars.forEach((ch,k)=>{const cx=10+(k%cols)*(cell+10),cy=10+Math.floor(k/cols)*rowH;x.fillStyle='#ffb347';x.fillText(JSON.stringify(ch),cx,cy);[[0,0],[0,1],[15,0]].forEach(([mask,fr],i)=>{let img=null;try{img=tile(ch,mask,fr,0);}catch(e){}if(img)x.drawImage(img,cx,cy+14+i*cell,16*S,16*S);});});return c.toDataURL();},chars);
+    await b.close();fs.unlinkSync(tmp);fs.writeFileSync(png,Buffer.from(data.split(',')[1],'base64'));console.log('wrote '+png+' ('+chars.length+' tiles)');}
   else if(cmd==='sheet'){const png=opt('--png',path.join(root,'marshmallow-quest/art/sheet.png'));const {chromium}=requireCjs('playwright');const os=await import('os');const tmp=path.join(os.tmpdir(),'mq-sheet-'+process.pid+'.html');
     fs.writeFileSync(tmp,'<!doctype html><html><head><meta charset="utf-8"></head><body>'+fs.readFileSync(path.join(root,'marshmallow-quest/index.html'),'utf8')+'</body></html>');const b=await chromium.launch();const pg=await b.newPage();await pg.goto('file://'+tmp);await pg.waitForTimeout(300);
     const data=await pg.evaluate((names)=>{const S=3,pad=6;const items=names.map(n=>{let v=null;try{v=eval(n);}catch(e){}const fr=Array.isArray(v)?v:v?[v]:[];return {n,fr:fr.filter(c=>c&&c.width)};}).filter(i=>i.fr.length);

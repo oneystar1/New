@@ -69,6 +69,7 @@ up next to the SNES classics. Single HTML file, no build step, phone-first.
 - [x] Cloud tile variants with extra puffs (Dec 6)
 - [x] Followers snap back to Puff if they drift over open sky (Dec 7)
 - [x] Hold-B skip progress bar under the hint (Dec 6)
+- [x] Photo mode from the pause System tab: frozen world, free camera pan (tap cycles, hold pans), four frames, four captions, HUD toggle, PNG at 3x through the downloads capability with an anchor fallback, SAVED / COULD NOT SAVE tags, remembered choices, Say Cheese badge (Dec 20)
 
 ### D. Structure and polish backlog (smaller items)
 - [x] Key rebinding: KEY BINDINGS page under Options, custom codes override defaults, reset (Dec 7)
@@ -82,6 +83,9 @@ up next to the SNES classics. Single HTML file, no build step, phone-first.
 - [x] The Coal Golem sprite reads dark on the hollow floor: GPAL lightens the slate, brightens the cracks, and the golem carries a crack glow light except while dazed (Dec 19)
 - [x] Slot card boss total was hard-coded at 5; BOSS_FLAGS now drives both the count and the total (Dec 19)
 - [x] Manor ambience: a slow clock tick and the odd creak (Dec 19)
+- [x] The System tab note ('Progress saves at every door.') sat at a fixed y and collided with the list once it grew past six rows; it now follows the list (Dec 20)
+- [ ] Photo mode on touch: the on-screen pad pans and the buttons map to A/B/START already, but a tap-to-cycle hint for frames would help; also a 'hide Puff' toggle for scenery shots
+- [ ] Pause STATS could show pictures taken (G.stats.photos)
 
 ### E. Tech
 - [x] Headless Playwright suites in tests/marshmallow, npm run test:mq (Nov 19)
@@ -90,7 +94,7 @@ up next to the SNES classics. Single HTML file, no build step, phone-first.
 - [x] Enemy sprites moved to src/07-enemies-00-sprites.js; the sprite tool reads both art files (Dec 13)
 - [x] Sprite sheet tool: tools/sprites_mq.mjs exports every spr([ literal to art/sprites/NAME.txt, imports edited grids back, lists, and renders art/sheet.png (Dec 6)
 - [x] SNOWSLIME rows inlined so its sheet exports (Dec 7)
-- [ ] Sheets for the tile painter
+- [x] Sheets for the tile painter: sprites_mq.mjs tiles renders every case of tile() plain, animated and fully masked into art/tiles.png (Dec 20)
 - [x] Save migration versioning: SAVE_VER and migrateSave() fill new fields on old saves (Nov 24)
 
 ## Open bugs
@@ -114,7 +118,8 @@ up next to the SNES classics. Single HTML file, no build step, phone-first.
 - Rails: rail(m, pts) stamps straight segments into m.rail (a Set of 'i,j'); railNext(i,j,di,dj) picks the next direction (a lever's on-direction when G.flags['lever_'+id] is set, else straight, else the lever's off-direction, else the first open branch, never backward). Carts ride with boardCart()/updateRide()/endRide(): the cart rolls away from Puff, o.px/o.py hold its pixel spot while moving (null when parked), heat is zero while riding, and loadMap parks every cart back on ox/oy and clears P.ride. Lever flags persist across loads. reach.cjs flags rail-only platforms as UNREACHABLE by design; the e2e41 rides prove them.
 - Night chests: chest.night hides the chest (chestHidden) until the beacon is lit and nightAmount() > 0.5; refreshSolids skips hidden chests and interact ignores them, drawChest shows a sparkle for a hidden one at night.
 - Lighthouse: objects 'lighthouse' (solid 2x2, drawn 64 px tall over the sea) and 'beacon' (solid, lit by G.flags.beaconLit via lightBeacon(), a playScript with a card and a say step). NPCs take `unless:` (hidden while a flag is set) beside `req:`; the keeper is two NPCs on one tile. drawBeam() returns whether it drew (night only) so tests can check it. Plate doors are named per map in tryPush (lighthouseDoor).
-- Next major candidates: a photo mode (pause, hide HUD, save a PNG through the downloads capability, maybe a frame and a caption); a Marzipan Market in Donut Village (a second shop with hats and toppings traded for badges); a sheet exporter for the tile painter.
+- Next major candidates: a Marzipan Market in Donut Village (a second shop with hats and toppings traded for badges, a trader NPC with stock that changes with the day clock); a Fudge Swamp region south of the coast (sinking mud, will-o'-wisps, a Bog Toad); a boss rush door in the Keep once every mini-boss is beaten.
+- Photo mode: G.photo holds {frame,cap,hud,cx,cy,hint,saved,flash,clean}; step() hands input to updatePhoto() before cutscenes and messages, render() stops after drawPhotoOverlay(). A tap on a direction (pressedT within 140 ms) cycles; a hold pans. savePhoto() calls renderPhotoClean() (overlay off) then photoCanvas() composes the frame around the live canvas and scales 3x; the save goes through capDownloads.save when the page has the downloads capability, else an anchor download. Tests stub capDownloads and HTMLAnchorElement.prototype.click.
 - Plate objects: a map with more than one plate gives each 'o' tile a {type:'plate',id} object; the door it opens is a pdoor with the same id (flag id+'Door'). A plate object is not solid and has no draw case (the tile draws itself); objAt without a type will return it, which is harmless.
 - Hats can sit anywhere on Puff: drawHat is called after the body, so a collar piece (the bow tie at y+9..y+13) works the same as a head piece.
 - Full screen: requestFullscreen needs a real click or key (gamepad input does not count) and an embedding iframe must allow it, so fill mode is the guaranteed part; fullOn() is the state, G.opts.full the saved wish, G.fsAsked stops repeat prompts. The pause System row and the Screen page both call toggleFullscreen().
@@ -151,6 +156,7 @@ up next to the SNES classics. Single HTML file, no build step, phone-first.
 - In Puff's home, tile (8,1) faces the bed when looking down; tests must face up (dir 1) to hit the wall.
 
 ## Log
+- Dec 20: photo mode with frames, captions, pan and PNG save (e2e46); tile painter sheet (sprites_mq tiles); System tab note follows the list
 - Dec 19: Gingerbread Manor mini-dungeon with bookcase plates, the pantry and the Gumdrop Butler, bow tie hat (e2e45); golem palette and glow; slot card boss total; manor ambience; cart-spot save looked at and declined (strand risk)
 - Dec 18: Candy Cane Forest region with beetles and vines, candy cane tile, Cane Sprinkles (e2e44); e2e16 gust check made deterministic; map and badge counts updated
 - Dec 17: Coal Hollow with the Coal Golem mini-boss, second fork and lava shaft, Coal Crust topping (e2e43); assist toggles from the pause menu; melt report assist line; objAt ignores triggers; the hard-mode overworld slime moved off the rock

@@ -226,7 +226,8 @@ const BADGES=[
   {id:'oven',name:"Baker's Dozen",desc:'Shut the Oven Lord down.',col:'#ff8c3a',cond:()=>!!G.flags.ovenDead},
   {id:'coal',name:'Coal Breaker',desc:'Crack the Coal Golem.',col:'#a8a8c4',cond:()=>!!G.flags.golemDead},
   {id:'cane',name:'Cane Walker',desc:'Reach the sweet spot in the Candy Cane Forest.',col:'#e0303c',cond:()=>!!G.opened.canechest},
-  {id:'butler',name:'Served Cold',desc:'Dismiss the Gumdrop Butler.',col:'#8fe38f',cond:()=>!!G.flags.butlerDead}];
+  {id:'butler',name:'Served Cold',desc:'Dismiss the Gumdrop Butler.',col:'#8fe38f',cond:()=>!!G.flags.butlerDead},
+  {id:'photo',name:'Say Cheese',desc:'Save a picture in photo mode.',col:'#ffd23f',cond:()=>!!(G.stats&&G.stats.photos>=1)}];
 function stat(k){return (G.stats&&G.stats[k])||0;}
 function bump(k,n=1){G.stats=G.stats||{melts:{},causes:{},time:{}};G.stats[k]=(G.stats[k]||0)+n;}
 function badgeCount(){return BADGES.filter(b=>G.badges&&G.badges[b.id]).length;}

@@ -280,8 +280,19 @@ THE PAUSE MENU has five tabs, switched with Left/Right (or a tap): MAP
 (the region map with your current goal underneath), QUESTS (the log, up/down
 to page), GEAR (toggle toppings and your hat with A, see your items), STATS
 (buddies, seals, badges, sprinkles, melts, time, mode, clock, slot, buddy),
-and SYSTEM (Resume, How to play, Melt report, Quit to title). B or START
-resumes from any tab. C still jumps straight to GEAR.
+and SYSTEM (Resume, How to play, Melt report, Full screen, Assist mode,
+Photo mode, Quit to title). B or START resumes from any tab. C still jumps
+straight to GEAR.
+
+PHOTO MODE (pause, SYSTEM, 'Photo mode') freezes the world and hides the
+HUD. Hold a direction to pan the camera anywhere on the map (Shift pans
+faster); tap left or right to pick a frame (none, polaroid, film,
+postcard) and up or down a caption (none, the place, a quote, place with
+time of day and play time). B brings the HUD back into the shot, A saves
+the picture as a PNG at three times the game's pixel size (on claude.ai it
+goes to your downloads through the page's save prompt, elsewhere through a
+normal download), START leaves. The frame and caption choice is remembered.
+Your first picture earns the Say Cheese badge.
 
 ASSIST MODE (also an 'Assist mode' row on the pause System tab) holds four
 toggles that can be mixed freely and are saved with the options: NO DAMAGE (monsters, fire, cold and falls cannot raise the
@@ -345,6 +356,7 @@ npm run sprites:mq -- list      # every sprite with frames and size
 npm run sprites:mq -- export    # writes art/sprites/NAME.txt (frames split by a blank line)
 npm run sprites:mq -- import    # rewrites changed frames in src/02-art.js
 npm run sprites:mq -- sheet     # renders art/sheet.png, every sprite at 3x
+npm run sprites:mq -- tiles     # renders art/tiles.png, every tile the painter knows (plain, animated, masked)
 ```
 
 Edit a grid in `art/sprites/`, import, build. The title demo shows a caption
