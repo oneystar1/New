@@ -708,3 +708,14 @@ track move without finishing missions.
   cache-first, everything else network-first with the cached shell as the
   offline fallback for navigations. A new worker activating in an open tab
   shows "New version ready. Tap to reload."
+
+## Dec 20 additions
+
+- Daily mission pool grows to 19 with `trades`, `dupes` and `sets`
+  counters (board trades, Shelf duplicate flips, any set completion) plus
+  a 500-tap mission. Rolls stay three per day.
+- `setCompletionLines`: three or more sets finishing in the same second
+  become one summary toast with the combined bonus.
+- Store builds are iPhone-only and portrait-only (Android portrait too).
+  App Store Connect therefore needs only the 6.7-inch screenshots already
+  in `docs/store/`.

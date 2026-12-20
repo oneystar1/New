@@ -56,6 +56,9 @@ platform :ios do
     # add it to the App target's resources (idempotent).
     add_privacy_manifest
 
+    # iPhone only (no iPad screenshots or layout review), portrait only.
+    iphone_only
+
     build_app(
       workspace: WORKSPACE,
       scheme: "App",
@@ -73,6 +76,19 @@ platform :ios do
     )
   end
 end
+
+  private_lane :iphone_only do
+    require "xcodeproj"
+    project = Xcodeproj::Project.open(File.expand_path("../ios/App/App.xcodeproj", __dir__))
+    target = project.targets.find { |t| t.name == "App" }
+    target.build_configurations.each do |c|
+      c.build_settings["TARGETED_DEVICE_FAMILY"] = "1"
+      c.build_settings["INFOPLIST_KEY_UISupportedInterfaceOrientations"] = "UIInterfaceOrientationPortrait"
+      c.build_settings["INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone"] = "UIInterfaceOrientationPortrait"
+    end
+    project.save
+    UI.message("App target: iPhone only, portrait only")
+  end
 
   private_lane :add_privacy_manifest do
     require "xcodeproj"

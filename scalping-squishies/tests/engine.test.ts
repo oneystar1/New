@@ -733,3 +733,30 @@ describe('action toasts', () => {
     expect(ran).toBe(1);
   });
 });
+
+describe('mission pool additions', () => {
+  it('trades, duplicate flips and set completions advance their missions; many sets collapse into one toast line', async () => {
+    const { MISSION_POOL } = await import('../src/engine/data/missions');
+    const { setCompletionLines, sellDuplicate, bumpMission } = await import('../src/engine/sim');
+    const { acceptTrade } = await import('../src/engine/trades');
+    expect(new Set(MISSION_POOL.map((m) => m.id)).size).toBe(MISSION_POOL.length);
+    expect(MISSION_POOL.length).toBeGreaterThanOrEqual(19);
+    const s = initialState(T0);
+    s.missions = [{ id: 'q_trade1', progress: 0, claimed: false }, { id: 'q_dupe3', progress: 0, claimed: false }, { id: 'q_set1', progress: 0, claimed: false }];
+    s.trades.offers = [{ id: 1, collector: 'Nana Pat', icon: '👵', line: '', giveKey: 'doh_kube', giveQty: 2, getItemId: 'doh_cloud', getVariant: 'standard' }];
+    s.shelf.doh_kube = 3;
+    expect(acceptTrade(s, 1)).not.toBeNull();
+    expect(s.missions[0].progress).toBe(1);
+    s.shelf.doh_kube = 3;
+    expect(sellDuplicate(s, 'doh_kube', T0)).toBeGreaterThan(0);
+    expect(s.missions[1].progress).toBe(1);
+    bumpMission(s, 'sets', 2);
+    expect(s.missions[2].progress).toBe(1); // capped at target
+    const mk = (id: string, bonus: number) => ({ id, label: id, variant: 'standard' as const, have: 1, total: 1, bonus, done: true });
+    expect(setCompletionLines([mk('A', 0.05)])).toEqual(['Set complete: A! +5% profit on every flip.']);
+    expect(setCompletionLines([mk('A', 0.05), mk('B', 0.08)])).toHaveLength(2);
+    const grouped = setCompletionLines([mk('A', 0.05), mk('B', 0.08), mk('C', 0.1), mk('D', 0.06)]);
+    expect(grouped).toHaveLength(1);
+    expect(grouped[0]).toBe('4 sets complete: A, B, C +1 more. +29% profit on every flip.');
+  });
+});

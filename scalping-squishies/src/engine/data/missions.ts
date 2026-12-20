@@ -16,4 +16,11 @@ export const MISSION_POOL: MissionDef[] = [
   { id: 'q_restock1', name: 'Early Bird', blurb: 'Complete a restock run.', target: 1, counter: 'restocks', rewardClout: 4, rewardPassXp: 60 },
   { id: 'q_restock3', name: 'Overnighter', blurb: 'Complete 3 restock runs.', target: 3, counter: 'restocks', rewardClout: 8, rewardPassXp: 120 },
   { id: 'q_sales500', name: 'Volume Seller', blurb: 'Complete 500 flips.', target: 500, counter: 'sales', rewardClout: 8, rewardPassXp: 120 },
+  // Added Dec 20: the board, the dupe pile and the binder get missions too, so three rolls a day repeat less.
+  { id: 'q_trade1', name: 'Fair Swap', blurb: 'Complete a trade on the board.', target: 1, counter: 'trades', rewardClout: 4, rewardPassXp: 60 },
+  { id: 'q_trade3', name: 'Swap Meet', blurb: 'Complete 3 trades on the board.', target: 3, counter: 'trades', rewardClout: 8, rewardPassXp: 120 },
+  { id: 'q_dupe3', name: 'Clear the Pile', blurb: 'Flip 3 duplicates from the Shelf.', target: 3, counter: 'dupes', rewardClout: 3, rewardPassXp: 40 },
+  { id: 'q_dupe10', name: 'Liquidation Sale', blurb: 'Flip 10 duplicates from the Shelf.', target: 10, counter: 'dupes', rewardClout: 6, rewardPassXp: 80 },
+  { id: 'q_set1', name: 'Binder Day', blurb: 'Complete any set.', target: 1, counter: 'sets', rewardClout: 8, rewardPassXp: 120 },
+  { id: 'q_tap500', name: 'Carpal Tunnel Vision', blurb: 'Tap the shelf 500 times.', target: 500, counter: 'taps', rewardClout: 10, rewardPassXp: 140 },
 ];

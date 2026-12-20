@@ -17,6 +17,12 @@ set_str NSUserTrackingUsageDescription "This lets us show ads that are more rele
 # No custom encryption, so every upload skips the export compliance question.
 set_bool ITSAppUsesNonExemptEncryption false
 
+# Portrait only: the layout is a phone column, and App Review tests rotation.
+"$PB" -c "Delete :UISupportedInterfaceOrientations" "$PLIST" 2>/dev/null || true
+"$PB" -c "Add :UISupportedInterfaceOrientations array" "$PLIST"
+"$PB" -c "Add :UISupportedInterfaceOrientations:0 string UIInterfaceOrientationPortrait" "$PLIST"
+"$PB" -c "Delete :UISupportedInterfaceOrientations~ipad" "$PLIST" 2>/dev/null || true
+
 # SKAdNetwork ids. Google's own id is the one AdMob requires; the rest are
 # Google's bidding partners. Override with SKAD_IDS="a b c" to refresh from
 # https://developers.google.com/admob/ios/quick-start#update_your_infoplist
@@ -29,4 +35,4 @@ for id in $IDS; do
   "$PB" -c "Add :SKAdNetworkItems:$i:SKAdNetworkIdentifier string $id.skadnetwork" "$PLIST"
   i=$((i + 1))
 done
-echo "Info.plist updated: AdMob app id, tracking description, $i SKAdNetwork ids"
+echo "Info.plist updated: AdMob app id, tracking description, portrait only, $i SKAdNetwork ids"

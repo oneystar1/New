@@ -14,7 +14,7 @@ import { initialState, deserialize, serialize, SAVE_KEY } from './state';
 import {
   tick, computeModifiers, applyOfflineOnLoad, claimOffline, claimComeback, storeUnlocked, startCycle, earn, tapValue,
   pullItem, highestUnlockedStore, sellDuplicate, prestige, credForRun, rollMissions, claimMission,
-  claimDaily, claimPassTier, addBoost, timeSkip, grantReward, bumpMission, isVip, isAdFree, interstitialDue, setRemoteConfig, remoteConfig, remoteRefreshDue, rewardLabel, weeklyReport, weeklyReportText, weeklyReportDue, markReportShown, claimPersonalBest, PERSONAL_BEST_CLOUT, rollCityOffer, unpull, completedSets, newlyCompletedSets,
+  claimDaily, claimPassTier, addBoost, timeSkip, grantReward, bumpMission, isVip, isAdFree, interstitialDue, setRemoteConfig, remoteConfig, remoteRefreshDue, rewardLabel, weeklyReport, weeklyReportText, weeklyReportDue, markReportShown, claimPersonalBest, PERSONAL_BEST_CLOUT, rollCityOffer, unpull, completedSets, newlyCompletedSets, setCompletionLines,
 } from './sim';
 import { STORE_BY_ID } from './data/stores';
 import { MANAGER_BY_STORE } from './data/managers';
@@ -187,7 +187,8 @@ export const useGame = create<GameStore>((set, get) => {
     const fresh = newlyCompletedSets(s, knownSets);
     if (fresh.length === 0) return;
     knownSets = completedSets(s).map((x) => x.id);
-    for (const x of fresh) toast(`Set complete: ${x.label}! +${Math.round(x.bonus * 100)}% profit on every flip.`, '📚', 'rare', 'shelf', 'sets');
+    bumpMission(s, 'sets', fresh.length);
+    for (const line of setCompletionLines(fresh)) toast(line, '📚', 'rare', 'shelf', 'sets');
     sfx.achievement();
     fx({ kind: 'confetti', intensity: fresh.some((x) => x.variant === 'family') ? 4 : 2 });
     track('set_complete', { count: fresh.length, id: fresh[0].id });

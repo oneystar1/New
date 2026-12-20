@@ -531,6 +531,14 @@ export function newlyCompletedSets(s: GameState, beforeIds: readonly string[]): 
   return completedSets(s).filter((x) => !before.has(x.id));
 }
 
+/** One line per toast for freshly completed sets: three or more collapse into one summary so the stack is not flooded. */
+export function setCompletionLines(fresh: readonly SetProgress[]): string[] {
+  if (fresh.length <= 2) return fresh.map((x) => `Set complete: ${x.label}! +${Math.round(x.bonus * 100)}% profit on every flip.`);
+  const bonus = fresh.reduce((a, x) => a + x.bonus, 0);
+  const names = fresh.slice(0, 3).map((x) => x.label).join(', ') + (fresh.length > 3 ? ` +${fresh.length - 3} more` : '');
+  return [`${fresh.length} sets complete: ${names}. +${Math.round(bonus * 100)}% profit on every flip.`];
+}
+
 export function rollVariant(luck: number, rand: () => number): Variant {
   const w: Partial<Record<Variant, number>> = {};
   VARIANTS.forEach((v, i) => { w[v] = VARIANT_WEIGHTS[v] * (1 + luck * i * 0.5); });
@@ -600,6 +608,7 @@ export function sellDuplicate(s: GameState, key: string, now: number): number {
   s.shelf[key] = owned - 1;
   earn(s, val);
   logFlip(s, now, val);
+  bumpMission(s, 'dupes', 1);
   return val;
 }
 

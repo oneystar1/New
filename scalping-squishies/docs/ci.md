@@ -91,7 +91,8 @@ lane; it declares AdMob tracking, the collected data types from the
 privacy label, and the UserDefaults / file-timestamp reason codes), and
 `tools/ios-plist.sh` adds `GADApplicationIdentifier`,
 `NSUserTrackingUsageDescription`, `ITSAppUsesNonExemptEncryption=false`
-and the SKAdNetwork list. The beta lane sets the marketing version to
+and the SKAdNetwork list. The beta lane also locks the App target to iPhone only and portrait only
+(`TARGETED_DEVICE_FAMILY=1`), so no iPad screenshots are needed. It sets the marketing version to
 `VITE_APP_VERSION` (0.1.N, N = workflow run number, the same number the
 app shows in Settings) and uses the commit message as the TestFlight
 "what to test" note. The `ios/` folder is never committed.

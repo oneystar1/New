@@ -17,3 +17,12 @@ else:
 open(path, 'w').write(t)
 print(f'AdMob app id set: {app_id}')
 PY
+
+# Portrait only, matching iOS and the web manifest.
+if grep -q 'android:screenOrientation=' "$MANIFEST"; then
+  sed -i.bak -E 's/android:screenOrientation="[^"]*"/android:screenOrientation="portrait"/' "$MANIFEST"
+else
+  sed -i.bak -E 's/(<activity[^>]*android:name="[^"]*MainActivity")/\1 android:screenOrientation="portrait"/' "$MANIFEST"
+fi
+rm -f "$MANIFEST.bak"
+grep -q 'android:screenOrientation="portrait"' "$MANIFEST" && echo "AndroidManifest: portrait only"

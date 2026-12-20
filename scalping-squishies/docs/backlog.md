@@ -8,13 +8,16 @@ Mark done with the date. Add anything noticed during a cycle.
 
 | # | Area | Item | Size | Added |
 | --- | --- | --- | --- | --- |
-| 94 | polish | Toast stack can hold 5; a milestone plus four set toasts at once pushes the milestone off first. Consider grouping set-complete toasts when more than two land in the same second | small | 2026-12-19 |
+| 97 | retention | Mission roll should prefer counters the player can actually move today (skip ad missions when ads are unavailable, skip trade missions when the board is empty) | small | 2026-12-20 |
 | 44 | launch | Landing page store badges: swap the "Coming to" placeholders for real App Store and Google Play links once the listings exist (public/press/index.html) | tiny | 2026-12-02 |
 
 ## Done
 
 | # | Area | Item | Done |
 | --- | --- | --- | --- |
+| 95 | retention | Daily mission pool 13 → 19: trades (Fair Swap, Swap Meet), duplicate flips (Clear the Pile, Liquidation Sale), any set (Binder Day), 500 taps; new counters trades/dupes/sets wired in acceptTrade, sellDuplicate and the set celebration | 2026-12-20 |
+| 94 | polish | Three or more sets finishing at once collapse into one toast ("4 sets complete: A, B, C +1 more. +29% profit") so the milestone toast is not pushed off the stack | 2026-12-20 |
+| 96 | launch | iPhone-only and portrait-only store builds: fastlane sets TARGETED_DEVICE_FAMILY=1 and portrait orientations, ios-plist.sh writes UISupportedInterfaceOrientations, android-manifest.sh sets screenOrientation=portrait (no iPad screenshots or rotation review) | 2026-12-20 |
 | 91 | retention | Milestone progress bar under the Shelf header line (accessible progressbar, spans the current milestone band) and a dedicated milestone toast with confetti that opens the Shelf | 2026-12-19 |
 | 92 | polish | Bug: the service worker intercepted every GET including /v1/ API calls and third-party scripts, and offline it answered failed API calls with index.html; now same-origin only, API skipped, hashed assets cache-first, shell network-first (cache v3, vm-tested) | 2026-12-19 |
 | 93 | launch | Update flow for the web build: when a new deploy's service worker activates in an open tab, a sticky toast offers "New version ready. Tap to reload" (saves first); hourly update check for long idle sessions | 2026-12-19 |

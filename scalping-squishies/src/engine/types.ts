@@ -235,7 +235,7 @@ export interface MissionDef {
   blurb: string;
   /** Target measured against the mission's counter. */
   target: number;
-  counter: 'taps' | 'cashEarned' | 'unitsBought' | 'pulls' | 'adsWatched' | 'sales' | 'deals' | 'restocks';
+  counter: 'taps' | 'cashEarned' | 'unitsBought' | 'pulls' | 'adsWatched' | 'sales' | 'deals' | 'restocks' | 'trades' | 'dupes' | 'sets';
   rewardClout: number;
   rewardPassXp: number;
   /** Season missions pay event tokens instead of Clout. */
