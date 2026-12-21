@@ -41,7 +41,7 @@ export function Overlays() {
   return (
     <>
       {recap && !s.pendingOffline && !s.pendingComeback && !lastPulls && (
-        <div className="overlay">
+        <div className="overlay" role="dialog" aria-modal="true">
           <div className="modal center">
             <div className="season-hero">🎫</div>
             <h2>Season {recap.season} is in the books</h2>
@@ -52,7 +52,7 @@ export function Overlays() {
         </div>
       )}
       {report && !s.pendingOffline && !s.pendingComeback && !lastPulls && !recap && (
-        <div className="overlay">
+        <div className="overlay" role="dialog" aria-modal="true">
           <div className="modal center">
             <div className="season-hero">📰</div>
             <h2>Your Scalper's Report</h2>
@@ -66,7 +66,7 @@ export function Overlays() {
         </div>
       )}
       {s.pendingComeback && !s.pendingOffline && !lastPulls && (
-        <div className="overlay">
+        <div className="overlay" role="dialog" aria-modal="true">
           <div className="modal center">
             <div className="season-hero">📦</div>
             <h2>{s.pendingComeback.days} days away. The lot missed you.</h2>
@@ -92,7 +92,7 @@ export function Overlays() {
         </div>
       )}
       {s.pendingOffline && !s.pendingComeback && (
-        <div className="overlay">
+        <div className="overlay" role="dialog" aria-modal="true">
           <div className="modal center">
             <h2>Welcome back, hustler</h2>
             <p>Your crew kept running the routes for {formatDuration(s.pendingOffline.seconds)}: buy the limit, list it, sell it, repeat.</p>
@@ -107,7 +107,7 @@ export function Overlays() {
         </div>
       )}
       {lastPulls && !s.pendingOffline && !s.pendingComeback && (
-        <div className="overlay" onClick={dismissPulls}>
+        <div className="overlay" role="dialog" aria-modal="true" onClick={dismissPulls}>
           <div className="modal center" onClick={(e) => e.stopPropagation()}>
             <h2>{lastPulls.length > 1 ? 'Haul!' : 'Found one!'}</h2>
             <div className="pulls">
@@ -144,7 +144,7 @@ export function Overlays() {
           </div>
         </div>
       )}
-      <div className="toasts">
+      <div className="toasts" role="status" aria-live="polite">
         {!CONFIG.quiet && toasts.map((t) => (
           <div key={t.id} className={`toast ${t.kind ?? ''} ${t.tab || t.action ? 'link' : ''}`} role={t.tab || t.action ? 'button' : undefined} onClick={() => { if (t.action) { dismissToast(t.id); t.action(); } else if (t.tab) { requestTab(t.tab, t.view); dismissToast(t.id); } }}>
             {t.icon && <span>{t.icon}</span>}
@@ -166,7 +166,7 @@ export function AdOverlay({ placement, kind, onDone }: { placement: AdPlacement;
     return () => clearInterval(t);
   }, []);
   return (
-    <div className="overlay">
+    <div className="overlay" role="dialog" aria-modal="true">
       <div className="modal ad">
         <h2>{kind === 'rewarded' ? 'Sponsored boost' : 'Advertisement'}</h2>
         <div className="screen">
@@ -188,7 +188,7 @@ export function AdOverlay({ placement, kind, onDone }: { placement: AdPlacement;
 export function PurchaseOverlay({ productId, price, onDone }: { productId: string; price: string; onDone: (ok: boolean) => void }) {
   const p = PRODUCTS.find((x) => x.id === productId);
   return (
-    <div className="overlay">
+    <div className="overlay" role="dialog" aria-modal="true">
       <div className="modal center">
         <div style={{ fontSize: 48 }}>{p?.icon}</div>
         <h2>{p?.name}</h2>

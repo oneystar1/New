@@ -760,3 +760,25 @@ describe('mission pool additions', () => {
     expect(grouped[0]).toBe('4 sets complete: A, B, C +1 more. +29% profit on every flip.');
   });
 });
+
+describe('context-aware mission roll', () => {
+  it('a fresh player never rolls trade, dupe or set missions; they return once the state allows them', async () => {
+    const { eligibleMissions } = await import('../src/engine/sim');
+    const fresh = initialState(T0);
+    const ids = new Set(eligibleMissions(fresh).map((m) => m.id));
+    expect([...ids].some((id) => id.startsWith('q_trade') || id.startsWith('q_dupe') || id === 'q_set1')).toBe(false);
+    expect(ids.has('q_ads2')).toBe(true);
+    expect(eligibleMissions(fresh, { adsAvailable: false }).some((m) => m.counter === 'adsWatched')).toBe(false);
+    for (let seed = 1; seed <= 25; seed++) {
+      const s = initialState(T0);
+      rollMissions(s, T0, makeRng(seed));
+      expect(s.missions.some((m) => m.id.startsWith('q_trade') || m.id.startsWith('q_dupe') || m.id === 'q_set1')).toBe(false);
+    }
+    const s = initialState(T0);
+    s.shelf.doh_kube = 2;
+    s.trades.offers = [{ id: 1, collector: 'Nana Pat', icon: '👵', line: '', giveKey: 'doh_kube', giveQty: 1, getItemId: 'doh_cloud', getVariant: 'standard' }];
+    const later = new Set(eligibleMissions(s).map((m) => m.id));
+    expect(later.has('q_trade1') && later.has('q_dupe3')).toBe(true);
+    expect(later.has('q_set1')).toBe(false); // no set within three pieces yet
+  });
+});

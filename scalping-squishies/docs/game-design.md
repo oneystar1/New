@@ -719,3 +719,13 @@ track move without finishing missions.
 - Store builds are iPhone-only and portrait-only (Android portrait too).
   App Store Connect therefore needs only the 6.7-inch screenshots already
   in `docs/store/`.
+
+## Dec 21 additions
+
+- `eligibleMissions(s, ctx)` filters the daily pool by what the player can
+  move today (open trades, duplicates on the shelf, a set within three
+  pieces, ads available). Fewer than three eligible falls back to the
+  whole pool. `rollMissions` takes an optional context.
+- Overlays carry dialog semantics; the toast stack is a live region.
+- The game page has Open Graph and Twitter card tags pointing at the
+  press OG image, and a canonical link.

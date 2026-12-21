@@ -8,13 +8,16 @@ Mark done with the date. Add anything noticed during a cycle.
 
 | # | Area | Item | Size | Added |
 | --- | --- | --- | --- | --- |
-| 97 | retention | Mission roll should prefer counters the player can actually move today (skip ad missions when ads are unavailable, skip trade missions when the board is empty) | small | 2026-12-20 |
+| 100 | launch | Pass adsAvailable into the mission roll from the native provider once AdMob is live (today the web mock always has ads, so the hook is wired but always true) | tiny | 2026-12-21 |
 | 44 | launch | Landing page store badges: swap the "Coming to" placeholders for real App Store and Google Play links once the listings exist (public/press/index.html) | tiny | 2026-12-02 |
 
 ## Done
 
 | # | Area | Item | Done |
 | --- | --- | --- | --- |
+| 97 | retention | Mission roll is context-aware (eligibleMissions): trade missions need an open board, dupe missions need a duplicate, Binder Day needs a set within three pieces, ad missions need ads available; falls back to the full pool when fewer than three qualify | 2026-12-21 |
+| 98 | polish | Overlays are announced as dialogs (role=dialog, aria-modal) and the toast stack is a polite live region, so screen readers hear pulls, reports and milestones | 2026-12-21 |
+| 99 | launch | Open Graph and Twitter card tags plus a canonical link on the game page itself (shared links show the title, blurb and OG card); preflight check | 2026-12-21 |
 | 95 | retention | Daily mission pool 13 → 19: trades (Fair Swap, Swap Meet), duplicate flips (Clear the Pile, Liquidation Sale), any set (Binder Day), 500 taps; new counters trades/dupes/sets wired in acceptTrade, sellDuplicate and the set celebration | 2026-12-20 |
 | 94 | polish | Three or more sets finishing at once collapse into one toast ("4 sets complete: A, B, C +1 more. +29% profit") so the milestone toast is not pushed off the stack | 2026-12-20 |
 | 96 | launch | iPhone-only and portrait-only store builds: fastlane sets TARGETED_DEVICE_FAMILY=1 and portrait orientations, ios-plist.sh writes UISupportedInterfaceOrientations, android-manifest.sh sets screenOrientation=portrait (no iPad screenshots or rotation review) | 2026-12-20 |

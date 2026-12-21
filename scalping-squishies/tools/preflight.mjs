@@ -17,6 +17,7 @@ for (const f of ['public/icons/icon-1024.png', 'public/icons/icon-512.png', 'pub
 ok('privacy.html present', existsSync(path.join(root, 'public/privacy.html')));
 ok('support.html present', existsSync(path.join(root, 'public/support.html')));
 ok('404.html present for the Pages site', existsSync(path.join(root, 'public/404.html')));
+ok('game page has Open Graph tags', /og:title/.test(read('index.html')) && /og:image/.test(read('index.html')));
 const email = process.env.VITE_SUPPORT_EMAIL || '';
 ok('support email configured (VITE_SUPPORT_EMAIL)', Boolean(email), email ? email : 'unset: the privacy page will show the in-game feedback button only');
 // Product ids: every product in shop.ts is documented for App Store Connect

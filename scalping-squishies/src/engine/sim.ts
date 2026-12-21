@@ -1,4 +1,4 @@
-import type { GameState, ItemFamily, MarketEventKind, Rarity, Reward, Offer, UpgradeEffect, Variant, PullView, DayLog } from './types';
+import type { GameState, ItemFamily, MarketEventKind, Rarity, Reward, Offer, UpgradeEffect, Variant, PullView, DayLog, MissionDef } from './types';
 import { tickOffers, tickHeat } from './deals';
 import { STORES, STORE_BY_ID } from './data/stores';
 import { SHELF_MILESTONES } from './data/milestones';
@@ -684,10 +684,29 @@ export function prestige(s: GameState, now: number, cityId?: string): number {
 // Daily missions / login
 // ---------------------------------------------------------------------------
 
-export function rollMissions(s: GameState, now: number, rand: () => number = Math.random): void {
+export interface MissionContext { adsAvailable?: boolean }
+
+/** Missions the player can actually move today. A fresh player has no trades, no dupes and no near-complete set, so those
+ *  counters are skipped; ad missions are skipped when the platform reports no ads. Falls back to the whole pool when too few qualify. */
+export function eligibleMissions(s: GameState, ctx: MissionContext = {}): MissionDef[] {
+  const openTrades = s.trades.offers.filter((o) => !s.trades.done.includes(o.id)).length > 0;
+  const hasDupes = Object.values(s.shelf).some((n) => n > 1);
+  const near = nearestSets(s, 1)[0];
+  const setClose = Boolean(near && near.total - near.have <= 3);
+  const ok = MISSION_POOL.filter((m) => {
+    if (m.counter === 'trades') return openTrades;
+    if (m.counter === 'dupes') return hasDupes;
+    if (m.counter === 'sets') return setClose;
+    if (m.counter === 'adsWatched') return ctx.adsAvailable !== false;
+    return true;
+  });
+  return ok.length >= 3 ? ok : [...MISSION_POOL];
+}
+
+export function rollMissions(s: GameState, now: number, rand: () => number = Math.random, ctx: MissionContext = {}): void {
   const key = todayKey(now);
   if (s.missionsDate === key && s.missions.length) return;
-  const pool = [...MISSION_POOL];
+  const pool = eligibleMissions(s, ctx);
   const chosen = [];
   while (chosen.length < 3 && pool.length) {
     const idx = Math.floor(rand() * pool.length);

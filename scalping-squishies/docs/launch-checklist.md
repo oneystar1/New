@@ -53,9 +53,9 @@ Icons: export `public/icon.svg` at 1024px into the asset catalog.
 ## Still needs code (after the first TestFlight)
 
 - [ ] Hand-tuned hero sprites and an animated app icon/launch screen
-- [ ] Season 2 pass content and the Dohlloween / Dohlidays timed events
+- [x] Globlidays, Squishy Hearts and Globoween timed events are built (season pass themes rotate per season)
 - [ ] Push notifications (APNs) if the local ones prove useful
-- [ ] A dashboard over the `events` table (D1/D7 retention, ARPDAU,
+- [x] A dashboard over the `events` table (`npm run dashboard`: D1/D7 retention, ARPDAU,
       ad views per DAU, starter pack conversion)
 
 ## Soft launch plan
