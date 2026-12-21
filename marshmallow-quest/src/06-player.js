@@ -193,7 +193,7 @@ function updatePlayer(){
   for(const o of G.map.objs){if((o.type==='jar'||o.type==='sprinkle'||o.type==='seal'||o.type==='coin'||o.type==='qitem')&&!o.got&&(o.drop||!G.taken[takenKey(o)])&&ci===o.x&&cj===o.y){
       if(o.type==='qitem'&&G.q[o.q]!==1)continue;
       const take=()=>{if(o.drop){o.got=true;G.pruneDrops=true;}else G.taken[takenKey(o)]=true;};
-      if(o.type==='coin'){take();G.coins++;bump('coins');audio.sfx('coin');puff(P.x+5,P.y+5,'#ffd23f',4);continue;}
+      if(o.type==='coin'){take();G.coins+=hasTop('marzipan')?2:1;bump('coins');audio.sfx('coin');puff(P.x+5,P.y+5,'#ffd23f',4);continue;}
       if(o.type==='seal'&&G.flags[o.id])continue;
       take();
       if(o.type==='jar'){P.toast=Math.max(0,P.toast-0.6);audio.sfx('glaze');puff(P.x+5,P.y+5,'#ffb6d9',8);}
@@ -232,7 +232,7 @@ function stat(k){return (G.stats&&G.stats[k])||0;}
 function bump(k,n=1){G.stats=G.stats||{melts:{},causes:{},time:{}};G.stats[k]=(G.stats[k]||0)+n;}
 function badgeCount(){return BADGES.filter(b=>G.badges&&G.badges[b.id]).length;}
 // rewards: wear a ribbon at 9 badges and a sprinkle crown at 18; a golden statue appears at home at 18
-const HATS={ribbon:{name:'Badge Ribbon',need:9},crown:{name:'Sprinkle Crown',need:18},nightcap:{name:'Nightcap',flag:'hat_nightcap'},chefhat:{name:'Chef Hat',flag:'hat_chefhat'},bonnet:{name:'Knit Bonnet',flag:'hat_bonnet'},beanie:{name:"Nibs' Beanie",flag:'hat_beanie'},helmet:{name:"Miner's Helmet",flag:'hat_helmet'},bowtie:{name:"Butler's Bow Tie",flag:'hat_bowtie'}};
+const HATS={ribbon:{name:'Badge Ribbon',need:9},crown:{name:'Sprinkle Crown',need:18},nightcap:{name:'Nightcap',flag:'hat_nightcap'},chefhat:{name:'Chef Hat',flag:'hat_chefhat'},bonnet:{name:'Knit Bonnet',flag:'hat_bonnet'},beanie:{name:"Nibs' Beanie",flag:'hat_beanie'},helmet:{name:"Miner's Helmet",flag:'hat_helmet'},bowtie:{name:"Butler's Bow Tie",flag:'hat_bowtie'},daisy:{name:'Sugar Daisy',flag:'hat_daisy'},tophat:{name:'Marzipan Top Hat',flag:'hat_tophat'}};
 function hatUnlocked(id){const h=HATS[id];if(!h)return false;return h.need?badgeCount()>=h.need:!!G.flags[h.flag];}
 function cycleHat(){const list=[null].concat(Object.keys(HATS).filter(hatUnlocked));const i=list.indexOf(G.hat||null);G.hat=list[(i+1)%list.length];audio.sfx(G.hat?'item':'menu');saveGame();}
 function drawHat(x,y,dir){if(!G.hat||!hatUnlocked(G.hat))return;if(G.hat==='ribbon'){const ox=dir===2?2:dir===3?-2:0;ctx.fillStyle='#1a0d12';ctx.fillRect(x+4+ox,y-3,8,4);ctx.fillStyle='#ff5aa5';ctx.fillRect(x+5+ox,y-2,2,2);ctx.fillRect(x+9+ox,y-2,2,2);ctx.fillStyle='#ffb6d9';ctx.fillRect(x+7+ox,y-2,2,2);ctx.fillRect(x+5+ox,y-2,1,1);}
@@ -241,6 +241,8 @@ function drawHat(x,y,dir){if(!G.hat||!hatUnlocked(G.hat))return;if(G.hat==='ribb
   else if(G.hat==='chefhat'){ctx.fillStyle='#1a0d12';ctx.fillRect(x+3,y-8,10,9);ctx.fillRect(x+2,y-6,12,3);ctx.fillStyle='#fffaf0';ctx.fillRect(x+4,y-7,8,6);ctx.fillRect(x+3,y-5,10,2);ctx.fillStyle='#e9d6c4';ctx.fillRect(x+4,y-1,8,1);ctx.fillRect(x+7,y-7,1,5);}
   else if(G.hat==='helmet'){ctx.fillStyle='#1a0d12';ctx.fillRect(x+3,y-5,10,5);ctx.fillStyle='#ffd23f';ctx.fillRect(x+4,y-4,8,3);ctx.fillRect(x+5,y-5,6,1);ctx.fillStyle='#e0a020';ctx.fillRect(x+4,y-1,8,1);ctx.fillStyle='#fffaf0';ctx.fillRect(x+7,y-4,2,2);}
   else if(G.hat==='bowtie'){const ox=dir===2?-1:dir===3?1:0;ctx.fillStyle='#1a0d12';ctx.fillRect(x+4+ox,y+9,8,4);ctx.fillStyle='#e0303c';ctx.fillRect(x+5+ox,y+10,2,2);ctx.fillRect(x+9+ox,y+10,2,2);ctx.fillStyle='#ff6a6a';ctx.fillRect(x+5+ox,y+10,1,1);ctx.fillRect(x+9+ox,y+10,1,1);ctx.fillStyle='#ffd23f';ctx.fillRect(x+7+ox,y+10,2,2);} // a bow at the collar rather than on the head
+  else if(G.hat==='daisy'){const ox=dir===2?-3:dir===3?3:0;ctx.fillStyle='#1a0d12';ctx.fillRect(x+9+ox,y-4,5,5);ctx.fillStyle='#fffaf0';ctx.fillRect(x+10+ox,y-4,3,1);ctx.fillRect(x+10+ox,y-1,3,1);ctx.fillRect(x+9+ox,y-3,1,2);ctx.fillRect(x+13+ox,y-3,1,2);ctx.fillStyle='#ffd23f';ctx.fillRect(x+10+ox,y-3,3,2);ctx.fillStyle='#3fa34d';ctx.fillRect(x+11+ox,y,1,2);}
+  else if(G.hat==='tophat'){ctx.fillStyle='#1a0d12';ctx.fillRect(x+2,y-3,12,3);ctx.fillRect(x+4,y-11,8,9);ctx.fillStyle='#2e2440';ctx.fillRect(x+5,y-10,6,7);ctx.fillStyle='#ffd23f';ctx.fillRect(x+5,y-4,6,2);ctx.fillStyle='#4a3a5c';ctx.fillRect(x+5,y-10,1,6);}
   else if(G.hat==='beanie'){ctx.fillStyle='#1a0d12';ctx.fillRect(x+3,y-5,10,6);ctx.fillStyle='#3fa34d';ctx.fillRect(x+4,y-4,8,3);ctx.fillStyle='#6fd070';ctx.fillRect(x+5,y-4,6,1);ctx.fillStyle='#246b2e';ctx.fillRect(x+4,y-1,8,1);ctx.fillStyle='#ffd23f';ctx.fillRect(x+7,y-6,2,1);}
   else if(G.hat==='bonnet'){ctx.fillStyle='#1a0d12';ctx.fillRect(x+3,y-5,10,6);ctx.fillStyle='#b78ad8';ctx.fillRect(x+4,y-4,8,3);ctx.fillStyle='#d8b4f0';ctx.fillRect(x+5,y-4,6,1);ctx.fillStyle='#8a5fb0';ctx.fillRect(x+4,y-1,8,1);ctx.fillStyle='#ffd23f';ctx.fillRect(x+10,y-6,2,2);ctx.fillStyle='#ff5aa5';ctx.fillRect(x+9,y-6,1,1);ctx.fillRect(x+12,y-6,1,1);ctx.fillRect(x+10,y-7,1,1);ctx.fillRect(x+11,y-4,1,1);}}
 function checkBadges(){if(G.demoOn)return;if(!G.badges)G.badges={};for(const b of BADGES){if(G.badges[b.id])continue;let ok=false;try{ok=b.cond();}catch(e){}

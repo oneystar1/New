@@ -66,8 +66,17 @@ play the published page.
   Glaze (chill slower), Gold Sprinkles (more drops, found in the Peaks), Coal Crust (lava half as
   hot, from the Coal Hollow), Cane Sprinkles (faster sword, from the Candy
   Cane Forest), Fire
-  Sprinkles (sword hurts flames more), Star Sprinkles (longer rolls). Open the
+  Sprinkles (sword hurts flames more), Star Sprinkles (longer rolls),
+  Marzipan Glaze (picked-up sprinkles count double, from the market). Open the
   menu from the pause screen with C.
+- **Marzipan Market.** The pale yellow donut on the village row, between
+  the Baker and Granny. Marzipan Mae is open at night when the other shops
+  are shut, and her shelves turn with the clock: a cheap Frost Jar in the
+  morning, a honey glaze at noon, and after dark a Mystery Bag that holds
+  one or two frost jars, or more sprinkles than you paid. Her good shelf is
+  gated by badges rather than sprinkles: the Sugar Daisy hat at four, the
+  Marzipan Top Hat at eight, the Marzipan Glaze at ten. Locked items show
+  what they need and cost nothing to ask about.
 - **Day and night.** Embers are faster at night, shops close, and the lamp
   lights dark caves and dark nights. Sleep at home to skip to morning.
 - **Caramel Coast.** East of the woods: hot sand, palms and the sea. Tide
@@ -291,7 +300,8 @@ postcard) and up or down a caption (none, the place, a quote, place with
 time of day and play time). B brings the HUD back into the shot, A saves
 the picture as a PNG at three times the game's pixel size (on claude.ai it
 goes to your downloads through the page's save prompt, elsewhere through a
-normal download), START leaves. The frame and caption choice is remembered.
+normal download), V hides Puff for a scenery shot, START leaves. The STATS
+tab counts the pictures you have saved. The frame and caption choice is remembered.
 Your first picture earns the Say Cheese badge.
 
 ASSIST MODE (also an 'Assist mode' row on the pause System tab) holds four

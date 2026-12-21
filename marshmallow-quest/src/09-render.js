@@ -143,7 +143,7 @@ function drawEnemy(e,x,y,f){const fl=e.flash>0;if(fl){ctx.save();ctx.filter='bri
 function drawEnts(){const cx=Math.round(G.cam.x),cy=Math.round(G.cam.y);const f=(G.t>>3)&1;
   const list=[...G.ents.map(e=>({z:e.y+e.h+(e.fly?40:0),e})),{z:P.y+P.h,e:P}].sort((a,b)=>a.z-b.z);
   for(const{e}of list){const x=Math.round(e.x-cx),y=Math.round(e.y-cy);
-    if(e.type==='player'){if(P.hurt&&(G.t&2)&&!reduced())continue;
+    if(e.type==='player'){if(P.hurt&&(G.t&2)&&!reduced())continue;if(G.photo&&G.photo.noPuff)continue;
       if(P.melting){const k=P.melting/90;ctx.fillStyle=toastColor(1);ctx.fillRect(x-4-(1-k)*4|0,y+10,18+(1-k)*8|0,5);ctx.save();ctx.translate(x+5,y+15);ctx.scale(1,Math.max(0.05,k));ctx.translate(-x-5,-y-15);drawMallow(x-3,y-3,0,0,1,'sad');ctx.restore();continue;}
       if(P.carried)continue;
       if(P.falling){const k=Math.max(0.05,P.falling/36);ctx.save();ctx.translate(x+5,y+8);ctx.scale(k,k);ctx.rotate((1-k)*2);ctx.translate(-x-5,-y-8);drawMallow(x-3,y-3,0,0,P.toast,'sad');ctx.restore();continue;}

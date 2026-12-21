@@ -47,6 +47,7 @@ up next to the SNES classics. Single HTML file, no build step, phone-first.
 - [x] Assist mode: NO DAMAGE, ENDLESS ROLLS, SLOW MONSTERS, FAST COOLING under OPTIONS > ASSIST MODE, saved with the options, ASSIST tag on the HUD, badges and saves untouched (Dec 16)
 - [x] New Game+ curve: extra placements in every region (nudged onto free tiles) and every third monster an elite with +1 hp, +12% speed and a violet tint (Dec 11)
 - [x] NG+ bosses: +2 hp and one extra move each (toad rehop, Pyre spiral, Marshal nova, Kraken undertow, Oven Lord blast); elites drop a sprinkle (Dec 12)
+- [x] Marzipan Market: a fifth donut house (style 4) on the village row with Marzipan Mae; shopMenu grew openLate (no night closing), when: time-of-day specials via marketPhase() (morning <0.2, noon <0.4, evening, night when nightAmount>0.5), badges: a badge-gated shelf whose locked lines name the count and cost nothing, hat: items that set hat flags, and the Mystery Bag (12 sprinkles / two jars / one jar on Math.random); Sugar Daisy and Marzipan Top Hat hats; Marzipan Glaze topping doubles picked-up sprinkles (Dec 21)
 
 ### C. Presentation
 - [x] Auto-tiled terrain, outlined sprites, fire glow, room camera, reactive music, spatial sfx
@@ -84,8 +85,11 @@ up next to the SNES classics. Single HTML file, no build step, phone-first.
 - [x] Slot card boss total was hard-coded at 5; BOSS_FLAGS now drives both the count and the total (Dec 19)
 - [x] Manor ambience: a slow clock tick and the odd creak (Dec 19)
 - [x] The System tab note ('Progress saves at every door.') sat at a fixed y and collided with the list once it grew past six rows; it now follows the list (Dec 20)
-- [ ] Photo mode on touch: the on-screen pad pans and the buttons map to A/B/START already, but a tap-to-cycle hint for frames would help; also a 'hide Puff' toggle for scenery shots
-- [ ] Pause STATS could show pictures taken (G.stats.photos)
+- [x] Photo mode: V (ITEM) hides Puff for scenery shots (Dec 21)
+- [x] Pause STATS shows pictures taken (Dec 21)
+- [ ] Photo mode on touch: a tap-to-cycle hint for frames would help
+- [ ] Economy watch: Marzipan Glaze doubles coin pick-ups (not drops), gated at ten badges and 16 sprinkles; if late-game sprinkles feel cheap, make it +1 on every other coin
+- [ ] Mae's first lines are static; a line keyed on marketPhase() ("morning prices, dear") would sell the clock better
 
 ### E. Tech
 - [x] Headless Playwright suites in tests/marshmallow, npm run test:mq (Nov 19)
@@ -118,7 +122,8 @@ up next to the SNES classics. Single HTML file, no build step, phone-first.
 - Rails: rail(m, pts) stamps straight segments into m.rail (a Set of 'i,j'); railNext(i,j,di,dj) picks the next direction (a lever's on-direction when G.flags['lever_'+id] is set, else straight, else the lever's off-direction, else the first open branch, never backward). Carts ride with boardCart()/updateRide()/endRide(): the cart rolls away from Puff, o.px/o.py hold its pixel spot while moving (null when parked), heat is zero while riding, and loadMap parks every cart back on ox/oy and clears P.ride. Lever flags persist across loads. reach.cjs flags rail-only platforms as UNREACHABLE by design; the e2e41 rides prove them.
 - Night chests: chest.night hides the chest (chestHidden) until the beacon is lit and nightAmount() > 0.5; refreshSolids skips hidden chests and interact ignores them, drawChest shows a sparkle for a hidden one at night.
 - Lighthouse: objects 'lighthouse' (solid 2x2, drawn 64 px tall over the sea) and 'beacon' (solid, lit by G.flags.beaconLit via lightBeacon(), a playScript with a card and a say step). NPCs take `unless:` (hidden while a flag is set) beside `req:`; the keeper is two NPCs on one tile. drawBeam() returns whether it drew (night only) so tests can check it. Plate doors are named per map in tryPush (lighthouseDoor).
-- Next major candidates: a Marzipan Market in Donut Village (a second shop with hats and toppings traded for badges, a trader NPC with stock that changes with the day clock); a Fudge Swamp region south of the coast (sinking mud, will-o'-wisps, a Bog Toad); a boss rush door in the Keep once every mini-boss is beaten.
+- Next major candidates: a Fudge Swamp region south of the coast (sinking mud that slows and toasts, will-o'-wisps that lure, a Bog Toad mini-boss, a Fudge Crust topping); a boss rush door in the Keep once every mini-boss is beaten (timed, badge for a clean run); a second save-file feature, the Scrapbook, that lists saved photos by place.
+- Shops: shop items take id, name, price and any of once, needs (flag), top (topping id), hat (hat id), badges (count), when (marketPhase list), craft (label only); the NPC takes openLate to skip the night closing. Tests drive a shop with shopMenu(npc) and answer with the G.choice callback.
 - Photo mode: G.photo holds {frame,cap,hud,cx,cy,hint,saved,flash,clean}; step() hands input to updatePhoto() before cutscenes and messages, render() stops after drawPhotoOverlay(). A tap on a direction (pressedT within 140 ms) cycles; a hold pans. savePhoto() calls renderPhotoClean() (overlay off) then photoCanvas() composes the frame around the live canvas and scales 3x; the save goes through capDownloads.save when the page has the downloads capability, else an anchor download. Tests stub capDownloads and HTMLAnchorElement.prototype.click.
 - Plate objects: a map with more than one plate gives each 'o' tile a {type:'plate',id} object; the door it opens is a pdoor with the same id (flag id+'Door'). A plate object is not solid and has no draw case (the tile draws itself); objAt without a type will return it, which is harmless.
 - Hats can sit anywhere on Puff: drawHat is called after the body, so a collar piece (the bow tie at y+9..y+13) works the same as a head piece.
@@ -156,6 +161,7 @@ up next to the SNES classics. Single HTML file, no build step, phone-first.
 - In Puff's home, tile (8,1) faces the bed when looking down; tests must face up (dir 1) to hit the wall.
 
 ## Log
+- Dec 21: Marzipan Market with Mae, time-of-day specials, badge shelf, two hats and the Marzipan Glaze (e2e47); photo mode hides Puff on V; STATS counts pictures
 - Dec 20: photo mode with frames, captions, pan and PNG save (e2e46); tile painter sheet (sprites_mq tiles); System tab note follows the list
 - Dec 19: Gingerbread Manor mini-dungeon with bookcase plates, the pantry and the Gumdrop Butler, bow tie hat (e2e45); golem palette and glow; slot card boss total; manor ambience; cart-spot save looked at and declined (strand risk)
 - Dec 18: Candy Cane Forest region with beetles and vines, candy cane tile, Cane Sprinkles (e2e44); e2e16 gust check made deterministic; map and badge counts updated

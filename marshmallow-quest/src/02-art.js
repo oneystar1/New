@@ -83,7 +83,7 @@ function drawMallow(x,y,dir,frame,toast,mood='ok',squish=0,tint){
 function drawShadow(x,y,w){ctx.fillStyle='rgba(0,0,0,0.28)';ctx.beginPath();ctx.ellipse(Math.round(x),Math.round(y),w/2,2.5,0,0,7);ctx.fill();}
 // Donut house: 48x56 ring house with glaze, drips, sprinkles, arched door and a smoking chimney.
 function drawDonutHouse(x,y,style,t){
-  const glaze=['#ff7fb0','#8ad7ff','#ffd36b','#c9a0ff'][style],glazeD=['#d9548a','#4fa8e6','#d9a63a','#9a6fd9'][style],ring='#dca45c',ringD='#a8713a',out='#3a2214';
+  const glaze=['#ff7fb0','#8ad7ff','#ffd36b','#c9a0ff','#eae2a6'][style],glazeD=['#d9548a','#4fa8e6','#d9a63a','#9a6fd9','#bdb26a'][style],ring='#dca45c',ringD='#a8713a',out='#3a2214';
   const sprin=['#fffaf0','#ff3b1f','#3fa34d','#3e6fd8','#ffd23f','#ff5aa5'];x=Math.round(x);y=Math.round(y);
   const ell=(c,cx,cy,rx,ry)=>{ctx.fillStyle=c;ctx.beginPath();ctx.ellipse(x+cx,y+cy,rx,ry,0,0,7);ctx.fill();};
   ctx.fillStyle='rgba(0,0,0,0.3)';ctx.fillRect(x+3,y+50,42,4);

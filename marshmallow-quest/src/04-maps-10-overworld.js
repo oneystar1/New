@@ -3,7 +3,7 @@
   rect(m,0,0,48,56,'t');rect(m,2,2,44,52,'.');
   rect(m,4,50,40,2,'p');rect(m,23,8,2,46,'p');
   scatter(m,2,40,44,13,'f',40,rnd);
-  house(m,4,45,0,'house0');house(m,15,45,1,'house1');house(m,26,45,2,'house2');house(m,37,45,3,'home');
+  house(m,4,45,0,'house0');house(m,15,45,1,'house1');house(m,26,45,2,'house2');house(m,37,45,3,'home');house(m,9,45,4,'market');
   m.objs.push({type:'sign',x:10,y:51,text:"DONUT VILLAGE. Pink: the Elder. Blue: Baker Crumb. Yellow: Granny Sprinkle. Purple: Puff's home."});
   m.objs.push({type:'campfire',x:30,y:41});m.objs.push({type:'campfire',x:12,y:27});
   m.objs.push({type:'sign',x:25,y:40,text:"NORTH: Toasty Woods, then Ember Keep. EAST of the woods: Cinder Cave. WEST, past the pond: the Frosted Peaks. Fire monsters ahead. Stay cool, stay white."});

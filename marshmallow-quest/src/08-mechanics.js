@@ -16,7 +16,8 @@ function updatePhoto(){const p=G.photo;p.t++;if(p.hint>0)p.hint--;if(p.saved>0)p
   const sp=keys.run?4:2;let dx=(keys.right?sp:0)-(keys.left?sp:0),dy=(keys.down?sp:0)-(keys.up?sp:0); // a held direction pans; a tap cycles the frame or caption
   if(pressedT.left!=null&&keys.left&&performance.now()-pressedT.left<140)dx=0;if(pressedT.right!=null&&keys.right&&performance.now()-pressedT.right<140)dx=0;if(pressedT.up!=null&&keys.up&&performance.now()-pressedT.up<140)dy=0;if(pressedT.down!=null&&keys.down&&performance.now()-pressedT.down<140)dy=0;
   const m=G.map;p.cx=Math.max(Math.min(0,(m.w*T-W)/2),Math.min(Math.max(0,m.w*T-W),p.cx+dx));p.cy=Math.max(Math.min(0,(m.h*T-(H-HUD))/2),Math.min(Math.max(0,m.h*T-(H-HUD)),p.cy+dy));G.cam.x=p.cx;G.cam.y=p.cy;
-  if(justPressed('a')||justPressed('item')){savePhoto();}pressed.a=0;pressed.b=0;pressed.c=0;pressed.item=0;}
+  if(justPressed('item')){p.noPuff=!p.noPuff;audio.sfx('menu');}
+  if(justPressed('a')){savePhoto();}pressed.a=0;pressed.b=0;pressed.c=0;pressed.item=0;}
 function photoSize(){const p=G.photo;const sh=p.hud?H:H-HUD;const fr=PHOTO_FRAMES[p.frame];const pad=fr==='polaroid'?{l:10,t:10,r:10,b:34}:fr==='film'?{l:14,t:6,r:14,b:6}:fr==='postcard'?{l:8,t:8,r:8,b:22}:{l:0,t:0,r:0,b:0};return {w:W+pad.l+pad.r,h:sh+pad.t+pad.b,pad,sh,fr};}
 function drawPhotoFrame(c,sz){const {pad,sh,fr}=sz;const cap=photoCaption();c.save();c.font='8px "Press Start 2P", monospace';c.textBaseline='top';
   if(fr==='polaroid'){c.fillStyle='#fffaf0';c.fillRect(0,0,sz.w,sz.h);c.fillStyle='#e6dccb';c.fillRect(0,sz.h-1,sz.w,1);c.fillRect(sz.w-1,0,1,sz.h);}
@@ -40,7 +41,7 @@ function drawPhotoOverlay(){const p=G.photo;if(!p||p.clean)return;const f=PHOTO_
   if(!p.hud){ctx.fillStyle='#17111c';ctx.fillRect(0,H-HUD,W,HUD);ctx.fillStyle='#4a3756';ctx.fillRect(0,H-HUD,W,1);}
   const cap=photoCaption();if(cap){ctx.fillStyle='rgba(23,17,28,0.7)';ctx.fillRect(0,H-HUD-18,W,18);text(cap,W/2,H-HUD-13,'#fffaf0','center');}
   if(p.saved>0){text('SAVED',W/2,H-HUD+8,'#8fe38f','center');}else if(p.saved<0){text('COULD NOT SAVE',W/2,H-HUD+8,'#ff6a6a','center');}
-  else if(p.hint>0||!p.hud){const a=p.hint>0?1:0.6;ctx.globalAlpha=a;text('FRAME '+f.toUpperCase()+'  CAPTION '+cp.toUpperCase(),W/2,H-HUD+4,'#e9d6c4','center');text('A SAVE  B HUD  START DONE',W/2,H-HUD+14,'#8a7a8c','center');ctx.globalAlpha=1;}}
+  else if(p.hint>0||!p.hud){const a=p.hint>0?1:0.6;ctx.globalAlpha=a;text('FRAME '+f.toUpperCase()+'  CAPTION '+cp.toUpperCase(),W/2,H-HUD+4,'#e9d6c4','center');text('A SAVE  B HUD  V PUFF  START DONE',W/2,H-HUD+14,'#8a7a8c','center');ctx.globalAlpha=1;}}
 function assistAsk(){ask('ASSIST MODE',ASSISTS.map(a=>a.label+': '+(assist(a.id)?'ON':'OFF')).concat(['Done']),i=>{if(i<ASSISTS.length){setAssist(ASSISTS[i].id,!assist(ASSISTS[i].id));saveOpts();audio.sfx('menu');assistAsk();}});} // the pause menu's way into the assist toggles
 function ask(title,opts,cb){if(G.demoOn)return;G.choice={title,opts,idx:0,cb};pressed.up=0;pressed.down=0;pressed.a=0;pressed.b=0;}
 function hasFollower(id){return !!(G.F&&G.F.id===id&&!G.F.parked);}
@@ -62,7 +63,8 @@ const TOPPINGS={
   star:{slot:'sprinkle',name:'Star Sprinkles',desc:'Rolls go 20% farther.'},
   cloud:{slot:'glaze',name:'Cloud Glaze',desc:'Wind cannot push Puff.'},
   coal:{slot:'crust',name:'Coal Crust',desc:'Lava and hot trails burn half as hot.'},
-  cane:{slot:'sprinkle',name:'Cane Sprinkles',desc:'Sword swings 15% faster.'}};
+  cane:{slot:'sprinkle',name:'Cane Sprinkles',desc:'Sword swings 15% faster.'},
+  marzipan:{slot:'glaze',name:'Marzipan Glaze',desc:'Picked-up sprinkles count double.'}};
 function tops(){if(!G.toppings)G.toppings={owned:{},eq:{crust:null,glaze:null,sprinkle:null}};return G.toppings;}
 function hasTop(id){const t=tops();return t.eq[TOPPINGS[id].slot]===id;}
 function giveTopping(id,who){const t=tops();t.owned[id]=true;audio.sfx('item');const d=TOPPINGS[id];
@@ -71,9 +73,12 @@ function toppingsMenu(){const t=tops();const ids=Object.keys(TOPPINGS).filter(id
   if(!ids.length){say(["Puff has no toppings yet. The Baker and Granny sell them, and the Baker can craft rarer ones."],null,'TOPPINGS');return;}
   const eq=['crust','glaze','sprinkle'].map(sl=>t.eq[sl]?TOPPINGS[t.eq[sl]].name:'-').join(' / ');
   ask('TOPPINGS: '+eq,ids.map(id=>(hasTop(id)?'[on] ':'[  ] ')+TOPPINGS[id].name).concat(['Done']),i=>{if(i<0||i>=ids.length)return;const id=ids[i];const sl=TOPPINGS[id].slot;t.eq[sl]=hasTop(id)?null:id;audio.sfx('menu');saveGame();toppingsMenu();});}
-function shopMenu(o){if(nightAmount()>0.5){say(["We're closed for the night, dearie. Come back in the morning, or sleep it off at home."],null,o.name);return;}
-  const items=o.shop.filter(it=>!(it.once&&G.items[it.id])&&!(it.id==='glaze'&&(G.items.glazeBought||0)>=3)&&!(it.top&&tops().owned[it.top])&&!(it.needs&&!G.flags[it.needs]));if(!items.length){say(["Nothing left to sell you today!"],null,o.name);return;}
-  ask(`Buy something? You have ${G.coins} sprinkles.`,items.map(it=>`${it.craft?'Craft: ':''}${it.name} (${it.price})`).concat(['Nothing']),i=>{if(i<0||i>=items.length)return;const it=items[i];
+function marketPhase(){if(nightAmount()>0.5)return 'night';const t=(G.dayT%14400)/14400;return t<0.2?'morning':t<0.4?'noon':'evening';} // the market's shelves turn with the clock
+function shopMenu(o){if(nightAmount()>0.5&&!o.openLate){say(["We're closed for the night, dearie. Come back in the morning, or sleep it off at home."],null,o.name);return;}
+  const items=o.shop.filter(it=>!(it.once&&G.items[it.id])&&!(it.id==='glaze'&&(G.items.glazeBought||0)>=3)&&!(it.top&&tops().owned[it.top])&&!(it.needs&&!G.flags[it.needs])&&!(it.hat&&G.flags['hat_'+it.hat])&&!(it.when&&!it.when.includes(marketPhase())));if(!items.length){say(["Nothing left to sell you today!"],null,o.name);return;}
+  const locked=it=>it.badges&&badgeCount()<it.badges;
+  ask(`Buy something? You have ${G.coins} sprinkles.`,items.map(it=>locked(it)?`${it.name} (needs ${it.badges} badges)`:`${it.craft?'Craft: ':''}${it.name} (${it.price})`).concat(['Nothing']),i=>{if(i<0||i>=items.length)return;const it=items[i];
+    if(locked(it)){say([`That one's for the badge shelf. Come back with ${it.badges} badges; you have ${badgeCount()}.`],null,o.name);return;}
     if(G.coins<it.price){say(["Not enough sprinkles, I'm afraid. Monsters and bushes drop them."],null,o.name);return;}
     G.coins-=it.price;audio.sfx('item');
     if(it.top){giveTopping(it.top,o.name);}
@@ -81,6 +86,8 @@ function shopMenu(o){if(nightAmount()>0.5){say(["We're closed for the night, dea
     else if(it.id==='lamp'){G.items.lamp=true;say(["A sturdy LAMP. Dark caves and dark nights will be a lot friendlier now."],null,o.name);}
     else if(it.id==='glaze'){G.items.glazeBought=(G.items.glazeBought||0)+1;giveCap(0.1);say(["Honey glaze, fresh from the oven. Your TOAST meter grows a little."],null,o.name);}
     else if(it.id==='swordlv'){G.items.swordLv=2;say(["There. Sharp enough to split a sprinkle. Your sword now hits twice as hard."],null,o.name);}
+    else if(it.hat){G.flags['hat_'+it.hat]=true;say([`Puff got the ${HATS[it.hat].name.toUpperCase()}! Put it on from the GEAR tab or the badge wall.`],null,o.name);}
+    else if(it.id==='bag'){const r=Math.random();if(r<0.3){G.coins+=12;say(["The bag held... twelve sprinkles! More than you paid. Don't tell the others."],null,o.name);}else if(r<0.7){G.items.frost+=2;say(["Two FROST JARS, wrapped in wax paper. Not bad for a bag."],null,o.name);}else{G.items.frost++;say(["One FROST JAR and a lot of crumpled paper. That's the gamble, dear."],null,o.name);}}
     saveGame();});}
 function updateFollower(){const F=G.F;if(!F)return;F.frame++;
   if(F.parked){F.toast=Math.max(0,F.toast-0.002);return;}
