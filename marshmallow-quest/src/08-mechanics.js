@@ -36,12 +36,13 @@ function savePhoto(){const p=G.photo;p.hint=0;const wasHud=p.hud;renderPhotoClea
   toBlob(blob=>{if(!blob){fail();return;}G.lastPhoto={name,size:blob.size};if(capDownloads){capDownloads.save({filename:name,data:blob}).then(done,e=>{if(e&&e.code==='declined')p.saved=0;else fail();});return;}
     try{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},2000);done();}catch(e){fail();}});p.hud=wasHud;}
 function renderPhotoClean(){const p=G.photo;const h0=p.hint,s0=p.saved;p.hint=0;p.saved=0;p.clean=true;render();p.clean=false;p.hint=h0;p.saved=s0;}
+function photoHint(){return document.body.classList.contains('touch')?'TAP: PICK  HOLD: PAN  A: SAVE':'A SAVE  B HUD  V PUFF  START DONE';} // touch players tap the pad to cycle and hold it to pan
 function drawPhotoOverlay(){const p=G.photo;if(!p||p.clean)return;const f=PHOTO_FRAMES[p.frame],cp=PHOTO_CAPS[p.cap];
   if(p.flash>0){ctx.fillStyle='rgba(255,250,240,'+(p.flash/8*0.8)+')';ctx.fillRect(0,0,W,H);p.flash--;}
   if(!p.hud){ctx.fillStyle='#17111c';ctx.fillRect(0,H-HUD,W,HUD);ctx.fillStyle='#4a3756';ctx.fillRect(0,H-HUD,W,1);}
   const cap=photoCaption();if(cap){ctx.fillStyle='rgba(23,17,28,0.7)';ctx.fillRect(0,H-HUD-18,W,18);text(cap,W/2,H-HUD-13,'#fffaf0','center');}
   if(p.saved>0){text('SAVED',W/2,H-HUD+8,'#8fe38f','center');}else if(p.saved<0){text('COULD NOT SAVE',W/2,H-HUD+8,'#ff6a6a','center');}
-  else if(p.hint>0||!p.hud){const a=p.hint>0?1:0.6;ctx.globalAlpha=a;text('FRAME '+f.toUpperCase()+'  CAPTION '+cp.toUpperCase(),W/2,H-HUD+4,'#e9d6c4','center');text('A SAVE  B HUD  V PUFF  START DONE',W/2,H-HUD+14,'#8a7a8c','center');ctx.globalAlpha=1;}}
+  else if(p.hint>0||!p.hud){const a=p.hint>0?1:0.6;ctx.globalAlpha=a;text('FRAME '+f.toUpperCase()+'  CAPTION '+cp.toUpperCase(),W/2,H-HUD+4,'#e9d6c4','center');text(photoHint(),W/2,H-HUD+14,'#8a7a8c','center');ctx.globalAlpha=1;}}
 function assistAsk(){ask('ASSIST MODE',ASSISTS.map(a=>a.label+': '+(assist(a.id)?'ON':'OFF')).concat(['Done']),i=>{if(i<ASSISTS.length){setAssist(ASSISTS[i].id,!assist(ASSISTS[i].id));saveOpts();audio.sfx('menu');assistAsk();}});} // the pause menu's way into the assist toggles
 function ask(title,opts,cb){if(G.demoOn)return;G.choice={title,opts,idx:0,cb};pressed.up=0;pressed.down=0;pressed.a=0;pressed.b=0;}
 function hasFollower(id){return !!(G.F&&G.F.id===id&&!G.F.parked);}
@@ -64,7 +65,8 @@ const TOPPINGS={
   cloud:{slot:'glaze',name:'Cloud Glaze',desc:'Wind cannot push Puff.'},
   coal:{slot:'crust',name:'Coal Crust',desc:'Lava and hot trails burn half as hot.'},
   cane:{slot:'sprinkle',name:'Cane Sprinkles',desc:'Sword swings 15% faster.'},
-  marzipan:{slot:'glaze',name:'Marzipan Glaze',desc:'Picked-up sprinkles count double.'}};
+  marzipan:{slot:'glaze',name:'Marzipan Glaze',desc:'Picked-up sprinkles count double.'},
+  fudge:{slot:'crust',name:'Fudge Crust',desc:'Mud neither slows nor warms Puff.'}};
 function tops(){if(!G.toppings)G.toppings={owned:{},eq:{crust:null,glaze:null,sprinkle:null}};return G.toppings;}
 function hasTop(id){const t=tops();return t.eq[TOPPINGS[id].slot]===id;}
 function giveTopping(id,who){const t=tops();t.owned[id]=true;audio.sfx('item');const d=TOPPINGS[id];

@@ -12,6 +12,7 @@ MAPS.house2=interior('Granny Sprinkle\'s Donut',2,{id:'granny',name:'Granny',sty
 MAPS.market=interior('Marzipan Market',4,{id:'mae',name:'Mae',style:0.62,
   lines:["Marzipan Mae, purveyor of the finer confections. Open late, open early, closed never.","I don't sell to just anyone, mind. Show me badges. The more you've earned, the more I'll show you.","The specials change with the sun: cheap frost in the morning, a glaze at noon, and after dark... a bag with a surprise in it."],
   after:["Back again? The shelves turn with the clock, so do come by at different hours.","Badges first, sprinkles second. That's how a market stays classy."],
+  byHour:{morning:'Morning prices, dear. Frost is cheap before noon.',noon:'Noon already. The glaze is just out of the oven.',evening:'Evening. The bag is on the shelf; no peeking.',night:'Still open. The donuts go dark; I do not.'},
   openLate:true,shop:[{id:'daisy',hat:'daisy',name:'Sugar Daisy',price:10,badges:4},{id:'tophat',hat:'tophat',name:'Marzipan Top Hat',price:18,badges:8},{id:'marzipan',top:'marzipan',name:'Marzipan Glaze',price:16,badges:10},
     {id:'frost',name:'Frost Jar, morning price',price:3,when:['morning']},{id:'glaze',name:'Honey glaze, noon special',price:8,when:['noon']},{id:'bag',name:'Mystery Bag',price:5,when:['evening','night']}]},
   {ox:10,oy:48,objs:[{type:'sign',x:1,y:1,text:"MARZIPAN MARKET. 'Fine hats, finer glazes. Stock changes with the hour. Badges get you the good shelf.'"},{type:'jar',x:9,y:1}]});

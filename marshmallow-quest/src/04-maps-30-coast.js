@@ -22,4 +22,5 @@
   m.enemies.push({kind:'ember',x:14,y:12});m.hard=[{kind:'crab',x:20,y:18},{kind:'jelly',x:30,y:8}];
   for(let k=0;k<24;k++){const i=1+(rnd()*22|0),j=2+(rnd()*27|0);if(m.t[j][i]==='d')m.objs.push({type:'shell',x:i,y:j});}
   m.ngplus=[{kind:'crab',x:10,y:10},{kind:'jelly',x:24,y:14},{kind:'ember',x:37,y:19}];
+  m.t[29][5]='d';m.t[28][5]='d';m.objs.push({type:'warp',x:5,y:29,to:'swamp',tx:8,ty:1,dir:0,w:1,h:1});m.objs.push({type:'sign',x:3,y:27,text:"SOUTH: FUDGE SWAMP. 'Mind the mud.' Someone has underlined 'mind' twice."}); // the way south into the swamp
   m.spawn={x:2,y:14};MAPS.coast=m;}

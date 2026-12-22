@@ -9,7 +9,7 @@ const log=await pg.evaluate(()=>{const out={};const run=n=>{for(let i=0;i<n;i++)
   // 1. the facade on the north edge of the forest, and the manor itself
   out.facade=[36,37,38,39,40,41,42].every(i=>f.t[0][i]==='G'&&(f.t[1][i]==='G'||f.t[1][i]==='D'))&&f.t[1][38]==='D'&&f.t[1][39]==='D'&&f.objs.some(o=>o.type==='warp'&&o.to==='manor'&&o.x===38&&o.y===2&&o.w===2)&&f.objs.some(o=>o.type==='sign'&&o.x===40&&o.y===3);
   out.mapOk=m.w===30&&m.h===26&&m.interior===true&&SOLID.has('G')&&!!tile('G',0,0,0)&&m.rooms.length===4&&m.objs.filter(o=>o.type==='plate').length===2&&m.objs.filter(o=>o.type==='block'&&o.look==='book').length===2&&m.objs.filter(o=>o.type==='pdoor').length===2&&m.objs.some(o=>o.type==='warp'&&o.to==='forest')&&m.enemies.some(e=>e.kind==='butler');
-  out.tables=!!ARRIVALS.manor&&m.t[ARRIVALS.manor.ty][ARRIVALS.manor.tx]==='c'&&CAUSE_NAMES.butler==='Gumdrop Butler'&&BADGES.length===24&&BADGES.some(b=>b.id==='butler')&&!!HATS.bowtie&&typeof BUTLER!=='undefined'&&BUTLER.length===2&&BUTLER_L.length===2;
+  out.tables=!!ARRIVALS.manor&&m.t[ARRIVALS.manor.ty][ARRIVALS.manor.tx]==='c'&&CAUSE_NAMES.butler==='Gumdrop Butler'&&BADGES.length===25&&BADGES.some(b=>b.id==='butler')&&!!HATS.bowtie&&typeof BUTLER!=='undefined'&&BUTLER.length===2&&BUTLER_L.length===2;
   // walking north through the door takes Puff inside, with the arrival card
   loadMap('forest',38,4,1);G.ents=[];G.msg=null;clearKeys();delete G.visited.manor;keys.up=1;let guard=0;while(guard++<80){step();if(G.mapName==='manor')break;}clearKeys();run(30);
   out.walksIn=G.mapName==='manor'&&!!G.cut&&G.visited.manor===true;if(G.cut)endScript();G.msg=null;G.msgQ=[];
@@ -49,7 +49,7 @@ const log=await pg.evaluate(()=>{const out={};const run=n=>{for(let i=0;i<n;i++)
   out.questBefore=(()=>{const bd=G.flags.butlerDead;G.flags.butlerDead=false;const q=questList().find(q=>q.id==='manor');G.flags.butlerDead=bd;return !!q&&q.status==='active';})();
   // 9. smaller items: the golem's lighter palette and crack glow, the slot card's boss total, the manor's ambience branch
   out.golemPalette=typeof GPAL!=='undefined'&&GPAL.z==='#56566e'&&GPAL.O==='#ffb347'&&GOLEM.length===3&&GOLEM_L.length===3;
-  out.bossTotal=BOSS_FLAGS.length===7&&BOSS_FLAGS.includes('butlerDead')&&(()=>{G.flags.golemDead=true;G.flags.butlerDead=true;saveGame();const i=slotInfo(G.slot||1);return !!i&&i.bosses>=2;})();
+  out.bossTotal=BOSS_FLAGS.length===8&&BOSS_FLAGS.includes('butlerDead')&&(()=>{G.flags.golemDead=true;G.flags.butlerDead=true;saveGame();const i=slotInfo(G.slot||1);return !!i&&i.bosses>=2;})();
   out.manorAmbient=audio.ambient.toString().includes("m==='manor'");
   out.golemGlow=(()=>{loadMap('mines',33,22,1);G.ents=[];G.flags.golemDead=false;const g=mkEnemy({kind:'golem',x:33,y:25});g.state='windup';G.ents=[g];lights=[];drawEnemy(g,40,40,0);const lit=lights.some(l=>l.r===26);g.state='stun';lights=[];drawEnemy(g,40,40,0);const dark=lights.length===0;G.ents=[];G.flags.golemDead=true;return lit&&dark;})();
   return out;});

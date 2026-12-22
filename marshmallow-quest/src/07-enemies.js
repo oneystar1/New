@@ -1,5 +1,5 @@
 // ---------- update: enemies, hazards, heat ----------
-const CAUSE_NAMES={gull:'Sugar Gull',crumb:'Burnt Crumb',ovenlord:'Oven Lord',ember:'Ember lunge',blue:'blue flame',knight:'Torch Knight',candle:'Candle Knight',slime:'fire slime',bat:'fire bat',snail:'lava snail',toad:'Magma Toad',golem:'Coal Golem',beetle:'peppermint beetle',vine:'licorice vine',butler:'Gumdrop Butler',boss:'Pyre Lord'};
+const CAUSE_NAMES={gull:'Sugar Gull',crumb:'Burnt Crumb',ovenlord:'Oven Lord',ember:'Ember lunge',blue:'blue flame',knight:'Torch Knight',candle:'Candle Knight',slime:'fire slime',bat:'fire bat',snail:'lava snail',toad:'Magma Toad',golem:'Coal Golem',beetle:'peppermint beetle',vine:'licorice vine',butler:'Gumdrop Butler',willo:'bog light',bogtoad:'Bog Toad',boss:'Pyre Lord'};
 function hurtPlayer(amt,from,kb=3.5,cause){if(P.hurt||P.roll||P.carried||P.hop||P.vault)return;
   P.lastHurt={cause:cause||(from&&from.kind?CAUSE_NAMES[from.kind]:'fireball'),t:G.t};
   if(P.soggy)amt*=0.3;if(toastRatio()>0.5)amt*=0.6;if(assist('nodmg'))amt=0;
@@ -127,6 +127,21 @@ function updateEnemy(e){const tg=target(e);const d=dist(e,tg);e.st++;const calm=
       else if(e.state==='hop'){e.z=Math.sin(e.st/24*Math.PI)*10;if(!moveEnt(e,e.vx,e.vy)){e.vx=0;e.vy=0;}if(e.st>24){e.z=0;G.shake=3;
           if(G.ngplus&&!e.rehop){e.rehop=true;e.st=0;const a=Math.atan2(tg.y-e.y,tg.x-e.x);e.vx=Math.cos(a)*e.speed*1.2;e.vy=Math.sin(a)*e.speed*1.2;const tx=Math.floor((e.x+e.w/2)/T),ty=Math.floor((e.y+e.h)/T);if(G.map.t[ty]?.[tx]==='x')G.patches.push({x:tx,y:ty,ttl:120});audio.sfx('boss',e);} // NG+: a second, faster hop that leaves a hot patch
           else{e.rehop=false;e.state='wander';e.st=0;}}}break;
+    case 'willo':{e.ang+=0.04;
+      if(e.state==='flare'){e.heat=1.6;e.radius=44;e.harmless=false;if(e.st===1&&d<40&&!P.roll)hurtPlayer(0.1,e,1,'bog light');if(e.st>36){e.state='wander';e.st=0;e.heat=0;e.radius=0;e.harmless=true;}break;}
+      const a=Math.atan2(P.y-e.y,P.x-e.x);const bob=Math.sin(e.ang*1.3)*0.3;
+      if(!calm&&d<44){moveEnt(e,-Math.cos(a)*e.speed,-Math.sin(a)*e.speed+bob);} // it drifts just out of reach, deeper into the swamp
+      else if(!calm&&d<130){moveEnt(e,Math.cos(a)*0.25,Math.sin(a)*0.25+bob);}
+      else{moveEnt(e,Math.cos(e.ang)*0.4,Math.sin(e.ang*0.7)*0.3);}
+      if(!calm&&inMud()&&d<60&&e.st>30&&!P.roll){e.state='flare';e.st=0;audio.sfx('douse',e);}                 // caught standing in the mud: the light turns on you
+      break;}
+    case 'bogtoad':{const p2=e.hp<=Math.ceil(e.maxhp/2);e.face=tg.x<e.x?-1:1;
+      if(e.state==='wander'){if(e.st>(p2?34:46)){e.state='hop';e.st=0;const a=Math.atan2(tg.y-e.y,tg.x-e.x);e.vx=Math.cos(a)*e.speed;e.vy=Math.sin(a)*e.speed;}
+        if(e.st===18&&d<160&&!calm){for(let k=-1;k<=1;k++){const a=Math.atan2(tg.y-e.y,tg.x-e.x)+k*0.3;G.shots.push({x:e.x+8,y:e.y+4,vx:Math.cos(a)*1.4,vy:Math.sin(a)*1.4,life:110,mud:true});}audio.sfx('boss',e);}}
+      else if(e.state==='hop'){e.z=Math.sin(e.st/24*Math.PI)*12;if(!moveEnt(e,e.vx,e.vy)){e.vx=0;e.vy=0;}
+        if(e.st>24){e.z=0;G.shake=4;audio.sfx('push',e);if(p2){for(let k=0;k<6;k++){const a=k/6*Math.PI*2;G.shots.push({x:e.x+8,y:e.y+6,vx:Math.cos(a)*1.1,vy:Math.sin(a)*1.1,life:60,mud:true});}} // late in the fight every landing splashes a ring of mud
+          e.state='wander';e.st=0;}}
+      break;}
     case 'butler':{e.phase++;e.face=tg.x<e.x?-1:1;const p2=e.hp<=Math.ceil(e.maxhp/2);
       if(e.state==='wander'){if(!calm){const a=Math.atan2(tg.y-e.y,tg.x-e.x);if(d<56)moveEnt(e,-Math.cos(a)*e.speed,-Math.sin(a)*e.speed);else if(d>120)chase(e,e.speed,tg);else moveEnt(e,Math.cos(a+Math.PI/2)*e.speed*0.6,Math.sin(a+Math.PI/2)*e.speed*0.6);} // keeps a polite distance and circles
         if(!calm&&e.st>(p2?60:90)){e.state='windup';e.st=0;}}
@@ -191,7 +206,7 @@ function updateEnemies(){
   for(const s of G.shots){s.x+=s.vx;s.y+=s.vy;s.life--;const sch=G.map.t[Math.floor((s.y+3)/T)]?.[Math.floor((s.x+3)/T)];if(solidAt(s.x+3,s.y+3)&&!G.map.solidObj[Math.floor((s.x+3)/T)+','+Math.floor((s.y+3)/T)]&&!(s.ink&&sch==='~'))s.life=0; // ink flies over the Kraken's pool
     const sb={x:s.x,y:s.y,w:6,h:6};
     if(P.atk&&P.atkType==='spear'&&overlap(attackBox(),sb)){s.life=0;puff(s.x+3,s.y+3,'#9cc8ff',4);audio.sfx('douse');continue;}
-    if(overlap(sb,P)&&!P.hurt&&!P.roll){s.life=0;if(s.ice)chill(0.2,s);else if(s.ink){G.ink=120;hurtPlayer(0.06,s,1,'Kraken ink');}else if(s.gum){P.snared=45;hurtPlayer(0.08,s,1,'Gumdrop Butler');}else hurtPlayer(0.12,s,2);}
+    if(overlap(sb,P)&&!P.hurt&&!P.roll){s.life=0;if(s.ice)chill(0.2,s);else if(s.ink){G.ink=120;hurtPlayer(0.06,s,1,'Kraken ink');}else if(s.gum){P.snared=45;hurtPlayer(0.08,s,1,'Gumdrop Butler');}else if(s.mud){P.snared=60;hurtPlayer(0.06,s,1,'Bog Toad');}else hurtPlayer(0.12,s,2);}
     if(G.F&&!G.F.parked&&overlap(sb,G.F)){s.life=0;G.F.toast+=0.1;}}
   G.shots=G.shots.filter(s=>s.life>0);
   // radiant heat
@@ -203,6 +218,7 @@ function updateEnemies(){
   for(const p of G.patches){const d=dist({x:p.x*T,y:p.y*T,w:T,h:T},P);if(d<22)addH(0.5*(1-d/22)*lavaMul,'burning trail');}
   const ci=Math.floor((P.x+P.w/2)/T),cj=Math.floor((P.y+P.h/2)/T);
   for(let j=cj-1;j<=cj+1;j++)for(let i=ci-1;i<=ci+1;i++){if(j>=0&&i>=0&&j<G.map.h&&i<G.map.w&&G.map.t[j][i]==='L'&&!(G.frozen[i+','+j]>0))addH(0.5*lavaMul,'lava');}
+  if(inMud())addH(0.18*lavaMul,'warm mud');
   if(heat>0)P.heatSrc=topSrc;
   heat*=G.map.heat*(hard()?1.4:easy()?0.7:1);
   if(P.soggy||P.carried||P.hop||P.ride)heat=0;

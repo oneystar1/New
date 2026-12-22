@@ -9,7 +9,7 @@ const log=await pg.evaluate(()=>{const out={};const run=n=>{for(let i=0;i<n;i++)
   // 1. the second fork, the shaft and the hollow are on the map; the golem waits for its trigger
   out.mapOk=m.rail.has('33,12')&&m.rail.has('36,20')&&m.t[12][33]==='L'&&m.t[16][36]==='L'&&m.t[24][34]==='x'&&m.objs.some(o=>o.type==='lever'&&o.id==='fork2')&&m.objs.some(o=>o.type==='trigger'&&o.id==='golem')&&m.objs.some(o=>o.id==='coalchest'&&o.needs==='golemDead');
   out.hardSlimeMoved=MAPS.overworld.hard.some(e=>e.kind==='slime'&&e.x===41&&e.y===17)&&MAPS.overworld.t[17][41]==='x';
-  loadMap('mines',30,17,1);G.msg=null;out.golemWaits=!G.ents.some(e=>e.kind==='golem')&&m.enemies.some(e=>e.kind==='golem')&&!!TOPPINGS.coal&&BADGES.length===24;
+  loadMap('mines',30,17,1);G.msg=null;out.golemWaits=!G.ents.some(e=>e.kind==='golem')&&m.enemies.some(e=>e.kind==='golem')&&!!TOPPINGS.coal&&BADGES.length===25;
   // 2. fork2 off: a cart from the locker runs north and takes the first fork east to the landing
   G.ents=[];const c2=m.objs.find(o=>o.type==='cart'&&o.ox===18);c2.x=30;c2.y=16;refreshSolids();P.dir=1;out.boards=interact()===true&&!!P.ride&&P.ride.dj===-1;out.ride1=ride();out.toLanding=c2.x===36&&c2.y===8;
   // 3. fork2 on: the same ride turns east at the second fork, drops down the shaft and the trigger wakes the golem

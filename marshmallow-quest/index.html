@@ -233,6 +233,7 @@ const audio={ctx:null,muted:false,music:{track:null,next:0,step:0,timer:null},si
     else if(m==='grotto'){if(Math.random()<0.6)this.tone(240+Math.random()*120,0.08,'sine',0.02,160);gap=0.4+Math.random()*0.8;}
     else if(m==='peaks'||m==='glacier'){this.noise(1.2,0.012+Math.random()*0.01,300);gap=1.0+Math.random()*0.6;}
     else if(m==='sky'){this.noise(1.6,0.016+Math.random()*0.012,240);gap=0.7+Math.random()*0.5;}
+    else if(m==='swamp'){if(Math.random()<0.5){const f0=110+Math.random()*40;this.tone(f0,0.12,'square',0.014,-30);this.tone(f0*0.9,0.1,'square',0.012,-20,0.14);}else if(Math.random()<0.4)this.noise(0.08,0.012,2200);gap=0.7+Math.random()*1.2;}
     else if(m==='manor'){if(Math.random()<0.5){this.tone(1800,0.03,'square',0.012,0);this.tone(1500,0.03,'square',0.010,0,0.5);}else if(Math.random()<0.3)this.tone(140+Math.random()*60,0.25,'triangle',0.02,40);gap=1.0+Math.random()*0.4;}
     else if(m==='forest'){if(Math.random()<0.45){const f0=2300+Math.random()*900;this.tone(f0,0.05,'square',0.01,350);this.tone(f0*1.25,0.04,'square',0.008,-200,0.08);}gap=0.6+Math.random()*1.1;}
     else if(m==='coast'){this.noise(1.8,0.014,200);gap=1.6+Math.random()*0.8;}
@@ -447,6 +448,8 @@ function tile(ch,mask,frame,v){const key=ch+mask+frame+v;if(tileCache[key])retur
       if(!N){px('#6a5a74',0,0,16,1);}if(!Wt)px('#2d2436',0,0,1,16);if(!E)px('#2d2436',15,0,1,16);break;}
     case '_':{ctx2(x,FLOOR[v],{a:'#8f88a2',b:'#9a93ad',c:'#a9a2bb',d:'#6f6882'});break;}
     case 'o':{ctx2(x,FLOOR[0],{a:'#8f88a2',b:'#9a93ad',c:'#a9a2bb',d:'#6f6882'});px('#3a3344',3,3,10,10);px('#d6a63a',4,4,8,8);px('#f4d26a',5,5,3,2);px('#a8701a',6,9,5,2);break;}
+    case 'm':{px('#5a3a1a',0,0,16,16);const B=[[1,2,7,3],[9,5,6,4],[2,9,8,4],[11,12,4,3]];B.forEach((r,k)=>px(k%2===v%2?'#6b4522':'#634020',r[0],r[1],r[2],r[3]));for(let k=0;k<5;k++)px('#4a2e14',rnd()*15|0,rnd()*15|0,2,1);for(let k=0;k<3;k++)px('#7a4a24',rnd()*15|0,rnd()*15|0,1,1);
+      const bub=frame?[[4,5],[11,11]]:[[12,12],[5,3]];bub.forEach(([bx,by])=>{px('#8a5a2a',bx,by,2,2);px('#a8703a',bx,by,1,1);});if(!N)px('#7a4a24',0,0,16,1);break;} // warm fudge mud: soft blotches, a few bubbles, a lighter rim at a bank
     case 'G':{px('#8a5a2a',0,0,16,16);for(let j=0;j<4;j++)for(let i=0;i<2;i++){const off=(j%2)*8;px('#a8703a',(i*16+off+1)%16,j*4+1,6,2);}px('#fffaf0',0,0,16,1);px('#fffaf0',3,1,2,1);px('#fffaf0',9,1,2,1);px('#fffaf0',14,1,2,1);px('#ffb6d9',6,7,2,2);px('#8fe38f',12,11,2,2);px('#5a3a1a',0,15,16,1);break;} // gingerbread wall with icing and a gumdrop or two
     case 'N':{grass();px('#1a0d12',5,2,6,14);px('#fffaf0',6,3,4,13);for(let j=3;j<16;j+=4)px('#e0303c',6,j,4,2);px('#1a0d12',1,0,9,4);px('#fffaf0',2,1,7,2);px('#e0303c',2,1,2,2);px('#e0303c',6,1,2,2);px('#2b6b2b',3,13,2,3);px('#2b6b2b',10,14,2,2);px('#ffb6d9',12,4,1,1);break;} // candy cane pole: a striped post with a hook, solid like a tree
     case 'c':{px('#a0202c',0,0,16,16);px('#c0303c',2,2,12,12);px('#d9a63a',7,7,2,2);px('#8a1a24',4,4,1,1);px('#8a1a24',11,11,1,1);px('#8a1a24',11,4,1,1);px('#8a1a24',4,11,1,1);
@@ -583,6 +586,7 @@ MAPS.house2=interior('Granny Sprinkle\'s Donut',2,{id:'granny',name:'Granny',sty
 MAPS.market=interior('Marzipan Market',4,{id:'mae',name:'Mae',style:0.62,
   lines:["Marzipan Mae, purveyor of the finer confections. Open late, open early, closed never.","I don't sell to just anyone, mind. Show me badges. The more you've earned, the more I'll show you.","The specials change with the sun: cheap frost in the morning, a glaze at noon, and after dark... a bag with a surprise in it."],
   after:["Back again? The shelves turn with the clock, so do come by at different hours.","Badges first, sprinkles second. That's how a market stays classy."],
+  byHour:{morning:'Morning prices, dear. Frost is cheap before noon.',noon:'Noon already. The glaze is just out of the oven.',evening:'Evening. The bag is on the shelf; no peeking.',night:'Still open. The donuts go dark; I do not.'},
   openLate:true,shop:[{id:'daisy',hat:'daisy',name:'Sugar Daisy',price:10,badges:4},{id:'tophat',hat:'tophat',name:'Marzipan Top Hat',price:18,badges:8},{id:'marzipan',top:'marzipan',name:'Marzipan Glaze',price:16,badges:10},
     {id:'frost',name:'Frost Jar, morning price',price:3,when:['morning']},{id:'glaze',name:'Honey glaze, noon special',price:8,when:['noon']},{id:'bag',name:'Mystery Bag',price:5,when:['evening','night']}]},
   {ox:10,oy:48,objs:[{type:'sign',x:1,y:1,text:"MARZIPAN MARKET. 'Fine hats, finer glazes. Stock changes with the hour. Badges get you the good shelf.'"},{type:'jar',x:9,y:1}]});
@@ -700,6 +704,7 @@ MAPS.home=interior('Puff\'s Home',3,null,{ox:38,oy:48,objs:[{type:'bed',x:8,y:1,
   m.enemies.push({kind:'ember',x:14,y:12});m.hard=[{kind:'crab',x:20,y:18},{kind:'jelly',x:30,y:8}];
   for(let k=0;k<24;k++){const i=1+(rnd()*22|0),j=2+(rnd()*27|0);if(m.t[j][i]==='d')m.objs.push({type:'shell',x:i,y:j});}
   m.ngplus=[{kind:'crab',x:10,y:10},{kind:'jelly',x:24,y:14},{kind:'ember',x:37,y:19}];
+  m.t[29][5]='d';m.t[28][5]='d';m.objs.push({type:'warp',x:5,y:29,to:'swamp',tx:8,ty:1,dir:0,w:1,h:1});m.objs.push({type:'sign',x:3,y:27,text:"SOUTH: FUDGE SWAMP. 'Mind the mud.' Someone has underlined 'mind' twice."}); // the way south into the swamp
   m.spawn={x:2,y:14};MAPS.coast=m;}
 // ---- The Sugarplum (shipwreck) 30x20: flooded hold, crate puzzle, the Kraken ----
 {const m=newMap(30,20,'#');m.name='The Sugarplum';m.music='cave';m.heat=1.0;m.wall='#';
@@ -741,6 +746,27 @@ MAPS.home=interior('Puff\'s Home',3,null,{ox:38,oy:48,objs:[{type:'bed',x:8,y:1,
   m.hard=[{kind:'crab',x:16,y:36}];m.ngplus=[{kind:'crab',x:8,y:40},{kind:'jelly',x:12,y:24},{kind:'ember',x:9,y:4}];
   m.rooms=[[5,26,18,43],[4,14,19,25],[7,2,16,13]];
   m.spawn={x:11,y:42};MAPS.lighthouse=m;}
+// ---- Fudge Swamp 40x30: warm mud that slows and toasts, pools that keep you soggy, bog lights that lead you astray, and the Bog Toad's pit ----
+{const m=newMap(40,30,'.');m.name='Fudge Swamp';m.music='coast';m.heat=0.8;m.wall='t';const rnd=seeded(77);
+  rect(m,0,0,40,2,'t');rect(m,0,28,40,2,'t');rect(m,0,0,2,30,'t');rect(m,38,0,2,30,'t');rect(m,7,0,3,2,'.');rect(m,7,0,3,1,'t');m.t[0][8]='p';m.t[1][8]='p';m.t[0][7]='t';m.t[0][9]='t'; // the gap north to the coast
+  m.objs.push({type:'warp',x:8,y:0,to:'coast',tx:5,ty:27,dir:1,w:1,h:1});
+  rect(m,2,2,36,26,'m');                                                                   // mud everywhere; the trails are cut out of it
+  rect(m,6,2,5,6,'.');rect(m,6,7,18,3,'.');rect(m,22,9,3,8,'.');rect(m,14,16,11,3,'.');rect(m,12,18,3,6,'.');rect(m,8,23,20,3,'.');rect(m,26,20,3,6,'.');rect(m,26,19,10,2,'.');rect(m,33,12,3,8,'.');rect(m,28,12,8,2,'.');
+  rect(m,4,12,6,4,'.');rect(m,9,13,6,1,'.');rect(m,3,19,6,3,'.');rect(m,8,21,5,1,'.');                                                      // side nooks
+  [[12,3,5,3],[17,11,4,4],[28,4,6,4],[4,25,3,2],[30,24,5,3],[16,20,5,2],[2,8,3,3]].forEach(r=>rect(m,r[0],r[1],r[2],r[3],'s'));           // pools
+  scatter(m,3,3,34,24,'t',26,rnd);                                                           // dead trees in the mud
+  rect(m,16,20,5,2,'s');for(let k=0;k<9;k++){const i=3+(rnd()*34|0),j=3+(rnd()*24|0);if(m.t[j][i]==='m')m.t[j][i]='.';}                  // stepping tufts
+  rect(m,29,3,8,7,'m');rect(m,31,4,4,5,'.');rect(m,30,9,6,1,'m');                                                                           // the toad's pit: an island of ground in a ring of mud
+  m.objs.push({type:'trigger',id:'bogtoad',x:30,y:3,w:6,h:7});m.objs.push({type:'chest',id:'fudgechest',x:33,y:4,item:'topfudge',needs:'bogtoadDead'});
+  m.objs.push({type:'sign',x:9,y:3,text:"FUDGE SWAMP. The mud is warm and it pulls. Keep to the firm ground, and do not follow the lights."});
+  m.objs.push({type:'sign',x:23,y:16,text:"'The pools are cold. A soggy marshmallow does not toast. A soggy marshmallow also swings like one.' - scratched on a plank"});
+  m.objs.push({type:'npc',id:'bogwit',name:'Old Fudge',style:0.85,x:5,y:13,lines:["Hmf. Another one. The lights are not fireflies, they are BOG LIGHTS, and they want you in the mud.","When one starts drifting away from you, it is leading. Stand still in the mud and it comes back to toast you.","The big toad sleeps in the north-east pit. Hits like a sack of fudge. Hop when he hops."],after:["Keep off the mud. Or don't; I'm not your Granny."]});
+  m.objs.push({type:'campfire',x:5,y:20});m.objs.push({type:'jar',x:8,y:12});m.objs.push({type:'jar',x:27,y:25});m.objs.push({type:'coin',x:34,y:19});m.objs.push({type:'coin',x:3,y:26});m.objs.push({type:'coin',x:19,y:17});
+  m.objs.push({type:'chest',id:'swampjars',x:4,y:21,item:'frost3'});
+  [[9,5],[18,8],[23,13],[15,17],[20,24],[27,22],[34,15],[13,20]].forEach(p=>m.objs.push({type:'tuft',x:p[0],y:p[1]}));
+  m.enemies.push({kind:'willo',x:12,y:9},{kind:'willo',x:20,y:14},{kind:'willo',x:10,y:24},{kind:'willo',x:30,y:17},{kind:'slime',x:16,y:8},{kind:'slime',x:24,y:24},{kind:'snail',x:27,y:13},{kind:'snail',x:13,y:22},{kind:'bogtoad',x:33,y:6});
+  m.hard=[{kind:'willo',x:34,y:22},{kind:'slime',x:9,y:14}];m.ngplus=[{kind:'willo',x:6,y:5},{kind:'snail',x:27,y:21},{kind:'slime',x:33,y:13}];
+  m.spawn={x:8,y:2};MAPS.swamp=m;}
 // ---- Frosted Peaks 44x36: snow, ice, pines; cold stiffens Puff unless a fire is near ----
 {const m=newMap(44,36,'n');m.name='Frosted Peaks';m.music='peaks';m.heat=0.8;m.cold=true;m.wall='r';const rnd=seeded(77);
   rect(m,0,0,44,36,'P');rect(m,2,2,40,32,'n');
@@ -922,6 +948,8 @@ function mkEnemy(e){const base={type:'enemy',kind:e.kind,x:e.x*T+3,y:e.y*T+3,w:1
     case 'wisp':Object.assign(base,{hp:1,speed:0.5,heat:0,radius:0,flame:true,blue:true,fly:true,wisp:true,w:8,h:8,x:e.x*T+4,y:e.y*T+4,ang:Math.random()*6.28,life:0});break;
     case 'snail':Object.assign(base,{hp:5,speed:0.25,heat:1.1,radius:26,flame:true,w:14,h:9,x:e.x*T+1,y:e.y*T+5});break;
     case 'golem':Object.assign(base,{hp:6+(hard()?2:0),maxhp:6+(hard()?2:0),speed:0.6,heat:0.6,radius:28,flame:false,mini:true,golem:true,w:18,h:18,x:e.x*T-1,y:e.y*T+2,phase:0,face:1});break; // armored: only hurt while dazed
+    case 'willo':Object.assign(base,{hp:1,speed:0.6,heat:0,radius:0,flame:true,blue:false,fly:true,willo:true,harmless:true,w:8,h:8,x:e.x*T+4,y:e.y*T+4,ang:Math.random()*6.28,home:{x:e.x*T+4,y:e.y*T+4}});break; // a bog light: leads you into the mud, then toasts
+    case 'bogtoad':Object.assign(base,{hp:7+(hard()?2:0),maxhp:7+(hard()?2:0),speed:1.2,heat:0,radius:0,flame:false,mini:true,bogtoad:true,w:20,h:16,x:e.x*T-2,y:e.y*T+4,face:-1});break;
     case 'butler':Object.assign(base,{hp:8+(hard()?2:0),maxhp:8+(hard()?2:0),speed:0.9,heat:0,radius:0,flame:false,mini:true,butler:true,w:14,h:16,x:e.x*T+1,y:e.y*T,phase:0,face:1});break; // keeps his distance and serves gumdrops
     case 'toad':Object.assign(base,{hp:8+(hard()?3:0),speed:1.3,heat:1.2,radius:36,flame:false,mini:true,w:20,h:16,x:e.x*T-2,y:e.y*T+4});break;
     case 'boss':Object.assign(base,{hp:9+(hard()?3:0),maxhp:9+(hard()?3:0),speed:0.9,heat:1.6,radius:46,w:22,h:22,x:e.x*T-3,y:e.y*T+2,boss:true,flame:true,phase:0,spit:0});break;}
@@ -938,7 +966,7 @@ function updateMeteors(){for(const mt of G.meteors){mt.t--;if(mt.t===0){G.shake=
 function drawMeteors(cx,cy,f){for(const mt of G.meteors){const k=1-mt.t/55;const x=Math.round(mt.x-cx),y=Math.round(mt.y-cy);ctx.fillStyle='rgba(40,0,0,'+(0.25+0.45*k)+')';ctx.beginPath();ctx.ellipse(x,y+2,4+10*k,2+5*k,0,0,7);ctx.fill();
     if(k>0.15){ctx.strokeStyle='rgba(255,140,26,'+(0.4+0.5*k)+')';ctx.lineWidth=1;ctx.beginPath();ctx.ellipse(x,y+2,4+10*k,2+5*k,0,0,7);ctx.stroke();}
     const fy=y-mt.t*3-3;ctx.drawImage(FIREBALL[f],x-3,fy);ctx.drawImage(FIREBALL[f^1],x-2,fy-6);lights.push({x,y:fy+3,r:16+8*k});}}
-const FLYERS=new Set(['bat','icebat','gull','wisp','jelly','crumb']);
+const FLYERS=new Set(['bat','icebat','gull','wisp','willo','jelly','crumb']);
 function spawnTile(m,i,j){const ok=(a,b)=>{const ch=m.t[b]?.[a];return ch!=null&&!SOLID.has(ch);};if(ok(i,j))return{i,j};for(let r=1;r<5;r++)for(let a=-r;a<=r;a++)for(let b=-r;b<=r;b++){if(Math.max(Math.abs(a),Math.abs(b))!==r)continue;if(ok(i+a,j+b))return{i:i+a,j:j+b};}return{i,j};}
 function loadMap(name,tx,ty,dir){const m=MAPS[name];G.map=m;if(name==='castle'&&m.ringOn)throneRing(false);G.mapName=name;G.visited[name]=true;
   m.objs=m.objs.filter(o=>!o.drop);G.ents=[];G.shots=[];G.fx=[];G.amb=[];G.patches=[];G.steam=[];G.goo=[];G.meteors=[];G.frozen={};G.ash=[];P.spearOut=null;P.carried=null;P.vault=0;P.hop=null;P.squeeze=null;P.dotUsed=false;P.slide=null;P.falling=0;
@@ -949,12 +977,12 @@ function loadMap(name,tx,ty,dir){const m=MAPS[name];G.map=m;if(name==='castle'&&
   const cooled=name==='castle'&&G.flags.bossDead&&!G.gauntlet;
   const extras=G.ngplus&&m.ngplus?m.ngplus.map(e=>{const t=nearestFree(e.x,e.y);return Object.assign({},e,{x:t.i,y:t.j});}):[];
   const list=(cooled?[]:m.enemies).concat(!cooled&&hard()&&m.hard?m.hard:[]).concat(extras).map((e,i)=>G.ngplus&&i%3===2?Object.assign({},e,{elite:true}):e);
-  for(const e0 of list){if(e0.kind==='boss'||e0.kind==='marshal'||e0.kind==='kraken'||e0.kind==='ovenlord'||e0.kind==='golem'||e0.kind==='butler')continue;if(e0.kind==='toad'&&G.flags.toadDead)continue;let e=e0;
+  for(const e0 of list){if(e0.kind==='boss'||e0.kind==='marshal'||e0.kind==='kraken'||e0.kind==='ovenlord'||e0.kind==='golem'||e0.kind==='butler'||e0.kind==='bogtoad')continue;if(e0.kind==='toad'&&G.flags.toadDead)continue;let e=e0;
     if(!FLYERS.has(e0.kind)){const t=spawnTile(m,e0.x,e0.y);if(t.i!==e0.x||t.j!==e0.y)e=Object.assign({},e0,{x:t.i,y:t.j});} // walkers placed on a solid tile step to the nearest open one
     G.ents.push(mkEnemy(e));}
   if(name==='sky')G.flags.skySeen=true;
   if(name==='oven'){m.heat=G.flags.ovenDead?0.3:1.0;if(!G.flags.ovenDead)G.flags.trig_ovenlord=false;}
-  if(name==='mines'&&!G.flags.golemDead)G.flags.trig_golem=false;if(name==='manor'&&!G.flags.butlerDead)G.flags.trig_butler=false;if(name==='glacier'&&!G.flags.marshalDead)G.flags.trig_marshal=false;if(name==='wreck'&&!G.flags.krakenDead)G.flags.trig_kraken=false;G.lastTide=tideHigh();
+  if(name==='mines'&&!G.flags.golemDead)G.flags.trig_golem=false;if(name==='manor'&&!G.flags.butlerDead)G.flags.trig_butler=false;if(name==='swamp'&&!G.flags.bogtoadDead)G.flags.trig_bogtoad=false;if(name==='glacier'&&!G.flags.marshalDead)G.flags.trig_marshal=false;if(name==='wreck'&&!G.flags.krakenDead)G.flags.trig_kraken=false;G.lastTide=tideHigh();
   if(name==='castle'&&!G.flags.bossDead)G.flags.trig_taunt=false; // the Pyre Lord waits in the throne room until you walk in
   if(cooled){for(const o of m.objs){if(o.type==='torch')o.out=true;}for(let j=0;j<m.h;j++)for(let i=0;i<m.w;i++)if(m.t[j][i]==='L')G.frozen[i+','+j]=1e9;m.cooledNow=true;}else if(name==='castle'){for(const o of m.objs){if(o.type==='torch')delete o.out;}m.cooledNow=false;}
   if((name==='cave'||name==='castle'||name==='grotto'||name==='sky'||name==='oven')&&tx===m.spawn.x&&ty===m.spawn.y)G.checkpoint={map:name,x:tx,y:ty};
@@ -1010,7 +1038,7 @@ const SAVE_KEY='marshmallow-quest-save-3';
 function curSlot(){return (G.opts&&G.opts.slot)||1;}
 function slotKey(n){return n===1?SAVE_KEY:SAVE_KEY+'-s'+n;}
 function saveKey(){return slotKey(curSlot());}
-const BOSS_FLAGS=['toadDead','bossDead','marshalDead','krakenDead','ovenDead','golemDead','butlerDead']; // every boss and mini-boss the slot card counts
+const BOSS_FLAGS=['toadDead','bossDead','marshalDead','krakenDead','ovenDead','golemDead','butlerDead','bogtoadDead']; // every boss and mini-boss the slot card counts
 function slotInfo(n){try{const d=migrateSave(JSON.parse(localStorage.getItem(slotKey(n))));if(!d||!d.flags)return null;const freed=Object.keys(d.freed||{}).filter(k=>d.freed[k]).length;const badges=Object.keys(d.badges||{}).length;
   const bosses=BOSS_FLAGS.filter(k=>d.flags[k]).length;return {freed,seals:d.seals||0,badges,bosses,melts:d.deaths||0,playT:d.playT||0,diff:d.diff||'normal',cleared:!!d.cleared,ngplus:!!d.ngplus,map:d.map||'home'};}catch(e){return null;}}
 function slotName(n){const nm=G.opts.slotNames&&G.opts.slotNames[n];return nm?String(nm).toUpperCase().slice(0,8):'';}
@@ -1045,6 +1073,7 @@ function attackBox(){const r=P.atkType==='spear'?26:16;const cx=P.x+P.w/2,cy=P.y
 function dirVec(d){return[[0,1],[0,-1],[-1,0],[1,0]][d];}
 function facingTile(n=1){let i=Math.floor((P.x+P.w/2)/T),j=Math.floor((P.y+P.h/2)/T);const d=dirVec(P.dir);return{i:i+d[0]*n,j:j+d[1]*n};}
 function objAt(i,j,type){return G.map.objs.find(o=>(type?o.type===type:o.type!=='trigger')&&i>=o.x&&i<o.x+(o.w||1)&&j>=o.y&&j<o.y+(o.h||1)&&(o.type!=='npc'||npcVisible(o)));}
+function inMud(){if(hasTop('fudge')||P.hop||P.ride)return false;const ch=G.map.t[Math.floor((P.y+P.h-2)/T)]?.[Math.floor((P.x+P.w/2)/T)];return ch==='m';} // fudge mud under Puff's feet
 function surfaceAt(){const ch=G.map.t[Math.floor((P.y+P.h)/T)]?.[Math.floor((P.x+P.w/2)/T)];if(ch==='w'||ch==='@'||ch==='S'||ch==='E')return'wood';if(ch==='_'||ch==='x'||ch==='c'||ch==='g'||ch==='o')return'stone';if(ch==='p')return'path';if(ch==='s')return'water';return'grass';}
 function tileFree(i,j){const m=G.map;const ch=m.t[j]?.[i];if(ch==null)return false;if(SOLID.has(ch)&&!(ch==='L'&&G.frozen[i+','+j]>0))return false;return !m.solidObj[i+','+j];}
 function giveCap(n){const from=P.cap;P.cap+=n;P.toast=Math.max(0,P.toast-0.3);G.capAnim={from,to:P.cap,t:0};audio.sfx('grow');for(let k=0;k<12;k++)G.fx.push({x:P.x+5,y:P.y+5,vx:Math.cos(k/12*6.28)*1.4,vy:Math.sin(k/12*6.28)*1.4-0.5,life:26,col:k%2?'#fffaf0':'#ffd23f'});}
@@ -1067,6 +1096,7 @@ function interact(){const f=facingTile();let o=objAt(f.i,f.j);const danger=inDan
     else if(o.item==='topgold'){giveTopping('gold','CHEST');return true;}
     else if(o.item==='topcoal'){giveTopping('coal','CHEST');return true;}
     else if(o.item==='topcane'){giveTopping('cane','CHEST');return true;}
+    else if(o.item==='topfudge'){giveTopping('fudge','CHEST');return true;}
     else if(o.item==='bowtie'){G.flags.hat_bowtie=true;say(["Puff found the BUTLER'S BOW TIE! Crisp, red, and very proper.","Wear it from the badge wall at home (B cycles hats)."],null,'ITEM');}
     else if(o.item==='topcloud'){giveTopping('cloud','CHEST');return true;}
     else if(o.item==='mitt'){G.items.mitt=true;giveCap(0.3);say(["Puff found the OVEN MITT! Lava, coils and burning trails toast him only half as fast, and the TOAST meter is longer."],null,'ITEM');}
@@ -1106,6 +1136,7 @@ const SIDE={
   pantry:{npc:'baker',hat:'chefhat',needs:()=>!!G.flags.spear,onStart:()=>{G.q.pantryStart=stat('kills');},ready:()=>stat('kills')-(G.q.pantryStart||0)>=12,start:"Fire monsters keep raiding my pantry at night! Douse a DOZEN of them for me and I'll make you an honorary baker.",hint:()=>"Doused "+Math.min(12,stat('kills')-(G.q.pantryStart||0))+" of 12 so far. Any fire monster counts.",done:"A dozen monsters doused! Puff, you are hereby an honorary baker. Here, my spare CHEF HAT.",thanks:"The pantry has been quiet since. Honorary baker, remember!"},
   knit:{npc:'granny',hat:'bonnet',needs:()=>!!G.visited.peaks||!!G.items.mitten,start:"I was knitting on the FROSTED PEAKS when a gull made off with my YARN. It's up there by the campfire south of the glacier door. Fetch it, dearie?",hint:"My yarn is on the FROSTED PEAKS, by the campfire south of the glacier door.",found:"Puff found Granny's YARN, slightly gull-chewed. Back to the yellow house!",done:"My yarn! You dear thing. I finished this BONNET with the last of it. Wear it in good health.",thanks:"Knitting again. That bonnet is a proper fit on you."}};
 function talk(o){const first=!o.talked;o.talked=true;let lines=first?o.lines:o.after||o.lines;const pl=!first&&progressLine(o);if(pl)lines=[pl].concat(nightAmount()>0.5?["...It's late, Puff. Even marshmallows need sleep."]:[]);
+  if(o.byHour&&!first&&!pl&&o.byHour[marketPhase()])lines=[o.byHour[marketPhase()]].concat(lines); // a shopkeeper who notices the clock
   // rescued buddies in the village can come along
   if(o.cond&&G.freed[o.cond]){const id=o.cond;
     if(G.follower===id){ask(BUDDY_NAMES[id]+' is following you.',['Keep following','Stay here'],i=>{if(i===1){G.follower=null;G.F=null;say([`${BUDDY_NAMES[id]} waves and heads home.`],null,BUDDY_NAMES[id]);saveGame();}});return;}
@@ -1152,7 +1183,7 @@ function trySqueeze(){const f=facingTile();if(G.map.t[f.j]?.[f.i]!=='q')return f
 // ---------- weather: some days a storm rolls in. Rain in the lowlands, a blizzard on the Peaks ----------
 function stormy(){return G.weather==='storm';}
 function lightningAlpha(){if(!G.lightning)return 0;const k=G.lightning/10;return reduced()?0.08*k:(G.lightning>7?0.55:0.3)*k;}
-function rainHere(){return stormy()&&!!G.map&&!G.map.interior&&(G.mapName==='overworld'||G.mapName==='coast'||G.mapName==='sky'||G.mapName==='forest');}
+function rainHere(){return stormy()&&!!G.map&&!G.map.interior&&(G.mapName==='overworld'||G.mapName==='coast'||G.mapName==='sky'||G.mapName==='forest'||G.mapName==='swamp');}
 function blizzardHere(){return stormy()&&G.mapName==='peaks';}
 function rollWeather(force){const was=G.weather;G.weather=force||(Math.random()<0.35?'storm':'clear');if(G.weather!==was){if(G.puddles&&was==='storm'&&G.weather==='clear')G.puddles.drying=900;else G.puddles=null;}}
 function seedPuddles(){const m=G.map;const rnd=seeded(1000+m.w*31+m.h);const list=[];for(let k=0;k<60;k++){const i=1+(rnd()*(m.w-2)|0),j=1+(rnd()*(m.h-2)|0);const ch=m.t[j][i];if((ch==='.'||ch==='p'||ch==='d')&&!m.objs.some(o=>o.x===i&&o.y===j)&&!list.some(q=>q.x===i&&q.y===j))list.push({x:i,y:j});}G.puddles={map:G.mapName,list};}
@@ -1198,7 +1229,7 @@ function updatePlayer(){
   if(joy.on&&(joy.x||joy.y)){const m=Math.hypot(joy.x,joy.y);const k=0.45+0.55*Math.min(1,m);dx=joy.x/m*k;dy=joy.y/m*k;}
   // sprint: hold Shift (or hold the roll button, or click a stick) to run at one and a half speed
   P.cHold=keys.c?(P.cHold||0)+1:0;P.sprint=!!((keys.run||P.cHold>14)&&(dx||dy)&&!P.charge&&!P.frozen&&!P.slide);
-  const spd=P.speed*(toastRatio()>0.5?0.85:1)*(P.charge>0?0.5:1)*(P.frozen?0.5:1)*(P.sprint?1.5:1)*(P.snared?0.45:1);
+  const spd=P.speed*(toastRatio()>0.5?0.85:1)*(P.charge>0?0.5:1)*(P.frozen?0.5:1)*(P.sprint?1.5:1)*(P.snared?0.45:1)*(inMud()?0.55:1);
   // ice: one step on and you slide until something stops you
   {const ici=Math.floor((P.x+5)/T),icj=Math.floor((P.y+5)/T);const onIce=G.map.t[icj]?.[ici]==='i';
     if(P.slide){const moved=moveEnt(P,P.slide.x*1.9,P.slide.y*1.9);P.anim++;const ni=Math.floor((P.x+5)/T),nj=Math.floor((P.y+5)/T);if(!moved||G.map.t[nj]?.[ni]!=='i'){P.slide=null;if(G.map.t[nj]?.[ni]==='o'&&G.mapName==='glacier'&&!G.flags.glacierDoor){G.flags.glacierDoor=true;audio.sfx('switch');refreshSolids();G.shake=4;say(["The plate clicks under the ice. Far off, a frozen door cracks open."]);saveGame();}}dx=dy=0;}
@@ -1267,7 +1298,8 @@ const BADGES=[
   {id:'coal',name:'Coal Breaker',desc:'Crack the Coal Golem.',col:'#a8a8c4',cond:()=>!!G.flags.golemDead},
   {id:'cane',name:'Cane Walker',desc:'Reach the sweet spot in the Candy Cane Forest.',col:'#e0303c',cond:()=>!!G.opened.canechest},
   {id:'butler',name:'Served Cold',desc:'Dismiss the Gumdrop Butler.',col:'#8fe38f',cond:()=>!!G.flags.butlerDead},
-  {id:'photo',name:'Say Cheese',desc:'Save a picture in photo mode.',col:'#ffd23f',cond:()=>!!(G.stats&&G.stats.photos>=1)}];
+  {id:'photo',name:'Say Cheese',desc:'Save a picture in photo mode.',col:'#ffd23f',cond:()=>!!(G.stats&&G.stats.photos>=1)},
+  {id:'bog',name:'Bog Standard',desc:'Deflate the Bog Toad.',col:'#5fa84a',cond:()=>!!G.flags.bogtoadDead}];
 function stat(k){return (G.stats&&G.stats[k])||0;}
 function bump(k,n=1){G.stats=G.stats||{melts:{},causes:{},time:{}};G.stats[k]=(G.stats[k]||0)+n;}
 function badgeCount(){return BADGES.filter(b=>G.badges&&G.badges[b.id]).length;}
@@ -1319,7 +1351,7 @@ function bossIntro(name,sub,tx,ty,after){const cam0={x:G.cam.x,y:G.cam.y};const 
 // ---------- scripted cutscenes: a list of steps (say, actor, walk, pan, wait, card, sfx, shake, fn) run in order ----------
 // ---------- arrivals: the first time Puff walks into a region, the camera shows it off under a name card ----------
 const ARRIVALS={cave:{name:'CINDER CAVE',sub:'where the ground glows',tx:12,ty:10},castle:{name:'EMBER KEEP',sub:'the Pyre Lord\'s seat',tx:19,ty:22,pans:[{tx:19,ty:22,dur:40},{tx:19,ty:14,dur:50}]},grotto:{name:'GLAZE GROTTO',sub:'sweet, dark and dripping',tx:15,ty:14},
-  peaks:{name:'FROSTED PEAKS',sub:'where marshmallows stiffen',tx:28,ty:12},glacier:{name:'SUGAR GLACIER',sub:'the ice sings',tx:15,ty:10},coast:{name:'CARAMEL COAST',sub:'the tide keeps time',tx:22,ty:12},wreck:{name:'THE SUGARPLUM',sub:'she went down sweet',tx:15,ty:8},lighthouse:{name:'SUGAR LIGHTHOUSE',sub:'dark since the Kraken woke',tx:11,ty:36},forest:{name:'CANDY CANE FOREST',sub:'sweet, striped and watching',tx:20,ty:16},manor:{name:'GINGERBREAD MANOR',sub:'nobody has dusted in years',tx:14,ty:20},mines:{name:'SUGAR MINES',sub:'rock candy and rails',tx:8,ty:24},sky:{name:'SKY BAKERY',sub:'mind the gap',tx:22,ty:8}};
+  peaks:{name:'FROSTED PEAKS',sub:'where marshmallows stiffen',tx:28,ty:12},glacier:{name:'SUGAR GLACIER',sub:'the ice sings',tx:15,ty:10},coast:{name:'CARAMEL COAST',sub:'the tide keeps time',tx:22,ty:12},wreck:{name:'THE SUGARPLUM',sub:'she went down sweet',tx:15,ty:8},lighthouse:{name:'SUGAR LIGHTHOUSE',sub:'dark since the Kraken woke',tx:11,ty:36},forest:{name:'CANDY CANE FOREST',sub:'sweet, striped and watching',tx:20,ty:16},manor:{name:'GINGERBREAD MANOR',sub:'nobody has dusted in years',tx:14,ty:20},swamp:{name:'FUDGE SWAMP',sub:'soft, warm and sinking',tx:8,ty:8},mines:{name:'SUGAR MINES',sub:'rock candy and rails',tx:8,ty:24},sky:{name:'SKY BAKERY',sub:'mind the gap',tx:22,ty:8}};
 function arrive(name){const a=ARRIVALS[name];if(!a||G.gauntlet||G.cut)return;const px=Math.floor((P.x+5)/T),py=Math.floor((P.y+5)/T);
   const pans=(a.pans||[{tx:a.tx,ty:a.ty,dur:50}]).map(q=>({type:'pan',tx:q.tx,ty:q.ty,dur:q.dur||50}));
   playScript([{type:'wait',dur:10},{type:'sfx',n:'grow'},{type:'zoom',to:1.25,dur:60,bg:true},...pans,{type:'card',name:a.name,sub:a.sub,dur:110},{type:'zoom',to:1,dur:35,bg:true},{type:'pan',tx:px,ty:py,dur:35}],()=>updateCam(true));}
@@ -1362,6 +1394,9 @@ function fireTrigger(id){
     if(G.flags.taunt){G.flags.bossFight=true;G.ents.push(mkEnemy(e));refreshSolids();audio.play('boss');audio.sfx('boss');G.shake=10;G.banner={title:'PYRE LORD',text:'"Back for seconds, soft one?"',t:150};return;}
     G.flags.taunt=true;bossIntro('PYRE LORD','Keeper of the Ember',e.x+1,e.y+1,()=>say(["So. The little white one who douses my fires.","Your friends made FINE kindling, Puff. Come closer. Let me see how you toast!"],()=>{G.flags.bossFight=true;G.ents.push(mkEnemy(e));refreshSolids();audio.play('boss');audio.sfx('boss');G.shake=10;saveGame();},'Pyre Lord'));}
   if(id==='toad'){const t=G.ents.find(x=>x.kind==='toad');if(t)bossIntro('MAGMA TOAD','Warden of the Spear',Math.floor(t.x/T)+1,Math.floor(t.y/T),()=>say(["A great wet croak echoes off the stone. The MAGMA TOAD guards the spear!"]));else say(["A great wet croak echoes off the stone. The MAGMA TOAD guards the spear!"]);}
+  if(id==='bogtoad'){if(G.flags.bogtoadDead||G.ents.some(x=>x.bogtoad))return;const e=G.map.enemies.find(x=>x.kind==='bogtoad');const go=()=>{G.flags.bossFight=true;G.ents.push(mkEnemy(e));audio.play('boss');audio.sfx('boss');G.shake=5;};
+    if(G.flags.bogtoadMet){go();G.banner={title:'BOG TOAD',text:'The mud bubbles. He remembers you.',t:150};return;}G.flags.bogtoadMet=true;
+    bossIntro('BOG TOAD','Lord of the Pit',e.x,e.y,()=>say(["The mud in the pit heaves, and a toad the colour of old fudge surfaces with a sound like a boot coming out of a bog.","It blinks, slowly, and opens a mouth full of mud."],go));}
   if(id==='butler'){if(G.flags.butlerDead||G.ents.some(x=>x.butler))return;const e=G.map.enemies.find(x=>x.kind==='butler');const go=()=>{G.flags.bossFight=true;G.ents.push(mkEnemy(e));audio.play('boss');audio.sfx('boss');G.shake=5;};
     if(G.flags.butlerMet){go();G.banner={title:'GUMDROP BUTLER',text:'"Back so soon? The kitchen never closes."',t:150};return;}G.flags.butlerMet=true;
     bossIntro('GUMDROP BUTLER','Keeper of the Manor',e.x,e.y,()=>say(["A tall green gumdrop in a bow tie glides out from behind the table, tray held high.","\"A marshmallow. Unannounced. How... fresh. Do sit. Dessert is served, and it is sticky.\""],go));}
@@ -1388,6 +1423,7 @@ function damageEnemy(e,dmg,spear){if(e.boss3&&e.sub){audio.sfx('hit');puff(e.x+1
       else if(e.boss4&&G.gauntlet){G.gauntlet.stage=3;}
       else if(e.boss4){G.flags.ovenDead=true;G.flags.bossFight=false;G.bossPhase=0;G.map.heat=0.3;audio.play('sky');for(const x of G.ents)if(x.kind==='crumb'&&!x.dead)x.dead=20;say(["The Oven Lord's door slams shut one last time. The coils dim, the heat bleeds out of the brick, and the chest at the back cools enough to open."]);saveGame();}
       else if(e.boss2){G.flags.marshalDead=true;G.flags.bossFight=false;audio.play('cave');say(["The Frost Marshal shatters into a thousand sugar crystals. The glacier sighs, and a chest thaws open by the fires."]);saveGame();}
+      else if(e.bogtoad){G.flags.bogtoadDead=true;G.flags.bossFight=false;audio.play('coast');say(["The Bog Toad lets out a long, wet sigh and sinks into the fudge until only two eyes show. Then not even those.","On the island behind him a chest shakes the mud off its lid."]);saveGame();}
       else if(e.butler){G.flags.butlerDead=true;G.flags.bossFight=false;audio.play('grotto');say(["The Gumdrop Butler sets down his tray, bows very low, and does not get up.","Up by the head of the table, a chest unlocks with a small, polite click."]);saveGame();}
       else if(e.golem){G.flags.golemDead=true;G.flags.bossFight=false;audio.play('cave');say(["The Coal Golem cracks down the middle and slumps into a heap of warm cinders.","At the back of the hollow, the old furnace chest cools enough to open."]);saveGame();}
       else if(G.gauntlet){G.gauntlet.stage=2;G.gauntlet.spawnT=G.t+90;}else{G.flags.toadDead=true;say(["The Magma Toad deflates with a long, sad hiss. The chest in the corner cools and clicks open."]);saveGame();}}return;}
@@ -1515,9 +1551,12 @@ const VINE=[spr(['................','................','................','.....
   spr(['................','..kk........kk..','.kzzk......kzzk.','.kzzkk....kkzzk.','..kkzzk..kzzkk..','....kzzkkzzk....','.....kzYYzk.....','.....kzzzzk.....','......kzzk......','......kzzk......','....kkkzzkkk....','...kzzkzzkzzk...','...kkkkzzkkkk...','..kkkkkkkkkkkk..','...kkkkkkkkk....','................'],Object.assign({},PAL,{k:'#1e1e2c',z:'#3c3c52',Y:'#ffb6d9'}))]; // licorice vine: hidden leaves, rising, grabbing
 const BUTLER=[spr(['......KKKK......','....KKggggKK....','...KgggggggGK...','..KggGGggggGgK..','..KgggggggggGK..','..KgGggKKggggK..','..KgggggKggggK..','..KgggggggggGK..','...KggggggggK...','....KKRRRRKK....','.....KRYRRK.....','....KggggggK....','...KgggggggGK...','...KgGgggggGK...','...KgggggggGK...','...KgGggggggK...','...KgggggggGK...','....KggggggK....','....KKKKKKKK....','................'],Object.assign({},PAL,{g:'#5fcf6a',G:'#9ff0a0',K:'#1a0d12',R:'#e0303c',Y:'#ffd23f',S:'#d6a63a'})),
   spr(['......KKKK......','....KKggggKK....','...KgggggggGK...','..KggGGggggGgK..','..KgggggggggGK..','..KgGggKKggggK..','..KgggggKggggK..','..KgggggggggGK..','...KggggggggK...','....KKRRRRKK....','.....KRYRRK.....','....KggggggKKKK.','...KgggggggGKSSK','...KgGgggggGKSSK','...KgggggggGKKKK','...KgGggggggK...','...KgggggggGK...','....KggggggK....','....KKKKKKKK....','................'],Object.assign({},PAL,{g:'#5fcf6a',G:'#9ff0a0',K:'#1a0d12',R:'#e0303c',Y:'#ffd23f',S:'#d6a63a'}))]; // Gumdrop Butler: idle, and serving the tray
-const KNIGHT_L=KNIGHT.map(flipX),CANDLE_L=CANDLE.map(flipX),SNAIL_L=SNAIL.map(flipX),TOAD_L=TOAD.map(flipX),GOLEM_L=GOLEM.map(flipX),BEETLE_L=BEETLE.map(flipX),BUTLER_L=BUTLER.map(flipX);
+function recolor(img,fn){const c=document.createElement('canvas');c.width=img.width;c.height=img.height;const x=c.getContext('2d');x.drawImage(img,0,0);const d=x.getImageData(0,0,c.width,c.height);for(let i=0;i<d.data.length;i+=4){if(!d.data[i+3])continue;const o=fn(d.data[i],d.data[i+1],d.data[i+2]);d.data[i]=o[0];d.data[i+1]=o[1];d.data[i+2]=o[2];}x.putImageData(d,0,0);return c;}
+const BOG_MAP={'90,10,20':[26,42,16],'196,30,30':[58,107,42],'255,59,31':[95,168,74],'255,140,26':[143,208,112]};const BOGTOAD=TOAD.map(c=>recolor(c,(r,g,b)=>BOG_MAP[r+','+g+','+b]||[r,g,b])); // the toad, in old fudge green
+const WILLO=WISP.map(c=>recolor(c,(r,g,b)=>{const l=(r+g+b)/3;return [Math.round(l*0.55),Math.round(Math.min(255,l*1.05)),Math.round(l*0.35)];})); // the wisp, gone bog green
+const KNIGHT_L=KNIGHT.map(flipX),CANDLE_L=CANDLE.map(flipX),SNAIL_L=SNAIL.map(flipX),TOAD_L=TOAD.map(flipX),GOLEM_L=GOLEM.map(flipX),BEETLE_L=BEETLE.map(flipX),BUTLER_L=BUTLER.map(flipX),BOGTOAD_L=BOGTOAD.map(flipX);
 // ---------- update: enemies, hazards, heat ----------
-const CAUSE_NAMES={gull:'Sugar Gull',crumb:'Burnt Crumb',ovenlord:'Oven Lord',ember:'Ember lunge',blue:'blue flame',knight:'Torch Knight',candle:'Candle Knight',slime:'fire slime',bat:'fire bat',snail:'lava snail',toad:'Magma Toad',golem:'Coal Golem',beetle:'peppermint beetle',vine:'licorice vine',butler:'Gumdrop Butler',boss:'Pyre Lord'};
+const CAUSE_NAMES={gull:'Sugar Gull',crumb:'Burnt Crumb',ovenlord:'Oven Lord',ember:'Ember lunge',blue:'blue flame',knight:'Torch Knight',candle:'Candle Knight',slime:'fire slime',bat:'fire bat',snail:'lava snail',toad:'Magma Toad',golem:'Coal Golem',beetle:'peppermint beetle',vine:'licorice vine',butler:'Gumdrop Butler',willo:'bog light',bogtoad:'Bog Toad',boss:'Pyre Lord'};
 function hurtPlayer(amt,from,kb=3.5,cause){if(P.hurt||P.roll||P.carried||P.hop||P.vault)return;
   P.lastHurt={cause:cause||(from&&from.kind?CAUSE_NAMES[from.kind]:'fireball'),t:G.t};
   if(P.soggy)amt*=0.3;if(toastRatio()>0.5)amt*=0.6;if(assist('nodmg'))amt=0;
@@ -1645,6 +1684,21 @@ function updateEnemy(e){const tg=target(e);const d=dist(e,tg);e.st++;const calm=
       else if(e.state==='hop'){e.z=Math.sin(e.st/24*Math.PI)*10;if(!moveEnt(e,e.vx,e.vy)){e.vx=0;e.vy=0;}if(e.st>24){e.z=0;G.shake=3;
           if(G.ngplus&&!e.rehop){e.rehop=true;e.st=0;const a=Math.atan2(tg.y-e.y,tg.x-e.x);e.vx=Math.cos(a)*e.speed*1.2;e.vy=Math.sin(a)*e.speed*1.2;const tx=Math.floor((e.x+e.w/2)/T),ty=Math.floor((e.y+e.h)/T);if(G.map.t[ty]?.[tx]==='x')G.patches.push({x:tx,y:ty,ttl:120});audio.sfx('boss',e);} // NG+: a second, faster hop that leaves a hot patch
           else{e.rehop=false;e.state='wander';e.st=0;}}}break;
+    case 'willo':{e.ang+=0.04;
+      if(e.state==='flare'){e.heat=1.6;e.radius=44;e.harmless=false;if(e.st===1&&d<40&&!P.roll)hurtPlayer(0.1,e,1,'bog light');if(e.st>36){e.state='wander';e.st=0;e.heat=0;e.radius=0;e.harmless=true;}break;}
+      const a=Math.atan2(P.y-e.y,P.x-e.x);const bob=Math.sin(e.ang*1.3)*0.3;
+      if(!calm&&d<44){moveEnt(e,-Math.cos(a)*e.speed,-Math.sin(a)*e.speed+bob);} // it drifts just out of reach, deeper into the swamp
+      else if(!calm&&d<130){moveEnt(e,Math.cos(a)*0.25,Math.sin(a)*0.25+bob);}
+      else{moveEnt(e,Math.cos(e.ang)*0.4,Math.sin(e.ang*0.7)*0.3);}
+      if(!calm&&inMud()&&d<60&&e.st>30&&!P.roll){e.state='flare';e.st=0;audio.sfx('douse',e);}                 // caught standing in the mud: the light turns on you
+      break;}
+    case 'bogtoad':{const p2=e.hp<=Math.ceil(e.maxhp/2);e.face=tg.x<e.x?-1:1;
+      if(e.state==='wander'){if(e.st>(p2?34:46)){e.state='hop';e.st=0;const a=Math.atan2(tg.y-e.y,tg.x-e.x);e.vx=Math.cos(a)*e.speed;e.vy=Math.sin(a)*e.speed;}
+        if(e.st===18&&d<160&&!calm){for(let k=-1;k<=1;k++){const a=Math.atan2(tg.y-e.y,tg.x-e.x)+k*0.3;G.shots.push({x:e.x+8,y:e.y+4,vx:Math.cos(a)*1.4,vy:Math.sin(a)*1.4,life:110,mud:true});}audio.sfx('boss',e);}}
+      else if(e.state==='hop'){e.z=Math.sin(e.st/24*Math.PI)*12;if(!moveEnt(e,e.vx,e.vy)){e.vx=0;e.vy=0;}
+        if(e.st>24){e.z=0;G.shake=4;audio.sfx('push',e);if(p2){for(let k=0;k<6;k++){const a=k/6*Math.PI*2;G.shots.push({x:e.x+8,y:e.y+6,vx:Math.cos(a)*1.1,vy:Math.sin(a)*1.1,life:60,mud:true});}} // late in the fight every landing splashes a ring of mud
+          e.state='wander';e.st=0;}}
+      break;}
     case 'butler':{e.phase++;e.face=tg.x<e.x?-1:1;const p2=e.hp<=Math.ceil(e.maxhp/2);
       if(e.state==='wander'){if(!calm){const a=Math.atan2(tg.y-e.y,tg.x-e.x);if(d<56)moveEnt(e,-Math.cos(a)*e.speed,-Math.sin(a)*e.speed);else if(d>120)chase(e,e.speed,tg);else moveEnt(e,Math.cos(a+Math.PI/2)*e.speed*0.6,Math.sin(a+Math.PI/2)*e.speed*0.6);} // keeps a polite distance and circles
         if(!calm&&e.st>(p2?60:90)){e.state='windup';e.st=0;}}
@@ -1709,7 +1763,7 @@ function updateEnemies(){
   for(const s of G.shots){s.x+=s.vx;s.y+=s.vy;s.life--;const sch=G.map.t[Math.floor((s.y+3)/T)]?.[Math.floor((s.x+3)/T)];if(solidAt(s.x+3,s.y+3)&&!G.map.solidObj[Math.floor((s.x+3)/T)+','+Math.floor((s.y+3)/T)]&&!(s.ink&&sch==='~'))s.life=0; // ink flies over the Kraken's pool
     const sb={x:s.x,y:s.y,w:6,h:6};
     if(P.atk&&P.atkType==='spear'&&overlap(attackBox(),sb)){s.life=0;puff(s.x+3,s.y+3,'#9cc8ff',4);audio.sfx('douse');continue;}
-    if(overlap(sb,P)&&!P.hurt&&!P.roll){s.life=0;if(s.ice)chill(0.2,s);else if(s.ink){G.ink=120;hurtPlayer(0.06,s,1,'Kraken ink');}else if(s.gum){P.snared=45;hurtPlayer(0.08,s,1,'Gumdrop Butler');}else hurtPlayer(0.12,s,2);}
+    if(overlap(sb,P)&&!P.hurt&&!P.roll){s.life=0;if(s.ice)chill(0.2,s);else if(s.ink){G.ink=120;hurtPlayer(0.06,s,1,'Kraken ink');}else if(s.gum){P.snared=45;hurtPlayer(0.08,s,1,'Gumdrop Butler');}else if(s.mud){P.snared=60;hurtPlayer(0.06,s,1,'Bog Toad');}else hurtPlayer(0.12,s,2);}
     if(G.F&&!G.F.parked&&overlap(sb,G.F)){s.life=0;G.F.toast+=0.1;}}
   G.shots=G.shots.filter(s=>s.life>0);
   // radiant heat
@@ -1721,6 +1775,7 @@ function updateEnemies(){
   for(const p of G.patches){const d=dist({x:p.x*T,y:p.y*T,w:T,h:T},P);if(d<22)addH(0.5*(1-d/22)*lavaMul,'burning trail');}
   const ci=Math.floor((P.x+P.w/2)/T),cj=Math.floor((P.y+P.h/2)/T);
   for(let j=cj-1;j<=cj+1;j++)for(let i=ci-1;i<=ci+1;i++){if(j>=0&&i>=0&&j<G.map.h&&i<G.map.w&&G.map.t[j][i]==='L'&&!(G.frozen[i+','+j]>0))addH(0.5*lavaMul,'lava');}
+  if(inMud())addH(0.18*lavaMul,'warm mud');
   if(heat>0)P.heatSrc=topSrc;
   heat*=G.map.heat*(hard()?1.4:easy()?0.7:1);
   if(P.soggy||P.carried||P.hop||P.ride)heat=0;
@@ -1795,12 +1850,13 @@ function savePhoto(){const p=G.photo;p.hint=0;const wasHud=p.hud;renderPhotoClea
   toBlob(blob=>{if(!blob){fail();return;}G.lastPhoto={name,size:blob.size};if(capDownloads){capDownloads.save({filename:name,data:blob}).then(done,e=>{if(e&&e.code==='declined')p.saved=0;else fail();});return;}
     try{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},2000);done();}catch(e){fail();}});p.hud=wasHud;}
 function renderPhotoClean(){const p=G.photo;const h0=p.hint,s0=p.saved;p.hint=0;p.saved=0;p.clean=true;render();p.clean=false;p.hint=h0;p.saved=s0;}
+function photoHint(){return document.body.classList.contains('touch')?'TAP: PICK  HOLD: PAN  A: SAVE':'A SAVE  B HUD  V PUFF  START DONE';} // touch players tap the pad to cycle and hold it to pan
 function drawPhotoOverlay(){const p=G.photo;if(!p||p.clean)return;const f=PHOTO_FRAMES[p.frame],cp=PHOTO_CAPS[p.cap];
   if(p.flash>0){ctx.fillStyle='rgba(255,250,240,'+(p.flash/8*0.8)+')';ctx.fillRect(0,0,W,H);p.flash--;}
   if(!p.hud){ctx.fillStyle='#17111c';ctx.fillRect(0,H-HUD,W,HUD);ctx.fillStyle='#4a3756';ctx.fillRect(0,H-HUD,W,1);}
   const cap=photoCaption();if(cap){ctx.fillStyle='rgba(23,17,28,0.7)';ctx.fillRect(0,H-HUD-18,W,18);text(cap,W/2,H-HUD-13,'#fffaf0','center');}
   if(p.saved>0){text('SAVED',W/2,H-HUD+8,'#8fe38f','center');}else if(p.saved<0){text('COULD NOT SAVE',W/2,H-HUD+8,'#ff6a6a','center');}
-  else if(p.hint>0||!p.hud){const a=p.hint>0?1:0.6;ctx.globalAlpha=a;text('FRAME '+f.toUpperCase()+'  CAPTION '+cp.toUpperCase(),W/2,H-HUD+4,'#e9d6c4','center');text('A SAVE  B HUD  V PUFF  START DONE',W/2,H-HUD+14,'#8a7a8c','center');ctx.globalAlpha=1;}}
+  else if(p.hint>0||!p.hud){const a=p.hint>0?1:0.6;ctx.globalAlpha=a;text('FRAME '+f.toUpperCase()+'  CAPTION '+cp.toUpperCase(),W/2,H-HUD+4,'#e9d6c4','center');text(photoHint(),W/2,H-HUD+14,'#8a7a8c','center');ctx.globalAlpha=1;}}
 function assistAsk(){ask('ASSIST MODE',ASSISTS.map(a=>a.label+': '+(assist(a.id)?'ON':'OFF')).concat(['Done']),i=>{if(i<ASSISTS.length){setAssist(ASSISTS[i].id,!assist(ASSISTS[i].id));saveOpts();audio.sfx('menu');assistAsk();}});} // the pause menu's way into the assist toggles
 function ask(title,opts,cb){if(G.demoOn)return;G.choice={title,opts,idx:0,cb};pressed.up=0;pressed.down=0;pressed.a=0;pressed.b=0;}
 function hasFollower(id){return !!(G.F&&G.F.id===id&&!G.F.parked);}
@@ -1823,7 +1879,8 @@ const TOPPINGS={
   cloud:{slot:'glaze',name:'Cloud Glaze',desc:'Wind cannot push Puff.'},
   coal:{slot:'crust',name:'Coal Crust',desc:'Lava and hot trails burn half as hot.'},
   cane:{slot:'sprinkle',name:'Cane Sprinkles',desc:'Sword swings 15% faster.'},
-  marzipan:{slot:'glaze',name:'Marzipan Glaze',desc:'Picked-up sprinkles count double.'}};
+  marzipan:{slot:'glaze',name:'Marzipan Glaze',desc:'Picked-up sprinkles count double.'},
+  fudge:{slot:'crust',name:'Fudge Crust',desc:'Mud neither slows nor warms Puff.'}};
 function tops(){if(!G.toppings)G.toppings={owned:{},eq:{crust:null,glaze:null,sprinkle:null}};return G.toppings;}
 function hasTop(id){const t=tops();return t.eq[TOPPINGS[id].slot]===id;}
 function giveTopping(id,who){const t=tops();t.owned[id]=true;audio.sfx('item');const d=TOPPINGS[id];
@@ -1987,7 +2044,7 @@ function drawAmbience(){const cx=Math.round(G.cam.x),cy=Math.round(G.cam.y);
     else if(a.kind==='dust'){ctx.fillStyle='rgba(255,230,200,'+(0.25+Math.sin(a.ph)*0.15)+')';ctx.fillRect(x,y,1,1);}
     else{ctx.fillStyle='rgba(255,255,255,'+(a.life/40*0.35)+')';ctx.fillRect(x,y,1,2);}}}
 // ---------- death animations, one per family ----------
-function deathStyle(e){if(e.boss||e.mini||e.tent)return 'boss';const k=e.kind;if(k==='snowslime'||k==='icebat')return 'shatter';if(k==='gull')return 'feathers';if(k==='jelly'||k==='vine')return 'deflate';if(k==='crab'||k==='snail'||k==='beetle')return 'flip';return 'douse';}
+function deathStyle(e){if(e.boss||e.mini||e.tent)return 'boss';const k=e.kind;if(k==='snowslime'||k==='icebat')return 'shatter';if(k==='gull'||k==='willo')return 'feathers';if(k==='jelly'||k==='vine')return 'deflate';if(k==='crab'||k==='snail'||k==='beetle')return 'flip';return 'douse';}
 function drawDeath(e,x,y,f){const max=e.boss?70:e.mini?50:e.tent?10:20;const k=Math.max(0,Math.min(1,e.dead/max));const st=deathStyle(e);const cx=x+e.w/2,cy=y+e.h/2;const seed=(e.home?e.home.x+e.home.y:0)|0;
   if(st==='boss'){ctx.globalAlpha=Math.min(1,e.dead/20);const s=e.boss?22:e.mini?20:10;ctx.fillStyle='#8fc0ff';ctx.fillRect(x-2,y+s-4,s+4,4);ctx.fillStyle='#bfefff';ctx.fillRect(x,y+s-3,s,2);ctx.globalAlpha=1;
     for(let i=0;i<4;i++){ctx.fillStyle='rgba(255,255,255,0.7)';ctx.fillRect(x+i*4+(G.t%5),y-e.dead/2-i*3,3,3);}
@@ -2032,6 +2089,8 @@ function drawEnemy(e,x,y,f){const fl=e.flash>0;if(fl){ctx.save();ctx.filter='bri
     case 'bat':{drawShadow(x+6,y+14,8);ctx.drawImage(BAT[(G.t>>2)&1],x-2,y-4+Math.sin(G.t/5)*1.5);lights.push({x:x+6,y:y+2,r:16});break;}
     case 'wisp':{const fl2=e.state==='flare';if(fl2){ctx.save();ctx.filter='brightness(1.8)';}ctx.drawImage(WISP[(G.t>>3)&1],x-1,y-2+Math.sin(G.t/7)*2,fl2?14:10,fl2?14:10);if(fl2)ctx.restore();lights.push({x:x+4,y:y+2,r:fl2?36:18});break;}
     case 'snail':drawShadow(x+7,y+10,14);ctx.drawImage((e.face<0?SNAIL_L:SNAIL)[f],x-1+shakeX,y-7);lights.push({x:x+7,y:y-1,r:18});break;
+    case 'willo':{const fl2=e.state==='flare';if(fl2){ctx.save();ctx.filter='brightness(1.6)';}ctx.drawImage(WILLO[(G.t>>3)&1],x-1,y-2+Math.sin(G.t/6)*2,fl2?14:10,fl2?14:10);if(fl2)ctx.restore();lights.push({x:x+4,y:y+2,r:fl2?34:18});break;}
+    case 'bogtoad':{const z=e.z||0;drawShadow(x+10,y+16,22-z*0.5);ctx.drawImage((e.face<0?BOGTOAD_L:BOGTOAD)[e.state==='hop'?1:f],x-2,y-6-z);break;}
     case 'butler':{drawShadow(x+7,y+17,16);const img=(e.face<0?BUTLER_L:BUTLER)[e.state==='windup'?1:e.state==='dash'?1:(f&1)];ctx.drawImage(img,x-1+(e.state==='windup'?shakeX:0),y-4+(e.state==='wander'&&(G.t>>3&1)?1:0));break;}
     case 'golem':{drawShadow(x+9,y+19,20);const img=(e.face<0?GOLEM_L:GOLEM)[e.state==='stun'?2:e.state==='charge'?1:0];ctx.drawImage(img,x-1+(e.state==='windup'?shakeX:0)+(e.state==='charge'?e.face*2:0),y-2+(e.state==='wander'&&(f&1)?1:0));if(e.state!=='stun')lights.push({x:x+9,y:y+8,r:e.state==='windup'||e.state==='charge'?26:16});
       if(e.state!=='stun')lights.push({x:x+9,y:y+8,r:e.state==='windup'?30:22});else if(G.t>>3&1){ctx.fillStyle='#fffaf0';ctx.fillRect(x+1,y-6,2,2);ctx.fillRect(x+15,y-8,2,2);ctx.fillRect(x+8,y-9,2,2);}break;}
@@ -2071,7 +2130,7 @@ function drawEnts(){const cx=Math.round(G.cam.x),cy=Math.round(G.cam.y);const f=
     if(e.boss){ctx.fillStyle='#1a0d12';ctx.fillRect(x-7,y-16,36,4);ctx.fillStyle=G.bossPhase===2?'#ff3b1f':'#ffd23f';ctx.fillRect(x-6,y-15,Math.round(34*e.hp/e.maxhp),2);}}
   if(P.prompt&&!G.msg&&!P.atk&&!P.roll&&!G.choice){const bx=Math.round(P.prompt.x-cx)-6,by=Math.round(P.prompt.y-cy)-16+Math.round(Math.sin(G.t/9)*1.5);ctx.fillStyle='#1a0d12';ctx.fillRect(bx-1,by-1,14,13);ctx.fillRect(bx+4,by+12,4,2);ctx.fillStyle=P.prompt.push?'#c9a0ff':'#ffb347';ctx.fillRect(bx,by,12,11);ctx.fillStyle='#1a0d12';ctx.font='8px "Press Start 2P", monospace';ctx.textAlign='center';ctx.textBaseline='top';ctx.fillText(P.prompt.push?'>':'A',bx+6,by+2);}
   drawMeteors(cx,cy,f);
-  for(const s of G.shots){const sx=Math.round(s.x-cx),sy=Math.round(s.y-cy);if(s.gum){ctx.fillStyle='#1a0d12';ctx.fillRect(sx,sy+1,6,4);ctx.fillRect(sx+1,sy,4,6);ctx.fillStyle=(s.life>>2&1)?'#8fe38f':'#ff6ab0';ctx.fillRect(sx+1,sy+1,4,4);ctx.fillStyle='#fffaf0';ctx.fillRect(sx+2,sy+1,1,1);}else if(s.ink){ctx.fillStyle='#2a1040';ctx.fillRect(sx,sy+1,6,4);ctx.fillRect(sx+1,sy,4,6);ctx.fillStyle='#5a3a7a';ctx.fillRect(sx+2,sy+2,2,2);}else if(s.ice){ctx.fillStyle='#1a2a5a';ctx.fillRect(sx+2,sy,2,8);ctx.fillRect(sx+1,sy+1,4,5);ctx.fillStyle='#bfefff';ctx.fillRect(sx+2,sy+1,2,5);ctx.fillStyle='#ffffff';ctx.fillRect(sx+2,sy+1,1,2);}else{ctx.drawImage(FIREBALL[f],sx,sy);lights.push({x:s.x+3-cx,y:s.y+3-cy,r:14});}}
+  for(const s of G.shots){const sx=Math.round(s.x-cx),sy=Math.round(s.y-cy);if(s.mud){ctx.fillStyle='#1a0d12';ctx.fillRect(sx-1,sy,7,5);ctx.fillRect(sx,sy-1,5,7);ctx.fillStyle='#6b4522';ctx.fillRect(sx,sy,5,5);ctx.fillStyle='#a8703a';ctx.fillRect(sx+1,sy+1,2,1);}else if(s.gum){ctx.fillStyle='#1a0d12';ctx.fillRect(sx,sy+1,6,4);ctx.fillRect(sx+1,sy,4,6);ctx.fillStyle=(s.life>>2&1)?'#8fe38f':'#ff6ab0';ctx.fillRect(sx+1,sy+1,4,4);ctx.fillStyle='#fffaf0';ctx.fillRect(sx+2,sy+1,1,1);}else if(s.ink){ctx.fillStyle='#2a1040';ctx.fillRect(sx,sy+1,6,4);ctx.fillRect(sx+1,sy,4,6);ctx.fillStyle='#5a3a7a';ctx.fillRect(sx+2,sy+2,2,2);}else if(s.ice){ctx.fillStyle='#1a2a5a';ctx.fillRect(sx+2,sy,2,8);ctx.fillRect(sx+1,sy+1,4,5);ctx.fillStyle='#bfefff';ctx.fillRect(sx+2,sy+1,2,5);ctx.fillStyle='#ffffff';ctx.fillRect(sx+2,sy+1,1,2);}else{ctx.drawImage(FIREBALL[f],sx,sy);lights.push({x:s.x+3-cx,y:s.y+3-cy,r:14});}}
   if(G.F){const F=G.F;const fx=Math.round(F.x-cx),fy=Math.round(F.y-cy);drawShadow(fx+5,fy+13,10);const moving=Math.hypot(P.x-F.x,P.y-F.y)>16&&!F.parked;drawMallow(fx-3,fy-3,P.dir,moving?(F.frame>>3)&3:0,F.toast,F.heating?'sad':'happy',moving?0:Math.sin(F.frame/16)*1.2);
     if(F.toast>0.05){ctx.fillStyle='#1a0d12';ctx.fillRect(fx-3,fy-8,16,3);ctx.fillStyle=F.toast>0.7?'#ff3b1f':'#deaa5a';ctx.fillRect(fx-2,fy-7,Math.round(14*F.toast),1);}}
   if(P.spearOut){const s=P.spearOut;ctx.save();ctx.translate(Math.round(s.x-cx)+5,Math.round(s.y-cy)+5);ctx.rotate(s.ret?G.t*0.6:[Math.PI,0,-Math.PI/2,Math.PI/2][s.dir]);ctx.drawImage(SPEAR,-8,-12,16,16);ctx.restore();}
@@ -2154,6 +2213,7 @@ function questList(){const fc=freedCount();const main={id:'main',name:'Free the 
     {id:'coast',name:'Caramel Coast',area:'coast',status:G.items.compass?'done':G.visited.coast?'active':'new',line:G.items.compass?'The Kraken sleeps. Captain\'s Compass claimed.':G.visited.coast?'Cross the pools at low tide and board the Sugarplum.':'East of the woods. Hot sand, hotter crabs, and a wreck in the shallows.'},
     {id:'lighthouse',name:'Sugar Lighthouse',area:'coast',status:G.flags.beaconLit?'done':G.visited.lighthouse?'active':G.visited.coast?'new':'locked',line:G.flags.beaconLit?'The lamp is lit. Keeper\'s Glaze earned.':G.visited.lighthouse?'Crate on the plate, cross the gallery in the lulls, light the lamp at the top.':'An island south of the pools, reached at low tide. Its lamp went dark.'},
     {id:'forest',name:'Candy Cane Forest',area:'forest',status:G.opened.canechest?'done':G.visited.forest?'active':G.flags.spear?'new':'locked',line:G.opened.canechest?'The sweet spot is yours. Cane Sprinkles earned.':G.visited.forest?'Beetles are soft only while dizzy; vines rest after they grab. The east trail ends at a wall of canes.':'A path leaves Sugarfield to the southeast, past the cave road.'},
+    {id:'swamp',name:'Fudge Swamp',area:'swamp',status:G.flags.bogtoadDead?'done':G.visited.swamp?'active':G.visited.coast?'new':'locked',line:G.flags.bogtoadDead?'The Bog Toad sank. Fudge Crust earned.':G.visited.swamp?'Keep to firm ground; the Bog Toad sleeps in the north-east pit.':'A path leads south off the Caramel Coast into the mud.'},
     {id:'manor',name:'Gingerbread Manor',area:'forest',status:G.flags.butlerDead?'done':G.visited.manor?'active':G.visited.forest?'new':'locked',line:G.flags.butlerDead?'The butler is dismissed. Bow tie earned.':G.visited.manor?'Bookcases on wheels open the doors. The butler waits in the great hall.':'A manor on the north edge of the Candy Cane Forest. The door is open.'},
     {id:'mines',name:'Sugar Mines',area:'peaks',status:G.opened.helmet?'done':G.visited.mines?'active':G.visited.peaks?'new':'locked',line:G.opened.helmet?"The foreman's locker is open. Miner's Helmet earned.":G.visited.mines?'Ride the carts over the lava. A lever on the north landing throws the fork.':'A mine mouth in the south pines of the Peaks. The carts still run.'},
     {id:'golem',name:'Coal Hollow',area:'peaks',status:G.flags.golemDead?'done':G.flags.golemMet?'active':G.opened.helmet?'new':'locked',line:G.flags.golemDead?'The Coal Golem is cinders. Coal Crust earned.':G.flags.golemMet?'Dodge the charge so it slams a wall, then strike while it is dazed.':'A second fork by the locker leads down a shaft. Something eats the carts.'},
@@ -2231,17 +2291,17 @@ function systemRows(){const touch=document.body.classList.contains('touch');retu
 function drawSystem(){const rows=systemRows();G.sysIdx=Math.max(0,Math.min(rows.length-1,G.sysIdx||0));text('SYSTEM',14,28,'#ffb347');listRows(rows,G.sysIdx,42,14);text('Progress saves at every door.',14,42+rows.length*12+6,'#8a7a8c');pauseFooter(['A: choose   B: resume']);}
 function drawPause(){
   // schematic map of Sugarfield
-  const areas={village:{x:76,y:150,w:104,h:22,n:'Donut Village'},woods:{x:76,y:110,w:104,h:30,n:'Toasty Woods'},cave:{x:184,y:114,w:68,h:22,n:'Cinder Cave'},keep:{x:92,y:66,w:72,h:34,n:'Ember Keep'},grotto:{x:2,y:114,w:72,h:22,n:'Glaze Grotto'},peaks:{x:2,y:66,w:84,h:30,n:'Frosted Peaks'},coast:{x:184,y:150,w:68,h:22,n:'Caramel Coast'},sky:{x:2,y:36,w:84,h:24,n:'Sky Bakery'},forest:{x:184,y:66,w:68,h:34,n:'Candy Cane'}};
-  const vis={village:true,woods:G.visited.overworld,cave:G.visited.cave,keep:G.visited.castle,grotto:G.visited.grotto,peaks:G.visited.peaks||G.visited.glacier,coast:G.visited.coast||G.visited.wreck,sky:G.visited.sky,forest:G.visited.forest||G.visited.manor};
-  ctx.fillStyle='#4a3756';ctx.fillRect(127,100,2,52);ctx.fillRect(43,60,2,6);ctx.fillRect(180,124,6,2);ctx.fillRect(72,124,4,2);ctx.fillRect(180,160,4,2);ctx.fillRect(217,100,2,14);
+  const areas={village:{x:76,y:150,w:104,h:22,n:'Donut Village'},woods:{x:76,y:110,w:104,h:30,n:'Toasty Woods'},cave:{x:184,y:114,w:68,h:22,n:'Cinder Cave'},keep:{x:92,y:66,w:72,h:34,n:'Ember Keep'},grotto:{x:2,y:114,w:72,h:22,n:'Glaze Grotto'},peaks:{x:2,y:66,w:84,h:30,n:'Frosted Peaks'},coast:{x:184,y:150,w:68,h:22,n:'Caramel Coast'},swamp:{x:2,y:150,w:68,h:22,n:'Swamp'},sky:{x:2,y:36,w:84,h:24,n:'Sky Bakery'},forest:{x:184,y:66,w:68,h:34,n:'Candy Cane'}};
+  const vis={village:true,woods:G.visited.overworld,cave:G.visited.cave,keep:G.visited.castle,grotto:G.visited.grotto,peaks:G.visited.peaks||G.visited.glacier,coast:G.visited.coast||G.visited.wreck,sky:G.visited.sky,forest:G.visited.forest||G.visited.manor,swamp:G.visited.swamp};
+  ctx.fillStyle='#4a3756';ctx.fillRect(127,100,2,52);ctx.fillRect(43,60,2,6);ctx.fillRect(180,124,6,2);ctx.fillRect(72,124,4,2);ctx.fillRect(180,160,4,2);ctx.fillRect(217,100,2,14);ctx.fillRect(70,160,6,2);
   for(const k in areas){const a=areas[k];const on=vis[k];ctx.fillStyle=on?'#2e2440':'#1e1826';ctx.fillRect(a.x,a.y,a.w,a.h);ctx.fillStyle=on?'#ffb347':'#4a3756';ctx.fillRect(a.x,a.y,a.w,1);ctx.fillRect(a.x,a.y+a.h-1,a.w,1);ctx.fillRect(a.x,a.y,1,a.h);ctx.fillRect(a.x+a.w-1,a.y,1,a.h);
     if(on){ctx.font='8px "Press Start 2P", monospace';ctx.textAlign='center';ctx.textBaseline='top';ctx.fillStyle='#e9d6c4';ctx.save();ctx.translate(a.x+a.w/2,a.y+a.h/2-3);ctx.scale(0.75,0.75);ctx.fillText(a.n,0,0);ctx.restore();}
     else text('?',a.x+a.w/2,a.y+a.h/2-4,'#4a3756','center');
-    const bossLeft={keep:!G.flags.bossDead,cave:!G.flags.toadDead,peaks:!G.flags.marshalDead,coast:!G.flags.krakenDead,sky:!G.flags.ovenDead,forest:G.visited.manor&&!G.flags.butlerDead}[k];if(on&&bossLeft){ctx.fillStyle='#1a0d12';ctx.fillRect(a.x+a.w-9,a.y+a.h-8,7,6);ctx.fillStyle='#ff3b1f';ctx.fillRect(a.x+a.w-8,a.y+a.h-7,5,4);ctx.fillStyle='#ffd23f';ctx.fillRect(a.x+a.w-7,a.y+a.h-6,3,2);}
+    const bossLeft={keep:!G.flags.bossDead,cave:!G.flags.toadDead,peaks:!G.flags.marshalDead,coast:!G.flags.krakenDead,sky:!G.flags.ovenDead,forest:G.visited.manor&&!G.flags.butlerDead,swamp:!G.flags.bogtoadDead}[k];if(on&&bossLeft){ctx.fillStyle='#1a0d12';ctx.fillRect(a.x+a.w-9,a.y+a.h-8,7,6);ctx.fillStyle='#ff3b1f';ctx.fillRect(a.x+a.w-8,a.y+a.h-7,5,4);ctx.fillStyle='#ffd23f';ctx.fillRect(a.x+a.w-7,a.y+a.h-6,3,2);}
     if(k==='coast'&&on&&G.flags.beaconLit){ctx.fillStyle='#ffd23f';ctx.fillRect(a.x+2,a.y+2,3,3);ctx.fillStyle='#fff2b0';ctx.fillRect(a.x+3,a.y+3,1,1);} // the lighthouse lamp
     if(goalArea()===k&&(G.t>>4&1)){ctx.fillStyle='#ffd23f';ctx.fillRect(a.x+a.w-7,a.y-3,5,5);ctx.fillStyle='#ff3b1f';ctx.fillRect(a.x+a.w-6,a.y-2,3,3);}
     const side=questList().filter(q=>q.id!=='main'&&q.area===k&&q.status!=='done');if(side.length&&on){ctx.fillStyle='#1a0d12';ctx.fillRect(a.x+2,a.y-4,8,9);ctx.fillStyle=side.some(q=>q.status==='active')?'#ffd23f':'#8fc0ff';ctx.fillRect(a.x+3,a.y-3,6,7);ctx.fillStyle='#1a0d12';ctx.fillRect(a.x+5,a.y-2,2,3);ctx.fillRect(a.x+5,a.y+2,2,1);}}
-  const here=G.map.interior||(G.mapName==='overworld'&&P.y>40*T)?'village':G.mapName==='overworld'?'woods':G.mapName==='cave'?'cave':G.mapName==='grotto'?'grotto':G.mapName==='sky'?'sky':(G.mapName==='peaks'||G.mapName==='glacier')?'peaks':(G.mapName==='coast'||G.mapName==='wreck')?'coast':'keep';const a=areas[here];
+  const here=G.map.interior||(G.mapName==='overworld'&&P.y>40*T)?'village':G.mapName==='overworld'?'woods':G.mapName==='cave'?'cave':G.mapName==='grotto'?'grotto':G.mapName==='sky'?'sky':(G.mapName==='peaks'||G.mapName==='glacier')?'peaks':(G.mapName==='coast'||G.mapName==='wreck')?'coast':G.mapName==='swamp'?'swamp':'keep';const a=areas[here];
   drawMallow(a.x+2,a.y+a.h-14,0,0,P.toast/P.cap,'ok');
   pauseFooter(wrap(G.goal||'',30).slice(0,2));}
 

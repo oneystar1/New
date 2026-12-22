@@ -67,7 +67,8 @@ play the published page.
   hot, from the Coal Hollow), Cane Sprinkles (faster sword, from the Candy
   Cane Forest), Fire
   Sprinkles (sword hurts flames more), Star Sprinkles (longer rolls),
-  Marzipan Glaze (picked-up sprinkles count double, from the market). Open the
+  Marzipan Glaze (picked-up sprinkles count double, from the market),
+  Fudge Crust (mud neither slows nor warms, from the swamp). Open the
   menu from the pause screen with C.
 - **Marzipan Market.** The pale yellow donut on the village row, between
   the Baker and Granny. Marzipan Mae is open at night when the other shops
@@ -136,6 +137,19 @@ play the published page.
   him between trays. Reward: the Butler's Bow Tie (a hat worn at the
   collar), the Served Cold badge and a quest entry. The slot card now counts
   every boss and mini-boss.
+- **Fudge Swamp** (optional). A path leaves the Caramel Coast at its
+  south-west corner. The swamp is warm fudge mud cut by trails of firm
+  ground: in the mud Puff moves at half speed and slowly toasts, so cross
+  it in short hops between tufts, or wear the Fudge Crust. Cold pools make
+  him soggy, which stops the toasting but slows the sword. Bog Lights are
+  not fireflies: they drift just out of reach when you are close and creep
+  nearer when you are far, and if you stand still in the mud near one it
+  flares and burns. Rolling past them is safe. Old Fudge, a hermit on the
+  west trail, explains all this with no patience at all. The Bog Toad
+  sleeps on an island in the north-east pit, ringed by mud: he spits three
+  mud blobs that stick you in place, hops at you, and once half beaten
+  every landing splashes a ring of mud. Reward: the Fudge Crust topping
+  (mud neither slows nor warms), the Bog Standard badge and a quest entry.
 - **Frosted Peaks.** West past the pond: snow, pines, frozen lakes you slide
   across, and a COLD meter that replaces toast. Away from fire Puff stiffens;
   frozen stiff he moves at half speed and cannot roll. Campfires thaw him.

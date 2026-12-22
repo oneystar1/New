@@ -8,7 +8,7 @@ const log=await pg.evaluate(()=>{const out={};const run=n=>{for(let i=0;i<n;i++)
   // 1. the way in from Sugarfield, and the region itself
   out.owPath=[44,45,46,47].every(i=>ow.t[37][i]==='p')&&ow.objs.some(o=>o.type==='warp'&&o.to==='forest'&&o.x===47&&o.y===37)&&ow.objs.some(o=>o.type==='sign'&&o.x===43&&o.y===38);
   out.mapOk=m.w===44&&m.h===34&&SOLID.has('N')&&m.t[0][0]==='N'&&m.t[16][20]==='p'&&!!tile('N',0,0,0)&&m.objs.some(o=>o.type==='npc'&&o.id==='minty')&&m.objs.some(o=>o.id==='canechest'&&o.item==='topcane')&&m.objs.some(o=>o.type==='warp'&&o.to==='overworld');
-  out.tables=!!ARRIVALS.forest&&m.t[ARRIVALS.forest.ty][ARRIVALS.forest.tx]==='p'&&CAUSE_NAMES.beetle==='peppermint beetle'&&!!TOPPINGS.cane&&BADGES.length===24&&deathStyle({kind:'beetle'})==='flip'&&deathStyle({kind:'vine'})==='deflate';
+  out.tables=!!ARRIVALS.forest&&m.t[ARRIVALS.forest.ty][ARRIVALS.forest.tx]==='p'&&CAUSE_NAMES.beetle==='peppermint beetle'&&!!TOPPINGS.cane&&BADGES.length===25&&deathStyle({kind:'beetle'})==='flip'&&deathStyle({kind:'vine'})==='deflate';
   loadMap('overworld',45,37,3);G.ents=[];G.msg=null;clearKeys();delete G.visited.forest;keys.right=1;let guard=0;while(G.mapName!=='overworld'||guard++<80){step();if(G.mapName==='forest')break;}clearKeys();run(30);
   out.walksIn=G.mapName==='forest'&&!!G.cut;if(G.cut)endScript();G.msg=null;G.msgQ=[];
   G.weather='storm';out.rains=rainHere()===true;G.weather='clear';
