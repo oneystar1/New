@@ -67,6 +67,22 @@ export const SEASONS: SeasonDef[] = [
     ],
   },
   {
+    id: 'summersellout',
+    name: 'Sellout Summer',
+    icon: '🏖️',
+    blurb: 'Three weeks of heat. Everything melts, everything sells, and the line forms before the sprinklers come on.',
+    start: [7, 1],
+    end: [7, 21],
+    tokenName: 'Popsicle Sticks',
+    tokenIcon: '🍡',
+    setBonus: 0.09,
+    lineFlavor: [
+      'A dad in line has a cooler. The cooler is for the globs. The kids get warm juice.',
+      'The employee is handing out water. The sneaker bros are handing out business cards.',
+      'Someone set up a canopy at 4am. Someone else set up under it at 5am. Negotiations are ongoing.',
+    ],
+  },
+  {
     id: 'dohlloween',
     name: 'Globoween',
     icon: '🎃',
@@ -106,6 +122,13 @@ export const SEASON_ITEMS: ItemDef[] = [
   sq('squishyhearts', 'vd_rosemochi', 'Rose Mochi Bouquet', 'rare', '🌹', 16, 3.4, 'Twelve mochi roses. Smells like a candle aisle. Outsold real roses.'),
   dh('squishyhearts', 'vd_lovekube', 'Love Letter Kube', 'ultra', '💌', 9, 8.5, 'Has a tiny note inside. Every note says "restock soon".'),
   sq('squishyhearts', 'vd_goldheart', 'Gold Heart Nana', 'select', '💛', 40, 14.0, 'Gold foil. Numbered to 2,000. "Sold out" was the marketing plan.'),
+  // Sellout Summer
+  dh('summersellout', 'ss_popkube', 'Popsicle Kube', 'common', '🧊', 6, 1.6, 'Cherry on one side, blue on the other. Sticky on every side.'),
+  sq('summersellout', 'ss_sunnana', 'Sunburnt Nana', 'common', '🌞', 13, 1.5, 'Pink on the shoulders. Came out of the box like that.'),
+  dh('summersellout', 'ss_beachglob', 'Beach Ball Glob', 'uncommon', '🏐', 7, 2.8, 'Six colors, one panel always peeling. Bounces once, then sticks to the sand.'),
+  sq('summersellout', 'ss_shellmochi', 'Seashell Mochi 6-Pack', 'rare', '🐚', 16, 3.4, 'Six shells, one pearl mochi. The pearl is already on Marketplace.'),
+  dh('summersellout', 'ss_meltkube', 'Melting Kube', 'ultra', '💧', 9, 8.5, 'Shaped like it is already melting. The trunk of a car finishes the job.'),
+  sq('summersellout', 'ss_lifeguard', 'Lifeguard Nana', 'select', '🛟', 40, 14.0, 'Red shorts, tiny whistle, numbered to 2,000. Saves nobody from the resale price.'),
   // Globoween
   dh('dohlloween', 'hw_pumpkube', 'Pumpkin Kube', 'common', '🎃', 6, 1.6, 'Orange, ribbed, slightly sticky. Like the real thing, but it bounces.'),
   sq('dohlloween', 'hw_mummynana', 'Mummy-Wrapped Nana', 'common', '🧻', 13, 1.5, 'A banana in bandages. The bandages are the product.'),
@@ -141,6 +164,10 @@ export const SEASON_MISSION_NAMES: Record<string, Record<string, string>> = {
     s_tap100: 'Crush Season', s_sales200: 'Love Letters', s_deals3: 'Secret Admirer', s_pull5: 'Box of Chocolates',
     s_restock1: 'Early Bloomer', s_restock2: 'Double Date', s_units20: 'Stock the Candy Aisle', s_ads1: 'Sponsored Swoon',
   },
+  summersellout: {
+    s_tap100: 'Heat Wave', s_sales200: 'Clearance Rack', s_deals3: 'Three Lemonade Stands', s_pull5: 'Cooler Full of Blind Bags',
+    s_restock1: 'Sprinkler Shift', s_restock2: 'Two Trucks, No Shade', s_units20: 'Stock the Cooler', s_ads1: 'Sponsored Sunscreen',
+  },
   dohlloween: {
     s_tap100: 'Trick or Tap', s_sales200: 'Candy Haul', s_deals3: 'Ghosted Three Times', s_pull5: 'Grab Bag',
     s_restock1: 'Graveyard Shift', s_restock2: 'Two Haunted Trucks', s_units20: 'Stock the Crypt', s_ads1: 'Sponsored Scream',
@@ -156,7 +183,7 @@ export function seasonMissionDef(seasonId: string | null | undefined, missionId:
 }
 
 let override: string | null = null;
-/** Force a season on (dev/testing: `?season=dohlidays` or VITE_FORCE_SEASON). `'none'` forces off. */
+/** Force a season on (dev/testing: `?season=dohlidays|squishyhearts|summersellout|dohlloween` or VITE_FORCE_SEASON). `'none'` forces off. */
 export function setSeasonOverride(id: string | null): void {
   override = id && id !== '' ? id : null;
 }

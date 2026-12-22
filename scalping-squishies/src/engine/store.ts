@@ -14,7 +14,7 @@ import { initialState, deserialize, serialize, SAVE_KEY } from './state';
 import {
   tick, computeModifiers, applyOfflineOnLoad, claimOffline, claimComeback, storeUnlocked, startCycle, earn, tapValue,
   pullItem, highestUnlockedStore, sellDuplicate, prestige, credForRun, rollMissions, claimMission,
-  claimDaily, claimPassTier, addBoost, timeSkip, grantReward, bumpMission, isVip, isAdFree, interstitialDue, setRemoteConfig, remoteConfig, remoteRefreshDue, rewardLabel, weeklyReport, weeklyReportText, weeklyReportDue, markReportShown, claimPersonalBest, PERSONAL_BEST_CLOUT, rollCityOffer, unpull, completedSets, newlyCompletedSets, setCompletionLines,
+  claimDaily, claimPassTier, addBoost, timeSkip, grantReward, bumpMission, isVip, isAdFree, interstitialDue, setRemoteConfig, remoteConfig, remoteRefreshDue, rewardLabel, weeklyReport, weeklyReportText, weeklyReportDue, markReportShown, claimPersonalBest, PERSONAL_BEST_CLOUT, rollCityOffer, unpull, completedSets, newlyCompletedSets, setCompletionLines, type MissionContext,
 } from './sim';
 import { STORE_BY_ID } from './data/stores';
 import { MANAGER_BY_STORE } from './data/managers';
@@ -194,6 +194,14 @@ export const useGame = create<GameStore>((set, get) => {
     track('set_complete', { count: fresh.length, id: fresh[0].id });
   };
 
+  /** Mission roll context: ad missions only when this platform can actually show a rewarded ad today. The web mock is always
+   *  ready; on native the AdMob provider reports readiness, and a player at the daily cap gets no ad mission either. */
+  const missionCtx = (s: GameState, now: number): MissionContext => {
+    const p = get().provider;
+    const capped = s.adsToday.date === todayKey(now) && s.adsToday.count >= AD_RULES.dailyRewardedCap;
+    return { adsAvailable: !capped && (p ? p.ads.isReady('free_pull') : true) };
+  };
+
   const adAllowed = (s: GameState, placement: AdPlacement, now: number): string | null => {
     const today = todayKey(now);
     if (s.adsToday.date !== today) s.adsToday = { date: today, count: 0 };
@@ -269,7 +277,7 @@ export const useGame = create<GameStore>((set, get) => {
       }
       forgetSets();
       applyOfflineOnLoad(s, now);
-      rollMissions(s, now, rand);
+      rollMissions(s, now, rand, missionCtx(s, now));
       const reportDue = weeklyReportDue(s, now);
       // VIP daily clout stipend
       if (isVip(s, now)) {
@@ -399,7 +407,7 @@ export const useGame = create<GameStore>((set, get) => {
       const s = deserialize(json, now);
       forgetSets();
       applyOfflineOnLoad(s, now);
-      rollMissions(s, now, rand);
+      rollMissions(s, now, rand, missionCtx(s, now));
       set({ s, now });
       get().save();
     },
@@ -407,7 +415,7 @@ export const useGame = create<GameStore>((set, get) => {
     reset: () => {
       const s = initialState();
       forgetSets();
-      rollMissions(s, Date.now(), rand);
+      rollMissions(s, Date.now(), rand, missionCtx(s, Date.now()));
       set({ s, lastPulls: null, huntMeter: 0 });
       get().save();
     },
@@ -463,7 +471,11 @@ export const useGame = create<GameStore>((set, get) => {
         toast(`Achievement: ${a?.name ?? id} (+${a?.clout ?? 0} Clout)`, a?.icon ?? '🏅', 'rare');
         sfx.achievement();
       }
-      if (Math.floor(now / 1000) !== Math.floor(st.now / 1000)) celebrateSets(s);
+      if (Math.floor(now / 1000) !== Math.floor(st.now / 1000)) {
+        celebrateSets(s);
+        // The day rolled over while the app stayed open: fresh missions without a reload.
+        if (s.missionsDate !== todayKey(now)) { rollMissions(s, now, rand, missionCtx(s, now)); toast('New daily missions are in.', '📋', 'info', 'hunt'); }
+      }
       set({ s: { ...s }, now });
     },
 

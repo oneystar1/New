@@ -54,9 +54,9 @@ GROW
 • Daily missions, a season pass, weekly Con Weekend leaderboards
 
 SEASONS
-• Globlidays, Squishy Hearts and Globoween each bring six exclusives,
-  their own tokens and an event shop. Miss one and it comes back next
-  year.
+• Globlidays, Squishy Hearts, Sellout Summer and Globoween each bring six
+  exclusives, their own tokens and an event shop. Miss one and it comes
+  back next year.
 
 Plays offline. Your runners keep flipping while you are away. No account
 needed. All brands are parodies; any resemblance to a real shortage is

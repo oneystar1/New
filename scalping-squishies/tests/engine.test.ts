@@ -762,6 +762,53 @@ describe('mission pool additions', () => {
 });
 
 describe('context-aware mission roll', () => {
+  it('the store asks the live provider whether an ad can show before rolling an ad mission', async () => {
+    const { useGame, setRng } = await import('../src/engine/store');
+    const { createMockProvider } = await import('../src/monetization/mock');
+    const { AD_RULES } = await import('../src/monetization/provider');
+    const { todayKey } = await import('../src/engine/math');
+    const { MISSION_POOL } = await import('../src/engine/data/missions');
+    const g = useGame.getState();
+    const adIds = new Set(MISSION_POOL.filter((m) => m.counter === 'adsWatched').map((m) => m.id));
+    const hasAd = () => useGame.getState().s.missions.some((m) => adIds.has(m.id));
+    const hooks = { onSimulatedAd: async () => true, onSimulatedPurchase: async () => true };
+    try {
+      const noAds = createMockProvider(hooks);
+      noAds.ads.isReady = () => false;
+      g.setProvider(noAds);
+      for (let seed = 1; seed <= 20; seed++) { setRng(makeRng(seed)); g.reset(); expect(hasAd()).toBe(false); }
+      g.setProvider(createMockProvider(hooks));
+      let sawAd = false;
+      for (let seed = 1; seed <= 40 && !sawAd; seed++) { setRng(makeRng(seed)); g.reset(); sawAd = hasAd(); }
+      expect(sawAd).toBe(true);
+      // At the daily rewarded cap an ad mission is unfinishable today, so it is not offered either.
+      for (let seed = 1; seed <= 20; seed++) {
+        const capped = initialState(Date.now());
+        capped.adsToday = { date: todayKey(Date.now()), count: AD_RULES.dailyRewardedCap };
+        setRng(makeRng(seed)); g.adoptSave(serialize(capped));
+        expect(hasAd()).toBe(false);
+      }
+    } finally { setRng(Math.random); g.setProvider(createMockProvider(hooks)); g.reset(); }
+  });
+  it('missions refresh at midnight while the app stays open', async () => {
+    const { useGame, setRng } = await import('../src/engine/store');
+    const { todayKey } = await import('../src/engine/math');
+    const g = useGame.getState();
+    setRng(makeRng(7));
+    g.reset();
+    const now = Date.now();
+    const stale = useGame.getState().s;
+    stale.missionsDate = todayKey(now - 86_400_000);
+    stale.missions = [];
+    useGame.setState({ s: stale, now: now - 1500 });
+    useGame.getState().frame(now);
+    const after = useGame.getState().s;
+    expect(after.missionsDate).toBe(todayKey(now));
+    expect(after.missions.length).toBe(3);
+    expect(useGame.getState().toasts.some((t) => t.text.includes('New daily missions'))).toBe(true);
+    setRng(Math.random);
+  });
+
   it('a fresh player never rolls trade, dupe or set missions; they return once the state allows them', async () => {
     const { eligibleMissions } = await import('../src/engine/sim');
     const fresh = initialState(T0);

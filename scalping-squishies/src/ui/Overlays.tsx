@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useGame } from '../engine/store';
+import { useGame, type Toast } from '../engine/store';
 import { formatCash, formatDuration } from '../engine/math';
 import { RARITY_LABEL, VARIANT_LABEL } from '../engine/data/items';
 import { PRODUCTS } from '../engine/data/shop';
@@ -30,6 +30,7 @@ export function Overlays() {
   const recap = s.pendingPassRecap;
   const report = useGame((g) => g.pendingReport);
   const dismissReport = useGame((g) => g.dismissReport);
+  const activateToast = (t: Toast) => { if (t.action) { dismissToast(t.id); t.action(); } else if (t.tab) { requestTab(t.tab, t.view); dismissToast(t.id); } };
   const shareReport = useGame((g) => g.shareReport);
   const liveSeason = currentPassSeason(Date.now());
   const splashDone = useGame((g) => g.splashDone);
@@ -146,7 +147,7 @@ export function Overlays() {
       )}
       <div className="toasts" role="status" aria-live="polite">
         {!CONFIG.quiet && toasts.map((t) => (
-          <div key={t.id} className={`toast ${t.kind ?? ''} ${t.tab || t.action ? 'link' : ''}`} role={t.tab || t.action ? 'button' : undefined} onClick={() => { if (t.action) { dismissToast(t.id); t.action(); } else if (t.tab) { requestTab(t.tab, t.view); dismissToast(t.id); } }}>
+          <div key={t.id} className={`toast ${t.kind ?? ''} ${t.tab || t.action ? 'link' : ''}`} role={t.tab || t.action ? 'button' : undefined} tabIndex={t.tab || t.action ? 0 : undefined} onClick={() => activateToast(t)} onKeyDown={(e) => { if ((e.key === 'Enter' || e.key === ' ') && (t.tab || t.action)) { e.preventDefault(); activateToast(t); } else if (e.key === 'Escape') dismissToast(t.id); }}>
             {t.icon && <span>{t.icon}</span>}
             {t.text}
           </div>

@@ -100,7 +100,7 @@ Start the Apple one today; approval can take several days.
       income split is a guess until humans play).
 - [x] First timed event: Globlidays (Nov 20 to Jan 5) is built, with
       Squishy Hearts and Globoween queued on the same calendar system.
-      Test it any day with `?season=dohlidays`.
+      Test any season with `?season=dohlidays|squishyhearts|summersellout|dohlloween`.
 
 ## Phase 4: soft launch (2 to 4 weeks)
 

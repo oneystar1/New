@@ -301,12 +301,13 @@ Bottom tab bar, portrait, 520px max width centred on desktop:
 
 ## Seasons (calendar live events)
 
-Three seasons recur every year by UTC date, with no server needed:
-Dohlidays (Nov 20 to Jan 5, 🍬 Candy Canes), Squishy Hearts (Feb 1 to 16,
-🍫 Chocolates), Dohlloween (Oct 10 to Nov 2, 🌽 Candy Corn). Each brings
-six exclusive items (2 common, 1 uncommon, 1 rare, 1 ultra, 1 limited run)
-with their own sprites and a seasonal set bonus (+12% / +8% / +10% profit,
-permanent). Seasonal items never count toward store pages or family sets,
+Four seasons recur every year by UTC date, with no server needed:
+Globlidays (Nov 20 to Jan 5, 🍬 Candy Canes), Squishy Hearts (Feb 1 to 16,
+🍫 Chocolates), Sellout Summer (Jul 1 to 21, 🍡 Popsicle Sticks), Globoween
+(Oct 10 to Nov 2, 🌽 Candy Corn). Each brings six exclusive items (2 common,
+1 uncommon, 1 rare, 1 ultra, 1 limited run) with their own sprites and a
+seasonal set bonus (+12% / +8% / +9% / +10% profit, permanent). The longest
+gap between seasons is now about 4.5 months (Feb 17 to Jun 30). Seasonal items never count toward store pages or family sets,
 so a missed season cannot lock a permanent set.
 
 While a season is on: 15% of every pull comes from the season pool
@@ -729,3 +730,20 @@ track move without finishing missions.
 - Overlays carry dialog semantics; the toast stack is a live region.
 - The game page has Open Graph and Twitter card tags pointing at the
   press OG image, and a canonical link.
+
+## Dec 22 additions
+
+- Fourth season, Sellout Summer (Jul 1 to 21, Popsicle Sticks, +9% set
+  bonus): six items (`ss_*`) with sprites, three line-flavor beats and a
+  themed name for all eight season missions. Test with
+  `?season=summersellout`. A test now walks the whole year and asserts no
+  two season windows overlap and every season names all eight missions.
+- Linked toasts are keyboard-operable: focusable (`tabIndex=0`), Enter or
+  Space activates, Escape dismisses, visible focus ring.
+- Missions refresh at midnight while the app stays open (once-a-second check
+  in `frame`, toast "New daily missions are in." linking to Hunt). Before,
+  only a reload rolled the new day.
+- The daily mission roll asks the live provider whether a rewarded ad can
+  show (`provider.ads.isReady`) and skips ad missions at the daily rewarded
+  cap, so native players without a loaded ad are never given an ad mission
+  they cannot finish. Closes backlog #100.

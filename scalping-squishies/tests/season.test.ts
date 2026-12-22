@@ -1,7 +1,7 @@
 import { describe, it, expect, afterEach } from 'vitest';
 import { initialState, migrate } from '../src/engine/state';
 import { tick, pullItem, computeModifiers, setProgress, claimDaily, bumpMission } from '../src/engine/sim';
-import { SEASONS, SEASON_ITEMS, SEASON_MISSION_BY_ID, activeSeason, seasonEndsAt, nextSeasonStart, setSeasonOverride, itemsForSeason, SEASON_TOKENS, SEASON_SHOP_PRICE, SEASON_TOKENS_PER_CLOUT } from '../src/engine/data/seasons';
+import { SEASONS, SEASON_ITEMS, SEASON_MISSION_BY_ID, activeSeason, seasonEndsAt, nextSeasonStart, setSeasonOverride, itemsForSeason, SEASON_TOKENS, SEASON_SHOP_PRICE, SEASON_TOKENS_PER_CLOUT, SEASON_MISSION_NAMES, seasonMissionDef } from '../src/engine/data/seasons';
 import { ITEMS, ALL_ITEMS, ITEM_BY_ID } from '../src/engine/data/items';
 import { ART } from '../src/art/art';
 import { tickSeason, earnTokens, buySeasonItem, seasonShop, claimSeasonMission, rollSeasonItem, seasonSets } from '../src/engine/season';
@@ -14,12 +14,30 @@ const at = (y: number, m: number, d: number) => Date.UTC(y, m - 1, d, 12);
 afterEach(() => setSeasonOverride(null));
 
 describe('season calendar', () => {
-  it('three seasons, 18 exclusive items with art, none in the core catalog', () => {
-    expect(SEASONS.length).toBe(3);
-    expect(SEASON_ITEMS.length).toBe(18);
+  it('season windows never overlap and every season names all eight missions', () => {
+    const days: string[] = [];
+    for (let d = new Date(Date.UTC(2027, 0, 1)); d.getUTCFullYear() === 2027; d.setUTCDate(d.getUTCDate() + 1)) {
+      const hits = SEASONS.filter((s) => activeSeason(d.getTime())?.id === s.id);
+      expect(hits.length).toBeLessThanOrEqual(1);
+      if (hits.length) days.push(hits[0].id);
+    }
+    expect(new Set(days)).toEqual(new Set(SEASONS.map((s) => s.id)));
+    const base = Object.keys(SEASON_MISSION_NAMES.squishyhearts);
+    expect(base.length).toBe(8);
+    for (const s of SEASONS) {
+      if (s.id === 'dohlidays') continue; // the holiday names are the defaults on the mission defs themselves
+      expect(Object.keys(SEASON_MISSION_NAMES[s.id] ?? {}).sort()).toEqual([...base].sort());
+      for (const id of base) expect(seasonMissionDef(s.id, id)?.name).toBe(SEASON_MISSION_NAMES[s.id][id]);
+    }
+    expect(seasonMissionDef('summersellout', 's_tap100')?.name).toBe('Heat Wave');
+  });
+
+  it('four seasons, 24 exclusive items with art, none in the core catalog', () => {
+    expect(SEASONS.length).toBe(4);
+    expect(SEASON_ITEMS.length).toBe(24);
     expect(ITEMS.length).toBe(87);
-    expect(ALL_ITEMS.length).toBe(105);
-    expect(new Set(ALL_ITEMS.map((i) => i.id)).size).toBe(105);
+    expect(ALL_ITEMS.length).toBe(111);
+    expect(new Set(ALL_ITEMS.map((i) => i.id)).size).toBe(111);
     for (const it of SEASON_ITEMS) {
       expect(it.season).toBeTruthy();
       expect(it.storeId).toBe('season');
@@ -36,6 +54,10 @@ describe('season calendar', () => {
     expect(activeSeason(at(2027, 1, 5))?.id).toBe('dohlidays');
     expect(activeSeason(at(2027, 1, 6))).toBeNull();
     expect(activeSeason(at(2027, 2, 14))?.id).toBe('squishyhearts');
+    expect(activeSeason(at(2027, 6, 30))).toBeNull();
+    expect(activeSeason(at(2027, 7, 1))?.id).toBe('summersellout');
+    expect(activeSeason(at(2027, 7, 21))?.id).toBe('summersellout');
+    expect(activeSeason(at(2027, 7, 22))).toBeNull();
     expect(activeSeason(at(2027, 10, 31))?.id).toBe('dohlloween');
     expect(activeSeason(at(2027, 11, 3))).toBeNull();
     const s = activeSeason(at(2026, 12, 25))!;
