@@ -51,7 +51,8 @@ The next step. Everything after this needs a public link.
 
 Start the Apple one today; approval can take several days.
 
-- [ ] Apple Developer Program under your LLC or name.
+- [ ] Apple Developer Program under your LLC or name
+      (walkthrough: `docs/apple-enrollment.md`).
 - [ ] App Store Connect record, bundle id
       `com.oneycollectibles.camptheline`.
 - [ ] Create the IAPs with the exact ids from `src/engine/data/shop.ts`
