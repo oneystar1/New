@@ -3,7 +3,7 @@ const G={scene:'title',map:null,mapName:'',cam:{x:0,y:0},t:0,fade:0,fadeTo:null,
   flags:{},freed:{},opened:{},q:{},taken:{},lastHome:{map:'house0',x:5,y:7},
   msg:null,msgQ:[],msgChar:0,msgCb:null,ents:[],fx:[],shots:[],amb:[],patches:[],shake:0,hitstop:0,win:false,paused:false,deaths:0,
   goal:'',banner:null,diff:'normal',trans:null,menu:0,hasSave:false,introPhase:0,introT:0,endT:0,bossPhase:0,visited:{},
-  coins:0,items:{frost:0,lamp:false,swordLv:1},seals:0,follower:null,F:null,steam:[],goo:[],meteors:[],frozen:{},ash:[],dayT:2600,opts:{timer:false,cooling:'normal'},playT:0,cleared:false,ngplus:false,gauntlet:null,best:null,choice:null};
+  coins:0,items:{frost:0,lamp:false,swordLv:1},seals:0,follower:null,F:null,steam:[],goo:[],meteors:[],frozen:{},ash:[],dayT:2600,opts:{timer:false,cooling:'normal'},playT:0,cleared:false,ngplus:false,gauntlet:null,best:null,bestRush:null,choice:null};
 const BUDDIES=['fluff','mallo','squish','dot','bibi','king'];
 function freedCount(){return BUDDIES.filter(b=>G.freed[b]).length;}
 function reduced(){return G.opts.flash==='reduced'||(G.opts.flash!=='normal'&&matchMedia('(prefers-reduced-motion: reduce)').matches);}
@@ -131,7 +131,7 @@ function slotKey(n){return n===1?SAVE_KEY:SAVE_KEY+'-s'+n;}
 function saveKey(){return slotKey(curSlot());}
 const BOSS_FLAGS=['toadDead','bossDead','marshalDead','krakenDead','ovenDead','golemDead','butlerDead','bogtoadDead']; // every boss and mini-boss the slot card counts
 function slotInfo(n){try{const d=migrateSave(JSON.parse(localStorage.getItem(slotKey(n))));if(!d||!d.flags)return null;const freed=Object.keys(d.freed||{}).filter(k=>d.freed[k]).length;const badges=Object.keys(d.badges||{}).length;
-  const bosses=BOSS_FLAGS.filter(k=>d.flags[k]).length;return {freed,seals:d.seals||0,badges,bosses,melts:d.deaths||0,playT:d.playT||0,diff:d.diff||'normal',cleared:!!d.cleared,ngplus:!!d.ngplus,map:d.map||'home'};}catch(e){return null;}}
+  const bosses=BOSS_FLAGS.filter(k=>d.flags[k]).length;return {freed,seals:d.seals||0,badges,bosses,rush:d.bestRush==null?null:d.bestRush,melts:d.deaths||0,playT:d.playT||0,diff:d.diff||'normal',cleared:!!d.cleared,ngplus:!!d.ngplus,map:d.map||'home'};}catch(e){return null;}}
 function slotName(n){const nm=G.opts.slotNames&&G.opts.slotNames[n];return nm?String(nm).toUpperCase().slice(0,8):'';}
 function setSlotName(n,nm){if(!G.opts.slotNames)G.opts.slotNames={};G.opts.slotNames[n]=(nm||'').replace(/[^A-Za-z0-9 !?.'-]/g,'').trim().slice(0,8);saveOpts();}
 function slotLabel(n){const i=slotInfo(n);return (slotName(n)||'SLOT '+n)+': '+(i?i.freed+'/6 '+(i.ngplus?'NG+ ':'')+Math.max(1,Math.round(i.playT/3600))+'m':'EMPTY');}
@@ -142,10 +142,10 @@ function drawSlots(){ctx.fillStyle='rgba(23,17,28,0.96)';ctx.fillRect(0,0,W,H);t
     if(!i){text('Empty',14,y+18,'#7a6a7c');continue;}
     drawMallow(W-34,y+14,0,0,Math.min(1,i.melts/20),i.cleared?'happy':'ok');
     text('Buddies '+i.freed+'/6  Seals '+i.seals+'/6',14,y+16,'#e9d6c4');text('Bosses '+i.bosses+'/'+BOSS_FLAGS.length+'  Badges '+i.badges+'/'+BADGES.length,14,y+26,'#e9d6c4');
-    text(fmtTime(i.playT)+' '+(i.diff==='hard'?'Hard':i.diff==='easy'?'Easy':'Normal')+(i.ngplus?' NG+':i.cleared?' Cleared':'')+' Melts '+i.melts,14,y+36,'#b9a5c6');}
+    text(fmtTime(i.playT)+' '+(i.diff==='hard'?'Hard':i.diff==='easy'?'Easy':'Normal')+(i.ngplus?' NG+':i.cleared?(i.rush!=null?' Rush '+fmtTime(i.rush):' Cleared'):'')+' Melts '+i.melts,14,y+36,'#b9a5c6');}
   if(G.t>>4&1)text('A OR B TO CLOSE',W/2,H-16,'#ffb347','center');tapZones=[{x:0,y:0,w:W,h:H,cb:()=>{pressed.a=1;pressedT.a=performance.now();}}];}
 function saveGame(){if(G.demoOn)return;try{const d={flags:G.flags,freed:G.freed,opened:G.opened,q:G.q,taken:G.taken,deaths:G.deaths,lastHome:G.lastHome,cap:P.cap,diff:G.diff,visited:G.visited,
-    coins:G.coins,items:G.items,seals:G.seals,toppings:G.toppings,follower:G.follower,dayT:G.dayT,opts:G.opts,playT:G.playT,cleared:G.cleared,ngplus:G.ngplus,stats:G.stats,badges:G.badges||{},weather:G.weather||'clear',hat:G.hat||null,v:SAVE_VER,
+    coins:G.coins,items:G.items,seals:G.seals,toppings:G.toppings,follower:G.follower,dayT:G.dayT,opts:G.opts,playT:G.playT,cleared:G.cleared,ngplus:G.ngplus,stats:G.stats,badges:G.badges||{},bestRush:G.bestRush,weather:G.weather||'clear',hat:G.hat||null,v:SAVE_VER,
     map:G.map.interior?G.mapName:G.lastHome.map,tx:G.map.interior?Math.floor((P.x+5)/T):G.lastHome.x,ty:G.map.interior?Math.floor((P.y+5)/T):G.lastHome.y};
   localStorage.setItem(saveKey(),JSON.stringify(d));G.hasSave=true;}catch(e){}}
 const SAVE_VER=6;

@@ -119,7 +119,7 @@ function updateEnemy(e){const tg=target(e);const d=dist(e,tg);e.st++;const calm=
       else if(e.state==='windup'){if(e.st>25){e.state='charge';e.st=0;const a=Math.atan2(tg.y-e.y,tg.x-e.x);e.vx=Math.cos(a)*2.6;e.vy=Math.sin(a)*2.6;audio.sfx('boss',e);}}
       else if(e.state==='charge'){if(!moveEnt(e,e.vx,e.vy)||e.st>34){e.state='wander';e.st=0;G.shake=4;if(G.ngplus&&!calm){for(let k=0;k<8;k++){const b=k*Math.PI/4;G.shots.push({x:e.x+8,y:e.y+8,vx:Math.cos(b)*1.5,vy:Math.sin(b)*1.5,life:90,ice:true});}audio.sfx('freeze');}}} // NG+: the charge ends in a frost nova
       else if(e.state==='rain'){if(e.st%10===0&&e.st<60){G.shots.push({x:tg.x-30+Math.random()*60,y:tg.y-90,vx:0,vy:1.6,life:80,ice:true});}if(e.st>70){e.state='wander';e.st=0;}}
-      if(p2&&!e.spawned){e.spawned=true;for(const[x,y]of[[11,2],[19,2]])G.ents.push(mkEnemy({kind:'snowslime',x,y}));}
+      if(p2&&!e.spawned){e.spawned=true;for(const[x,y]of(G.gauntlet?[[29,5],[36,11]]:[[11,2],[19,2]]))G.ents.push(mkEnemy({kind:'snowslime',x,y}));}
       if(d<e.aura&&!P.frozen&&!G.items.mitten&&!assist('nodmg'))P.cold=Math.min(1,P.cold+0.002);break;}
     case 'toad':
       if(e.state==='wander'){if(e.st>45){e.state='hop';e.st=0;const a=Math.atan2(tg.y-e.y,tg.x-e.x);e.vx=Math.cos(a)*e.speed;e.vy=Math.sin(a)*e.speed;}
@@ -184,7 +184,7 @@ function updateEnemies(){
     e.speed=e.baseSpeed*(assist('slow')?0.7:1)*(inGoo(e)?0.4:1)*(e.kind==='ember'&&G.mapName==='overworld'&&nightAmount()>0.5?1.3:1)*(rainHere()&&e.flame?0.8:1);
     if(e.dead){e.dead--;if(e.dead<=0){e.gone=true;if(!e.tent)bump('kills');if(!e.boss&&!e.mini&&!e.tent){const tx=Math.floor((e.x+e.w/2)/T),ty=Math.floor((e.y+e.h/2)/T);const r=Math.random();
         if(e.elite)G.map.objs.push({type:'coin',x:tx,y:ty,drop:G.t});
-        const night=G.mapName==='overworld'&&nightAmount()>0.5;if(r<0.1)G.map.objs.push({type:'jar',x:tx,y:ty,drop:G.t});else if(r<(night?0.8:0.6)+(hasTop('gold')?0.2:0))G.map.objs.push({type:'coin',x:tx,y:ty,drop:G.t});
+        const night=G.mapName==='overworld'&&nightAmount()>0.5;if(r<0.1&&!e.sureCoin)G.map.objs.push({type:'jar',x:tx,y:ty,drop:G.t});else if(e.sureCoin||r<(night?0.8:0.6)+(hasTop('gold')?0.2:0))G.map.objs.push({type:'coin',x:tx,y:ty,drop:G.t});
         if((e.kind==='ember'||e.kind==='blue')&&nearLava(e.x+5,e.y+5))G.ash.push({x:e.x,y:e.y,t:0,kind:e.kind});}}continue;}
     if(e.pinned>0){e.pinned--;if(e.pinned%8===0)puff(e.x+5,e.y,'#8fc0ff',1);continue;}
     if(e.hurt){e.hurt--;moveEnt(e,e.vx,e.vy);e.vx*=0.8;e.vy*=0.8;continue;}

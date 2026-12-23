@@ -137,6 +137,16 @@ play the published page.
   him between trays. Reward: the Butler's Bow Tie (a hat worn at the
   collar), the Served Cold badge and a quest entry. The slot card now counts
   every boss and mini-boss.
+- **Boss Rush** (optional, after everything). Once every boss and mini-boss
+  is beaten, the trophy room pedestal in Ember Keep offers a third choice
+  beside the old gauntlet: all eight, back to back, on one clock. Magma
+  Toad, Coal Golem, Bog Toad, Gumdrop Butler, Frost Marshal, Kraken, Oven
+  Lord, Pyre Lord. A clock sits in the top left while it runs. Between
+  courses the plinths breathe out a cold mist that takes a quarter of the
+  toast off and clears any snare or chill. Nothing in the world changes:
+  chests stay opened, flags stay set. The best time is kept beside the
+  gauntlet best, shows on the slot card and the pause STATS, and earns the
+  Eight Course Meal badge. A melt ends the run.
 - **Fudge Swamp** (optional). A path leaves the Caramel Coast at its
   south-west corner. The swamp is warm fudge mud cut by trails of firm
   ground: in the mud Puff moves at half speed and slowly toasts, so cross
@@ -169,7 +179,8 @@ play the published page.
 - **How to play** page on the title and pause screens, plus one-time tips the
   first time each move becomes possible. Music adds percussion when a monster
   winds up nearby and a low drone as your toast climbs.
-- **After the credits:** a boss-rematch gauntlet with a saved best time, and
+- **After the credits:** a boss-rematch gauntlet with a saved best time, the
+  Boss Rush (below), and
   New Game+ with upgrades carried over and the village itself on fire. In
   New Game+ every region gets extra monsters and every third monster is an
   ELITE: a violet-tinted variant with one more hit point and a quicker step
