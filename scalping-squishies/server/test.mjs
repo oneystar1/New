@@ -1,9 +1,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { createApp, computeStats, sanitizeConfig } from './index.mjs';
+import { createHmac } from 'node:crypto';
+import { createApp, computeStats, sanitizeConfig, verifyStripeSignature } from './index.mjs';
 
 async function boot() {
-  const app = createApp({ secret: 's', rcWebhookSecret: 'rc', adminToken: 'adm' });
+  const app = createApp({ secret: 's', rcWebhookSecret: 'rc', adminToken: 'adm', stripeWebhookSecret: 'whsec' });
   await new Promise((r) => app.server.listen(0, r));
   const base = `http://127.0.0.1:${app.server.address().port}`;
   const call = (path, init = {}, token) => fetch(base + path, { ...init, headers: { 'content-type': 'application/json', ...(token ? { authorization: `Bearer ${token}` } : {}), ...(init.headers ?? {}) } }).then(async (r) => ({ status: r.status, body: await r.json() }));
@@ -135,5 +136,41 @@ test('remote config: public read, admin write, whitelisted and bounded', async (
   assert.deepEqual(got.body.config, { profitMult: 4, adsEnabled: false, message: 'Dohlidays bonus on' });
   assert.ok(got.body.updatedAt > 0);
   assert.deepEqual(sanitizeConfig({ interstitialsEnabled: 'yes', offerRateMult: 0.01 }), { offerRateMult: 0.25 });
+  await t.close();
+});
+
+test('Stripe webhook verifies the signature, grants once per session or invoice, and renewals extend VIP', async () => {
+  const sign = (payload, secret = 'whsec', ts = Math.floor(Date.now() / 1000)) => `t=${ts},v1=${createHmac('sha256', secret).update(`${ts}.${payload}`).digest('hex')}`;
+  assert.equal(verifyStripeSignature(sign('{}'), '{}', 'whsec', Date.now()), true);
+  assert.equal(verifyStripeSignature(sign('{}'), '{} ', 'whsec', Date.now()), false);
+  assert.equal(verifyStripeSignature(sign('{}', 'other'), '{}', 'whsec', Date.now()), false);
+  assert.equal(verifyStripeSignature(sign('{}', 'whsec', 1000), '{}', 'whsec', Date.now()), false); // stale
+  assert.equal(verifyStripeSignature(`t=${Math.floor(Date.now() / 1000)},v1=zz`, '{}', 'whsec', Date.now()), false);
+  const t = await boot();
+  const { body: { token } } = await t.call('/v1/auth/anon', { method: 'POST', body: JSON.stringify({ deviceId: 'device-eeee-5555' }) });
+  const hook = (event, sig) => { const payload = JSON.stringify(event); return t.call('/v1/webhooks/stripe', { method: 'POST', body: payload, headers: { 'stripe-signature': sig ?? sign(payload) } }); };
+  const session = (id, over = {}) => ({ id, type: 'checkout.session.completed', data: { object: { mode: 'payment', payment_status: 'paid', client_reference_id: 'device-eeee-5555', metadata: { product_id: 'ss_noads' }, ...over } } });
+  assert.equal((await hook(session('evt_a'), 't=1,v1=deadbeef')).status, 400);
+  assert.equal((await hook(session('evt_a'))).status, 200);
+  assert.equal((await hook(session('evt_a'))).status, 200); // redelivery: same grant id, no second grant
+  assert.equal((await hook(session('evt_b', { client_reference_id: 'nobody' }))).status, 202);
+  assert.equal((await hook(session('evt_c', { metadata: { product_id: 'drop table' } }))).status, 202);
+  assert.equal((await hook(session('evt_c2', { payment_status: 'unpaid' }))).status, 202);
+  assert.equal((await hook({ id: 'evt_x', type: 'charge.refunded', data: { object: {} } })).status, 202);
+  // Subscription: the session names the first invoice, and invoice.paid for that invoice is the same grant.
+  assert.equal((await hook(session('evt_d', { mode: 'subscription', customer: 'cus_1', invoice: 'in_1', metadata: { product_id: 'ss_vip' } }))).status, 200);
+  assert.equal((await hook({ id: 'evt_e', type: 'invoice.paid', data: { object: { id: 'in_1', customer: 'cus_1', lines: { data: [{ period: { end: Math.floor(Date.now() / 1000) + 7 * 86400 } }] } } } })).status, 200);
+  const renewEnd = Math.floor(Date.now() / 1000) + 14 * 86400;
+  assert.equal((await hook({ id: 'evt_f', type: 'invoice.paid', data: { object: { id: 'in_2', customer: 'cus_1', lines: { data: [{ period: { end: renewEnd } }] } } } })).status, 200);
+  assert.equal((await hook({ id: 'evt_g', type: 'invoice.paid', data: { object: { id: 'in_3', customer: 'cus_unknown' } } })).status, 202);
+  const g = await t.call('/v1/grants', {}, token);
+  assert.deepEqual(g.body.grants.map((x) => x.product_id).sort(), ['ss_noads', 'ss_vip', 'ss_vip']);
+  const vip = g.body.entitlements.find((e) => e.product_id === 'ss_vip');
+  assert.ok(vip.expires_at >= renewEnd * 1000);
+  const noSecret = createApp({ secret: 's' });
+  await new Promise((r) => noSecret.server.listen(0, r));
+  const r = await fetch(`http://127.0.0.1:${noSecret.server.address().port}/v1/webhooks/stripe`, { method: 'POST', body: '{}' });
+  assert.equal(r.status, 404);
+  await new Promise((r2) => noSecret.server.close(r2));
   await t.close();
 });

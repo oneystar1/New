@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useGame } from '../engine/store';
-import { createMockProvider, createCapacitorProvider } from '../monetization';
+import { createMockProvider, createCapacitorProvider, withWebCheckout } from '../monetization';
+import { CONFIG } from '../config';
 import { createAnalytics } from '../net/analytics';
 import { installCrashReporter } from '../net/crash';
 import { setRenderCrashReporter } from './ErrorBoundary';
@@ -29,6 +30,16 @@ import { dailyAvailable } from '../engine/sim';
 import { MISSION_POOL } from '../engine/data/missions';
 
 export type Tab = 'hunt' | 'stores' | 'deals' | 'shelf' | 'boost' | 'shop';
+
+/** Roving tab-bar focus: arrows move one tab (wrapping), Home/End jump. Null for keys the bar does not handle. */
+export function nextTab(current: Tab, key: string, ids: readonly Tab[] = TABS.map((t) => t.id)): Tab | null {
+  const i = ids.indexOf(current);
+  if (key === 'ArrowRight' || key === 'ArrowDown') return ids[(i + 1) % ids.length];
+  if (key === 'ArrowLeft' || key === 'ArrowUp') return ids[(i - 1 + ids.length) % ids.length];
+  if (key === 'Home') return ids[0];
+  if (key === 'End') return ids[ids.length - 1];
+  return null;
+}
 
 const TABS: { id: Tab; label: string; icon: string }[] = [
   { id: 'hunt', label: 'Hunt', icon: '🍌' },
@@ -71,7 +82,10 @@ export function App() {
       onSimulatedAd: (placement, kind) => new Promise<boolean>((resolve) => setAdReq({ placement, kind, resolve })),
       onSimulatedPurchase: (productId, price) => new Promise<boolean>((resolve) => setBuyReq({ productId, price, resolve })),
     });
-    setProvider(mock);
+    const links = CONFIG.webCheckoutLinks;
+    setProvider(Object.keys(links).length && cloudEnabled() && !isNative()
+      ? withWebCheckout(mock, { links, deviceId: getDeviceId, open: (u) => { window.open(u, '_blank', 'noopener'); } })
+      : mock);
     void (async () => {
       await load();
       if (cloudEnabled()) {
@@ -152,9 +166,15 @@ export function App() {
         {tab === 'boost' && <BoostTab />}
         {tab === 'shop' && <ShopTab />}
       </main>
-      <nav className="nav">
+      <nav className="nav" role="tablist" aria-label="Sections" onKeyDown={(e) => {
+        const next = nextTab(tab, e.key);
+        if (!next) return;
+        e.preventDefault();
+        setTab(next);
+        (e.currentTarget.querySelector(`[data-tab="${next}"]`) as HTMLButtonElement | null)?.focus();
+      }}>
         {TABS.map((t) => (
-          <button key={t.id} className={tab === t.id ? 'active' : ''} onClick={() => setTab(t.id)}>
+          <button key={t.id} data-tab={t.id} role="tab" aria-selected={tab === t.id} tabIndex={tab === t.id ? 0 : -1} className={tab === t.id ? 'active' : ''} onClick={() => setTab(t.id)}>
             <span className="ico">{t.icon}</span>
             {t.label}
             {t.id === 'deals' && s.offers.length > 0 ? <span className="count">{s.offers.length}</span> : dots[t.id] && <span className="dot" />}

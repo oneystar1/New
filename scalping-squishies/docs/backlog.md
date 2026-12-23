@@ -8,8 +8,8 @@ Mark done with the date. Add anything noticed during a cycle.
 
 | # | Area | Item | Size | Added |
 | --- | --- | --- | --- | --- |
-| 101 | content | CampScene weather beat for Sellout Summer (heat shimmer or sprinkler arc, like the Globlidays snow) | small | 2026-12-22 |
-| 102 | polish | Keyboard path through the tab bar and overlays: arrow keys between tabs, Escape closes the top overlay (toasts done 12-22) | small | 2026-12-22 |
+| 105 | launch | Reverse a web grant on Stripe `charge.refunded` / `customer.subscription.deleted` (today refunds are manual) | small | 2026-12-23 |
+| 106 | polish | Escape inside the restock and relocate overlays (gameplay overlays were left out of the global Escape on purpose; decide the default action) | tiny | 2026-12-23 |
 | 44 | launch | Landing page store badges: swap the "Coming to" placeholders for real App Store and Google Play links once the listings exist (public/press/index.html) | tiny | 2026-12-02 |
 
 ## Done
@@ -22,6 +22,9 @@ Mark done with the date. Add anything noticed during a cycle.
 | 100 | launch | Mission roll reads live ad readiness from the provider (isReady) and skips ad missions at the daily rewarded cap; store test with a no-ads mock | 2026-12-22 |
 | 103 | retention | Fourth season, Sellout Summer (Jul 1 to 21): six items with sprites, themed mission names, line flavor; year-walk test proves no season windows overlap | 2026-12-22 |
 | 104 | polish | Linked toasts are keyboard-operable (focusable, Enter/Space activates, Escape dismisses) and daily missions refresh at midnight without a reload | 2026-12-22 |
+| 101 | content | Sellout Summer camp scene weather: heat shimmer over the asphalt and a sprinkler sweeping the lot edge (`seasonWeather`, rain still wins) | 2026-12-23 |
+| 102 | polish | Keyboard path: tab bar is a roving tablist (arrows wrap, Home/End), Escape closes the top overlay with its default non-ad action | 2026-12-23 |
+| 107 | launch | Web purchases without an app store: Stripe Payment Links per product, signed `/v1/webhooks/stripe` into the grants table (per-invoice VIP renewals), pending-purchase toast and grant polling; off until links are configured | 2026-12-23 |
 | 95 | retention | Daily mission pool 13 → 19: trades (Fair Swap, Swap Meet), duplicate flips (Clear the Pile, Liquidation Sale), any set (Binder Day), 500 taps; new counters trades/dupes/sets wired in acceptTrade, sellDuplicate and the set celebration | 2026-12-20 |
 | 94 | polish | Three or more sets finishing at once collapse into one toast ("4 sets complete: A, B, C +1 more. +29% profit") so the milestone toast is not pushed off the stack | 2026-12-20 |
 | 96 | launch | iPhone-only and portrait-only store builds: fastlane sets TARGETED_DEVICE_FAMILY=1 and portrait orientations, ios-plist.sh writes UISupportedInterfaceOrientations, android-manifest.sh sets screenOrientation=portrait (no iPad screenshots or rotation review) | 2026-12-20 |

@@ -70,7 +70,9 @@ interface GameStore {
   /** Push the local save; adopts the server copy on a conflict. */
   cloudPush: () => Promise<void>;
   /** Apply purchases recorded by the server webhook that this device has not seen. */
-  cloudClaimGrants: () => Promise<void>;
+  cloudClaimGrants: () => Promise<number>;
+  /** Poll for grants after an out-of-app (web) checkout. */
+  watchGrants: () => void;
   /** Delete everything on the server for this device (privacy policy promise). */
   cloudDelete: () => Promise<boolean>;
   setHandle: (h: string) => void;
@@ -165,6 +167,7 @@ if (CONFIG.quiet && typeof window !== 'undefined') (window as unknown as { __ssR
 
 let toastSeq = 1;
 let rand = Math.random;
+let grantWatch: ReturnType<typeof setInterval> | null = null;
 
 export const useGame = create<GameStore>((set, get) => {
   const mutate = (fn: (s: GameState) => void) => {
@@ -374,9 +377,9 @@ export const useGame = create<GameStore>((set, get) => {
       return ok;
     },
     cloudClaimGrants: async () => {
-      if (!cloudEnabled()) return;
+      if (!cloudEnabled()) return 0;
       const g = await fetchGrants();
-      if (!g) return;
+      if (!g) return 0;
       const s = get().s;
       const now = Date.now();
       let applied = 0;
@@ -395,6 +398,19 @@ export const useGame = create<GameStore>((set, get) => {
       if (applied) toast(`${applied} purchase${applied > 1 ? 's' : ''} restored from your account`, '🔁', 'good');
       set({ s: { ...s } });
       get().save();
+      return applied;
+    },
+
+    // After a web checkout opens in another tab, poll the grant endpoint for a few minutes so the
+    // purchase lands without a reload. Stops on the first applied grant or when the window runs out.
+    watchGrants: () => {
+      if (grantWatch || !cloudEnabled()) return;
+      let left = 36;
+      grantWatch = setInterval(() => {
+        void get().cloudClaimGrants().then((n) => {
+          if ((n > 0 || --left <= 0) && grantWatch) { clearInterval(grantWatch); grantWatch = null; }
+        });
+      }, 5000);
     },
     setHandle: (h) => mutate((s) => { s.handle = h.slice(0, 24); }),
     setTutorialChoice: (c) => { mutate((s) => { s.tutorialChoice = c; }); get().save(); },
@@ -719,7 +735,16 @@ export const useGame = create<GameStore>((set, get) => {
       const prod = PRODUCTS.find((x) => x.id === productId);
       if (!p || !prod) return;
       const r = await p.iap.purchase(productId);
-      if (!r.ok) { track('iap_cancel', { productId }); return; }
+      if (!r.ok) {
+        if (r.reason === 'pending') {
+          track('iap_pending', { productId });
+          toast('Finish checkout in the new tab. Your purchase lands here on its own within a minute.', '🔒', 'info');
+          get().watchGrants();
+          return;
+        }
+        track('iap_cancel', { productId });
+        return;
+      }
       const s = get().s;
       const now = Date.now();
       s.iap.purchases[productId] = (s.iap.purchases[productId] ?? 0) + 1;
@@ -736,8 +761,9 @@ export const useGame = create<GameStore>((set, get) => {
       const ids = await p.iap.restore();
       const s = get().s;
       for (const id of ids) applyProduct(s, id, Date.now());
-      toast(ids.length ? 'Purchases restored' : 'Nothing to restore', '🔁');
       set({ s: { ...s } });
+      const fromCloud = await get().cloudClaimGrants();
+      if (fromCloud === 0 || !ids.length) toast(ids.length ? 'Purchases restored' : fromCloud ? 'Purchases restored' : 'Nothing to restore', '🔁');
     },
 
     spendClout: (what) => {

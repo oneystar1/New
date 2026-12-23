@@ -224,3 +224,11 @@ export function nextSeasonStart(now: number): { season: SeasonDef; at: number } 
   }
   return best;
 }
+
+/** Ambient weather the camp scene plays for a season (rain from the rain event always wins). */
+export type SeasonWeather = 'snow' | 'heat' | null;
+export function seasonWeather(seasonId: string | null | undefined): SeasonWeather {
+  if (seasonId === 'dohlidays') return 'snow';
+  if (seasonId === 'summersellout') return 'heat';
+  return null;
+}

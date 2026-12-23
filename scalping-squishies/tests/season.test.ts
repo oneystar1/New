@@ -1,7 +1,7 @@
 import { describe, it, expect, afterEach } from 'vitest';
 import { initialState, migrate } from '../src/engine/state';
 import { tick, pullItem, computeModifiers, setProgress, claimDaily, bumpMission } from '../src/engine/sim';
-import { SEASONS, SEASON_ITEMS, SEASON_MISSION_BY_ID, activeSeason, seasonEndsAt, nextSeasonStart, setSeasonOverride, itemsForSeason, SEASON_TOKENS, SEASON_SHOP_PRICE, SEASON_TOKENS_PER_CLOUT, SEASON_MISSION_NAMES, seasonMissionDef } from '../src/engine/data/seasons';
+import { SEASONS, SEASON_ITEMS, SEASON_MISSION_BY_ID, activeSeason, seasonEndsAt, nextSeasonStart, setSeasonOverride, itemsForSeason, SEASON_TOKENS, SEASON_SHOP_PRICE, SEASON_TOKENS_PER_CLOUT, SEASON_MISSION_NAMES, seasonMissionDef, seasonWeather } from '../src/engine/data/seasons';
 import { ITEMS, ALL_ITEMS, ITEM_BY_ID } from '../src/engine/data/items';
 import { ART } from '../src/art/art';
 import { tickSeason, earnTokens, buySeasonItem, seasonShop, claimSeasonMission, rollSeasonItem, seasonSets } from '../src/engine/season';
@@ -14,6 +14,12 @@ const at = (y: number, m: number, d: number) => Date.UTC(y, m - 1, d, 12);
 afterEach(() => setSeasonOverride(null));
 
 describe('season calendar', () => {
+  it('the camp scene weather follows the season', () => {
+    expect(seasonWeather('dohlidays')).toBe('snow');
+    expect(seasonWeather('summersellout')).toBe('heat');
+    expect(seasonWeather('squishyhearts')).toBeNull();
+    expect(seasonWeather(null)).toBeNull();
+  });
   it('season windows never overlap and every season names all eight missions', () => {
     const days: string[] = [];
     for (let d = new Date(Date.UTC(2027, 0, 1)); d.getUTCFullYear() === 2027; d.setUTCDate(d.getUTCDate() + 1)) {

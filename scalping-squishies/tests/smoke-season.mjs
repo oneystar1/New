@@ -46,7 +46,7 @@ try {
   await page.waitForSelector('.splash', { state: 'detached', timeout: 15000 });
   await page.waitForSelector('.shelf');
   must((await page.locator('.season-splash').count()) === 0, 'season splash showed twice');
-  await page.getByRole('button', { name: /shelf/i }).first().click();
+  await page.getByRole('tab', { name: /shelf/i }).first().click();
   await page.waitForTimeout(300);
   await page.locator('.seg button', { hasText: '🔄' }).first().click();
   await page.waitForTimeout(300);

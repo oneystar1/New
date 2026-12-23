@@ -40,6 +40,7 @@ Dashboard → Tokens), and add these repository **secrets**:
 | `FLY_API_TOKEN` | the token |
 | `SS_SECRET` | `openssl rand -hex 32`; signs login tokens. The deploy script generates one if you skip this. |
 | `SS_RC_WEBHOOK_SECRET` | any long random string; paste the same into RevenueCat's webhook Authorization as `Bearer <value>` |
+| `SS_STRIPE_WEBHOOK_SECRET` | the `whsec_…` signing secret of a Stripe webhook endpoint pointed at `/v1/webhooks/stripe` (events `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `invoice.paid`). Unset keeps the route off (404). |
 | `SS_ADMIN_TOKEN` | any long random string; unlocks `GET /v1/admin/stats` for the dashboard |
 
 `server/deploy.sh` creates the app and a 1 GB volume on first run, sets
@@ -195,3 +196,30 @@ with a 7/14/30-day range.
 
 `npm run preview:captions` overlays timed captions and a one-second end
 card on the App Preview (`docs/store/app-preview-captioned.mp4`).
+
+## Web purchases (no app store)
+
+The web build can sell the same products through Stripe Payment Links.
+Nothing is granted in the browser; the paid session reaches the backend
+as a signed webhook and becomes a grant the client claims, like a
+cross-device restore.
+
+1. In Stripe, create one Payment Link per product you want on the web
+   (`ss_noads`, `ss_starter`, Clout packs, `ss_vip` as a weekly
+   subscription). On each link set **metadata** `product_id` to the exact
+   product id. Leave "Don't show confirmation page" off; the player comes
+   back to the game tab on their own.
+2. Add a webhook endpoint `https://<api>/v1/webhooks/stripe` with the three
+   events above and set its signing secret on Fly as
+   `SS_STRIPE_WEBHOOK_SECRET`.
+3. Add the repository **variable** `SS_WEB_CHECKOUT_LINKS`, a JSON object
+   of product id to link, e.g.
+   `{"ss_noads":"https://buy.stripe.com/…","ss_vip":"https://buy.stripe.com/…"}`.
+   The Pages build reads it as `VITE_WEB_CHECKOUT_LINKS`; products without
+   a link stay on the simulated flow. Requires `SS_API_URL` to be set too.
+
+The client opens the link with the device id as `client_reference_id`,
+shows "Finish checkout in the new tab", and polls the grant endpoint for
+three minutes. Renewals of the weekly VIP extend the entitlement by
+invoice; a day of grace covers webhook delays. Refunds are not reversed
+automatically; handle them from the Stripe dashboard and the admin stats.

@@ -12,6 +12,7 @@ import { DatabaseSync } from 'node:sqlite';
 export function createApp(opts = {}) {
   const secret = opts.secret ?? process.env.SS_SECRET ?? 'dev-secret-change-me';
   const rcSecret = opts.rcWebhookSecret ?? process.env.SS_RC_WEBHOOK_SECRET ?? '';
+  const stripeSecret = opts.stripeWebhookSecret ?? process.env.SS_STRIPE_WEBHOOK_SECRET ?? '';
   const adminToken = opts.adminToken ?? process.env.SS_ADMIN_TOKEN ?? '';
   const db = new DatabaseSync(opts.dbPath ?? process.env.SS_DB ?? ':memory:');
   db.exec(`
@@ -23,6 +24,7 @@ export function createApp(opts = {}) {
     CREATE TABLE IF NOT EXISTS grants (id TEXT PRIMARY KEY, user_id TEXT, product_id TEXT, kind TEXT, expires_at INTEGER, created_at INTEGER, claimed_at INTEGER);
     CREATE TABLE IF NOT EXISTS kv (key TEXT PRIMARY KEY, json TEXT, updated_at INTEGER);
     CREATE INDEX IF NOT EXISTS grants_user ON grants(user_id, claimed_at);
+    CREATE TABLE IF NOT EXISTS web_customers (customer TEXT PRIMARY KEY, user_id TEXT, product_id TEXT, created_at INTEGER);
     CREATE INDEX IF NOT EXISTS events_at ON events(at);
   `);
   const q = {
@@ -37,6 +39,8 @@ export function createApp(opts = {}) {
     topScores: db.prepare('SELECT user_id, name, score FROM scores WHERE week = ? ORDER BY score DESC LIMIT 50'),
     myRank: db.prepare('SELECT COUNT(*) + 1 AS rank FROM scores WHERE week = ? AND score > (SELECT COALESCE(MAX(score), -1) FROM scores WHERE week = ? AND user_id = ?)'),
     insertGrant: db.prepare('INSERT OR IGNORE INTO grants (id, user_id, product_id, kind, expires_at, created_at, claimed_at) VALUES (?, ?, ?, ?, ?, ?, NULL)'),
+    upsertCustomer: db.prepare('INSERT OR REPLACE INTO web_customers (customer, user_id, product_id, created_at) VALUES (?, ?, ?, ?)'),
+    customerById: db.prepare('SELECT user_id, product_id FROM web_customers WHERE customer = ?'),
     unclaimed: db.prepare('SELECT id, product_id, kind, expires_at FROM grants WHERE user_id = ? AND claimed_at IS NULL'),
     claim: db.prepare('UPDATE grants SET claimed_at = ? WHERE id = ? AND user_id = ? AND claimed_at IS NULL'),
     entitlements: db.prepare('SELECT product_id, kind, MAX(expires_at) AS expires_at FROM grants WHERE user_id = ? AND kind != \'consumable\' GROUP BY product_id, kind'),
@@ -76,12 +80,13 @@ export function createApp(opts = {}) {
     res.writeHead(status, { 'content-type': 'application/json', 'access-control-allow-origin': '*', 'access-control-allow-headers': 'authorization, content-type', 'access-control-allow-methods': 'GET, POST, PUT, OPTIONS' });
     res.end(JSON.stringify(body));
   };
-  const readBody = (req, limit = 2_000_000) => new Promise((resolve, reject) => {
+  const readRaw = (req, limit = 2_000_000) => new Promise((resolve, reject) => {
     let size = 0; const chunks = [];
     req.on('data', (c) => { size += c.length; if (size > limit) { reject(new Error('too large')); req.destroy(); } else chunks.push(c); });
-    req.on('end', () => { try { resolve(chunks.length ? JSON.parse(Buffer.concat(chunks).toString('utf8')) : {}); } catch { reject(new Error('bad json')); } });
+    req.on('end', () => resolve(Buffer.concat(chunks).toString('utf8')));
     req.on('error', reject);
   });
+  const readBody = (req, limit = 2_000_000) => readRaw(req, limit).then((raw) => { try { return raw ? JSON.parse(raw) : {}; } catch { throw new Error('bad json'); } });
 
   async function handle(req, res) {
     const url = new URL(req.url, 'http://x');
@@ -135,6 +140,43 @@ export function createApp(opts = {}) {
         const kind = event.expiration_at_ms ? 'subscription' : isConsumable(event.product_id) ? 'consumable' : 'nonconsumable';
         q.insertGrant.run(event.id ?? randomUUID(), u.id, String(event.product_id), kind, event.expiration_at_ms ?? null, Date.now());
         return json(res, 200, { ok: true });
+      }
+
+      // Stripe webhook (web checkout). Signed with the endpoint secret; the raw body is what is signed.
+      // A paid Checkout Session becomes a grant for the user whose device id was passed as client_reference_id.
+      // Subscriptions are granted per invoice (the session carries the first invoice id, renewals come as
+      // invoice.paid), so the first payment is never granted twice and renewals extend the entitlement.
+      if (path === '/v1/webhooks/stripe' && req.method === 'POST') {
+        if (!stripeSecret) return json(res, 404, { error: 'not_configured' });
+        const raw = await readRaw(req, 500_000);
+        if (!verifyStripeSignature(req.headers['stripe-signature'], raw, stripeSecret, Date.now())) return json(res, 400, { error: 'bad_signature' });
+        let ev; try { ev = JSON.parse(raw); } catch { return json(res, 400, { error: 'bad_json' }); }
+        const obj = ev?.data?.object ?? {};
+        const now = Date.now();
+        if (ev.type === 'checkout.session.completed' || ev.type === 'checkout.session.async_payment_succeeded') {
+          if (obj.payment_status && obj.payment_status !== 'paid' && obj.payment_status !== 'no_payment_required') return json(res, 202, { ignored: 'unpaid' });
+          const productId = obj.metadata?.product_id;
+          if (typeof productId !== 'string' || !/^ss_[a-z0-9_]+$/.test(productId)) return json(res, 202, { ignored: 'no_product' });
+          const u = typeof obj.client_reference_id === 'string' ? q.userByDevice.get(obj.client_reference_id) : null;
+          if (!u) return json(res, 202, { ignored: 'unknown_user' });
+          if (obj.mode === 'subscription') {
+            if (typeof obj.customer === 'string') q.upsertCustomer.run(obj.customer, u.id, productId, now);
+            const id = typeof obj.invoice === 'string' ? `inv:${obj.invoice}` : String(ev.id ?? randomUUID());
+            q.insertGrant.run(id, u.id, productId, 'subscription', now + (SUB_PERIOD_DAYS[productId] ?? 7) * 86400_000 + SUB_GRACE_MS, now);
+          } else {
+            q.insertGrant.run(String(ev.id ?? randomUUID()), u.id, productId, isConsumable(productId) ? 'consumable' : 'nonconsumable', null, now);
+          }
+          return json(res, 200, { ok: true });
+        }
+        if (ev.type === 'invoice.paid') {
+          const c = typeof obj.customer === 'string' ? q.customerById.get(obj.customer) : null;
+          if (!c) return json(res, 202, { ignored: 'unknown_customer' });
+          const end = obj.lines?.data?.[0]?.period?.end;
+          const expires = (typeof end === 'number' ? end * 1000 : now + (SUB_PERIOD_DAYS[c.product_id] ?? 7) * 86400_000) + SUB_GRACE_MS;
+          q.insertGrant.run(`inv:${obj.id ?? ev.id ?? randomUUID()}`, c.user_id, c.product_id, 'subscription', expires, now);
+          return json(res, 200, { ok: true });
+        }
+        return json(res, 202, { ignored: ev.type });
       }
 
       if (!userId || !q.userExists.get(userId)) return json(res, 401, { error: 'unauthorized' });
@@ -273,6 +315,29 @@ export function sanitizeConfig(body) {
 }
 
 /** Consumable product ids (Clout packs, bundles) vs lifetime/subscription. */
+/** Weekly VIP is the only web subscription; a day of grace covers webhook delays around renewal. */
+const SUB_PERIOD_DAYS = { ss_vip: 7 };
+const SUB_GRACE_MS = 86400_000;
+
+/** Stripe-Signature: `t=<unix>,v1=<hex hmac of "<t>.<raw>">` (several v1 while rotating). Five-minute replay window. */
+export function verifyStripeSignature(header, raw, secret, nowMs, toleranceSec = 300) {
+  if (typeof header !== 'string' || !secret) return false;
+  const parts = Object.create(null);
+  for (const kv of header.split(',')) {
+    const i = kv.indexOf('=');
+    if (i < 1) continue;
+    const k = kv.slice(0, i).trim(); const v = kv.slice(i + 1).trim();
+    (parts[k] ??= []).push(v);
+  }
+  const t = Number(parts.t?.[0]);
+  if (!Number.isFinite(t) || Math.abs(nowMs / 1000 - t) > toleranceSec) return false;
+  const expected = createHmac('sha256', secret).update(`${t}.${raw}`).digest();
+  return (parts.v1 ?? []).some((hex) => {
+    const got = Buffer.from(hex, 'hex');
+    return got.length === expected.length && timingSafeEqual(got, expected);
+  });
+}
+
 export function isConsumable(productId) {
   return /^ss_clout_|^ss_bundle_|^ss_pass_s\d+$/.test(productId);
 }

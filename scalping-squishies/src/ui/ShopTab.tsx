@@ -4,6 +4,8 @@ import { passTiersFor, currentPassSeason, PASS_XP_PER_TIER } from '../engine/dat
 import { passTierReached, isVip, isAdFree } from '../engine/sim';
 import { AD_RULES, type AdPlacement } from '../monetization';
 import { formatCash, formatDuration, formatNumber } from '../engine/math';
+import { CONFIG } from '../config';
+import { cloudEnabled } from '../net/api';
 import type { Reward } from '../engine/types';
 
 const AD_PLACEMENTS: { id: AdPlacement; icon: string; name: string; blurb: string }[] = [
@@ -28,6 +30,7 @@ export function ShopTab() {
   const s = useGame((g) => g.s);
   const now = useGame((g) => g.now);
   const provider = useGame((g) => g.provider);
+  const webCheckout = provider?.platform === 'web' && cloudEnabled() && Object.keys(CONFIG.webCheckoutLinks).length > 0;
   const buyProduct = useGame((g) => g.buyProduct);
   const restorePurchases = useGame((g) => g.restorePurchases);
   const watchAd = useGame((g) => g.watchAd);
@@ -170,7 +173,9 @@ export function ShopTab() {
       <div className="center mt">
         <button className="btn ghost sm" onClick={() => void restorePurchases()}>Restore purchases</button>
       </div>
-      <p className="small center">Web build: purchases and ads are simulated. Nothing is charged.</p>
+      {webCheckout
+        ? <p className="small center">Purchases open a secure checkout in a new tab. Clout and perks land here on their own; tap Restore purchases if they do not.</p>
+        : <p className="small center">Web build: purchases and ads are simulated. Nothing is charged.</p>}
     </div>
   );
 }

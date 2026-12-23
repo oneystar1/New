@@ -25,7 +25,8 @@ export interface PurchaseResult {
   productId: string;
   /** Opaque receipt/transaction id for server validation later. */
   transactionId?: string;
-  reason?: 'cancelled' | 'error' | 'unsupported';
+  /** `pending`: checkout continues outside the app (web); the grant arrives through the backend. */
+  reason?: 'cancelled' | 'error' | 'unsupported' | 'pending';
 }
 
 export interface AdsProvider {

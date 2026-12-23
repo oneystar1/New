@@ -747,3 +747,20 @@ track move without finishing missions.
   show (`provider.ads.isReady`) and skips ad missions at the daily rewarded
   cap, so native players without a loaded ad are never given an ad mission
   they cannot finish. Closes backlog #100.
+
+## Dec 23 additions
+
+- `seasonWeather(seasonId)` picks the camp scene's ambient weather: snow in
+  Globlidays, heat shimmer plus a lawn sprinkler in Sellout Summer, nothing
+  otherwise. The rain encounter always overrides it.
+- Tab bar is an ARIA tablist with roving focus (`nextTab`): arrows move and
+  wrap, Home/End jump. Escape closes the top overlay with its default
+  action (offline: Collect; comeback: open the crate; pulls, recap, report,
+  season splash: dismiss). Restock and relocate overlays are untouched.
+- Web purchases: `withWebCheckout` wraps the web provider; products with a
+  checkout link open it with the device id as `client_reference_id` and
+  resolve `pending`. The store toasts, polls `cloudClaimGrants` every 5 s
+  for 3 minutes, and `restorePurchases` also claims cloud grants. The
+  server verifies Stripe signatures (5-minute window), grants one per
+  session or invoice, maps subscription customers to users so `invoice.paid`
+  renewals extend VIP with a day of grace. Nothing is granted client-side.

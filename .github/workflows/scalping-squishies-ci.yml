@@ -48,6 +48,7 @@ jobs:
           VITE_API_URL: ${{ vars.SS_API_URL }}
           VITE_SUPPORT_EMAIL: ${{ vars.SS_SUPPORT_EMAIL }}
           VITE_SITE_URL: ${{ vars.SS_SITE_URL }}
+          VITE_WEB_CHECKOUT_LINKS: ${{ vars.SS_WEB_CHECKOUT_LINKS }}
           VITE_APP_VERSION: 0.1.${{ github.run_number }}
         run: npx vite build
       - name: Install Chromium for the smoke test

@@ -38,6 +38,12 @@ players churn on interruptions.
 | `ss_clout_s` .. `ss_clout_xxl` | $1.99 to $99.99 | 120 to 10,000 Clout | Escalating value badges |
 | `ss_bundle_drop` | $7.99 | 8h income, 10 pulls, 200 Clout | Rotating bundle slot |
 
+Web (no app store): the same products can be sold through hosted checkout
+links (Stripe Payment Links). The shop opens the link in a new tab, the
+backend turns the signed webhook into a grant, and the client claims it.
+Setup in `docs/ci.md`, "Web purchases". Without links the web shop stays
+simulated and charges nothing.
+
 Clout sinks: pulls (25 / 220 for ten), time skips (40 / 240), x2 boost 4h
 (60), piggy break (80), permanent perks (60 to 450).
 

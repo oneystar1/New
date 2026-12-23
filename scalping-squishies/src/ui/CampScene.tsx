@@ -1,3 +1,4 @@
+import { seasonWeather } from '../engine/data/seasons';
 import { memo, useEffect, useState } from 'react';
 import type { RestockRun, RivalKind } from '../engine/types';
 import { Portrait, StoreSprite, type PortraitKind } from '../art/Portrait';
@@ -33,6 +34,9 @@ const COAT: Record<PortraitKind, string> = {
 const rnd = (i: number, salt = 0) => { const x = Math.sin(i * 127.1 + salt * 311.7) * 43758.5453; return x - Math.floor(x); };
 const STARS = Array.from({ length: 28 }, (_, i) => ({ x: rnd(i, 1) * W, y: rnd(i, 2) * 70, r: 0.6 + rnd(i, 3) * 1.1, d: rnd(i, 4) * 3 }));
 const DROPS = Array.from({ length: 34 }, (_, i) => ({ x: rnd(i, 5) * W, d: rnd(i, 6) * 1.2, len: 10 + rnd(i, 7) * 8 }));
+// Sellout Summer: heat shimmer above the asphalt and a lawn sprinkler sweeping the lot edge.
+const SHIMMER = Array.from({ length: 7 }, (_, i) => ({ x: 20 + rnd(i, 12) * (W - 40), w: 26 + rnd(i, 13) * 30, d: rnd(i, 14) * 2.4 }));
+const SPRAY = Array.from({ length: 9 }, (_, i) => { const t = (i + 1) / 10; return { x: t * 46, y: -(4 * t * (1 - t)) * 44 - 6, r: 1 + (1 - t) * 0.8 }; });
 const FLAKES = Array.from({ length: 26 }, (_, i) => ({ x: rnd(i, 8) * W, d: rnd(i, 9) * 6, r: 1.2 + rnd(i, 10) * 1.6, sway: 6 + rnd(i, 11) * 10 }));
 
 function Figure({ kind, seed, x, y, scale = 1, you = false, delay = 0, chair = false, ticket = false, coffee = false, label }: {
@@ -66,7 +70,9 @@ export const CampScene = memo(function CampScene({ run, seasonId, compact = fals
   const [rainUntil, setRainUntil] = useState(0);
   useEffect(() => { if (run.encounter === 'camp_rain') setRainUntil(Date.now() + 14_000); }, [run.encounter]);
   const raining = run.encounter === 'camp_rain' || Date.now() < rainUntil;
-  const snowing = seasonId === 'dohlidays' && !raining;
+  const weather = raining ? null : seasonWeather(seasonId);
+  const snowing = weather === 'snow';
+  const heat = weather === 'heat';
 
   const skyTop = sky('#06051a', '#3a2a6e', '#ff8f6a', p);
   const skyBot = sky('#171040', '#6a3f8f', '#ffd38a', p);
@@ -166,6 +172,14 @@ export const CampScene = memo(function CampScene({ run, seasonId, compact = fals
         )}
         {/* weather */}
         {raining && DROPS.map((d, i) => <line key={i} className="rain" x1={d.x} y1={-20} x2={d.x - 3} y2={-20 + d.len} stroke="#9ab8e8" strokeWidth="1.2" opacity="0.7" style={{ animationDelay: `${-d.d}s` }} />)}
+        {heat && SHIMMER.map((h, i) => <path key={i} className="heat" d={`M${h.x} ${GROUND - 2} q${h.w / 4} -5 ${h.w / 2} 0 t${h.w / 2} 0`} fill="none" stroke="#fff" strokeWidth="1.2" opacity="0.28" style={{ animationDelay: `${-h.d}s` }} />)}
+        {heat && (
+          <g transform={`translate(14, ${GROUND})`}>
+            <rect x="-2" y="-10" width="4" height="10" fill="#3a6a4a" />
+            <g className="sprinkler">{SPRAY.map((d, i) => <circle key={i} cx={d.x} cy={d.y - 10} r={d.r} fill="#9fd8ff" opacity="0.85" />)}</g>
+            <ellipse cx="22" cy="2" rx="26" ry="2.5" fill="#9fd8ff" opacity="0.18" />
+          </g>
+        )}
         {snowing && FLAKES.map((f, i) => <circle key={i} className="snow" cx={f.x} cy={-6} r={f.r} fill="#fff" opacity="0.85" style={{ animationDelay: `${-f.d}s`, ['--sway' as string]: `${f.sway}px` }} />)}
         {/* clock */}
         <rect x={W - 74} y="10" width="64" height="20" rx="10" fill="#0d0a1e" opacity="0.75" />

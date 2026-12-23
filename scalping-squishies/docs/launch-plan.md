@@ -57,6 +57,8 @@ Start the Apple one today; approval can take several days.
       `com.oneycollectibles.camptheline`.
 - [ ] Create the IAPs with the exact ids from `src/engine/data/shop.ts`
       (list in `docs/launch-checklist.md`).
+- [ ] (optional, free path) Stripe account with Payment Links per product
+      and a webhook to the backend: `docs/ci.md`, "Web purchases".
 - [ ] RevenueCat project, iOS app, entitlements `noads`, `vip`, `pass`,
       webhook pointed at the deployed backend.
 - [ ] AdMob account, app id, one rewarded and one interstitial unit.

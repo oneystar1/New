@@ -2,6 +2,8 @@
 // CI secrets for release builds). Everything has a safe default so the web
 // build runs with no configuration at all.
 
+import { parseCheckoutLinks } from './monetization/web';
+
 const env = (import.meta as unknown as { env: Record<string, string | undefined> }).env ?? {};
 
 export const CONFIG = {
@@ -17,6 +19,8 @@ export const CONFIG = {
   revenueCatIosKey: env.VITE_RC_IOS_KEY ?? '',
   /** RevenueCat public SDK key for Android. Empty = purchases unavailable there. */
   revenueCatAndroidKey: env.VITE_RC_ANDROID_KEY ?? '',
+  /** Web purchases: JSON of product id to hosted checkout link (Stripe Payment Links). Empty keeps the simulated shop. Needs apiUrl. */
+  webCheckoutLinks: parseCheckoutLinks(env.VITE_WEB_CHECKOUT_LINKS),
   /** Where feedback goes. Empty hides the mail link and points at the support page. */
   supportEmail: env.VITE_SUPPORT_EMAIL ?? '',
   /** Public web home (privacy and support pages live next to it). */

@@ -37,13 +37,13 @@ try {
   for (let i = 0; i < 24; i++) { await page.locator('.shelf').dispatchEvent('pointerdown', { clientX: 270, clientY: 420 }); await beat(90); }
   await beat(500);
   // Routes: buy a run
-  await page.getByRole('button', { name: /routes/i }).first().click();
+  await page.getByRole('tab', { name: /routes/i }).first().click();
   await beat(700);
   const buy = page.locator('.card .btn.primary').first();
   if (await buy.count()) { await buy.click(); await beat(300); await buy.click(); }
   await beat(900);
   // Camp the line
-  await page.getByRole('button', { name: /hunt/i }).first().click();
+  await page.getByRole('tab', { name: /hunt/i }).first().click();
   await beat(500);
   await page.locator('.card .btn.gold', { hasText: 'Camp' }).first().click();
   await page.waitForSelector('.overlay.run');
@@ -70,7 +70,7 @@ try {
   const back = page.getByRole('button', { name: /Back to the car/ });
   if (await back.count()) await back.click();
   // Shelf: the collection
-  await page.getByRole('button', { name: /shelf/i }).first().click();
+  await page.getByRole('tab', { name: /shelf/i }).first().click();
   await beat(1800);
 } finally {
   await context.close();

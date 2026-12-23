@@ -829,3 +829,44 @@ describe('context-aware mission roll', () => {
     expect(later.has('q_set1')).toBe(false); // no set within three pieces yet
   });
 });
+
+describe('web checkout', () => {
+  it('parses links, opens checkout with the device as client_reference_id, and grants nothing until the backend says so', async () => {
+    const { parseCheckoutLinks, checkoutUrl, withWebCheckout } = await import('../src/monetization/web');
+    expect(parseCheckoutLinks(undefined)).toEqual({});
+    expect(parseCheckoutLinks('nope')).toEqual({});
+    expect(parseCheckoutLinks('[1]')).toEqual({});
+    expect(parseCheckoutLinks('{"ss_noads":"https://buy.stripe.com/abc","bad id":"https://x","ss_vip":"http://insecure"}')).toEqual({ ss_noads: 'https://buy.stripe.com/abc' });
+    expect(checkoutUrl('https://buy.stripe.com/abc?locale=en', 'dev-1 2/3')).toBe('https://buy.stripe.com/abc?locale=en&client_reference_id=dev-123');
+    const { createMockProvider } = await import('../src/monetization/mock');
+    const { useGame } = await import('../src/engine/store');
+    const opened: string[] = [];
+    const base = createMockProvider({ onSimulatedAd: async () => true, onSimulatedPurchase: async () => true });
+    const p = withWebCheckout(base, { links: { ss_noads: 'https://buy.stripe.com/abc' }, deviceId: async () => 'dev-9', open: (u) => opened.push(u) });
+    const g = useGame.getState();
+    g.setProvider(p);
+    g.reset();
+    await useGame.getState().buyProduct('ss_noads');
+    expect(opened).toEqual(['https://buy.stripe.com/abc?client_reference_id=dev-9']);
+    expect(useGame.getState().s.iap.noAds).toBe(false);
+    expect(useGame.getState().s.iap.purchases.ss_noads).toBeUndefined();
+    expect(useGame.getState().toasts.some((t) => t.text.includes('Finish checkout'))).toBe(true);
+    const cloutBefore = useGame.getState().s.clout;
+    await useGame.getState().buyProduct('ss_clout_s'); // no link: the simulated purchase still works
+    expect(useGame.getState().s.clout).toBe(cloutBefore + 120);
+    g.setProvider(base);
+  });
+});
+
+describe('keyboard tab bar', () => {
+  it('arrows wrap, Home/End jump, other keys are ignored', async () => {
+    const { nextTab } = await import('../src/ui/App');
+    const ids = ['hunt', 'stores', 'deals', 'shelf', 'boost', 'shop'] as const;
+    expect(nextTab('hunt', 'ArrowRight', ids)).toBe('stores');
+    expect(nextTab('shop', 'ArrowRight', ids)).toBe('hunt');
+    expect(nextTab('hunt', 'ArrowLeft', ids)).toBe('shop');
+    expect(nextTab('deals', 'Home', ids)).toBe('hunt');
+    expect(nextTab('deals', 'End', ids)).toBe('shop');
+    expect(nextTab('deals', 'Enter', ids)).toBeNull();
+  });
+});

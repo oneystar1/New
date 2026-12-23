@@ -33,11 +33,27 @@ export function Overlays() {
   const activateToast = (t: Toast) => { if (t.action) { dismissToast(t.id); t.action(); } else if (t.tab) { requestTab(t.tab, t.view); dismissToast(t.id); } };
   const shareReport = useGame((g) => g.shareReport);
   const liveSeason = currentPassSeason(Date.now());
+
   const splashDone = useGame((g) => g.splashDone);
   const noAds = isAdFree(s, Date.now());
   // The season "what's new" card: once per season, after the launch splash and the tutorial choice, never over another overlay.
   const season = s.season.id ? SEASON_BY_ID[s.season.id] : null;
   const showSeason = Boolean(season && splashDone && !s.seasonSplashSeen.includes(season.id) && (s.tutorialChoice === 'off' || s.tutorialChoice === 'done') && !s.pendingOffline && !s.pendingComeback && !s.pendingPassRecap && !lastPulls && !report);
+
+  // Escape closes the top overlay with its default (non-ad) action, in the same precedence the markup renders them.
+  const topClose = s.pendingOffline ? claimOfflineNormal
+    : s.pendingComeback ? claimComebackCrate
+    : lastPulls ? dismissPulls
+    : recap ? dismissPassRecap
+    : report ? dismissReport
+    : showSeason ? () => { dismissSeasonSplash(); requestTab('hunt'); }
+    : null;
+  useEffect(() => {
+    if (!topClose) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape' && !e.defaultPrevented) { e.preventDefault(); topClose(); } };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [topClose]);
 
   return (
     <>
