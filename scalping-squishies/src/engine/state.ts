@@ -65,6 +65,7 @@ export function initialState(now = Date.now()): GameState {
       lifetimeCashEarned: 0,
       taps: 0,
       pulls: 0,
+      pullsSinceRare: 0,
       unitsBought: 0,
       sales: 0,
       adsWatched: 0,

@@ -27,6 +27,10 @@ export function createApp(opts = {}) {
     CREATE TABLE IF NOT EXISTS web_customers (customer TEXT PRIMARY KEY, user_id TEXT, product_id TEXT, created_at INTEGER);
     CREATE INDEX IF NOT EXISTS events_at ON events(at);
   `);
+  // Additive migrations for databases created before these columns existed.
+  const grantCols = new Set(db.prepare('PRAGMA table_info(grants)').all().map((c) => c.name));
+  if (!grantCols.has('ref')) db.exec('ALTER TABLE grants ADD COLUMN ref TEXT'); // processor reference (payment intent or subscription) for refunds
+  if (!grantCols.has('revoked_at')) db.exec('ALTER TABLE grants ADD COLUMN revoked_at INTEGER');
   const q = {
     userByDevice: db.prepare('SELECT * FROM users WHERE device_id = ?'),
     userExists: db.prepare('SELECT 1 FROM users WHERE id = ?'),
@@ -38,12 +42,15 @@ export function createApp(opts = {}) {
     putScore: db.prepare('INSERT INTO scores (week, user_id, name, score, updated_at) VALUES (?, ?, ?, ?, ?) ON CONFLICT(week, user_id) DO UPDATE SET score = MAX(scores.score, excluded.score), name = excluded.name, updated_at = excluded.updated_at'),
     topScores: db.prepare('SELECT user_id, name, score FROM scores WHERE week = ? ORDER BY score DESC LIMIT 50'),
     myRank: db.prepare('SELECT COUNT(*) + 1 AS rank FROM scores WHERE week = ? AND score > (SELECT COALESCE(MAX(score), -1) FROM scores WHERE week = ? AND user_id = ?)'),
-    insertGrant: db.prepare('INSERT OR IGNORE INTO grants (id, user_id, product_id, kind, expires_at, created_at, claimed_at) VALUES (?, ?, ?, ?, ?, ?, NULL)'),
+    insertGrant: db.prepare('INSERT OR IGNORE INTO grants (id, user_id, product_id, kind, expires_at, created_at, claimed_at, ref) VALUES (?, ?, ?, ?, ?, ?, NULL, ?)'),
+    revokeByRef: db.prepare('UPDATE grants SET revoked_at = ? WHERE ref = ? AND revoked_at IS NULL'),
+    revokeById: db.prepare('UPDATE grants SET revoked_at = ? WHERE id = ? AND revoked_at IS NULL'),
+    revoked: db.prepare('SELECT id, product_id, kind FROM grants WHERE user_id = ? AND revoked_at IS NOT NULL AND claimed_at IS NOT NULL'),
     upsertCustomer: db.prepare('INSERT OR REPLACE INTO web_customers (customer, user_id, product_id, created_at) VALUES (?, ?, ?, ?)'),
     customerById: db.prepare('SELECT user_id, product_id FROM web_customers WHERE customer = ?'),
-    unclaimed: db.prepare('SELECT id, product_id, kind, expires_at FROM grants WHERE user_id = ? AND claimed_at IS NULL'),
+    unclaimed: db.prepare('SELECT id, product_id, kind, expires_at FROM grants WHERE user_id = ? AND claimed_at IS NULL AND revoked_at IS NULL'),
     claim: db.prepare('UPDATE grants SET claimed_at = ? WHERE id = ? AND user_id = ? AND claimed_at IS NULL'),
-    entitlements: db.prepare('SELECT product_id, kind, MAX(expires_at) AS expires_at FROM grants WHERE user_id = ? AND kind != \'consumable\' GROUP BY product_id, kind'),
+    entitlements: db.prepare('SELECT product_id, kind, MAX(expires_at) AS expires_at FROM grants WHERE user_id = ? AND kind != \'consumable\' AND revoked_at IS NULL GROUP BY product_id, kind'),
   };
 
   // --- auth: token = userId.hmac(userId) ---
@@ -138,7 +145,7 @@ export function createApp(opts = {}) {
         if (!['NON_RENEWING_PURCHASE', 'INITIAL_PURCHASE', 'RENEWAL', 'PRODUCT_CHANGE', 'UNCANCELLATION'].includes(event.type)) return json(res, 202, { ignored: event.type });
         // Subscriptions carry an expiry; Clout packs and bundles are consumable; the rest are lifetime.
         const kind = event.expiration_at_ms ? 'subscription' : isConsumable(event.product_id) ? 'consumable' : 'nonconsumable';
-        q.insertGrant.run(event.id ?? randomUUID(), u.id, String(event.product_id), kind, event.expiration_at_ms ?? null, Date.now());
+        q.insertGrant.run(event.id ?? randomUUID(), u.id, String(event.product_id), kind, event.expiration_at_ms ?? null, Date.now(), null);
         return json(res, 200, { ok: true });
       }
 
@@ -162,9 +169,9 @@ export function createApp(opts = {}) {
           if (obj.mode === 'subscription') {
             if (typeof obj.customer === 'string') q.upsertCustomer.run(obj.customer, u.id, productId, now);
             const id = typeof obj.invoice === 'string' ? `inv:${obj.invoice}` : String(ev.id ?? randomUUID());
-            q.insertGrant.run(id, u.id, productId, 'subscription', now + (SUB_PERIOD_DAYS[productId] ?? 7) * 86400_000 + SUB_GRACE_MS, now);
+            q.insertGrant.run(id, u.id, productId, 'subscription', now + (SUB_PERIOD_DAYS[productId] ?? 7) * 86400_000 + SUB_GRACE_MS, now, typeof obj.subscription === 'string' ? obj.subscription : null);
           } else {
-            q.insertGrant.run(String(ev.id ?? randomUUID()), u.id, productId, isConsumable(productId) ? 'consumable' : 'nonconsumable', null, now);
+            q.insertGrant.run(String(ev.id ?? randomUUID()), u.id, productId, isConsumable(productId) ? 'consumable' : 'nonconsumable', null, now, typeof obj.payment_intent === 'string' ? obj.payment_intent : null);
           }
           return json(res, 200, { ok: true });
         }
@@ -173,8 +180,21 @@ export function createApp(opts = {}) {
           if (!c) return json(res, 202, { ignored: 'unknown_customer' });
           const end = obj.lines?.data?.[0]?.period?.end;
           const expires = (typeof end === 'number' ? end * 1000 : now + (SUB_PERIOD_DAYS[c.product_id] ?? 7) * 86400_000) + SUB_GRACE_MS;
-          q.insertGrant.run(`inv:${obj.id ?? ev.id ?? randomUUID()}`, c.user_id, c.product_id, 'subscription', expires, now);
+          q.insertGrant.run(`inv:${obj.id ?? ev.id ?? randomUUID()}`, c.user_id, c.product_id, 'subscription', expires, now, typeof obj.subscription === 'string' ? obj.subscription : null);
           return json(res, 200, { ok: true });
+        }
+        // Refunds and cancellations take the grant back. A full refund of a one-off payment revokes by payment intent;
+        // a refunded invoice revokes that invoice's grant; a deleted subscription revokes every grant it produced.
+        if (ev.type === 'charge.refunded') {
+          if (obj.refunded !== true && !(typeof obj.amount_refunded === 'number' && obj.amount_refunded >= obj.amount)) return json(res, 202, { ignored: 'partial_refund' });
+          let changes = 0;
+          if (typeof obj.payment_intent === 'string') changes += q.revokeByRef.run(now, obj.payment_intent).changes;
+          if (typeof obj.invoice === 'string') changes += q.revokeById.run(now, `inv:${obj.invoice}`).changes;
+          return json(res, changes ? 200 : 202, changes ? { ok: true, revoked: changes } : { ignored: 'no_grant' });
+        }
+        if (ev.type === 'customer.subscription.deleted') {
+          const changes = typeof obj.id === 'string' ? q.revokeByRef.run(now, obj.id).changes : 0;
+          return json(res, changes ? 200 : 202, changes ? { ok: true, revoked: changes } : { ignored: 'no_grant' });
         }
         return json(res, 202, { ignored: ev.type });
       }
@@ -217,7 +237,7 @@ export function createApp(opts = {}) {
       }
 
       if (path === '/v1/grants' && req.method === 'GET') {
-        return json(res, 200, { grants: q.unclaimed.all(userId), entitlements: q.entitlements.all(userId) });
+        return json(res, 200, { grants: q.unclaimed.all(userId), entitlements: q.entitlements.all(userId), revoked: q.revoked.all(userId) });
       }
       if (path === '/v1/grants/claim' && req.method === 'POST') {
         const { id } = await readBody(req, 10_000);

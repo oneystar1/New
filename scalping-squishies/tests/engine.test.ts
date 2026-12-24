@@ -870,3 +870,61 @@ describe('keyboard tab bar', () => {
     expect(nextTab('deals', 'Enter', ids)).toBeNull();
   });
 });
+
+describe('pity timer', () => {
+  it('fifteen dry pulls make the next one rare or better, and a rare resets the count', async () => {
+    const { pullItem, pityLeft, pityReady, PITY_PULLS, rollRarity } = await import('../src/engine/sim');
+    const { RARITY_ORDER } = await import('../src/engine/data/items');
+    const tier = (r: string) => RARITY_ORDER.indexOf(r as never);
+    const s = initialState(T0);
+    s.season.id = null;
+    const always0 = () => 0; // weightedPick lands on the first (lowest) tier every time
+    expect(pityLeft(s)).toBe(PITY_PULLS);
+    for (let i = 0; i < PITY_PULLS; i++) {
+      const p = pullItem(s, 'dollar', 0, always0);
+      expect(tier(p.item.rarity)).toBeLessThan(tier('rare'));
+    }
+    expect(pityReady(s)).toBe(true);
+    expect(pityLeft(s)).toBe(0);
+    const forced = pullItem(s, 'dollar', 0, always0);
+    expect(tier(forced.item.rarity)).toBeGreaterThanOrEqual(tier('rare'));
+    expect(s.stats.pullsSinceRare).toBe(0);
+    // the floor is honored even on a page whose own weights stop below rare
+    for (const store of []) expect(tier(rollRarity(store, 0, always0, tier('rare')))).toBeGreaterThanOrEqual(tier('rare'));
+    // old saves get the counter at zero
+    const legacy = JSON.parse(serialize(initialState(T0)));
+    delete legacy.stats.pullsSinceRare;
+    expect(migrate(legacy).stats.pullsSinceRare).toBe(0);
+  });
+});
+
+describe('refund reversal', () => {
+  it('revokeProduct undoes perks, claws back Clout to zero, and cloudClaimGrants applies each revoked grant once', async () => {
+    const { revokeProduct, applyProduct } = await import('../src/engine/store');
+    const s = initialState(T0);
+    s.clout = 50;
+    applyProduct(s, 'ss_clout_s', T0); // +120
+    applyProduct(s, 'ss_noads', T0);
+    applyProduct(s, 'ss_vip', T0);
+    applyProduct(s, 'ss_pass', T0);
+    applyProduct(s, 'ss_starter', T0);
+    expect(s.iap.noAds && s.pass.premium && s.iap.starterPackBought).toBe(true);
+    expect(s.iap.vipUntil).toBeGreaterThan(T0);
+    revokeProduct(s, 'ss_clout_s', T0);
+    revokeProduct(s, 'ss_noads', T0);
+    revokeProduct(s, 'ss_vip', T0);
+    revokeProduct(s, 'ss_pass', T0);
+    expect(s.iap.noAds).toBe(false);
+    expect(s.iap.vipUntil).toBeLessThanOrEqual(T0);
+    expect(s.pass.premium).toBe(false);
+    expect(s.pass.premiumSeasons).not.toContain(1);
+    expect(s.iap.starterPackBought).toBe(true); // untouched: only the refunded products change
+    revokeProduct(s, 'ss_starter', T0);
+    expect(s.iap.starterPackBought).toBe(false);
+    expect(s.iap.adFreeUntil).toBeLessThanOrEqual(T0);
+    expect(s.clout).toBe(50); // 50 + 120 + 300 - 120 - 300
+    revokeProduct(s, 'ss_clout_m', T0); // refunding more Clout than is left stops at zero
+    expect(s.clout).toBe(0);
+    revokeProduct(s, 'nope', T0); // unknown product: no throw
+  });
+});

@@ -43,8 +43,15 @@ export async function pushSave(json: string, playSeconds: number, lifetime: numb
 
 export interface Grant { id: string; product_id: string; kind: 'consumable' | 'nonconsumable' | 'subscription'; expires_at: number | null }
 
-export async function fetchGrants(): Promise<{ grants: Grant[]; entitlements: { product_id: string; kind: string; expires_at: number | null }[] } | null> {
-  const r = await call<{ grants: Grant[]; entitlements: { product_id: string; kind: string; expires_at: number | null }[] }>('/v1/grants');
+export interface GrantsResponse {
+  grants: Grant[];
+  entitlements: { product_id: string; kind: string; expires_at: number | null }[];
+  /** Claimed grants that were refunded or cancelled since; the client takes the product back once. */
+  revoked?: { id: string; product_id: string; kind: Grant['kind'] }[];
+}
+
+export async function fetchGrants(): Promise<GrantsResponse | null> {
+  const r = await call<GrantsResponse>('/v1/grants');
   return r?.status === 200 ? r.body : null;
 }
 

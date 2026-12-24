@@ -167,10 +167,50 @@ test('Stripe webhook verifies the signature, grants once per session or invoice,
   assert.deepEqual(g.body.grants.map((x) => x.product_id).sort(), ['ss_noads', 'ss_vip', 'ss_vip']);
   const vip = g.body.entitlements.find((e) => e.product_id === 'ss_vip');
   assert.ok(vip.expires_at >= renewEnd * 1000);
+  // Refunds: a full refund of the one-off takes ss_noads back, a partial one does not, and deleting the
+  // subscription ends VIP. Revoked grants stop counting as entitlements and are reported to the client once claimed.
+  for (const g0 of g.body.grants) await t.call('/v1/grants/claim', { method: 'POST', body: JSON.stringify({ id: g0.id }) }, token);
+  assert.equal((await hook(session('evt_pi', { metadata: { product_id: 'ss_clout_s' }, payment_intent: 'pi_1' }))).status, 200);
+  assert.equal((await hook({ id: 'evt_r0', type: 'charge.refunded', data: { object: { payment_intent: 'pi_1', refunded: false, amount: 199, amount_refunded: 50 } } })).status, 202);
+  assert.equal((await hook({ id: 'evt_r1', type: 'charge.refunded', data: { object: { payment_intent: 'pi_1', refunded: true, amount: 199, amount_refunded: 199 } } })).status, 200);
+  assert.equal((await hook({ id: 'evt_r2', type: 'charge.refunded', data: { object: { payment_intent: 'pi_none', refunded: true } } })).status, 202);
+  let after = await t.call('/v1/grants', {}, token);
+  assert.equal(after.body.grants.length, 0); // the refunded Clout pack was never claimable
+  assert.equal(after.body.revoked.length, 0); // ...so there is nothing to take back from the client
+  assert.equal((await hook(session('evt_pi2', { payment_intent: 'pi_2' }))).status, 200); // another ss_noads, claimed, then refunded
+  const pi2 = (await t.call('/v1/grants', {}, token)).body.grants[0];
+  assert.equal((await t.call('/v1/grants/claim', { method: 'POST', body: JSON.stringify({ id: pi2.id }) }, token)).status, 200);
+  assert.equal((await hook({ id: 'evt_r3', type: 'charge.refunded', data: { object: { payment_intent: 'pi_2', refunded: true } } })).status, 200);
+  after = await t.call('/v1/grants', {}, token);
+  assert.deepEqual(after.body.revoked.map((r) => r.product_id), ['ss_noads']);
+  assert.ok(after.body.entitlements.find((e) => e.product_id === 'ss_noads')); // evt_a's grant still stands
+  assert.equal((await hook(session('evt_sub', { mode: 'subscription', customer: 'cus_1', invoice: 'in_9', subscription: 'sub_1', metadata: { product_id: 'ss_vip' } }))).status, 200);
+  assert.equal((await hook({ id: 'evt_del', type: 'customer.subscription.deleted', data: { object: { id: 'sub_1', customer: 'cus_1' } } })).status, 200);
+  assert.equal((await hook({ id: 'evt_del2', type: 'customer.subscription.deleted', data: { object: { id: 'sub_1' } } })).status, 202); // already revoked
+  after = await t.call('/v1/grants', {}, token);
+  assert.equal(after.body.grants.find((x) => x.id === 'inv:in_9'), undefined);
+  assert.ok(after.body.entitlements.find((e) => e.product_id === 'ss_vip')); // the earlier invoices without a ref are untouched
   const noSecret = createApp({ secret: 's' });
   await new Promise((r) => noSecret.server.listen(0, r));
   const r = await fetch(`http://127.0.0.1:${noSecret.server.address().port}/v1/webhooks/stripe`, { method: 'POST', body: '{}' });
   assert.equal(r.status, 404);
   await new Promise((r2) => noSecret.server.close(r2));
   await t.close();
+});
+
+test('grants table from an older deploy gains the ref and revoked_at columns', async () => {
+  const { DatabaseSync } = await import('node:sqlite');
+  const { mkdtempSync } = await import('node:fs');
+  const { join } = await import('node:path');
+  const { tmpdir } = await import('node:os');
+  const file = join(mkdtempSync(join(tmpdir(), 'ctl-')), 'old.db');
+  const old = new DatabaseSync(file);
+  old.exec('CREATE TABLE grants (id TEXT PRIMARY KEY, user_id TEXT, product_id TEXT, kind TEXT, expires_at INTEGER, created_at INTEGER, claimed_at INTEGER)');
+  old.exec("INSERT INTO grants VALUES ('g1', 'u1', 'ss_noads', 'nonconsumable', NULL, 1, NULL)");
+  old.close();
+  const app = createApp({ secret: 's', dbPath: file });
+  const cols = app.db.prepare('PRAGMA table_info(grants)').all().map((c) => c.name);
+  assert.ok(cols.includes('ref') && cols.includes('revoked_at'));
+  assert.equal(app.db.prepare('SELECT COUNT(*) AS n FROM grants').get().n, 1);
+  await new Promise((r) => app.server.close(r));
 });

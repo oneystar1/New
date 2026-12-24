@@ -8,8 +8,8 @@ Mark done with the date. Add anything noticed during a cycle.
 
 | # | Area | Item | Size | Added |
 | --- | --- | --- | --- | --- |
-| 105 | launch | Reverse a web grant on Stripe `charge.refunded` / `customer.subscription.deleted` (today refunds are manual) | small | 2026-12-23 |
-| 106 | polish | Escape inside the restock and relocate overlays (gameplay overlays were left out of the global Escape on purpose; decide the default action) | tiny | 2026-12-23 |
+| 108 | launch | RevenueCat refunds: map CANCELLATION with cancel_reason CUSTOMER_SUPPORT and EXPIRATION onto the same revoke path as Stripe | small | 2026-12-24 |
+| 109 | polish | Pity timer copy in the pull reveal: when the guaranteed rare lands, say so on the Haul screen | tiny | 2026-12-24 |
 | 44 | launch | Landing page store badges: swap the "Coming to" placeholders for real App Store and Google Play links once the listings exist (public/press/index.html) | tiny | 2026-12-02 |
 
 ## Done
@@ -25,6 +25,9 @@ Mark done with the date. Add anything noticed during a cycle.
 | 101 | content | Sellout Summer camp scene weather: heat shimmer over the asphalt and a sprinkler sweeping the lot edge (`seasonWeather`, rain still wins) | 2026-12-23 |
 | 102 | polish | Keyboard path: tab bar is a roving tablist (arrows wrap, Home/End), Escape closes the top overlay with its default non-ad action | 2026-12-23 |
 | 107 | launch | Web purchases without an app store: Stripe Payment Links per product, signed `/v1/webhooks/stripe` into the grants table (per-invoice VIP renewals), pending-purchase toast and grant polling; off until links are configured | 2026-12-23 |
+| 110 | retention | Pull pity timer: 15 pulls without a rare make the next one a guaranteed Rare or better; meter under the pull odds (`pityLeft`, `PITY_PULLS`) | 2026-12-24 |
+| 106 | polish | Escape in gameplay overlays: haul screen and the done phase of a restock close, relocate sheet closes; live camp and doors phases ignore it | 2026-12-24 |
+| 105 | launch | Stripe refunds and cancellations revoke web grants (`charge.refunded` full refunds by payment intent or invoice, `customer.subscription.deleted` by subscription); `/v1/grants` reports revoked grants and the client takes the product back once; schema migration adds `ref`/`revoked_at` | 2026-12-24 |
 | 95 | retention | Daily mission pool 13 → 19: trades (Fair Swap, Swap Meet), duplicate flips (Clear the Pile, Liquidation Sale), any set (Binder Day), 500 taps; new counters trades/dupes/sets wired in acceptTrade, sellDuplicate and the set celebration | 2026-12-20 |
 | 94 | polish | Three or more sets finishing at once collapse into one toast ("4 sets complete: A, B, C +1 more. +29% profit") so the milestone toast is not pushed off the stack | 2026-12-20 |
 | 96 | launch | iPhone-only and portrait-only store builds: fastlane sets TARGETED_DEVICE_FAMILY=1 and portrait orientations, ios-plist.sh writes UISupportedInterfaceOrientations, android-manifest.sh sets screenOrientation=portrait (no iPad screenshots or rotation review) | 2026-12-20 |

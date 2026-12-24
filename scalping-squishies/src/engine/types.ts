@@ -298,6 +298,8 @@ export interface Stats {
   lifetimeCashEarned: number;
   taps: number;
   pulls: number;
+  /** Pulls since the last rare-or-better; drives the guaranteed rare (pity) timer. */
+  pullsSinceRare: number;
   unitsBought: number;
   sales: number;
   adsWatched: number;

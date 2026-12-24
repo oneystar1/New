@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { useGame } from '../engine/store';
 import { CITY_BY_ID } from '../engine/data/cities';
 import { credForRun } from '../engine/sim';
@@ -9,6 +10,13 @@ export function RelocateOverlay() {
   const s = useGame((g) => g.s);
   const doPrestige = useGame((g) => g.doPrestige);
   const closeRelocate = useGame((g) => g.closeRelocate);
+  const open = Boolean(relocating && s.cityOffer);
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape' && !e.defaultPrevented) { e.preventDefault(); closeRelocate(); } };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [open, closeRelocate]);
   if (!relocating || !s.cityOffer) return null;
   const gained = credForRun(s.stats.totalCashEarned);
   return (

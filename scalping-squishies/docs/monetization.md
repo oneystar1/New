@@ -42,7 +42,11 @@ Web (no app store): the same products can be sold through hosted checkout
 links (Stripe Payment Links). The shop opens the link in a new tab, the
 backend turns the signed webhook into a grant, and the client claims it.
 Setup in `docs/ci.md`, "Web purchases". Without links the web shop stays
-simulated and charges nothing.
+simulated and charges nothing. Refunds and cancellations revoke the grant
+and the client takes the product back.
+
+Pulls carry a pity timer: 15 pulls without a Rare guarantee a Rare or
+better on the next one, shown as a meter under the odds.
 
 Clout sinks: pulls (25 / 220 for ten), time skips (40 / 240), x2 boost 4h
 (60), piggy break (80), permanent perks (60 to 450).

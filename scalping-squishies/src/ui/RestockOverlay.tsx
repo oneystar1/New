@@ -40,6 +40,14 @@ export function RestockOverlay() {
   useEffect(() => { if (campLeft !== null) ambience.dawn(1 - campLeft / CAMP_SECONDS); }, [campLeft]);
   const encounterId = run?.encounter ?? null;
   useEffect(() => { if (encounterId === 'camp_ticket') sfx.ticket(); }, [encounterId]);
+  // Escape: leave the haul screen, or check out once the doors phase is done. Live phases ignore it (no silent skips).
+  const escAction = result ? restockDismiss : run?.phase === 'done' ? restockFinish : null;
+  useEffect(() => {
+    if (!escAction) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape' && !e.defaultPrevented) { e.preventDefault(); escAction(); } };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [escAction]);
 
   if (result) {
     return (

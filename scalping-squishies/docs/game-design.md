@@ -764,3 +764,20 @@ track move without finishing missions.
   server verifies Stripe signatures (5-minute window), grants one per
   session or invoice, maps subscription customers to users so `invoice.paid`
   renewals extend VIP with a day of grace. Nothing is granted client-side.
+
+## Dec 24 additions
+
+- Pity timer on pulls: `stats.pullsSinceRare` counts pulls below Rare; at
+  15 the next pull rolls with a Rare floor (`rollRarity(..., minTier)`), and
+  a page whose own weights stop below Rare still yields a Rare. The Shelf
+  pull card shows "Guaranteed Rare or better in N pulls" with a meter.
+  Counterfeits do not rewind the counter.
+- Escape in gameplay overlays: haul screen → Back to the car, done phase →
+  Check out, relocate sheet → Not yet. Live camp and doors phases ignore
+  Escape so a run is never skipped by accident.
+- Refund reversal: grants carry a processor `ref` (payment intent or
+  subscription id) and a `revoked_at`. Full refunds and deleted
+  subscriptions revoke; revoked grants leave the entitlement list and,
+  once claimed, are reported to the client, which runs `revokeProduct`
+  (perks end now, Clout clawed back to zero, pulls and income stay) once
+  per grant id.

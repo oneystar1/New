@@ -395,7 +395,15 @@ export const useGame = create<GameStore>((set, get) => {
         if (e.product_id === 'ss_noads') s.iap.noAds = true;
         if (e.product_id === 'ss_pass') s.pass.premium = true;
       }
+      let revoked = 0;
+      for (const r of g.revoked ?? []) {
+        if (s.iap.purchases[`rev:${r.id}`]) continue;
+        s.iap.purchases[`rev:${r.id}`] = 1;
+        revokeProduct(s, r.product_id, now);
+        revoked += 1;
+      }
       if (applied) toast(`${applied} purchase${applied > 1 ? 's' : ''} restored from your account`, '🔁', 'good');
+      if (revoked) toast(`${revoked} refunded purchase${revoked > 1 ? 's were' : ' was'} removed from this account.`, '↩️', 'info');
       set({ s: { ...s } });
       get().save();
       return applied;
@@ -906,6 +914,27 @@ function UPGRADES_PREV(id: string): string | null {
   if (!m) return null;
   const t = Number(m[2]);
   return t > 0 ? `${m[1]}_${t - 1}` : null;
+}
+
+/** Undo a product after a refund or cancellation. Clout is clawed back down to zero; time-based perks end now; pulls and income already spent stay. */
+export function revokeProduct(s: GameState, productId: string, now: number): void {
+  const prod = PRODUCTS.find((x) => x.id === productId);
+  if (!prod) return;
+  if (prod.clout) s.clout = Math.max(0, s.clout - prod.clout);
+  switch (prod.kind) {
+    case 'noAds': s.iap.noAds = false; break;
+    case 'starter': s.iap.starterPackBought = false; s.iap.adFreeUntil = Math.min(s.iap.adFreeUntil, now); break;
+    case 'vip': s.iap.vipUntil = Math.min(s.iap.vipUntil, now); break;
+    case 'pass': {
+      const m = /^ss_pass_s(\d+)$/.exec(prod.id);
+      const season = m ? Number(m[1]) : 1;
+      s.pass.premiumSeasons = s.pass.premiumSeasons.filter((n) => n !== season);
+      if (season === s.pass.season) s.pass.premium = false;
+      break;
+    }
+    default: break;
+  }
+  s.iap.purchases[productId] = Math.max(0, (s.iap.purchases[productId] ?? 0) - 1);
 }
 
 export function applyProduct(s: GameState, productId: string, now: number): void {

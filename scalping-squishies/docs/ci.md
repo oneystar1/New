@@ -40,7 +40,7 @@ Dashboard → Tokens), and add these repository **secrets**:
 | `FLY_API_TOKEN` | the token |
 | `SS_SECRET` | `openssl rand -hex 32`; signs login tokens. The deploy script generates one if you skip this. |
 | `SS_RC_WEBHOOK_SECRET` | any long random string; paste the same into RevenueCat's webhook Authorization as `Bearer <value>` |
-| `SS_STRIPE_WEBHOOK_SECRET` | the `whsec_…` signing secret of a Stripe webhook endpoint pointed at `/v1/webhooks/stripe` (events `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `invoice.paid`). Unset keeps the route off (404). |
+| `SS_STRIPE_WEBHOOK_SECRET` | the `whsec_…` signing secret of a Stripe webhook endpoint pointed at `/v1/webhooks/stripe` (events `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `invoice.paid`, `charge.refunded`, `customer.subscription.deleted`). Unset keeps the route off (404). |
 | `SS_ADMIN_TOKEN` | any long random string; unlocks `GET /v1/admin/stats` for the dashboard |
 
 `server/deploy.sh` creates the app and a 1 GB volume on first run, sets
@@ -209,7 +209,7 @@ cross-device restore.
    subscription). On each link set **metadata** `product_id` to the exact
    product id. Leave "Don't show confirmation page" off; the player comes
    back to the game tab on their own.
-2. Add a webhook endpoint `https://<api>/v1/webhooks/stripe` with the three
+2. Add a webhook endpoint `https://<api>/v1/webhooks/stripe` with the five
    events above and set its signing secret on Fly as
    `SS_STRIPE_WEBHOOK_SECRET`.
 3. Add the repository **variable** `SS_WEB_CHECKOUT_LINKS`, a JSON object
@@ -221,5 +221,6 @@ cross-device restore.
 The client opens the link with the device id as `client_reference_id`,
 shows "Finish checkout in the new tab", and polls the grant endpoint for
 three minutes. Renewals of the weekly VIP extend the entitlement by
-invoice; a day of grace covers webhook delays. Refunds are not reversed
-automatically; handle them from the Stripe dashboard and the admin stats.
+invoice; a day of grace covers webhook delays. A full refund or a deleted
+subscription revokes the grant; the player sees "refunded purchase was
+removed" on their next grant check. Partial refunds change nothing.

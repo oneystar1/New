@@ -545,19 +545,36 @@ export function rollVariant(luck: number, rand: () => number): Variant {
   return weightedPick(w, rand);
 }
 
-export function rollRarity(storeId: string, luck: number, rand: () => number): Rarity {
+/** Pity timer: this many pulls without a rare or better makes the next one a guaranteed rare+. */
+export const PITY_PULLS = 15;
+const PITY_FLOOR = RARITY_ORDER.indexOf('rare');
+
+export function rollRarity(storeId: string, luck: number, rand: () => number, minTier = 0): Rarity {
   const base = STORE_BY_ID[storeId].pullWeights;
   const weights: Partial<Record<Rarity, number>> = {};
   // Luck shifts weight from common toward higher tiers.
   RARITY_ORDER.forEach((r, i) => {
     const w = base[r] ?? 0;
-    if (w > 0) weights[r] = w * (1 + luck * i);
+    if (w > 0 && i >= minTier) weights[r] = w * (1 + luck * i);
   });
+  // A page with nothing at or above the floor (early stores) still honors the guarantee with a rare.
+  if (Object.keys(weights).length === 0) return RARITY_ORDER[Math.min(minTier, PITY_FLOOR)];
   return weightedPick(weights, rand);
 }
 
+/** True when the next pull is the guaranteed rare+. */
+export function pityReady(s: GameState): boolean {
+  return (s.stats.pullsSinceRare ?? 0) >= PITY_PULLS;
+}
+
+/** Pulls left before the guarantee kicks in (0 = next pull). */
+export function pityLeft(s: GameState): number {
+  return Math.max(0, PITY_PULLS - (s.stats.pullsSinceRare ?? 0));
+}
+
 export function pullItem(s: GameState, storeId: string, luck: number, rand: () => number): PullView {
-  const rarity = rollRarity(storeId, luck, rand);
+  const rarity = rollRarity(storeId, luck, rand, pityReady(s) ? PITY_FLOOR : 0);
+  s.stats.pullsSinceRare = RARITY_ORDER.indexOf(rarity) >= PITY_FLOOR ? 0 : (s.stats.pullsSinceRare ?? 0) + 1;
   let pool = itemsForStore(storeId).filter((i) => i.rarity === rarity);
   if (pool.length === 0) pool = ITEMS.filter((i) => i.rarity === rarity);
   if (pool.length === 0) pool = itemsForStore(storeId);
