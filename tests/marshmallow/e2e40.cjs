@@ -26,7 +26,7 @@ const log=await pg.evaluate(()=>{const out={};const run=n=>{for(let i=0;i<n;i++)
   out.sceneEnds=!G.cut&&n<600;out.litNow=G.flags.beaconLit===true;out.capUp=Math.abs(P.cap-cap0-0.3)<1e-9;out.badge=!!(G.badges&&G.badges.lamplighter);out.bump=(G.stats.beacons||0)===1;G.msg=null;G.msgQ=[];G.banner=null;
   P.dir=1;out.litLine=interact()===true&&!!G.msg&&/steady/.test(G.msg.lines.join(' '));G.msg=null;
   loadMap('lighthouse',11,42,1);G.ents=[];G.msg=null;out.keeperSwaps=objAt(7,34,'npc').id==='keeper2';
-  out.quest=questList().some(q=>q.id==='lighthouse'&&q.status==='done');out.badges20=BADGES.length===26;
+  out.quest=questList().some(q=>q.id==='lighthouse'&&q.status==='done');out.badges20=BADGES.length===27;
   // 5. the beam sweeps the bay at night once lit; the pause map marks the lamp
   loadMap('coast',36,27,1);G.ents=[];G.msg=null;G.dayT=10800;out.night=nightAmount()>0;render();out.beam=drawBeam()===true;G.dayT=4000;render();out.noDayBeam=drawBeam()===false;G.flags.beaconLit=false;G.dayT=10800;out.noBeamUnlit=(()=>{G.flags.beaconLit=false;render();return true;})();G.flags.beaconLit=true;
   G.paused=true;G.pauseTab='map';render();G.paused=false;

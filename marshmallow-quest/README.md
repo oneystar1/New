@@ -137,16 +137,31 @@ play the published page.
   him between trays. Reward: the Butler's Bow Tie (a hat worn at the
   collar), the Served Cold badge and a quest entry. The slot card now counts
   every boss and mini-boss.
+- **Toffee Tower** (optional). A squat stone tower on the south ridge of the
+  Frosted Peaks, its door facing the snow. Inside are five floors and no
+  stairs: between floors a shaft of toffee drips runs up the wall, and Puff
+  climbs it by walking onto the drips and pushing up. On the drips he is
+  slow and his hands are full, so no sword or spear until he is off them.
+  Pools of toffee on the floors are sticky: half speed, and anything that
+  hits him there holds him in place instead of knocking him back. Toffee
+  drips hang from the ceilings and let go when he passes under; a drop
+  snares him for a moment. Knights, slimes, bats and a candle patrol the
+  floors, with a campfire and a chest of frost jars halfway up. Sir Chewy,
+  the Toffee Knight, holds the fifth floor: a sword swing that sticks you
+  where you stand, a fan of toffee, and once half beaten every swing leaves
+  a puddle. Reward: Sir Chewy's Plume (a hat), the Sticky Fingers badge, a
+  quest entry, and a ninth course in the Boss Rush.
 - **Boss Rush** (optional, after everything). Once every boss and mini-boss
   is beaten, the trophy room pedestal in Ember Keep offers a third choice
-  beside the old gauntlet: all eight, back to back, on one clock. Magma
-  Toad, Coal Golem, Bog Toad, Gumdrop Butler, Frost Marshal, Kraken, Oven
-  Lord, Pyre Lord. A clock sits in the top left while it runs. Between
+  beside the old gauntlet: all nine, back to back, on one clock. Magma
+  Toad, Coal Golem, Bog Toad, Gumdrop Butler, Sir Chewy, Frost Marshal,
+  Kraken, Oven Lord, Pyre Lord. A clock sits in the top left while it runs. Between
   courses the plinths breathe out a cold mist that takes a quarter of the
   toast off and clears any snare or chill. Nothing in the world changes:
   chests stay opened, flags stay set. The best time is kept beside the
   gauntlet best, shows on the slot card and the pause STATS, and earns the
-  Eight Course Meal badge. A melt ends the run.
+  Eight Course Meal badge. The clear message lists a split per course. A
+  melt ends the run.
 - **Fudge Swamp** (optional). A path leaves the Caramel Coast at its
   south-west corner. The swamp is warm fudge mud cut by trails of firm
   ground: in the mud Puff moves at half speed and slowly toasts, so cross

@@ -116,7 +116,7 @@ function spearThrow(){const d=dirVec(P.dir);P.spearOut={x:P.x+3,y:P.y+2,vx:d[0]*
 function updateMechanics(){
   if(G.scene==='play'&&!G.paused){G.dayT=(G.dayT+1)%14400;G.playT++;updateWeather();if(G.playT%60===0){G.stats=G.stats||{melts:{},causes:{},time:{}};const a=areaName();G.stats.time[a]=(G.stats.time[a]||0)+1;}if(G.playT%45===7&&!G.cut)checkBadges();}
   for(const s of G.steam)s.ttl--;G.steam=G.steam.filter(s=>s.ttl>0);
-  for(const g of G.goo)g.ttl--;G.goo=G.goo.filter(g=>g.ttl>0);
+  for(const g of G.goo)g.ttl--;G.goo=G.goo.filter(g=>g.ttl>0);for(const g of G.taffy)g.ttl--;G.taffy=G.taffy.filter(g=>g.ttl>0);
   let thaw=false;for(const k in G.frozen){G.frozen[k]--;if(G.frozen[k]<=0){delete G.frozen[k];thaw=true;}}
   if(thaw){refreshSolids();if(hitsWall(P.x,P.y,P.w,P.h)&&!P.hop){const t=nearestFree(Math.floor((P.x+5)/T),Math.floor((P.y+5)/T));hopTo(t.i,t.j,12,true);audio.sfx('hop');}}
   if(P.spearOut){const s=P.spearOut;s.t++;
@@ -136,17 +136,18 @@ function updateMechanics(){
   if(G.gauntlet)updateGauntlet();}
 function startGauntlet(){G.gauntlet={stage:1,t:0,spawnT:G.t+60};G.ents=G.ents.filter(e=>!e.boss&&!e.mini);say(["The plinths glow. Something heavy lands behind you..."]);}
 // Boss Rush: every boss and mini-boss in the trophy room, back to back, on one clock. Opens at the pedestal once all eight are beaten.
-const RUSH_ORDER=[['toad','MAGMA TOAD','"Back for seconds?"',35,9],['golem','COAL GOLEM','It does not speak. It leans.',35,8],['bogtoad','BOG TOAD','"Dry floor. Rude."',35,9],['butler','GUMDROP BUTLER','"The second course, sir."',35,8],
+const RUSH_ORDER=[['toad','MAGMA TOAD','"Back for seconds?"',35,9],['golem','COAL GOLEM','It does not speak. It leans.',35,8],['bogtoad','BOG TOAD','"Dry floor. Rude."',35,9],['butler','GUMDROP BUTLER','"The second course, sir."',35,8],['chewy','SIR CHEWY','"Have at thee, pudding."',35,8],
   ['marshal','FROST MARSHAL','"At ease. Forever."',35,8],['kraken','KRAKEN','Something wet rises through the flagstones.',35,8],['ovenlord','OVEN LORD','"Room for one more in the kitchen?"',35,8],['boss','PYRE LORD','"You again. Fine. AGAIN."',35,7]];
 function rushReady(){return BOSS_FLAGS.every(k=>G.flags[k]);}
 function rushCount(){return BOSS_FLAGS.filter(k=>G.flags[k]).length;}
-function startRush(){G.gauntlet={rush:true,i:0,t:0,spawnT:G.t+60,stage:0};G.ents=G.ents.filter(e=>!e.boss&&!e.mini&&!e.tent);G.shots=[];G.flags.bossFight=true;say(["Every plinth glows at once. The whole menu is coming out of the kitchen..."]);}
+function startRush(){G.gauntlet={rush:true,i:0,t:0,spawnT:G.t+60,stage:0,splits:[]};G.ents=G.ents.filter(e=>!e.boss&&!e.mini&&!e.tent);G.shots=[];G.flags.bossFight=true;say(["Every plinth glows at once. The whole menu is coming out of the kitchen..."]);}
 function rushSpawn(g){const[kind,title,text,x,y]=RUSH_ORDER[g.i];const b=mkEnemy({kind,x,y});G.ents.push(b);G.flags.bossFight=true;if(kind==='boss')audio.play('boss');audio.sfx('boss');G.shake=10;G.banner={title,text,t:150};}
-function rushKill(e){const g=G.gauntlet;g.i++;G.shots=[];G.meteors=[];G.patches=[];G.bossPhase=0;for(const x of G.ents)if((x.kind==='crumb'||x.kind==='tent'||x.kind==='snowslime'||x.kind==='ember')&&!x.dead)x.dead=20;
+function rushKill(e){const g=G.gauntlet;g.i++;(g.splits||(g.splits=[])).push(g.t);G.shots=[];G.meteors=[];G.patches=[];G.bossPhase=0;for(const x of G.ents)if((x.kind==='crumb'||x.kind==='tent'||x.kind==='snowslime'||x.kind==='ember')&&!x.dead)x.dead=20;
   P.toast=Math.max(0,P.toast-0.25);P.cold=0;P.snared=0;puff(P.x+5,P.y+5,'#9cc8ff',12);audio.sfx('steam'); // the plinths breathe out a cold mist between courses
   if(g.i>=RUSH_ORDER.length)g.stage=3;else g.spawnT=G.t+90;}
 function finishRush(g){const t=g.t;const best=G.bestRush==null||t<G.bestRush;if(best){G.bestRush=t;try{localStorage.setItem('marshmallow-quest-best-rush',String(t));}catch(e){}}
-  G.gauntlet=null;G.flags.bossFight=false;G.bossPhase=0;audio.play('keep');say([`BOSS RUSH cleared in ${fmtTime(t)}!`+(best?' A new best time!':' Best: '+fmtTime(G.bestRush)+'.'),"Eight courses, no seconds. The plinths go dark, satisfied."],null,'BOSS RUSH');saveGame();}
+  const sp=(g.splits||[]).map((x,i)=>RUSH_ORDER[i][0].toUpperCase()+' '+fmtTime(x-(g.splits[i-1]||0)));G.flags.rushDone=true;
+  G.gauntlet=null;G.flags.bossFight=false;G.bossPhase=0;audio.play('keep');say([`BOSS RUSH cleared in ${fmtTime(t)}!`+(best?' A new best time!':' Best: '+fmtTime(G.bestRush)+'.'),RUSH_ORDER.length+' courses, no seconds. The plinths go dark, satisfied.'].concat(sp.length?['Splits: '+sp.join(', ')+'.']:[]),null,'BOSS RUSH');saveGame();}
 function updateGauntlet(){const g=G.gauntlet;g.t++;
   if(g.rush){if(g.spawnT&&G.t>=g.spawnT){g.spawnT=0;rushSpawn(g);}if(g.stage===3)finishRush(g);return;}
   if(g.stage===1&&g.spawnT&&G.t>=g.spawnT){g.spawnT=0;G.ents.push(mkEnemy({kind:'toad',x:35,y:9}));audio.sfx('boss');G.shake=6;}

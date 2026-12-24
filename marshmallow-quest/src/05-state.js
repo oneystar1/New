@@ -3,7 +3,7 @@ const G={scene:'title',map:null,mapName:'',cam:{x:0,y:0},t:0,fade:0,fadeTo:null,
   flags:{},freed:{},opened:{},q:{},taken:{},lastHome:{map:'house0',x:5,y:7},
   msg:null,msgQ:[],msgChar:0,msgCb:null,ents:[],fx:[],shots:[],amb:[],patches:[],shake:0,hitstop:0,win:false,paused:false,deaths:0,
   goal:'',banner:null,diff:'normal',trans:null,menu:0,hasSave:false,introPhase:0,introT:0,endT:0,bossPhase:0,visited:{},
-  coins:0,items:{frost:0,lamp:false,swordLv:1},seals:0,follower:null,F:null,steam:[],goo:[],meteors:[],frozen:{},ash:[],dayT:2600,opts:{timer:false,cooling:'normal'},playT:0,cleared:false,ngplus:false,gauntlet:null,best:null,bestRush:null,choice:null};
+  coins:0,items:{frost:0,lamp:false,swordLv:1},seals:0,follower:null,F:null,steam:[],goo:[],taffy:[],meteors:[],frozen:{},ash:[],dayT:2600,opts:{timer:false,cooling:'normal'},playT:0,cleared:false,ngplus:false,gauntlet:null,best:null,bestRush:null,choice:null};
 const BUDDIES=['fluff','mallo','squish','dot','bibi','king'];
 function freedCount(){return BUDDIES.filter(b=>G.freed[b]).length;}
 function reduced(){return G.opts.flash==='reduced'||(G.opts.flash!=='normal'&&matchMedia('(prefers-reduced-motion: reduce)').matches);}
@@ -40,6 +40,8 @@ function mkEnemy(e){const base={type:'enemy',kind:e.kind,x:e.x*T+3,y:e.y*T+3,w:1
     case 'snail':Object.assign(base,{hp:5,speed:0.25,heat:1.1,radius:26,flame:true,w:14,h:9,x:e.x*T+1,y:e.y*T+5});break;
     case 'golem':Object.assign(base,{hp:6+(hard()?2:0),maxhp:6+(hard()?2:0),speed:0.6,heat:0.6,radius:28,flame:false,mini:true,golem:true,w:18,h:18,x:e.x*T-1,y:e.y*T+2,phase:0,face:1});break; // armored: only hurt while dazed
     case 'willo':Object.assign(base,{hp:1,speed:0.6,heat:0,radius:0,flame:true,blue:false,fly:true,willo:true,harmless:true,w:8,h:8,x:e.x*T+4,y:e.y*T+4,ang:Math.random()*6.28,home:{x:e.x*T+4,y:e.y*T+4}});break; // a bog light: leads you into the mud, then toasts
+    case 'drip':Object.assign(base,{hp:2,speed:0,heat:0,radius:0,flame:false,harmless:true,drip:true,w:8,h:10,x:e.x*T+4,y:e.y*T+3});break; // a toffee drip on the ceiling; it lets go when Puff passes under
+    case 'chewy':Object.assign(base,{hp:9+(hard()?3:0),maxhp:9+(hard()?3:0),speed:0.95,heat:0,radius:0,flame:false,mini:true,chewy:true,phase:0,face:1,sw:1});break; // Sir Chewy, the Toffee Knight
     case 'bogtoad':Object.assign(base,{hp:7+(hard()?2:0),maxhp:7+(hard()?2:0),speed:1.2,heat:0,radius:0,flame:false,mini:true,bogtoad:true,w:20,h:16,x:e.x*T-2,y:e.y*T+4,face:-1});break;
     case 'butler':Object.assign(base,{hp:8+(hard()?2:0),maxhp:8+(hard()?2:0),speed:0.9,heat:0,radius:0,flame:false,mini:true,butler:true,w:14,h:16,x:e.x*T+1,y:e.y*T,phase:0,face:1});break; // keeps his distance and serves gumdrops
     case 'toad':Object.assign(base,{hp:8+(hard()?3:0),speed:1.3,heat:1.2,radius:36,flame:false,mini:true,w:20,h:16,x:e.x*T-2,y:e.y*T+4});break;
@@ -60,7 +62,7 @@ function drawMeteors(cx,cy,f){for(const mt of G.meteors){const k=1-mt.t/55;const
 const FLYERS=new Set(['bat','icebat','gull','wisp','willo','jelly','crumb']);
 function spawnTile(m,i,j){const ok=(a,b)=>{const ch=m.t[b]?.[a];return ch!=null&&!SOLID.has(ch);};if(ok(i,j))return{i,j};for(let r=1;r<5;r++)for(let a=-r;a<=r;a++)for(let b=-r;b<=r;b++){if(Math.max(Math.abs(a),Math.abs(b))!==r)continue;if(ok(i+a,j+b))return{i:i+a,j:j+b};}return{i,j};}
 function loadMap(name,tx,ty,dir){const m=MAPS[name];G.map=m;if(name==='castle'&&m.ringOn)throneRing(false);G.mapName=name;G.visited[name]=true;
-  m.objs=m.objs.filter(o=>!o.drop);G.ents=[];G.shots=[];G.fx=[];G.amb=[];G.patches=[];G.steam=[];G.goo=[];G.meteors=[];G.frozen={};G.ash=[];P.spearOut=null;P.carried=null;P.vault=0;P.hop=null;P.squeeze=null;P.dotUsed=false;P.slide=null;P.falling=0;
+  m.objs=m.objs.filter(o=>!o.drop);G.ents=[];G.shots=[];G.fx=[];G.amb=[];G.patches=[];G.steam=[];G.goo=[];G.taffy=[];G.meteors=[];G.frozen={};G.ash=[];P.spearOut=null;P.carried=null;P.vault=0;P.hop=null;P.squeeze=null;P.dotUsed=false;P.slide=null;P.falling=0;
   if(G.gauntlet&&name!=='castle')G.gauntlet=null;
   if(G.ngplus&&m.ngplus){for(const e of m.ngplus)m.enemies.includes(e)||0;}
   if(G.ngplus&&m.ngPatches)for(const[x,y]of m.ngPatches)G.patches.push({x,y,ttl:1e9});
@@ -68,15 +70,15 @@ function loadMap(name,tx,ty,dir){const m=MAPS[name];G.map=m;if(name==='castle'&&
   const cooled=name==='castle'&&G.flags.bossDead&&!G.gauntlet;
   const extras=G.ngplus&&m.ngplus?m.ngplus.map(e=>{const t=nearestFree(e.x,e.y);return Object.assign({},e,{x:t.i,y:t.j});}):[];
   const list=(cooled?[]:m.enemies).concat(!cooled&&hard()&&m.hard?m.hard:[]).concat(extras).map((e,i)=>G.ngplus&&i%3===2?Object.assign({},e,{elite:true}):e);
-  for(const e0 of list){if(e0.kind==='boss'||e0.kind==='marshal'||e0.kind==='kraken'||e0.kind==='ovenlord'||e0.kind==='golem'||e0.kind==='butler'||e0.kind==='bogtoad')continue;if(e0.kind==='toad'&&G.flags.toadDead)continue;let e=e0;
+  for(const e0 of list){if(e0.kind==='boss'||e0.kind==='marshal'||e0.kind==='kraken'||e0.kind==='ovenlord'||e0.kind==='golem'||e0.kind==='butler'||e0.kind==='bogtoad'||e0.kind==='chewy')continue;if(e0.kind==='toad'&&G.flags.toadDead)continue;let e=e0;
     if(!FLYERS.has(e0.kind)){const t=spawnTile(m,e0.x,e0.y);if(t.i!==e0.x||t.j!==e0.y)e=Object.assign({},e0,{x:t.i,y:t.j});} // walkers placed on a solid tile step to the nearest open one
     G.ents.push(mkEnemy(e));}
   if(name==='sky')G.flags.skySeen=true;
   if(name==='oven'){m.heat=G.flags.ovenDead?0.3:1.0;if(!G.flags.ovenDead)G.flags.trig_ovenlord=false;}
-  if(name==='mines'&&!G.flags.golemDead)G.flags.trig_golem=false;if(name==='manor'&&!G.flags.butlerDead)G.flags.trig_butler=false;if(name==='swamp'&&!G.flags.bogtoadDead)G.flags.trig_bogtoad=false;if(name==='glacier'&&!G.flags.marshalDead)G.flags.trig_marshal=false;if(name==='wreck'&&!G.flags.krakenDead)G.flags.trig_kraken=false;G.lastTide=tideHigh();
+  if(name==='mines'&&!G.flags.golemDead)G.flags.trig_golem=false;if(name==='manor'&&!G.flags.butlerDead)G.flags.trig_butler=false;if(name==='swamp'&&!G.flags.bogtoadDead)G.flags.trig_bogtoad=false;if(name==='tower'&&!G.flags.chewyDead)G.flags.trig_chewy=false;if(name==='glacier'&&!G.flags.marshalDead)G.flags.trig_marshal=false;if(name==='wreck'&&!G.flags.krakenDead)G.flags.trig_kraken=false;G.lastTide=tideHigh();
   if(name==='castle'&&!G.flags.bossDead)G.flags.trig_taunt=false; // the Pyre Lord waits in the throne room until you walk in
   if(cooled){for(const o of m.objs){if(o.type==='torch')o.out=true;}for(let j=0;j<m.h;j++)for(let i=0;i<m.w;i++)if(m.t[j][i]==='L')G.frozen[i+','+j]=1e9;m.cooledNow=true;}else if(name==='castle'){for(const o of m.objs){if(o.type==='torch')delete o.out;}m.cooledNow=false;}
-  if((name==='cave'||name==='castle'||name==='grotto'||name==='sky'||name==='oven')&&tx===m.spawn.x&&ty===m.spawn.y)G.checkpoint={map:name,x:tx,y:ty};
+  if((name==='cave'||name==='castle'||name==='grotto'||name==='sky'||name==='oven'||name==='tower')&&tx===m.spawn.x&&ty===m.spawn.y)G.checkpoint={map:name,x:tx,y:ty};
   if(name==='castle'&&G.flags.eastDoor){const b=m.objs.find(o=>o.type==='block');b.x=34;b.y=26;}if(name==='wreck'&&G.flags.wreckDoor){const b=m.objs.find(o=>o.type==='block');b.x=24;b.y=12;}if(name==='grotto'&&G.flags.grottoEastDoor){const b=m.objs.find(o=>o.type==='block');b.x=22;b.y=15;}
   G.flags.bossFight=G.ents.some(e=>e.boss);
   P.x=tx*T+3;P.y=ty*T+3;P.safe={x:P.x,y:P.y};P.dir=dir==null?P.dir:dir;P.kb.x=P.kb.y=0;P.atk=0;P.roll=0;P.wasToasted=P.toast/P.cap>=0.5;refreshSolids();
@@ -129,7 +131,7 @@ const SAVE_KEY='marshmallow-quest-save-3';
 function curSlot(){return (G.opts&&G.opts.slot)||1;}
 function slotKey(n){return n===1?SAVE_KEY:SAVE_KEY+'-s'+n;}
 function saveKey(){return slotKey(curSlot());}
-const BOSS_FLAGS=['toadDead','bossDead','marshalDead','krakenDead','ovenDead','golemDead','butlerDead','bogtoadDead']; // every boss and mini-boss the slot card counts
+const BOSS_FLAGS=['toadDead','bossDead','marshalDead','krakenDead','ovenDead','golemDead','butlerDead','bogtoadDead','chewyDead']; // every boss and mini-boss the slot card counts
 function slotInfo(n){try{const d=migrateSave(JSON.parse(localStorage.getItem(slotKey(n))));if(!d||!d.flags)return null;const freed=Object.keys(d.freed||{}).filter(k=>d.freed[k]).length;const badges=Object.keys(d.badges||{}).length;
   const bosses=BOSS_FLAGS.filter(k=>d.flags[k]).length;return {freed,seals:d.seals||0,badges,bosses,rush:d.bestRush==null?null:d.bestRush,melts:d.deaths||0,playT:d.playT||0,diff:d.diff||'normal',cleared:!!d.cleared,ngplus:!!d.ngplus,map:d.map||'home'};}catch(e){return null;}}
 function slotName(n){const nm=G.opts.slotNames&&G.opts.slotNames[n];return nm?String(nm).toUpperCase().slice(0,8):'';}

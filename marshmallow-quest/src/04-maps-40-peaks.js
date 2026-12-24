@@ -21,4 +21,5 @@
   m.objs.push({type:'sign',x:23,y:3,text:"UPDRAFT. A warm wind climbs from this cloud to the SKY BAKERY. It only lifts a Puff who cannot freeze on the way up."});
   rect(m,6,29,5,4,'r');m.t[32][8]='x';m.objs.push({type:'warp',x:8,y:32,to:'mines',tx:6,ty:26,dir:1,w:1,h:1});m.objs.push({type:'sign',x:10,y:33,text:"SUGAR MINES. Rock candy, lava seams and carts that still run. Warmer down there than up here."}); // the mine mouth in the south pines
   m.ngplus=[{kind:'icebat',x:24,y:10},{kind:'snowslime',x:30,y:26},{kind:'ember',x:14,y:20}];
+  m.t[24][38]='p';m.objs.push({type:'warp',x:38,y:24,to:'tower',tx:7,ty:59,dir:1,w:1,h:1});m.objs.push({type:'tower',x:37,y:24});m.objs.push({type:'sign',x:36,y:23,text:"TOFFEE TOWER. Five floors, no stairs. Mind the drips."}); // the tower door on the south ridge
   m.spawn={x:42,y:18};MAPS.peaks=m;}

@@ -1,11 +1,11 @@
 // ---------- update: enemies, hazards, heat ----------
-const CAUSE_NAMES={gull:'Sugar Gull',crumb:'Burnt Crumb',ovenlord:'Oven Lord',ember:'Ember lunge',blue:'blue flame',knight:'Torch Knight',candle:'Candle Knight',slime:'fire slime',bat:'fire bat',snail:'lava snail',toad:'Magma Toad',golem:'Coal Golem',beetle:'peppermint beetle',vine:'licorice vine',butler:'Gumdrop Butler',willo:'bog light',bogtoad:'Bog Toad',boss:'Pyre Lord'};
+const CAUSE_NAMES={drip:'toffee drip',chewy:'Sir Chewy',gull:'Sugar Gull',crumb:'Burnt Crumb',ovenlord:'Oven Lord',ember:'Ember lunge',blue:'blue flame',knight:'Torch Knight',candle:'Candle Knight',slime:'fire slime',bat:'fire bat',snail:'lava snail',toad:'Magma Toad',golem:'Coal Golem',beetle:'peppermint beetle',vine:'licorice vine',butler:'Gumdrop Butler',willo:'bog light',bogtoad:'Bog Toad',boss:'Pyre Lord'};
 function hurtPlayer(amt,from,kb=3.5,cause){if(P.hurt||P.roll||P.carried||P.hop||P.vault)return;
   P.lastHurt={cause:cause||(from&&from.kind?CAUSE_NAMES[from.kind]:'fireball'),t:G.t};
   if(P.soggy)amt*=0.3;if(toastRatio()>0.5)amt*=0.6;if(assist('nodmg'))amt=0;
   if(hasTop('graham'))amt*=0.8;
   P.hurt=40;P.toast=Math.min(P.cap,P.toast+amt);audio.sfx('hurt');G.shake=5;if(navigator.vibrate)try{navigator.vibrate(40);}catch(e){}
-  if(from){const a=Math.atan2(P.y+P.h/2-(from.y+from.h/2),P.x+P.w/2-(from.x+from.w/2));P.kb.x=Math.cos(a)*kb;P.kb.y=Math.sin(a)*kb;}}
+  if(from){const a=Math.atan2(P.y+P.h/2-(from.y+from.h/2),P.x+P.w/2-(from.x+from.w/2));P.kb.x=Math.cos(a)*kb;P.kb.y=Math.sin(a)*kb;if(inTaffy()){P.kb.x=0;P.kb.y=0;}}}
 function chill(amt,from){if(P.hurt||P.roll||P.carried||P.hop)return;if(G.items.mitten)amt*=0.3;if(assist('nodmg'))amt=0;P.hurt=40;P.cold=Math.min(1,P.cold+amt);P.lastHurt={cause:from&&from.kind?(from.kind==='marshal'?'Frost Marshal':from.kind==='icebat'?'icicle bat':'snow slime'):'icicle',t:G.t};audio.sfx('hurt');G.shake=4;
   if(from){const a=Math.atan2(P.y+P.h/2-(from.y+from.h/2),P.x+P.w/2-(from.x+from.w/2));P.kb.x=Math.cos(a)*3;P.kb.y=Math.sin(a)*3;}}
 function target(e){if(G.F&&G.F.id==='bibi'&&!G.F.parked&&dist(e,G.F)<70)return G.F;return P;}
@@ -135,6 +135,13 @@ function updateEnemy(e){const tg=target(e);const d=dist(e,tg);e.st++;const calm=
       else{moveEnt(e,Math.cos(e.ang)*0.4,Math.sin(e.ang*0.7)*0.3);}
       if(!calm&&inMud()&&d<60&&e.st>30&&!P.roll){e.state='flare';e.st=0;audio.sfx('douse',e);}                 // caught standing in the mud: the light turns on you
       break;}
+    case 'drip':{if(!calm&&d<150&&e.st%100===60){G.shots.push({x:e.x+2,y:e.y+8,vx:0,vy:1.1,life:90,sticky:true});audio.sfx('push',e);}break;} // lets go of the ceiling when Puff is near
+    case 'chewy':{e.phase++;const p2=e.hp<=Math.ceil(e.maxhp/2);e.face=tg.x<e.x?-1:1;const sp=e.speed*(p2?1.2:1);
+      if(e.state==='wander'){if(calm)wander(e);else{chase(e,sp,tg);if(d<26){e.state='windup';e.st=0;e.sw=tg.x+tg.w/2>e.x+e.w/2?1:-1;}else if(e.st>(p2?70:110)&&d<150){e.state='pull';e.st=0;}}}
+      else if(e.state==='windup'){if(e.st>20){e.state='swing';e.st=0;audio.sfx('sword',e);}}
+      else if(e.state==='swing'){const sb=swingBox(e);if(e.st<10&&overlap(sb,P)&&!P.hurt&&!P.roll){P.snared=40;hurtPlayer(0.12,e,2,'Sir Chewy');}if(e.st>18){e.state='wander';e.st=0;if(p2)G.taffy.push({x:e.x-2,y:e.y+6,ttl:360});}} // late in the fight every swing leaves toffee on the floor
+      else if(e.state==='pull'){if(e.st===16){const n=p2?5:3;for(let k=0;k<n;k++){const a=Math.atan2(tg.y-e.y,tg.x-e.x)+(k-(n-1)/2)*0.3;G.shots.push({x:e.x+5,y:e.y+6,vx:Math.cos(a)*1.5,vy:Math.sin(a)*1.5,life:100,sticky:true,who:'Sir Chewy'});}audio.sfx('boss',e);}if(e.st>36){e.state='wander';e.st=0;}}
+      break;}
     case 'bogtoad':{const p2=e.hp<=Math.ceil(e.maxhp/2);e.face=tg.x<e.x?-1:1;
       if(e.state==='wander'){if(e.st>(p2?34:46)){e.state='hop';e.st=0;const a=Math.atan2(tg.y-e.y,tg.x-e.x);e.vx=Math.cos(a)*e.speed;e.vy=Math.sin(a)*e.speed;}
         if(e.st===18&&d<160&&!calm){for(let k=-1;k<=1;k++){const a=Math.atan2(tg.y-e.y,tg.x-e.x)+k*0.3;G.shots.push({x:e.x+8,y:e.y+4,vx:Math.cos(a)*1.4,vy:Math.sin(a)*1.4,life:110,mud:true});}audio.sfx('boss',e);}}
@@ -206,7 +213,7 @@ function updateEnemies(){
   for(const s of G.shots){s.x+=s.vx;s.y+=s.vy;s.life--;const sch=G.map.t[Math.floor((s.y+3)/T)]?.[Math.floor((s.x+3)/T)];if(solidAt(s.x+3,s.y+3)&&!G.map.solidObj[Math.floor((s.x+3)/T)+','+Math.floor((s.y+3)/T)]&&!(s.ink&&sch==='~'))s.life=0; // ink flies over the Kraken's pool
     const sb={x:s.x,y:s.y,w:6,h:6};
     if(P.atk&&P.atkType==='spear'&&overlap(attackBox(),sb)){s.life=0;puff(s.x+3,s.y+3,'#9cc8ff',4);audio.sfx('douse');continue;}
-    if(overlap(sb,P)&&!P.hurt&&!P.roll){s.life=0;if(s.ice)chill(0.2,s);else if(s.ink){G.ink=120;hurtPlayer(0.06,s,1,'Kraken ink');}else if(s.gum){P.snared=45;hurtPlayer(0.08,s,1,'Gumdrop Butler');}else if(s.mud){P.snared=60;hurtPlayer(0.06,s,1,'Bog Toad');}else hurtPlayer(0.12,s,2);}
+    if(overlap(sb,P)&&!P.hurt&&!P.roll){s.life=0;if(s.ice)chill(0.2,s);else if(s.ink){G.ink=120;hurtPlayer(0.06,s,1,'Kraken ink');}else if(s.gum){P.snared=45;hurtPlayer(0.08,s,1,'Gumdrop Butler');}else if(s.sticky){P.snared=50;hurtPlayer(0.05,s,1,s.who||'toffee drip');}else if(s.mud){P.snared=60;hurtPlayer(0.06,s,1,'Bog Toad');}else hurtPlayer(0.12,s,2);}
     if(G.F&&!G.F.parked&&overlap(sb,G.F)){s.life=0;G.F.toast+=0.1;}}
   G.shots=G.shots.filter(s=>s.life>0);
   // radiant heat

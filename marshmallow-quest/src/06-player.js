@@ -5,6 +5,8 @@ function attackBox(){const r=P.atkType==='spear'?26:16;const cx=P.x+P.w/2,cy=P.y
 function dirVec(d){return[[0,1],[0,-1],[-1,0],[1,0]][d];}
 function facingTile(n=1){let i=Math.floor((P.x+P.w/2)/T),j=Math.floor((P.y+P.h/2)/T);const d=dirVec(P.dir);return{i:i+d[0]*n,j:j+d[1]*n};}
 function objAt(i,j,type){return G.map.objs.find(o=>(type?o.type===type:o.type!=='trigger')&&i>=o.x&&i<o.x+(o.w||1)&&j>=o.y&&j<o.y+(o.h||1)&&(o.type!=='npc'||npcVisible(o)));}
+function onDrips(){const ch=G.map.t[Math.floor((P.y+P.h-2)/T)]?.[Math.floor((P.x+P.w/2)/T)];return ch==='h';} // climbing a shaft of toffee drips: slow, hands full
+function inTaffy(){if(P.hop||P.ride)return false;const ch=G.map.t[Math.floor((P.y+P.h-2)/T)]?.[Math.floor((P.x+P.w/2)/T)];return ch==='T'||G.taffy.some(g=>overlap({x:g.x,y:g.y,w:14,h:8},P));} // sticky toffee underfoot: slow, and no knockback
 function inMud(){if(hasTop('fudge')||P.hop||P.ride)return false;const ch=G.map.t[Math.floor((P.y+P.h-2)/T)]?.[Math.floor((P.x+P.w/2)/T)];return ch==='m';} // fudge mud under Puff's feet
 function surfaceAt(){const ch=G.map.t[Math.floor((P.y+P.h)/T)]?.[Math.floor((P.x+P.w/2)/T)];if(ch==='w'||ch==='@'||ch==='S'||ch==='E')return'wood';if(ch==='_'||ch==='x'||ch==='c'||ch==='g'||ch==='o')return'stone';if(ch==='p')return'path';if(ch==='s')return'water';return'grass';}
 function tileFree(i,j){const m=G.map;const ch=m.t[j]?.[i];if(ch==null)return false;if(SOLID.has(ch)&&!(ch==='L'&&G.frozen[i+','+j]>0))return false;return !m.solidObj[i+','+j];}
@@ -29,6 +31,7 @@ function interact(){const f=facingTile();let o=objAt(f.i,f.j);const danger=inDan
     else if(o.item==='topcoal'){giveTopping('coal','CHEST');return true;}
     else if(o.item==='topcane'){giveTopping('cane','CHEST');return true;}
     else if(o.item==='topfudge'){giveTopping('fudge','CHEST');return true;}
+    else if(o.item==='plume'){G.flags.hat_plume=true;say(["Puff found SIR CHEWY'S PLUME! Red, proud, and only slightly chewed.","Wear it from the badge wall at home (B cycles hats)."],null,'ITEM');}
     else if(o.item==='bowtie'){G.flags.hat_bowtie=true;say(["Puff found the BUTLER'S BOW TIE! Crisp, red, and very proper.","Wear it from the badge wall at home (B cycles hats)."],null,'ITEM');}
     else if(o.item==='topcloud'){giveTopping('cloud','CHEST');return true;}
     else if(o.item==='mitt'){G.items.mitt=true;giveCap(0.3);say(["Puff found the OVEN MITT! Lava, coils and burning trails toast him only half as fast, and the TOAST meter is longer."],null,'ITEM');}
@@ -58,7 +61,7 @@ function interact(){const f=facingTile();let o=objAt(f.i,f.j);const danger=inDan
   return false;}
 const BUDDY_NAMES={fluff:'Fluff',mallo:'Mallo',squish:'Squish',dot:'Dot',bibi:'Bibi',king:'King Mallow'};
 const SKILL_TEXT={fluff:"Fluff floats along. Lava and burning trails toast you half as much.",mallo:"Mallo is heavy. Press V (ITEM) on a golden plate to have Mallo stand on it.",squish:"Squish shows you the moves. Rolls go farther, recover faster, and squeezing is quick.",dot:"Dot carries a spare jar. If you would melt, she catches you once per area.",bibi:"Bibi is loud. Nearby monsters chase Bibi instead of you. Watch her toast!"};
-const PROGRESS_LINES={elder:[['ovenDead',"An oven that walks! In my day the ovens stayed put. You have outdone the old sword, Puff."],['skySeen',"The Sky Bakery is real? Granny always said the clouds smelled of bread."],['bossDead',"The Pyre Lord, doused by my old sword. I knew that blade had one more adventure in it."],['gate',"You opened the gate? Then the keep is yours to take back, Puff."],['spear',"The Fire Spear! Granny will be insufferable about this, and she has earned it."]],
+const PROGRESS_LINES={elder:[['rushDone',"Every boss in a row, in one sitting? Sit down, Puff. No. Lie down. I will fetch the cocoa."],['ovenDead',"An oven that walks! In my day the ovens stayed put. You have outdone the old sword, Puff."],['skySeen',"The Sky Bakery is real? Granny always said the clouds smelled of bread."],['bossDead',"The Pyre Lord, doused by my old sword. I knew that blade had one more adventure in it."],['gate',"You opened the gate? Then the keep is yours to take back, Puff."],['spear',"The Fire Spear! Granny will be insufferable about this, and she has earned it."]],
   baker:[['ovenDead',"You put out the OVEN LORD? Every baker in the land owes you a dozen. Here, have the respect of a professional."],['marshalDead',"Ice knights, fire lords... and you still find time for donuts. I like that in a marshmallow."],['spear',"A spear! Don't go poking my ovens with it."]],
   granny:[['ovenDead',"You turned the Oven Lord off? Dearie, I have been trying to turn MY oven off for years."],['skySeen',"Up in the clouds, were you? Mind the gulls. They have no manners."],['krakenDead',"A kraken? In MY cove? Well. Caramel never did know when to quit."],['mitten',"My old mittens! I lost those on the Peaks forty winters ago. Keep them, dearie."]],
   nibs:[['bossDead',"You beat the Pyre Lord?! Can I have your autograph? Can I have TWO?"]]};
@@ -155,14 +158,14 @@ function updatePlayer(){
   // spear: tap B to thrust, tap twice to throw, hold B then release for a frost sweep
   if(G.flags.spear&&!P.spearOut&&keys.b){P.charge++;if(P.charge===20)tip('sweep','Keep holding B, then let go: a FROST SWEEP douses everything around you.');if(P.charge===40){audio.sfx('charge');}if(P.charge>40&&G.t%6===0)G.fx.push({x:P.x+Math.random()*10,y:P.y+10,vx:0,vy:-0.6,life:14,col:'#8fc0ff'});}
   if(justReleased('b')&&G.flags.spear){const c=P.charge;P.charge=0;if(c>=40&&!P.spearOut){frostSweep();return;}}
-  if(justPressed('b')){if(G.flags.spear&&!P.spearOut){if(G.t-P.bTap<60)tip('throw','Tap B twice quickly to THROW the spear. It pins a monster and comes back.');P.bTap=G.t;P.atk=16;P.atkType='spear';audio.sfx('spear');hitThings();return;}else if(!G.flags.spear&&!interact()&&G.flags.sword){P.atk=Math.round((P.soggy?22:14)*(hasTop('cane')?0.85:1));P.atkType='sword';audio.sfx('sword');hitThings();return;}}
+  if(justPressed('b')&&!onDrips()){if(G.flags.spear&&!P.spearOut){if(G.t-P.bTap<60)tip('throw','Tap B twice quickly to THROW the spear. It pins a monster and comes back.');P.bTap=G.t;P.atk=16;P.atkType='spear';audio.sfx('spear');hitThings();return;}else if(!G.flags.spear&&!interact()&&G.flags.sword){P.atk=Math.round((P.soggy?22:14)*(hasTop('cane')?0.85:1));P.atkType='sword';audio.sfx('sword');hitThings();return;}}
   if(!keys.b)P.charge=0;
   let dx=0,dy=0;if(keys.left)dx=-1;else if(keys.right)dx=1;if(keys.up)dy=-1;else if(keys.down)dy=1;
   if(dx&&dy){dx*=0.7071;dy*=0.7071;}
   if(joy.on&&(joy.x||joy.y)){const m=Math.hypot(joy.x,joy.y);const k=0.45+0.55*Math.min(1,m);dx=joy.x/m*k;dy=joy.y/m*k;}
   // sprint: hold Shift (or hold the roll button, or click a stick) to run at one and a half speed
   P.cHold=keys.c?(P.cHold||0)+1:0;P.sprint=!!((keys.run||P.cHold>14)&&(dx||dy)&&!P.charge&&!P.frozen&&!P.slide);
-  const spd=P.speed*(toastRatio()>0.5?0.85:1)*(P.charge>0?0.5:1)*(P.frozen?0.5:1)*(P.sprint?1.5:1)*(P.snared?0.45:1)*(inMud()?0.55:1);
+  const spd=P.speed*(toastRatio()>0.5?0.85:1)*(P.charge>0?0.5:1)*(P.frozen?0.5:1)*(P.sprint?1.5:1)*(P.snared?0.45:1)*(inMud()?0.55:1)*(onDrips()?0.6:1)*(inTaffy()?0.5:1);
   // ice: one step on and you slide until something stops you
   {const ici=Math.floor((P.x+5)/T),icj=Math.floor((P.y+5)/T);const onIce=G.map.t[icj]?.[ici]==='i';
     if(P.slide){const moved=moveEnt(P,P.slide.x*1.9,P.slide.y*1.9);P.anim++;const ni=Math.floor((P.x+5)/T),nj=Math.floor((P.y+5)/T);if(!moved||G.map.t[nj]?.[ni]!=='i'){P.slide=null;if(G.map.t[nj]?.[ni]==='o'&&G.mapName==='glacier'&&!G.flags.glacierDoor){G.flags.glacierDoor=true;audio.sfx('switch');refreshSolids();G.shake=4;say(["The plate clicks under the ice. Far off, a frozen door cracks open."]);saveGame();}}dx=dy=0;}
@@ -180,7 +183,7 @@ function updatePlayer(){
     if(FALL.has(fch)){P.falling=36;P.slide=null;P.roll=0;P.atk=0;P.charge=0;audio.sfx('hop');}else if(!windAt(P.x+5,P.y+5))P.safe={x:P.x,y:P.y};}
   else{P.anim=0;P.idle++;P.pushT=0;}
   if(justPressed('c')&&P.rollCd===0){startRoll(dx,dy);return;}
-  if(justPressed('a')){if(!interact()&&G.flags.sword){P.atk=Math.round((P.soggy?22:14)*(hasTop('cane')?0.85:1));P.atkType='sword';audio.sfx('sword');hitThings();}}
+  if(justPressed('a')){if(!interact()&&G.flags.sword&&!onDrips()){P.atk=Math.round((P.soggy?22:14)*(hasTop('cane')?0.85:1));P.atkType='sword';audio.sfx('sword');hitThings();}}
   if(justPressed('item'))useItem();
   const ci=Math.floor((P.x+P.w/2)/T),cj=Math.floor((P.y+P.h/2)/T);
   P.prompt=null;{const f=facingTile();let o=objAt(f.i,f.j);if(!o){for(const[a,b2]of[[0,1],[0,-1],[1,0],[-1,0]]){const sg=objAt(ci+a,cj+b2,'sign');if(sg){o=sg;break;}}}
@@ -233,12 +236,13 @@ const BADGES=[
   {id:'cane',name:'Cane Walker',desc:'Reach the sweet spot in the Candy Cane Forest.',col:'#e0303c',cond:()=>!!G.opened.canechest},
   {id:'butler',name:'Served Cold',desc:'Dismiss the Gumdrop Butler.',col:'#8fe38f',cond:()=>!!G.flags.butlerDead},
   {id:'photo',name:'Say Cheese',desc:'Save a picture in photo mode.',col:'#ffd23f',cond:()=>!!(G.stats&&G.stats.photos>=1)},
-  {id:'bog',name:'Bog Standard',desc:'Deflate the Bog Toad.',col:'#5fa84a',cond:()=>!!G.flags.bogtoadDead}];
+  {id:'bog',name:'Bog Standard',desc:'Deflate the Bog Toad.',col:'#5fa84a',cond:()=>!!G.flags.bogtoadDead},
+  {id:'tower',name:'Sticky Fingers',desc:'Unseat Sir Chewy at the top of Toffee Tower.',col:'#e0a850',cond:()=>!!G.flags.chewyDead}];
 function stat(k){return (G.stats&&G.stats[k])||0;}
 function bump(k,n=1){G.stats=G.stats||{melts:{},causes:{},time:{}};G.stats[k]=(G.stats[k]||0)+n;}
 function badgeCount(){return BADGES.filter(b=>G.badges&&G.badges[b.id]).length;}
 // rewards: wear a ribbon at 9 badges and a sprinkle crown at 18; a golden statue appears at home at 18
-const HATS={ribbon:{name:'Badge Ribbon',need:9},crown:{name:'Sprinkle Crown',need:18},nightcap:{name:'Nightcap',flag:'hat_nightcap'},chefhat:{name:'Chef Hat',flag:'hat_chefhat'},bonnet:{name:'Knit Bonnet',flag:'hat_bonnet'},beanie:{name:"Nibs' Beanie",flag:'hat_beanie'},helmet:{name:"Miner's Helmet",flag:'hat_helmet'},bowtie:{name:"Butler's Bow Tie",flag:'hat_bowtie'},daisy:{name:'Sugar Daisy',flag:'hat_daisy'},tophat:{name:'Marzipan Top Hat',flag:'hat_tophat'}};
+const HATS={ribbon:{name:'Badge Ribbon',need:9},crown:{name:'Sprinkle Crown',need:18},nightcap:{name:'Nightcap',flag:'hat_nightcap'},chefhat:{name:'Chef Hat',flag:'hat_chefhat'},bonnet:{name:'Knit Bonnet',flag:'hat_bonnet'},beanie:{name:"Nibs' Beanie",flag:'hat_beanie'},helmet:{name:"Miner's Helmet",flag:'hat_helmet'},bowtie:{name:"Butler's Bow Tie",flag:'hat_bowtie'},daisy:{name:'Sugar Daisy',flag:'hat_daisy'},tophat:{name:'Marzipan Top Hat',flag:'hat_tophat'},plume:{name:"Sir Chewy's Plume",flag:'hat_plume'}};
 function hatUnlocked(id){const h=HATS[id];if(!h)return false;return h.need?badgeCount()>=h.need:!!G.flags[h.flag];}
 function cycleHat(){const list=[null].concat(Object.keys(HATS).filter(hatUnlocked));const i=list.indexOf(G.hat||null);G.hat=list[(i+1)%list.length];audio.sfx(G.hat?'item':'menu');saveGame();}
 function drawHat(x,y,dir){if(!G.hat||!hatUnlocked(G.hat))return;if(G.hat==='ribbon'){const ox=dir===2?2:dir===3?-2:0;ctx.fillStyle='#1a0d12';ctx.fillRect(x+4+ox,y-3,8,4);ctx.fillStyle='#ff5aa5';ctx.fillRect(x+5+ox,y-2,2,2);ctx.fillRect(x+9+ox,y-2,2,2);ctx.fillStyle='#ffb6d9';ctx.fillRect(x+7+ox,y-2,2,2);ctx.fillRect(x+5+ox,y-2,1,1);}
@@ -249,6 +253,7 @@ function drawHat(x,y,dir){if(!G.hat||!hatUnlocked(G.hat))return;if(G.hat==='ribb
   else if(G.hat==='bowtie'){const ox=dir===2?-1:dir===3?1:0;ctx.fillStyle='#1a0d12';ctx.fillRect(x+4+ox,y+9,8,4);ctx.fillStyle='#e0303c';ctx.fillRect(x+5+ox,y+10,2,2);ctx.fillRect(x+9+ox,y+10,2,2);ctx.fillStyle='#ff6a6a';ctx.fillRect(x+5+ox,y+10,1,1);ctx.fillRect(x+9+ox,y+10,1,1);ctx.fillStyle='#ffd23f';ctx.fillRect(x+7+ox,y+10,2,2);} // a bow at the collar rather than on the head
   else if(G.hat==='daisy'){const ox=dir===2?-3:dir===3?3:0;ctx.fillStyle='#1a0d12';ctx.fillRect(x+9+ox,y-4,5,5);ctx.fillStyle='#fffaf0';ctx.fillRect(x+10+ox,y-4,3,1);ctx.fillRect(x+10+ox,y-1,3,1);ctx.fillRect(x+9+ox,y-3,1,2);ctx.fillRect(x+13+ox,y-3,1,2);ctx.fillStyle='#ffd23f';ctx.fillRect(x+10+ox,y-3,3,2);ctx.fillStyle='#3fa34d';ctx.fillRect(x+11+ox,y,1,2);}
   else if(G.hat==='tophat'){ctx.fillStyle='#1a0d12';ctx.fillRect(x+2,y-3,12,3);ctx.fillRect(x+4,y-11,8,9);ctx.fillStyle='#2e2440';ctx.fillRect(x+5,y-10,6,7);ctx.fillStyle='#ffd23f';ctx.fillRect(x+5,y-4,6,2);ctx.fillStyle='#4a3a5c';ctx.fillRect(x+5,y-10,1,6);}
+  else if(G.hat==='plume'){const ox=dir===2?-2:dir===3?2:0;const w=(G.t>>3)&1;ctx.fillStyle='#1a0d12';ctx.fillRect(x+6+ox,y-9,4,9);ctx.fillStyle='#c41e1e';ctx.fillRect(x+7+ox,y-8,2,7);ctx.fillStyle='#ff3b1f';ctx.fillRect(x+7+ox,y-8+w,1,2);ctx.fillRect(x+8+ox,y-4,1,2);ctx.fillStyle='#ffd23f';ctx.fillRect(x+6+ox,y-1,4,1);}
   else if(G.hat==='beanie'){ctx.fillStyle='#1a0d12';ctx.fillRect(x+3,y-5,10,6);ctx.fillStyle='#3fa34d';ctx.fillRect(x+4,y-4,8,3);ctx.fillStyle='#6fd070';ctx.fillRect(x+5,y-4,6,1);ctx.fillStyle='#246b2e';ctx.fillRect(x+4,y-1,8,1);ctx.fillStyle='#ffd23f';ctx.fillRect(x+7,y-6,2,1);}
   else if(G.hat==='bonnet'){ctx.fillStyle='#1a0d12';ctx.fillRect(x+3,y-5,10,6);ctx.fillStyle='#b78ad8';ctx.fillRect(x+4,y-4,8,3);ctx.fillStyle='#d8b4f0';ctx.fillRect(x+5,y-4,6,1);ctx.fillStyle='#8a5fb0';ctx.fillRect(x+4,y-1,8,1);ctx.fillStyle='#ffd23f';ctx.fillRect(x+10,y-6,2,2);ctx.fillStyle='#ff5aa5';ctx.fillRect(x+9,y-6,1,1);ctx.fillRect(x+12,y-6,1,1);ctx.fillRect(x+10,y-7,1,1);ctx.fillRect(x+11,y-4,1,1);}}
 function checkBadges(){if(G.demoOn)return;if(!G.badges)G.badges={};for(const b of BADGES){if(G.badges[b.id])continue;let ok=false;try{ok=b.cond();}catch(e){}
@@ -285,7 +290,7 @@ function bossIntro(name,sub,tx,ty,after){const cam0={x:G.cam.x,y:G.cam.y};const 
 // ---------- scripted cutscenes: a list of steps (say, actor, walk, pan, wait, card, sfx, shake, fn) run in order ----------
 // ---------- arrivals: the first time Puff walks into a region, the camera shows it off under a name card ----------
 const ARRIVALS={cave:{name:'CINDER CAVE',sub:'where the ground glows',tx:12,ty:10},castle:{name:'EMBER KEEP',sub:'the Pyre Lord\'s seat',tx:19,ty:22,pans:[{tx:19,ty:22,dur:40},{tx:19,ty:14,dur:50}]},grotto:{name:'GLAZE GROTTO',sub:'sweet, dark and dripping',tx:15,ty:14},
-  peaks:{name:'FROSTED PEAKS',sub:'where marshmallows stiffen',tx:28,ty:12},glacier:{name:'SUGAR GLACIER',sub:'the ice sings',tx:15,ty:10},coast:{name:'CARAMEL COAST',sub:'the tide keeps time',tx:22,ty:12},wreck:{name:'THE SUGARPLUM',sub:'she went down sweet',tx:15,ty:8},lighthouse:{name:'SUGAR LIGHTHOUSE',sub:'dark since the Kraken woke',tx:11,ty:36},forest:{name:'CANDY CANE FOREST',sub:'sweet, striped and watching',tx:20,ty:16},manor:{name:'GINGERBREAD MANOR',sub:'nobody has dusted in years',tx:14,ty:20},swamp:{name:'FUDGE SWAMP',sub:'soft, warm and sinking',tx:8,ty:8},mines:{name:'SUGAR MINES',sub:'rock candy and rails',tx:8,ty:24},sky:{name:'SKY BAKERY',sub:'mind the gap',tx:22,ty:8}};
+  tower:{name:'TOFFEE TOWER',sub:'sticky all the way up',tx:7,ty:59},peaks:{name:'FROSTED PEAKS',sub:'where marshmallows stiffen',tx:28,ty:12},glacier:{name:'SUGAR GLACIER',sub:'the ice sings',tx:15,ty:10},coast:{name:'CARAMEL COAST',sub:'the tide keeps time',tx:22,ty:12},wreck:{name:'THE SUGARPLUM',sub:'she went down sweet',tx:15,ty:8},lighthouse:{name:'SUGAR LIGHTHOUSE',sub:'dark since the Kraken woke',tx:11,ty:36},forest:{name:'CANDY CANE FOREST',sub:'sweet, striped and watching',tx:20,ty:16},manor:{name:'GINGERBREAD MANOR',sub:'nobody has dusted in years',tx:14,ty:20},swamp:{name:'FUDGE SWAMP',sub:'soft, warm and sinking',tx:8,ty:8},mines:{name:'SUGAR MINES',sub:'rock candy and rails',tx:8,ty:24},sky:{name:'SKY BAKERY',sub:'mind the gap',tx:22,ty:8}};
 function arrive(name){const a=ARRIVALS[name];if(!a||G.gauntlet||G.cut)return;const px=Math.floor((P.x+5)/T),py=Math.floor((P.y+5)/T);
   const pans=(a.pans||[{tx:a.tx,ty:a.ty,dur:50}]).map(q=>({type:'pan',tx:q.tx,ty:q.ty,dur:q.dur||50}));
   playScript([{type:'wait',dur:10},{type:'sfx',n:'grow'},{type:'zoom',to:1.25,dur:60,bg:true},...pans,{type:'card',name:a.name,sub:a.sub,dur:110},{type:'zoom',to:1,dur:35,bg:true},{type:'pan',tx:px,ty:py,dur:35}],()=>updateCam(true));}
@@ -328,6 +333,9 @@ function fireTrigger(id){
     if(G.flags.taunt){G.flags.bossFight=true;G.ents.push(mkEnemy(e));refreshSolids();audio.play('boss');audio.sfx('boss');G.shake=10;G.banner={title:'PYRE LORD',text:'"Back for seconds, soft one?"',t:150};return;}
     G.flags.taunt=true;bossIntro('PYRE LORD','Keeper of the Ember',e.x+1,e.y+1,()=>say(["So. The little white one who douses my fires.","Your friends made FINE kindling, Puff. Come closer. Let me see how you toast!"],()=>{G.flags.bossFight=true;G.ents.push(mkEnemy(e));refreshSolids();audio.play('boss');audio.sfx('boss');G.shake=10;saveGame();},'Pyre Lord'));}
   if(id==='toad'){const t=G.ents.find(x=>x.kind==='toad');if(t)bossIntro('MAGMA TOAD','Warden of the Spear',Math.floor(t.x/T)+1,Math.floor(t.y/T),()=>say(["A great wet croak echoes off the stone. The MAGMA TOAD guards the spear!"]));else say(["A great wet croak echoes off the stone. The MAGMA TOAD guards the spear!"]);}
+  if(id==='chewy'){if(G.flags.chewyDead||G.ents.some(x=>x.chewy))return;const e=G.map.enemies.find(x=>x.kind==='chewy');const go=()=>{G.flags.bossFight=true;G.ents.push(mkEnemy(e));audio.play('boss');audio.sfx('boss');G.shake=5;};
+    if(G.flags.chewyMet){go();G.banner={title:'SIR CHEWY',text:'"Thou again. Have at thee, pudding."',t:150};return;}G.flags.chewyMet=true;
+    bossIntro('SIR CHEWY','the Toffee Knight',e.x,e.y,()=>say(["A knight in armour the colour of boiled sugar peels himself off the far wall with a long, reluctant sound.","\"A marshmallow. Soft. Pale. Unsalted. Thou shalt not pass this floor, and if thou triest, thou shalt STICK.\""],go));}
   if(id==='bogtoad'){if(G.flags.bogtoadDead||G.ents.some(x=>x.bogtoad))return;const e=G.map.enemies.find(x=>x.kind==='bogtoad');const go=()=>{G.flags.bossFight=true;G.ents.push(mkEnemy(e));audio.play('boss');audio.sfx('boss');G.shake=5;};
     if(G.flags.bogtoadMet){go();G.banner={title:'BOG TOAD',text:'The mud bubbles. He remembers you.',t:150};return;}G.flags.bogtoadMet=true;
     bossIntro('BOG TOAD','Lord of the Pit',e.x,e.y,()=>say(["The mud in the pit heaves, and a toad the colour of old fudge surfaces with a sound like a boot coming out of a bog.","It blinks, slowly, and opens a mouth full of mud."],go));}
@@ -357,6 +365,7 @@ function damageEnemy(e,dmg,spear){if(e.boss3&&e.sub){audio.sfx('hit');puff(e.x+1
       else if(e.boss4&&G.gauntlet){G.gauntlet.stage=3;}
       else if(e.boss4){G.flags.ovenDead=true;G.flags.bossFight=false;G.bossPhase=0;G.map.heat=0.3;audio.play('sky');for(const x of G.ents)if(x.kind==='crumb'&&!x.dead)x.dead=20;say(["The Oven Lord's door slams shut one last time. The coils dim, the heat bleeds out of the brick, and the chest at the back cools enough to open."]);saveGame();}
       else if(e.boss2){G.flags.marshalDead=true;G.flags.bossFight=false;audio.play('cave');say(["The Frost Marshal shatters into a thousand sugar crystals. The glacier sighs, and a chest thaws open by the fires."]);saveGame();}
+      else if(e.chewy){G.flags.chewyDead=true;G.flags.bossFight=false;audio.play('grotto');say(["Sir Chewy sags, sticks to the floor, and stays there. \"...A draw,\" he says, to nobody.","The chest at the top of the tower unsticks with a pop."]);saveGame();}
       else if(e.bogtoad){G.flags.bogtoadDead=true;G.flags.bossFight=false;audio.play('coast');say(["The Bog Toad lets out a long, wet sigh and sinks into the fudge until only two eyes show. Then not even those.","On the island behind him a chest shakes the mud off its lid."]);saveGame();}
       else if(e.butler){G.flags.butlerDead=true;G.flags.bossFight=false;audio.play('grotto');say(["The Gumdrop Butler sets down his tray, bows very low, and does not get up.","Up by the head of the table, a chest unlocks with a small, polite click."]);saveGame();}
       else if(e.golem){G.flags.golemDead=true;G.flags.bossFight=false;audio.play('cave');say(["The Coal Golem cracks down the middle and slumps into a heap of warm cinders.","At the back of the hollow, the old furnace chest cools enough to open."]);saveGame();}

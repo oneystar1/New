@@ -1,13 +1,13 @@
 const {chromium}=require('playwright');const fs=require('fs');const os=require('os');const path=require('path');const {spawnSync}=require('child_process');const TMP=os.tmpdir()+'/mq-'+process.pid+'.html';
 (async()=>{const root=path.join(__dirname,'../..');const log={};
   // 1. map modules: one per region, in order, and the build is current
-  const mods=fs.readdirSync(path.join(root,'marshmallow-quest/src')).filter(f=>f.startsWith('04-maps-')).sort();log.mapFiles=mods.length===17&&mods[0]==='04-maps-00-core.js'&&mods.at(-1)==='04-maps-50-castle.js'&&!fs.existsSync(path.join(root,'marshmallow-quest/src/04-maps.js'));
+  const mods=fs.readdirSync(path.join(root,'marshmallow-quest/src')).filter(f=>f.startsWith('04-maps-')).sort();log.mapFiles=mods.length===18&&mods[0]==='04-maps-00-core.js'&&mods.at(-1)==='04-maps-50-castle.js'&&!fs.existsSync(path.join(root,'marshmallow-quest/src/04-maps.js'));
   log.upToDate=spawnSync('node',[path.join(root,'tools/build_mq.mjs'),'--check'],{encoding:'utf8'}).status===0;
   const html='<!doctype html><html><head><meta charset="utf-8"></head><body>'+fs.readFileSync(path.join(root,'marshmallow-quest/index.html'),'utf8')+'</body></html>';fs.writeFileSync(TMP,html);
   const b=await chromium.launch();const pg=await b.newPage({viewport:{width:820,height:760}});const errs=[];pg.on('pageerror',e=>errs.push('PAGE '+e.message));pg.on('console',m=>{if(m.type()==='error')errs.push('CON '+m.text());});
   await pg.goto('file://'+TMP);await pg.waitForTimeout(400);
   Object.assign(log,await pg.evaluate(()=>{const out={};const run=n=>{for(let i=0;i<n;i++)step();};const press=k=>{pressed[k]=1;pressedT[k]=performance.now();};const kd=code=>dispatchEvent(new KeyboardEvent('keydown',{code}));const ku=code=>dispatchEvent(new KeyboardEvent('keyup',{code}));
-    out.allMaps=['overworld','house0','house1','house2','home','cave','grotto','coast','wreck','peaks','sky','oven','glacier','castle','lighthouse','mines','forest','manor','swamp'].every(k=>MAPS[k]&&MAPS[k].w>0);
+    out.allMaps=['overworld','house0','house1','house2','home','cave','grotto','coast','wreck','peaks','sky','oven','glacier','castle','lighthouse','mines','forest','manor','swamp','tower'].every(k=>MAPS[k]&&MAPS[k].w>0);
     // 2. defaults still work; a custom binding overrides a default and adds a new key
     G.opts.keys={};kd('KeyZ');out.defaultA=keys.a===1;ku('KeyZ');G.opts.keys={KeyZ:'b',KeyQ:'a'};for(const k in keys)keys[k]=0;kd('KeyZ');out.overridden=keys.b===1&&!keys.a;ku('KeyZ');kd('KeyQ');out.newKey=keys.a===1;ku('KeyQ');out.listed=bindingsFor('a').includes('Q')&&!bindingsFor('a').includes('Z')&&bindingsFor('b').includes('Z');
     // 3. the keys page: choose an action, press a key, it binds and the handler swallows that press

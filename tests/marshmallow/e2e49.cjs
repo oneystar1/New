@@ -5,12 +5,12 @@ fs.writeFileSync(TMP,html);const b=await chromium.launch();const pg=await b.newP
 await pg.goto('file://'+TMP);await pg.waitForTimeout(400);
 const log=await pg.evaluate(()=>{const out={};const run=n=>{for(let i=0;i<n;i++)step();};const clearKeys=()=>{for(const k in keys)keys[k]=0;for(const k in pressed)pressed[k]=0;};
   Math.random=()=>0.5;G.scene='play';G.weather='clear';G.opts.attract=false;G.flags.sword=true;G.flags.spear=true;G.cleared=true;G.bestRush=null;localStorage.removeItem('marshmallow-quest-best-rush');
-  out.tables=RUSH_ORDER.length===8&&BOSS_FLAGS.length===8&&RUSH_ORDER.every(r=>BOSS_FLAGS.length&&typeof r[0]==='string'&&MAPS.castle.t[r[4]][r[3]]==='_')&&BADGES.length===26&&BADGES.some(x=>x.id==='rush');
+  out.tables=RUSH_ORDER.length===9&&BOSS_FLAGS.length===9&&RUSH_ORDER.every(r=>BOSS_FLAGS.length&&typeof r[0]==='string'&&MAPS.castle.t[r[4]][r[3]]==='_')&&BADGES.length===27&&BADGES.some(x=>x.id==='rush');
   // 1. seven of eight: the pedestal offers the old gauntlet only, and says how many are missing
-  for(const k of BOSS_FLAGS)G.flags[k]=true;G.flags.bogtoadDead=false;out.notReady=rushReady()===false&&rushCount()===7;
+  for(const k of BOSS_FLAGS)G.flags[k]=true;G.flags.bogtoadDead=false;out.notReady=rushReady()===false&&rushCount()===8;
   loadMap('castle',31,6,0);G.trans=null;G.ents=[];G.msg=null;const ped=G.map.objs.find(o=>o.type==='pedestal');P.x=ped.x*T+3;P.y=(ped.y+1)*T+2;P.dir=1;
-  out.askLocked=interact()===true&&!!G.choice&&G.choice.opts.length===2&&/7 so far/.test(G.choice.title);G.choice=null;
-  out.questNew=questList().some(q=>q.id==='rush'&&q.status==='new'&&/7 of 8/.test(q.line));
+  out.askLocked=interact()===true&&!!G.choice&&G.choice.opts.length===2&&/8 so far/.test(G.choice.title);G.choice=null;
+  out.questNew=questList().some(q=>q.id==='rush'&&q.status==='new'&&/8 of 9/.test(q.line));
   // 2. all eight: a third option; choosing it starts the rush
   G.flags.bogtoadDead=true;out.ready=rushReady()===true&&questList().some(q=>q.id==='rush'&&q.status==='active');
   out.askOpen=interact()===true&&!!G.choice&&G.choice.opts.length===3&&G.choice.opts[1]==='Boss Rush'&&/RUSH open/.test(G.choice.title);
@@ -32,7 +32,7 @@ const log=await pg.evaluate(()=>{const out={};const run=n=>{for(let i=0;i<n;i++)
   saveGame();const info=slotInfo(curSlot());out.slotRush=!!info&&info.rush===G.bestRush;
   const first=G.bestRush;G.paused=true;G.pauseTab='stats';render();G.paused=false;out.statsDraws=true;
   // a second, slower run does not replace the best
-  G.gauntlet={rush:true,i:8,t:first+500,spawnT:0,stage:3};updateGauntlet();out.keepsBest=G.bestRush===first&&/Best: /.test(G.msg.lines.join(' '));G.msg=null;G.msgQ=[];
+  G.gauntlet={rush:true,i:9,t:first+500,spawnT:0,stage:3};updateGauntlet();out.keepsBest=G.bestRush===first&&/Best: /.test(G.msg.lines.join(' '));G.msg=null;G.msgQ=[];
   // the pedestal now reads the best time
   out.askBest=interact()===true&&!!G.choice&&/Rush best/.test(G.choice.title);G.choice=null;
   // 5. the HUD clock during a rush, and a melt that ends it
