@@ -113,6 +113,7 @@ function step(){G.t++;pollGamepad();if(G.demoOn)demoStep();
   if(G.showSlots){if(justPressed('a')||justPressed('b')||justPressed('start')){G.showSlots=false;clearActions();}pressed.c=0;pressed.item=0;return;}
   if(G.showStats){if(justPressed('a')||justPressed('item')||justPressed('start')||justPressed('b'))G.showStats=false;pressed.c=0;return;}
   if(G.showBadges){if(justPressed('b')&&Object.keys(HATS).some(hatUnlocked)){cycleHat();pressed.b=0;}if(justPressed('left')){G.badgePage=Math.max(0,(G.badgePage||0)-1);audio.sfx('menu');}if(justPressed('right')){G.badgePage=Math.min(Math.ceil(BADGES.length/6)-1,(G.badgePage||0)+1);audio.sfx('menu');}if(justPressed('a')||justPressed('item')||justPressed('start')||justPressed('b')){G.showBadges=false;clearActions();}pressed.c=0;return;}
+  if(G.scrap&&!G.choice){updateScrap();return;}
   if(G.choice){const c=G.choice;if(justPressed('up')){c.idx=(c.idx+c.opts.length-1)%c.opts.length;audio.sfx('menu');}if(justPressed('down')){c.idx=(c.idx+1)%c.opts.length;audio.sfx('menu');}
     if(justPressed('a')||justPressed('start')){G.choice=null;audio.sfx('menu');c.cb(c.idx);}else if(justPressed('b')){G.choice=null;c.cb(-1);}pressed.c=0;pressed.item=0;released.b=0;return;}
   if(G.scene==='title'){if(!G.choice&&!G.help&&!G.showSlots&&G.opts.attract!==false&&(G.opts.attract===true||!navigator.webdriver)&&!G.demoOn&&performance.now()-(G.lastInput||0)>ATTRACT_MS){startDemo();return;} // automation only sees the demo when the option is set explicitly
@@ -154,7 +155,7 @@ function render(){ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,W,H);lights=[]
     ctx.drawImage(snap,0,0,W,sh,Math.round(dx*e*sw),Math.round(dy*e*sh),W,sh);ctx.drawImage(buf,0,0,W,sh,Math.round(dx*(e-1)*sw),Math.round(dy*(e-1)*sh),W,sh);}
   if(G.photo){if(G.photo.hud)drawHUD();drawPhotoOverlay();return;}
   drawHUD();drawCut();drawMsg();drawChoice();if(!G.msg&&!G.choice)drawBanner();if(G.demoOn)drawDemoOverlay();
-  if(G.paused){drawPauseScreen();}if(G.help)uiShift(drawHelp);if(G.showSlots)uiShift(drawSlots);if(G.showStats)uiShift(drawStats);if(G.showBadges)uiShift(drawBadges);
+  if(G.paused){drawPauseScreen();}if(G.help)uiShift(drawHelp);if(G.showSlots)uiShift(drawSlots);if(G.showStats)uiShift(drawStats);if(G.showBadges)uiShift(drawBadges);if(G.scrap)uiShift(drawScrap);
   if(G.fade){ctx.fillStyle='rgba(23,17,28,'+Math.min(1,G.fade)+')';ctx.fillRect(0,0,W,H);}}
 let last=0,acc=0;G.lastInput=performance.now();
 function loop(ts){requestAnimationFrame(loop);const dt=Math.min(100,ts-last);last=ts;acc+=dt;while(acc>=1000/60){step();acc-=1000/60;}render();}

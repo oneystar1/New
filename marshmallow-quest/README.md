@@ -137,6 +137,11 @@ play the published page.
   him between trays. Reward: the Butler's Bow Tie (a hat worn at the
   collar), the Served Cold badge and a quest entry. The slot card now counts
   every boss and mini-boss.
+- **Scrapbook.** Every photo saved in photo mode also leaves a small print
+  in the scrapbook, opened from the pause menu's SYSTEM tab. Prints are
+  kept per save slot, sorted by place, up to twenty-four; the oldest falls
+  out first. Pick one with the pad, A views it as a polaroid with the place
+  and the time of day, V tears it out, B closes the book.
 - **Toffee Tower** (optional). A squat stone tower on the south ridge of the
   Frosted Peaks, its door facing the snow. Inside are five floors and no
   stairs: between floors a shaft of toffee drips runs up the wall, and Puff

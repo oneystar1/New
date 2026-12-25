@@ -185,10 +185,11 @@ function fireOnScreen(){const cx=G.cam.x-16,cy=G.cam.y-16,cw=W+32,ch=H+32;const 
   return false;}
 function swingBox(e){const r=14;return e.sw>0?{x:e.x+e.w-2,y:e.y-4,w:r,h:e.h+8}:{x:e.x-r+2,y:e.y-4,w:r,h:e.h+8};}
 function nearLava(x,y){const i=Math.floor(x/T),j=Math.floor(y/T);for(let a=-2;a<=2;a++)for(let b=-2;b<=2;b++)if(G.map.t[j+b]?.[i+a]==='L')return true;return false;}
+function onTaffyEnt(e){if(FLYERS.has(e.kind)||e.chewy||e.z>0)return false;const ch=G.map.t[Math.floor((e.y+e.h-2)/T)]?.[Math.floor((e.x+e.w/2)/T)];return ch==='T';} // toffee floor slows walkers; Sir Chewy is made of the stuff
 function updateEnemies(){
   for(const e of G.ents){if(e.type!=='enemy')continue;
     if(e.flash)e.flash--;
-    e.speed=e.baseSpeed*(assist('slow')?0.7:1)*(inGoo(e)?0.4:1)*(e.kind==='ember'&&G.mapName==='overworld'&&nightAmount()>0.5?1.3:1)*(rainHere()&&e.flame?0.8:1);
+    e.speed=e.baseSpeed*(assist('slow')?0.7:1)*(inGoo(e)?0.4:1)*(onTaffyEnt(e)?0.5:1)*(e.kind==='ember'&&G.mapName==='overworld'&&nightAmount()>0.5?1.3:1)*(rainHere()&&e.flame?0.8:1);
     if(e.dead){e.dead--;if(e.dead<=0){e.gone=true;if(!e.tent)bump('kills');if(!e.boss&&!e.mini&&!e.tent){const tx=Math.floor((e.x+e.w/2)/T),ty=Math.floor((e.y+e.h/2)/T);const r=Math.random();
         if(e.elite)G.map.objs.push({type:'coin',x:tx,y:ty,drop:G.t});
         const night=G.mapName==='overworld'&&nightAmount()>0.5;if(r<0.1&&!e.sureCoin)G.map.objs.push({type:'jar',x:tx,y:ty,drop:G.t});else if(e.sureCoin||r<(night?0.8:0.6)+(hasTop('gold')?0.2:0))G.map.objs.push({type:'coin',x:tx,y:ty,drop:G.t});

@@ -82,6 +82,7 @@ function drawMallow(x,y,dir,frame,toast,mood='ok',squish=0,tint){
 }
 function drawShadow(x,y,w){ctx.fillStyle='rgba(0,0,0,0.28)';ctx.beginPath();ctx.ellipse(Math.round(x),Math.round(y),w/2,2.5,0,0,7);ctx.fill();}
 // Donut house: 48x56 ring house with glaze, drips, sprinkles, arched door and a smoking chimney.
+function festive(){if(G.opts&&G.opts.festive!=null)return !!G.opts.festive;const d=new Date();return (d.getMonth()===11&&d.getDate()>=20)||(d.getMonth()===0&&d.getDate()<=2);} // the village hangs lights from the twentieth of December to the second of January
 function drawDonutHouse(x,y,style,t){
   const glaze=['#ff7fb0','#8ad7ff','#ffd36b','#c9a0ff','#eae2a6'][style],glazeD=['#d9548a','#4fa8e6','#d9a63a','#9a6fd9','#bdb26a'][style],ring='#dca45c',ringD='#a8713a',out='#3a2214';
   const sprin=['#fffaf0','#ff3b1f','#3fa34d','#3e6fd8','#ffd23f','#ff5aa5'];x=Math.round(x);y=Math.round(y);
@@ -100,6 +101,7 @@ function drawDonutHouse(x,y,style,t){
   // chimney and smoke
   ctx.fillStyle=out;ctx.fillRect(x+32,y+5,6,10);ctx.fillStyle='#8a5a2a';ctx.fillRect(x+33,y+6,4,9);ctx.fillStyle='#6b3a22';ctx.fillRect(x+33,y+6,4,1);
   for(let i=0;i<3;i++){const k=((t||0)/40+i*0.33)%1;ctx.fillStyle='rgba(255,255,255,'+(0.5-k*0.5)+')';ctx.fillRect(x+33+Math.sin(k*6+i)*3|0,y+3-k*12|0,4,3);}
+  if(festive()){const L=['#ff3b1f','#3fa34d','#ffd23f','#3e6fd8','#ff5aa5'];ctx.fillStyle=out;ctx.fillRect(x+4,y+24,40,1);for(let i=0;i<8;i++){const on=((t||0)>>4)%2===i%2;ctx.fillStyle=on?L[i%5]:'#5a4a5c';ctx.fillRect(x+6+i*5,y+24,2,3);if(on){ctx.fillStyle='rgba(255,255,255,0.5)';ctx.fillRect(x+6+i*5,y+24,1,1);}}} // a string of lights around the holidays
 }
 function seeded(s){return()=>{s=(s*1103515245+12345)&0x7fffffff;return s/0x7fffffff;};}
 // Title logo: pixel letters with a fire gradient, dark outline and flames licking off the top.
