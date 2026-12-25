@@ -127,6 +127,7 @@ export function Overlays() {
         <div className="overlay" role="dialog" aria-modal="true" onClick={dismissPulls}>
           <div className="modal center" onClick={(e) => e.stopPropagation()}>
             <h2>{lastPulls.length > 1 ? 'Haul!' : 'Found one!'}</h2>
+            {lastPulls.some((p) => p.pity) && <p className="small" style={{ color: 'var(--gold)' }}>⭐ Pity timer paid out: that Rare was guaranteed.</p>}
             <div className="pulls">
               {lastPulls.map((p, i) => (
                 <div className={`pull`} key={i} style={{ animationDelay: `${i * 0.08}s` }}>

@@ -13,6 +13,8 @@ export type Variant = 'standard' | 'glitter' | 'glow' | 'mini';
 export interface PullView {
   item: ItemDef;
   variant: Variant;
+  /** True when the pity timer forced this pull to Rare or better. */
+  pity?: boolean;
 }
 
 export interface ItemDef {

@@ -14,7 +14,7 @@ import { initialState, deserialize, serialize, SAVE_KEY } from './state';
 import {
   tick, computeModifiers, applyOfflineOnLoad, claimOffline, claimComeback, storeUnlocked, startCycle, earn, tapValue,
   pullItem, highestUnlockedStore, sellDuplicate, prestige, credForRun, rollMissions, claimMission,
-  claimDaily, claimPassTier, addBoost, timeSkip, grantReward, bumpMission, isVip, isAdFree, interstitialDue, setRemoteConfig, remoteConfig, remoteRefreshDue, rewardLabel, weeklyReport, weeklyReportText, weeklyReportDue, markReportShown, claimPersonalBest, PERSONAL_BEST_CLOUT, rollCityOffer, unpull, completedSets, newlyCompletedSets, setCompletionLines, type MissionContext,
+  claimDaily, claimPassTier, addBoost, timeSkip, grantReward, bumpMission, isVip, isAdFree, interstitialDue, setRemoteConfig, remoteConfig, remoteRefreshDue, rewardLabel, weeklyReport, weeklyReportText, weeklyReportDue, markReportShown, claimPersonalBest, PERSONAL_BEST_CLOUT, rollCityOffer, unpull, completedSets, newlyCompletedSets, setCompletionLines, type MissionContext, luckyHour,
 } from './sim';
 import { STORE_BY_ID } from './data/stores';
 import { MANAGER_BY_STORE } from './data/managers';
@@ -403,7 +403,7 @@ export const useGame = create<GameStore>((set, get) => {
         revoked += 1;
       }
       if (applied) toast(`${applied} purchase${applied > 1 ? 's' : ''} restored from your account`, '🔁', 'good');
-      if (revoked) toast(`${revoked} refunded purchase${revoked > 1 ? 's were' : ' was'} removed from this account.`, '↩️', 'info');
+      if (revoked) toast(`${revoked} refunded or cancelled purchase${revoked > 1 ? 's were' : ' was'} removed from this account.`, '↩️', 'info');
       set({ s: { ...s } });
       get().save();
       return applied;
@@ -499,6 +499,11 @@ export const useGame = create<GameStore>((set, get) => {
         celebrateSets(s);
         // The day rolled over while the app stayed open: fresh missions without a reload.
         if (s.missionsDate !== todayKey(now)) { rollMissions(s, now, rand, missionCtx(s, now)); toast('New daily missions are in.', '📋', 'info', 'hunt'); }
+        const lucky = luckyHour(now).active;
+        if (lucky !== luckyHour(st.now).active) {
+          if (lucky) { toast('🍀 Lucky Hour! Pull luck is way up for the next 60 minutes.', '🍀', 'rare', 'shelf'); fx({ kind: 'confetti', intensity: 1 }); }
+          else toast('Lucky Hour is over. Tomorrow\'s time is on the Shelf tab.', '🍀', 'info', 'shelf');
+        }
       }
       set({ s: { ...s }, now });
     },

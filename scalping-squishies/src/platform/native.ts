@@ -32,7 +32,7 @@ export const storage = {
   },
 };
 
-const NOTIF_IDS = { offlineCap: 1, restock: 2, piggy: 3, seasonStart: 4, seasonEnding: 5, digest: 6, streak: 7 };
+const NOTIF_IDS = { offlineCap: 1, restock: 2, piggy: 3, seasonStart: 4, seasonEnding: 5, digest: 6, streak: 7, luckyHour: 8 };
 
 /** Schedule the "come back" notifications when the app goes to the background. */
 export interface ReturnNotificationOpts {
@@ -46,6 +46,8 @@ export interface ReturnNotificationOpts {
   digest?: string;
   /** Tonight's streak reminder: when to fire (epoch ms) and the streak length; null when the daily is claimed or there is no streak. */
   streak?: { at: number; days: number } | null;
+  /** Next Lucky Hour start (epoch ms); a nudge fires ten minutes before it. */
+  luckyHourAt?: number | null;
   /** The player's Reminders switch (Settings). False cancels everything pending and schedules nothing. */
   enabled?: boolean;
 }
@@ -118,6 +120,7 @@ export async function scheduleReturnNotifications(opts: ReturnNotificationOpts):
     }
     // One weekly nudge for lapsed collectors, a week out, replaced on every backgrounding so it never stacks.
     if (opts.streak) list.push({ id: NOTIF_IDS.streak, title: `🔥 ${opts.streak.days}-day streak at risk`, body: 'Claim today\'s daily before midnight to keep it.', schedule: { at: new Date(opts.streak.at) } });
+    if (opts.luckyHourAt && opts.luckyHourAt - 10 * 60_000 > now) list.push({ id: NOTIF_IDS.luckyHour, title: '🍀 Lucky Hour in 10 minutes', body: 'One hour of boosted pull luck. Bring Clout.', schedule: { at: new Date(opts.luckyHourAt - 10 * 60_000) } });
     if (opts.digest) list.push({ id: NOTIF_IDS.digest, title: 'Your shelf this week', body: opts.digest, schedule: { at: new Date(now + 7 * 86_400_000) } });
     await LocalNotifications.schedule({ notifications: list });
   } catch {

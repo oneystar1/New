@@ -8,8 +8,8 @@ Mark done with the date. Add anything noticed during a cycle.
 
 | # | Area | Item | Size | Added |
 | --- | --- | --- | --- | --- |
-| 108 | launch | RevenueCat refunds: map CANCELLATION with cancel_reason CUSTOMER_SUPPORT and EXPIRATION onto the same revoke path as Stripe | small | 2026-12-24 |
-| 109 | polish | Pity timer copy in the pull reveal: when the guaranteed rare lands, say so on the Haul screen | tiny | 2026-12-24 |
+| 112 | retention | Lucky Hour on the Hunt header and a 10-minute-before web notification (native nudge done 12-25); consider a Lucky Hour mission | small | 2026-12-25 |
+| 113 | launch | RevenueCat grants: store `expiration_at_ms` updates on RENEWAL as the same `ref` so `revokeActiveByRef` sees the latest paid-through date | tiny | 2026-12-25 |
 | 44 | launch | Landing page store badges: swap the "Coming to" placeholders for real App Store and Google Play links once the listings exist (public/press/index.html) | tiny | 2026-12-02 |
 
 ## Done
@@ -26,6 +26,9 @@ Mark done with the date. Add anything noticed during a cycle.
 | 102 | polish | Keyboard path: tab bar is a roving tablist (arrows wrap, Home/End), Escape closes the top overlay with its default non-ad action | 2026-12-23 |
 | 107 | launch | Web purchases without an app store: Stripe Payment Links per product, signed `/v1/webhooks/stripe` into the grants table (per-invoice VIP renewals), pending-purchase toast and grant polling; off until links are configured | 2026-12-23 |
 | 110 | retention | Pull pity timer: 15 pulls without a rare make the next one a guaranteed Rare or better; meter under the pull odds (`pityLeft`, `PITY_PULLS`) | 2026-12-24 |
+| 111 | retention | Lucky Hour: one deterministic local daytime hour per day (`luckyHourFor`, same for everyone), +0.5 pull luck while on, Shelf card shows today's or tomorrow's time, toasts at start and end, native nudge 10 minutes before | 2026-12-25 |
+| 109 | polish | Haul screen says when the pity timer paid out (`PullView.pity`) | 2026-12-25 |
+| 108 | launch | RevenueCat refunds revoke: grants carry the original transaction id as `ref`; CANCELLATION by customer support and early EXPIRATION revoke still-active grants, plain unsubscribe keeps access | 2026-12-25 |
 | 106 | polish | Escape in gameplay overlays: haul screen and the done phase of a restock close, relocate sheet closes; live camp and doors phases ignore it | 2026-12-24 |
 | 105 | launch | Stripe refunds and cancellations revoke web grants (`charge.refunded` full refunds by payment intent or invoice, `customer.subscription.deleted` by subscription); `/v1/grants` reports revoked grants and the client takes the product back once; schema migration adds `ref`/`revoked_at` | 2026-12-24 |
 | 95 | retention | Daily mission pool 13 → 19: trades (Fair Swap, Swap Meet), duplicate flips (Clear the Pile, Liquidation Sale), any set (Binder Day), 500 taps; new counters trades/dupes/sets wired in acceptTrade, sellDuplicate and the set celebration | 2026-12-20 |

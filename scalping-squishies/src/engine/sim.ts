@@ -187,7 +187,8 @@ export function computeModifiers(s: GameState, now: number): Modifiers {
       m.eventProfit[f] *= ev.profitMult;
       m.eventSpeed[f] *= ev.speedMult;
     }
-  }
+  }  if (luckyHour(now).active) m.pullLuck += LUCKY_HOUR_LUCK;
+
   // Timed boosts (rewarded ads, IAP, pass rewards) stack multiplicatively.
   for (const b of s.boosts) if (b.endsAt > now) m.boostMult *= b.mult;
   // Live-ops dials.
@@ -545,6 +546,28 @@ export function rollVariant(luck: number, rand: () => number): Variant {
   return weightedPick(w, rand);
 }
 
+/** Lucky Hour: one local hour a day, the same for everyone on that calendar day, with a flat luck bonus on pulls. */
+export const LUCKY_HOUR_LUCK = 0.5;
+/** Local hours a Lucky Hour may start in (inclusive): never before mid-morning, never late at night. */
+export const LUCKY_HOUR_WINDOW: [number, number] = [10, 21];
+
+export function luckyHourFor(dayKey: string): number {
+  let h = 2166136261;
+  for (const c of dayKey) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619) >>> 0; }
+  return LUCKY_HOUR_WINDOW[0] + (h % (LUCKY_HOUR_WINDOW[1] - LUCKY_HOUR_WINDOW[0] + 1));
+}
+
+export interface LuckyHour { active: boolean; hour: number; startsAt: number; endsAt: number }
+
+/** Today's Lucky Hour, or tomorrow's once today's has passed. */
+export function luckyHour(now: number): LuckyHour {
+  const at = (dayStart: Date) => { const h = luckyHourFor(todayKey(dayStart.getTime())); const d = new Date(dayStart); d.setHours(h, 0, 0, 0); return { hour: h, startsAt: d.getTime(), endsAt: d.getTime() + 3600_000 }; };
+  const today = at(new Date(now));
+  if (now < today.endsAt) return { active: now >= today.startsAt, ...today };
+  const tomorrow = new Date(now); tomorrow.setDate(tomorrow.getDate() + 1); tomorrow.setHours(12, 0, 0, 0);
+  return { active: false, ...at(tomorrow) };
+}
+
 /** Pity timer: this many pulls without a rare or better makes the next one a guaranteed rare+. */
 export const PITY_PULLS = 15;
 const PITY_FLOOR = RARITY_ORDER.indexOf('rare');
@@ -573,7 +596,8 @@ export function pityLeft(s: GameState): number {
 }
 
 export function pullItem(s: GameState, storeId: string, luck: number, rand: () => number): PullView {
-  const rarity = rollRarity(storeId, luck, rand, pityReady(s) ? PITY_FLOOR : 0);
+  const forced = pityReady(s);
+  const rarity = rollRarity(storeId, luck, rand, forced ? PITY_FLOOR : 0);
   s.stats.pullsSinceRare = RARITY_ORDER.indexOf(rarity) >= PITY_FLOOR ? 0 : (s.stats.pullsSinceRare ?? 0) + 1;
   let pool = itemsForStore(storeId).filter((i) => i.rarity === rarity);
   if (pool.length === 0) pool = ITEMS.filter((i) => i.rarity === rarity);
@@ -587,7 +611,7 @@ export function pullItem(s: GameState, storeId: string, luck: number, rand: () =
   s.stats.pulls += 1;
   bumpMission(s, 'pulls', 1);
   earnTokens(s, SEASON_TOKENS.pull);
-  return { item, variant };
+  return forced ? { item, variant, pity: true } : { item, variant };
 }
 
 /** Remove the most recent pull (used when a pull turns out to be counterfeit). */

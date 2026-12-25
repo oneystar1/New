@@ -928,3 +928,41 @@ describe('refund reversal', () => {
     revokeProduct(s, 'nope', T0); // unknown product: no throw
   });
 });
+
+describe('lucky hour', () => {
+  it('is one deterministic daytime hour per calendar day, adds pull luck while on, and points at tomorrow once over', async () => {
+    const { luckyHourFor, luckyHour, computeModifiers, LUCKY_HOUR_LUCK, LUCKY_HOUR_WINDOW } = await import('../src/engine/sim');
+    const hours = new Set<number>();
+    for (let d = 1; d <= 60; d++) {
+      const h = luckyHourFor(`2027-03-${String(d % 28 + 1).padStart(2, '0')}x${d}`);
+      expect(h).toBeGreaterThanOrEqual(LUCKY_HOUR_WINDOW[0]);
+      expect(h).toBeLessThanOrEqual(LUCKY_HOUR_WINDOW[1]);
+      hours.add(h);
+    }
+    expect(hours.size).toBeGreaterThan(5); // spread, not stuck on one hour
+    expect(luckyHourFor('2027-07-04')).toBe(luckyHourFor('2027-07-04'));
+    const day = new Date(2027, 6, 4, 0, 0, 0, 0);
+    const h = luckyHourFor('2027-07-04');
+    const start = new Date(2027, 6, 4, h, 0, 0, 0).getTime();
+    const before = luckyHour(start - 60_000);
+    expect(before).toMatchObject({ active: false, hour: h, startsAt: start, endsAt: start + 3600_000 });
+    expect(luckyHour(start + 1).active).toBe(true);
+    expect(luckyHour(start + 3600_000 - 1).active).toBe(true);
+    const after = luckyHour(start + 3600_000);
+    expect(after.active).toBe(false);
+    expect(new Date(after.startsAt).getDate()).toBe(day.getDate() + 1);
+    expect(after.hour).toBe(luckyHourFor('2027-07-05'));
+    const s = initialState(T0);
+    const baseLuck = computeModifiers(s, start - 60_000).pullLuck;
+    expect(computeModifiers(s, start + 1).pullLuck).toBeCloseTo(baseLuck + LUCKY_HOUR_LUCK);
+    expect(computeModifiers(s, start + 3600_000).pullLuck).toBeCloseTo(baseLuck);
+  });
+  it('a forced pity pull is flagged so the haul screen can say so', async () => {
+    const { pullItem, PITY_PULLS } = await import('../src/engine/sim');
+    const s = initialState(T0);
+    s.season.id = null;
+    s.stats.pullsSinceRare = PITY_PULLS;
+    expect(pullItem(s, 'dollar', 0, () => 0).pity).toBe(true);
+    expect(pullItem(s, 'dollar', 0, () => 0).pity).toBeUndefined();
+  });
+});

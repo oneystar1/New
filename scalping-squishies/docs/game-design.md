@@ -781,3 +781,18 @@ track move without finishing missions.
   once claimed, are reported to the client, which runs `revokeProduct`
   (perks end now, Clout clawed back to zero, pulls and income stay) once
   per grant id.
+
+## Dec 25 additions
+
+- Lucky Hour: `luckyHourFor(dayKey)` hashes the local calendar date into an
+  hour between 10:00 and 21:00, so every player on the same day shares it.
+  `luckyHour(now)` returns the active window or tomorrow's once it has
+  passed. `computeModifiers` adds +0.5 pull luck during the hour. The Shelf
+  pull card names the time, the frame loop toasts at start (confetti) and
+  end, and native builds get a local nudge ten minutes before.
+- `PullView.pity` marks a pull the pity timer forced; the haul screen says
+  "Pity timer paid out".
+- RevenueCat refunds: grants from the webhook carry the original
+  transaction id as `ref`. CANCELLATION with `cancel_reason` CUSTOMER_SUPPORT
+  and EXPIRATION revoke grants that still have time left; other
+  cancellations keep access to the paid-through date.

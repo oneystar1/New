@@ -48,6 +48,10 @@ and the client takes the product back.
 Pulls carry a pity timer: 15 pulls without a Rare guarantee a Rare or
 better on the next one, shown as a meter under the odds.
 
+Lucky Hour: one shared daytime hour per day with +0.5 pull luck, named on
+the Shelf card and nudged ten minutes ahead on native. A reason to open
+the app at a predictable time without a timer in the way.
+
 Clout sinks: pulls (25 / 220 for ten), time skips (40 / 240), x2 boost 4h
 (60), piggy break (80), permanent perks (60 to 450).
 

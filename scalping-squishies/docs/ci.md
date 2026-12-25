@@ -39,7 +39,7 @@ Dashboard → Tokens), and add these repository **secrets**:
 | --- | --- |
 | `FLY_API_TOKEN` | the token |
 | `SS_SECRET` | `openssl rand -hex 32`; signs login tokens. The deploy script generates one if you skip this. |
-| `SS_RC_WEBHOOK_SECRET` | any long random string; paste the same into RevenueCat's webhook Authorization as `Bearer <value>` |
+| `SS_RC_WEBHOOK_SECRET` | any long random string; paste the same into RevenueCat's webhook Authorization as `Bearer <value>`. Send purchase, renewal, cancellation and expiration events; refunds revoke grants. |
 | `SS_STRIPE_WEBHOOK_SECRET` | the `whsec_…` signing secret of a Stripe webhook endpoint pointed at `/v1/webhooks/stripe` (events `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `invoice.paid`, `charge.refunded`, `customer.subscription.deleted`). Unset keeps the route off (404). |
 | `SS_ADMIN_TOKEN` | any long random string; unlocks `GET /v1/admin/stats` for the dashboard |
 

@@ -8,7 +8,7 @@ import { setRenderCrashReporter } from './ErrorBoundary';
 import { getDeviceId } from '../net/identity';
 import { authAnon, getToken, cloudEnabled } from '../net/api';
 import { isNative, platform, onAppStateChange, scheduleReturnNotifications } from '../platform/native';
-import { computeModifiers, collectorDigest, streakReminderAt } from '../engine/sim';
+import { computeModifiers, collectorDigest, streakReminderAt, luckyHour } from '../engine/sim';
 import { STORES } from '../engine/data/stores';
 import { SEASON_BY_ID, nextSeasonStart, seasonEndsAt } from '../engine/data/seasons';
 import { seasonSets } from '../engine/season';
@@ -122,6 +122,7 @@ export function App() {
         seasonEnd: live && set ? { at: seasonEndsAt(live, now), name: live.name, icon: live.icon, missing: set.total - set.have } : null,
         enabled: st.s.settings.reminders,
         streak: (() => { const at = streakReminderAt(st.s, now); return at ? { at, days: st.s.dailyStreak } : null; })(),
+        luckyHourAt: (() => { const lh = luckyHour(now); return lh.active ? null : lh.startsAt; })(),
         digest: st.s.stats.playSeconds >= 600 ? collectorDigest(st.s, now, live ? Math.max(0, Math.ceil((seasonEndsAt(live, now) - now - 7 * 86_400_000) / 86_400_000)) : null) : '',
       });
     };

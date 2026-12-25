@@ -57,11 +57,11 @@ test('RevenueCat webhook needs the secret and grants are claimable exactly once'
   const t = await boot();
   const { body: { token } } = await t.call('/v1/auth/anon', { method: 'POST', body: JSON.stringify({ deviceId: 'device-dddd-4444' }) });
   const hook = (event, auth = 'Bearer rc') => t.call('/v1/webhooks/revenuecat', { method: 'POST', body: JSON.stringify({ event }), headers: { authorization: auth } });
-  assert.equal((await hook({ app_user_id: 'device-dddd-4444', type: 'NON_RENEWING_PURCHASE', product_id: 'ss_clout_m', id: 'evt1' }, 'Bearer wrong')).status, 401);
-  assert.equal((await hook({ app_user_id: 'device-dddd-4444', type: 'NON_RENEWING_PURCHASE', product_id: 'ss_clout_m', id: 'evt1' })).status, 200);
-  assert.equal((await hook({ app_user_id: 'device-dddd-4444', type: 'NON_RENEWING_PURCHASE', product_id: 'ss_clout_m', id: 'evt1' })).status, 200); // duplicate delivery
-  assert.equal((await hook({ app_user_id: 'device-dddd-4444', type: 'INITIAL_PURCHASE', product_id: 'ss_vip', id: 'evt2', expiration_at_ms: Date.now() + 86400000 })).status, 200);
-  assert.equal((await hook({ app_user_id: 'device-dddd-4444', type: 'INITIAL_PURCHASE', product_id: 'ss_noads', id: 'evt3' })).status, 200);
+  assert.equal((await hook({ app_user_id: 'device-dddd-4444', type: 'NON_RENEWING_PURCHASE', product_id: 'ss_clout_m', id: 'evt1', transaction_id: 'tx_clout' }, 'Bearer wrong')).status, 401);
+  assert.equal((await hook({ app_user_id: 'device-dddd-4444', type: 'NON_RENEWING_PURCHASE', product_id: 'ss_clout_m', id: 'evt1', transaction_id: 'tx_clout' })).status, 200);
+  assert.equal((await hook({ app_user_id: 'device-dddd-4444', type: 'NON_RENEWING_PURCHASE', product_id: 'ss_clout_m', id: 'evt1', transaction_id: 'tx_clout' })).status, 200); // duplicate delivery
+  assert.equal((await hook({ app_user_id: 'device-dddd-4444', type: 'INITIAL_PURCHASE', product_id: 'ss_vip', id: 'evt2', expiration_at_ms: Date.now() + 86400000, transaction_id: 'tx_vip1', original_transaction_id: 'tx_vip0' })).status, 200);
+  assert.equal((await hook({ app_user_id: 'device-dddd-4444', type: 'INITIAL_PURCHASE', product_id: 'ss_noads', id: 'evt3', transaction_id: 'tx_noads' })).status, 200);
   assert.equal((await hook({ app_user_id: 'nobody', type: 'INITIAL_PURCHASE', product_id: 'ss_noads', id: 'evt4' })).status, 202);
   const g = await t.call('/v1/grants', {}, token);
   assert.equal(g.body.grants.length, 3);
@@ -72,6 +72,18 @@ test('RevenueCat webhook needs the secret and grants are claimable exactly once'
   const g2 = await t.call('/v1/grants', {}, token);
   assert.equal(g2.body.grants.length, 2);
   assert.ok(g2.body.entitlements.some((e) => e.product_id === 'ss_vip' && e.kind === 'subscription'));
+  // Refunds through RevenueCat: a support refund of the Clout pack revokes it (already claimed, so the client is told);
+  // a plain unsubscribe keeps VIP until the paid-through date; an early EXPIRATION (billing error) ends it now.
+  assert.equal((await hook({ app_user_id: 'device-dddd-4444', type: 'CANCELLATION', product_id: 'ss_clout_m', id: 'evt5', transaction_id: 'tx_clout', cancel_reason: 'CUSTOMER_SUPPORT' })).status, 200);
+  assert.equal((await hook({ app_user_id: 'device-dddd-4444', type: 'CANCELLATION', product_id: 'ss_vip', id: 'evt6', transaction_id: 'tx_vip1', original_transaction_id: 'tx_vip0', cancel_reason: 'UNSUBSCRIBE' })).status, 202);
+  let g3 = await t.call('/v1/grants', {}, token);
+  assert.deepEqual(g3.body.revoked.map((r) => r.product_id), ['ss_clout_m']);
+  assert.ok(g3.body.entitlements.some((e) => e.product_id === 'ss_vip'));
+  assert.equal((await hook({ app_user_id: 'device-dddd-4444', type: 'EXPIRATION', product_id: 'ss_vip', id: 'evt7', transaction_id: 'tx_vip1', original_transaction_id: 'tx_vip0', expiration_reason: 'BILLING_ERROR' })).status, 200);
+  assert.equal((await hook({ app_user_id: 'device-dddd-4444', type: 'EXPIRATION', product_id: 'ss_vip', id: 'evt8', original_transaction_id: 'tx_vip0' })).status, 202); // nothing left to revoke
+  g3 = await t.call('/v1/grants', {}, token);
+  assert.equal(g3.body.entitlements.some((e) => e.product_id === 'ss_vip'), false);
+  assert.equal(g3.body.grants.some((x) => x.product_id === 'ss_vip'), false);
   await t.close();
 });
 

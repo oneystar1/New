@@ -45,6 +45,7 @@ export function createApp(opts = {}) {
     insertGrant: db.prepare('INSERT OR IGNORE INTO grants (id, user_id, product_id, kind, expires_at, created_at, claimed_at, ref) VALUES (?, ?, ?, ?, ?, ?, NULL, ?)'),
     revokeByRef: db.prepare('UPDATE grants SET revoked_at = ? WHERE ref = ? AND revoked_at IS NULL'),
     revokeById: db.prepare('UPDATE grants SET revoked_at = ? WHERE id = ? AND revoked_at IS NULL'),
+    revokeActiveByRef: db.prepare('UPDATE grants SET revoked_at = ? WHERE ref = ? AND revoked_at IS NULL AND (expires_at IS NULL OR expires_at > ?)'),
     revoked: db.prepare('SELECT id, product_id, kind FROM grants WHERE user_id = ? AND revoked_at IS NOT NULL AND claimed_at IS NOT NULL'),
     upsertCustomer: db.prepare('INSERT OR REPLACE INTO web_customers (customer, user_id, product_id, created_at) VALUES (?, ?, ?, ?)'),
     customerById: db.prepare('SELECT user_id, product_id FROM web_customers WHERE customer = ?'),
@@ -142,10 +143,19 @@ export function createApp(opts = {}) {
         if (!event || typeof event.app_user_id !== 'string') return json(res, 400, { error: 'bad_event' });
         const u = q.userByDevice.get(event.app_user_id);
         if (!u) return json(res, 202, { ignored: 'unknown_user' });
+        const rcRef = typeof event.original_transaction_id === 'string' ? event.original_transaction_id : typeof event.transaction_id === 'string' ? event.transaction_id : null;
+        // Refunds (CANCELLATION by customer support) take every grant of that transaction back. EXPIRATION ends a
+        // subscription early only when its grant still had time left (billing error, revoked access); a plain
+        // unsubscribe keeps access to the paid-through date and is ignored here.
+        if (event.type === 'CANCELLATION' || event.type === 'EXPIRATION') {
+          if (event.type === 'CANCELLATION' && event.cancel_reason !== 'CUSTOMER_SUPPORT') return json(res, 202, { ignored: 'cancel_keeps_access' });
+          const changes = rcRef ? q.revokeActiveByRef.run(Date.now(), rcRef, Date.now()).changes : 0;
+          return json(res, changes ? 200 : 202, changes ? { ok: true, revoked: changes } : { ignored: 'no_grant' });
+        }
         if (!['NON_RENEWING_PURCHASE', 'INITIAL_PURCHASE', 'RENEWAL', 'PRODUCT_CHANGE', 'UNCANCELLATION'].includes(event.type)) return json(res, 202, { ignored: event.type });
         // Subscriptions carry an expiry; Clout packs and bundles are consumable; the rest are lifetime.
         const kind = event.expiration_at_ms ? 'subscription' : isConsumable(event.product_id) ? 'consumable' : 'nonconsumable';
-        q.insertGrant.run(event.id ?? randomUUID(), u.id, String(event.product_id), kind, event.expiration_at_ms ?? null, Date.now(), null);
+        q.insertGrant.run(event.id ?? randomUUID(), u.id, String(event.product_id), kind, event.expiration_at_ms ?? null, Date.now(), rcRef);
         return json(res, 200, { ok: true });
       }
 

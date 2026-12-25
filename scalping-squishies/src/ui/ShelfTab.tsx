@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { useGame } from '../engine/store';
 import { ITEMS, ITEM_BY_ID, RARITY_LABEL, RARITY_ORDER, RARITY_SHELF_BONUS, VARIANTS, VARIANT_LABEL, VARIANT_ICON, VARIANT_BONUS_MULT, shelfKey } from '../engine/data/items';
 import { CLOUT_COSTS } from '../engine/data/shop';
-import { dupeSaleValue, computeModifiers, highestUnlockedStore, rollRarity, setProgress, nearestSets, shelfCompletion, SHELF_MILESTONES, pityLeft, PITY_PULLS } from '../engine/sim';
+import { dupeSaleValue, computeModifiers, highestUnlockedStore, rollRarity, setProgress, nearestSets, shelfCompletion, SHELF_MILESTONES, pityLeft, PITY_PULLS, luckyHour } from '../engine/sim';
 import { STORE_BY_ID, STORES } from '../engine/data/stores';
 import { formatCash } from '../engine/math';
 import type { ItemFamily, Variant } from '../engine/types';
@@ -93,6 +93,11 @@ export function ShelfTab() {
           {chaseWeight > 0 && ` · Chase 1 in ${Math.round(totalWeight / chaseWeight / (1 + m.pullLuck * 6)).toLocaleString()}`}
         </div>
         <div className="small">Variants: Standard 70% · ✦ Glitter 15% · ☼ Glow 10% · • Mini 5%. Luck shifts the odds up.</div>
+        {(() => { const lh = luckyHour(now); const when = new Date(lh.startsAt); const label = when.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }); const sameDay = new Date(now).getDate() === when.getDate(); return (
+          <div className="small mt" style={{ color: lh.active ? 'var(--mint)' : undefined }}>
+            {lh.active ? `🍀 Lucky Hour is on: pull luck way up until ${new Date(lh.endsAt).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}.` : `🍀 Lucky Hour ${sameDay ? 'today' : 'tomorrow'} at ${label}: one hour of boosted pull luck.`}
+          </div>
+        ); })()}
         {(() => { const left = pityLeft(s); return (
           <div className="small mt" style={{ color: left === 0 ? 'var(--gold)' : undefined }}>
             {left === 0 ? '⭐ Next pull: guaranteed Rare or better.' : `Guaranteed Rare or better in ${left} pull${left === 1 ? '' : 's'}.`}
