@@ -966,3 +966,44 @@ describe('lucky hour', () => {
     expect(pullItem(s, 'dollar', 0, () => 0).pity).toBeUndefined();
   });
 });
+
+describe('grant sync', () => {
+  it('one-off grants apply, subscription grants defer to the entitlement expiry, revoked grants undo once', async () => {
+    const { applyGrants } = await import('../src/engine/store');
+    const s = initialState(T0);
+    const week = 7 * 86400_000;
+    const r1 = applyGrants(s, [
+      { id: 'g1', product_id: 'ss_noads', kind: 'nonconsumable', expires_at: null },
+      { id: 'g2', product_id: 'ss_vip', kind: 'subscription', expires_at: T0 + week },
+      { id: 'g3', product_id: 'ss_vip', kind: 'subscription', expires_at: T0 + 2 * week }, // a renewal claimed in the same sync
+    ], [{ product_id: 'ss_vip', kind: 'subscription', expires_at: T0 + 2 * week }, { product_id: 'ss_noads', kind: 'nonconsumable', expires_at: null }], [], T0);
+    expect(r1).toEqual({ applied: 3, revoked: 0 });
+    expect(s.iap.noAds).toBe(true);
+    expect(s.iap.vipUntil).toBe(T0 + 2 * week); // not 4 weeks: the two subscription grants did not stack
+    expect(s.iap.purchases['txn:g2']).toBe(1);
+    const r2 = applyGrants(s, [], [], [{ id: 'g1', product_id: 'ss_noads', kind: 'nonconsumable' }], T0);
+    expect(r2.revoked).toBe(1);
+    expect(s.iap.noAds).toBe(false);
+    expect(applyGrants(s, [], [], [{ id: 'g1', product_id: 'ss_noads', kind: 'nonconsumable' }], T0).revoked).toBe(0); // already handled
+  });
+});
+
+describe('lucky hour mission', () => {
+  it('is offered only while Lucky Hour is still ahead or on today, and counts pulls made during it', async () => {
+    const { eligibleMissions, pullItem, luckyHour, luckyHourFor } = await import('../src/engine/sim');
+    const s = initialState(T0);
+    s.season.id = null;
+    const h = luckyHourFor('2027-07-04');
+    const start = new Date(2027, 6, 4, h, 0, 0, 0).getTime();
+    const has = (now: number) => eligibleMissions(s, { now }).some((m) => m.counter === 'luckyPulls');
+    expect(has(start - 3600_000)).toBe(true);
+    expect(has(start + 60_000)).toBe(true);
+    expect(has(start + 3600_000 + 60_000)).toBe(false); // gone for today; tomorrow's roll offers it again
+    expect(luckyHour(start + 3600_000 + 60_000).active).toBe(false);
+    s.missions = [{ id: 'q_lucky3', progress: 0, claimed: false }];
+    pullItem(s, 'dollar', 0, () => 0, start - 1);
+    expect(s.missions[0].progress).toBe(0);
+    pullItem(s, 'dollar', 0, () => 0, start + 1);
+    expect(s.missions[0].progress).toBe(1);
+  });
+});

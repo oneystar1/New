@@ -1,5 +1,5 @@
 import { useGame } from '../engine/store';
-import { computeModifiers, incomePerSecond, remoteMessageToShow, streakAtRisk } from '../engine/sim';
+import { computeModifiers, incomePerSecond, remoteMessageToShow, streakAtRisk, luckyHour } from '../engine/sim';
 import { EVENTS } from '../engine/data/events';
 import { formatCash, formatNumber, formatDuration } from '../engine/math';
 import { CITY_BY_ID } from '../engine/data/cities';
@@ -25,6 +25,9 @@ export function Header() {
   if (streakRisk) banners.push({ key: 'streak', cls: 'bad', icon: '🔥', title: `${s.dailyStreak}-day streak at risk`, sub: 'Claim today\'s daily on the Hunt tab before midnight.' });
   if (ev) banners.push({ key: 'event', cls: ev.profitMult >= 1 && ev.speedMult >= 1 ? 'good' : 'bad', icon: ev.icon, title: `${ev.name} · ${formatDuration((s.event!.endsAt - now) / 1000)} left`, sub: ev.blurb });
   if (season) banners.push({ key: 'season', cls: 'good', icon: season.icon, title: `${season.name} · ${formatDuration((seasonEndsAt(season, now) - now) / 1000)} left · ${season.tokenIcon} ${s.season.tokens}`, sub: `Seasonal set is dropping. Spend ${season.tokenName} on the Hunt tab.` });
+  const lh = luckyHour(now);
+  if (lh.active) banners.push({ key: 'lucky', cls: 'good', icon: '🍀', title: `Lucky Hour · ${formatDuration((lh.endsAt - now) / 1000)} left`, sub: 'Pull luck is way up. Spend Clout on the Shelf tab.' });
+  else if (lh.startsAt - now < 3600_000) banners.push({ key: 'lucky', cls: 'good', icon: '🍀', title: `Lucky Hour in ${formatDuration((lh.startsAt - now) / 1000)}`, sub: 'One hour of boosted pull luck. Save a few pulls.' });
   if (boosts.length > 0 || m.vip) banners.push({ key: 'boosts', cls: 'good', icon: '⚡', title: [m.vip ? '👑 VIP x2' : '', ...boosts.map((b) => `${b.label} · ${formatDuration((b.endsAt - now) / 1000)}`)].filter(Boolean).join(' · '), sub: 'Boosts running' });
 
   return (
@@ -43,7 +46,7 @@ export function Header() {
           const idx = Math.floor(now / 5000) % banners.length;
           const b = banners[idx];
           return (
-            <div className={`banner ${b.cls} strip`} role={b.key === 'streak' ? 'button' : 'status'} tabIndex={b.key === 'streak' ? 0 : undefined} key={b.key} onClick={b.key === 'streak' ? () => requestTab('hunt') : undefined} onKeyDown={b.key === 'streak' ? (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); requestTab('hunt'); } } : undefined} style={b.key === 'streak' ? { cursor: 'pointer' } : undefined}>
+            <div className={`banner ${b.cls} strip`} role={b.key === 'streak' || b.key === 'lucky' ? 'button' : 'group'} aria-label={b.key === 'streak' || b.key === 'lucky' ? undefined : `${b.title}. ${b.sub}`} tabIndex={b.key === 'streak' || b.key === 'lucky' ? 0 : undefined} key={b.key} onClick={b.key === 'streak' ? () => requestTab('hunt') : b.key === 'lucky' ? () => requestTab('shelf') : undefined} onKeyDown={b.key === 'streak' || b.key === 'lucky' ? (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); requestTab(b.key === 'streak' ? 'hunt' : 'shelf'); } } : undefined} style={b.key === 'streak' || b.key === 'lucky' ? { cursor: 'pointer' } : undefined}>
               <span style={{ fontSize: 22 }}>{b.icon}</span>
               <div className="t">
                 <b>{b.title}</b>
@@ -55,7 +58,7 @@ export function Header() {
           );
         })()
       ) : banners.filter((b) => b.key !== 'boosts').map((b) => (
-        <div className={`banner ${b.cls}`} role={b.key === 'notice' ? 'status' : b.key === 'streak' ? 'button' : undefined} tabIndex={b.key === 'streak' ? 0 : undefined} key={b.key} style={b.key === 'season' ? { borderColor: 'var(--gold)' } : b.key === 'streak' ? { cursor: 'pointer' } : undefined} onClick={b.key === 'streak' ? () => requestTab('hunt') : undefined} onKeyDown={b.key === 'streak' ? (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); requestTab('hunt'); } } : undefined}>
+        <div className={`banner ${b.cls}`} role={b.key === 'notice' ? 'status' : b.key === 'streak' || b.key === 'lucky' ? 'button' : undefined} tabIndex={b.key === 'streak' || b.key === 'lucky' ? 0 : undefined} key={b.key} style={b.key === 'season' ? { borderColor: 'var(--gold)' } : b.key === 'streak' || b.key === 'lucky' ? { cursor: 'pointer' } : undefined} onClick={b.key === 'streak' ? () => requestTab('hunt') : b.key === 'lucky' ? () => requestTab('shelf') : undefined} onKeyDown={b.key === 'streak' || b.key === 'lucky' ? (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); requestTab(b.key === 'streak' ? 'hunt' : 'shelf'); } } : undefined}>
           <span style={{ fontSize: 22 }}>{b.icon}</span>
           <div className="t">
             <b>{b.title}</b>

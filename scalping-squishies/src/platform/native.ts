@@ -77,21 +77,28 @@ export async function requestReminderPermission(): Promise<ReminderPermission> {
   } catch { return 'unsupported'; }
 }
 
-let webStreakTimer: ReturnType<typeof setTimeout> | null = null;
-/** Web fallback: a Notification at the reminder time while the tab is alive, only where permission was already granted (never prompts). */
+const webTimers = new Map<string, ReturnType<typeof setTimeout>>();
+/** Web fallback: a Notification at the given time while the tab is alive, only where permission was already granted (never prompts).
+ *  Rescheduling the same tag replaces the pending one; a null time cancels it. */
+export function scheduleWebNotification(tag: string, at: number | null, title: string, body: string): boolean {
+  const pending = webTimers.get(tag);
+  if (pending) { clearTimeout(pending); webTimers.delete(tag); }
+  if (at === null || typeof Notification === 'undefined' || Notification.permission !== 'granted') return false;
+  const delay = at - Date.now();
+  if (delay <= 0 || delay > 86_400_000) return false;
+  webTimers.set(tag, setTimeout(() => { webTimers.delete(tag); try { new Notification(title, { body, tag }); } catch { /* blocked */ } }, delay));
+  return true;
+}
 function scheduleWebStreakReminder(streak: ReturnNotificationOpts['streak']): void {
-  if (webStreakTimer) { clearTimeout(webStreakTimer); webStreakTimer = null; }
-  if (!streak || typeof Notification === 'undefined' || Notification.permission !== 'granted') return;
-  const delay = streak.at - Date.now();
-  if (delay <= 0 || delay > 86_400_000) return;
-  webStreakTimer = setTimeout(() => {
-    try { new Notification(`🔥 ${streak.days}-day streak at risk`, { body: 'Claim today\'s daily before midnight to keep it.', tag: 'streak' }); } catch { /* blocked */ }
-  }, delay);
+  scheduleWebNotification('streak', streak ? streak.at : null, `🔥 ${streak?.days ?? 0}-day streak at risk`, 'Claim today\'s daily before midnight to keep it.');
+}
+function scheduleWebLuckyHour(at: number | null | undefined): void {
+  scheduleWebNotification('lucky', at ? at - 10 * 60_000 : null, '🍀 Lucky Hour in 10 minutes', 'One hour of boosted pull luck. Bring Clout.');
 }
 
 export async function scheduleReturnNotifications(opts: ReturnNotificationOpts): Promise<void> {
   const enabled = opts.enabled !== false;
-  if (!isNative()) { scheduleWebStreakReminder(enabled ? opts.streak : null); return; }
+  if (!isNative()) { scheduleWebStreakReminder(enabled ? opts.streak : null); scheduleWebLuckyHour(enabled ? opts.luckyHourAt : null); return; }
   if (!enabled) {
     try { await LocalNotifications.cancel({ notifications: Object.values(NOTIF_IDS).map((id) => ({ id })) }); } catch { /* best effort */ }
     return;

@@ -8,8 +8,8 @@ Mark done with the date. Add anything noticed during a cycle.
 
 | # | Area | Item | Size | Added |
 | --- | --- | --- | --- | --- |
-| 112 | retention | Lucky Hour on the Hunt header and a 10-minute-before web notification (native nudge done 12-25); consider a Lucky Hour mission | small | 2026-12-25 |
-| 113 | launch | RevenueCat grants: store `expiration_at_ms` updates on RENEWAL as the same `ref` so `revokeActiveByRef` sees the latest paid-through date | tiny | 2026-12-25 |
+| 114 | polish | Header banner strip: pause rotation while hovered or focused and add prev/next for keyboard users | tiny | 2026-12-26 |
+| 115 | retention | Lucky Hour leaderboard note: show "pulled during Lucky Hour" on the weekly report tiles | tiny | 2026-12-26 |
 | 44 | launch | Landing page store badges: swap the "Coming to" placeholders for real App Store and Google Play links once the listings exist (public/press/index.html) | tiny | 2026-12-02 |
 
 ## Done
@@ -27,6 +27,9 @@ Mark done with the date. Add anything noticed during a cycle.
 | 107 | launch | Web purchases without an app store: Stripe Payment Links per product, signed `/v1/webhooks/stripe` into the grants table (per-invoice VIP renewals), pending-purchase toast and grant polling; off until links are configured | 2026-12-23 |
 | 110 | retention | Pull pity timer: 15 pulls without a rare make the next one a guaranteed Rare or better; meter under the pull odds (`pityLeft`, `PITY_PULLS`) | 2026-12-24 |
 | 111 | retention | Lucky Hour: one deterministic local daytime hour per day (`luckyHourFor`, same for everyone), +0.5 pull luck while on, Shelf card shows today's or tomorrow's time, toasts at start and end, native nudge 10 minutes before | 2026-12-25 |
+| 112 | retention | Lucky Hour header banner (countdown within the hour before, time left while on, tap to Shelf), web notification 10 minutes before where permission exists, and the Golden Hour mission (3 pulls during Lucky Hour, offered only while it is still ahead or on today) | 2026-12-26 |
+| 116 | polish | Rotating header strip no longer announces every 5 seconds: it is a labelled group, not a live region; streak and Lucky Hour banners are buttons | 2026-12-26 |
+| 113 | launch | Subscription grants no longer double-extend VIP: claimed subscription grants mark the transaction and defer to the server entitlement expiry (`applyGrants`, pure and tested) | 2026-12-26 |
 | 109 | polish | Haul screen says when the pity timer paid out (`PullView.pity`) | 2026-12-25 |
 | 108 | launch | RevenueCat refunds revoke: grants carry the original transaction id as `ref`; CANCELLATION by customer support and early EXPIRATION revoke still-active grants, plain unsubscribe keeps access | 2026-12-25 |
 | 106 | polish | Escape in gameplay overlays: haul screen and the done phase of a restock close, relocate sheet closes; live camp and doors phases ignore it | 2026-12-24 |

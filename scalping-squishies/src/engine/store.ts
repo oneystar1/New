@@ -8,7 +8,7 @@ import { TUTORIAL } from './data/tutorial';
 import { RANKED_RIVALS } from './data/rivals';
 import { CITY_BY_ID } from './data/cities';
 import { storage, haptic } from '../platform/native';
-import { pushSave, pullSave, fetchGrants, claimGrant, submitScore, cloudEnabled, deleteCloudData, fetchLeaderboard, fetchRemoteConfig } from '../net/api';
+import { pushSave, pullSave, fetchGrants, claimGrant, submitScore, cloudEnabled, deleteCloudData, fetchLeaderboard, fetchRemoteConfig, type Grant, type GrantsResponse } from '../net/api';
 import { ITEM_BY_ID } from './data/items';
 import { initialState, deserialize, serialize, SAVE_KEY } from './state';
 import {
@@ -202,7 +202,7 @@ export const useGame = create<GameStore>((set, get) => {
   const missionCtx = (s: GameState, now: number): MissionContext => {
     const p = get().provider;
     const capped = s.adsToday.date === todayKey(now) && s.adsToday.count >= AD_RULES.dailyRewardedCap;
-    return { adsAvailable: !capped && (p ? p.ads.isReady('free_pull') : true) };
+    return { adsAvailable: !capped && (p ? p.ads.isReady('free_pull') : true), now };
   };
 
   const adAllowed = (s: GameState, placement: AdPlacement, now: number): string | null => {
@@ -382,26 +382,9 @@ export const useGame = create<GameStore>((set, get) => {
       if (!g) return 0;
       const s = get().s;
       const now = Date.now();
-      let applied = 0;
-      for (const grant of g.grants) {
-        if (!(await claimGrant(grant.id))) continue;
-        s.iap.purchases[`txn:${grant.id}`] = 1;
-        applyProduct(s, grant.product_id, now);
-        applied += 1;
-      }
-      // Subscriptions: trust the server's expiry (handles renewals made elsewhere).
-      for (const e of g.entitlements) {
-        if (e.kind === 'subscription' && e.expires_at && e.product_id === 'ss_vip') s.iap.vipUntil = Math.max(s.iap.vipUntil, e.expires_at);
-        if (e.product_id === 'ss_noads') s.iap.noAds = true;
-        if (e.product_id === 'ss_pass') s.pass.premium = true;
-      }
-      let revoked = 0;
-      for (const r of g.revoked ?? []) {
-        if (s.iap.purchases[`rev:${r.id}`]) continue;
-        s.iap.purchases[`rev:${r.id}`] = 1;
-        revokeProduct(s, r.product_id, now);
-        revoked += 1;
-      }
+      const claimed: Grant[] = [];
+      for (const grant of g.grants) if (await claimGrant(grant.id)) claimed.push(grant);
+      const { applied, revoked } = applyGrants(s, claimed, g.entitlements, g.revoked ?? [], now);
       if (applied) toast(`${applied} purchase${applied > 1 ? 's' : ''} restored from your account`, '🔁', 'good');
       if (revoked) toast(`${revoked} refunded or cancelled purchase${revoked > 1 ? 's were' : ' was'} removed from this account.`, '↩️', 'info');
       set({ s: { ...s } });
@@ -598,7 +581,7 @@ export const useGame = create<GameStore>((set, get) => {
       const storeId = highestUnlockedStore(s);
       let fakes = 0;
       for (let i = 0; i < count; i++) {
-        const p = pullItem(s, storeId, m.pullLuck, rand);
+        const p = pullItem(s, storeId, m.pullLuck, rand, st.now);
         if (fakeRoll(storeId, m, rand)) { unpull(s, p); s.fakes.push(p.item.id); fakes++; } // counterfeit: goes to the pile
         else results.push(p);
       }
@@ -919,6 +902,34 @@ function UPGRADES_PREV(id: string): string | null {
   if (!m) return null;
   const t = Number(m[2]);
   return t > 0 ? `${m[1]}_${t - 1}` : null;
+}
+
+/** Fold a grants response into the save. Claimed one-off grants apply their product; subscription grants only mark the
+ *  transaction and leave the paid-through date to the entitlement list (so renewals never double-extend VIP); revoked
+ *  grants undo their product once. Pure, so the sync can be tested without a network. */
+export function applyGrants(s: GameState, claimed: Grant[], entitlements: GrantsResponse['entitlements'], revoked: NonNullable<GrantsResponse['revoked']>, now: number): { applied: number; revoked: number } {
+  let applied = 0;
+  for (const grant of claimed) {
+    s.iap.purchases[`txn:${grant.id}`] = 1;
+    if (grant.kind !== 'subscription') applyProduct(s, grant.product_id, now);
+    applied += 1;
+  }
+  // Subscriptions: the server's expiry is the truth (renewals and cancellations made on other devices included).
+  let vipFromServer = 0;
+  for (const e of entitlements) {
+    if (e.kind === 'subscription' && e.expires_at && e.product_id === 'ss_vip') vipFromServer = Math.max(vipFromServer, e.expires_at);
+    if (e.product_id === 'ss_noads') s.iap.noAds = true;
+    if (e.product_id === 'ss_pass') s.pass.premium = true;
+  }
+  if (vipFromServer) s.iap.vipUntil = Math.max(s.iap.vipUntil, vipFromServer);
+  let undone = 0;
+  for (const r of revoked) {
+    if (s.iap.purchases[`rev:${r.id}`]) continue;
+    s.iap.purchases[`rev:${r.id}`] = 1;
+    revokeProduct(s, r.product_id, now);
+    undone += 1;
+  }
+  return { applied, revoked: undone };
 }
 
 /** Undo a product after a refund or cancellation. Clout is clawed back down to zero; time-based perks end now; pulls and income already spent stay. */

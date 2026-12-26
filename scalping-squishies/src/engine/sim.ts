@@ -595,7 +595,7 @@ export function pityLeft(s: GameState): number {
   return Math.max(0, PITY_PULLS - (s.stats.pullsSinceRare ?? 0));
 }
 
-export function pullItem(s: GameState, storeId: string, luck: number, rand: () => number): PullView {
+export function pullItem(s: GameState, storeId: string, luck: number, rand: () => number, now: number = Date.now()): PullView {
   const forced = pityReady(s);
   const rarity = rollRarity(storeId, luck, rand, forced ? PITY_FLOOR : 0);
   s.stats.pullsSinceRare = RARITY_ORDER.indexOf(rarity) >= PITY_FLOOR ? 0 : (s.stats.pullsSinceRare ?? 0) + 1;
@@ -610,6 +610,7 @@ export function pullItem(s: GameState, storeId: string, luck: number, rand: () =
   s.shelf[key] = (s.shelf[key] ?? 0) + 1;
   s.stats.pulls += 1;
   bumpMission(s, 'pulls', 1);
+  if (luckyHour(now).active) bumpMission(s, 'luckyPulls', 1);
   earnTokens(s, SEASON_TOKENS.pull);
   return forced ? { item, variant, pity: true } : { item, variant };
 }
@@ -725,7 +726,7 @@ export function prestige(s: GameState, now: number, cityId?: string): number {
 // Daily missions / login
 // ---------------------------------------------------------------------------
 
-export interface MissionContext { adsAvailable?: boolean }
+export interface MissionContext { adsAvailable?: boolean; /** Wall clock for time-of-day missions (Lucky Hour must still be ahead or on today). */ now?: number }
 
 /** Missions the player can actually move today. A fresh player has no trades, no dupes and no near-complete set, so those
  *  counters are skipped; ad missions are skipped when the platform reports no ads. Falls back to the whole pool when too few qualify. */
@@ -739,6 +740,7 @@ export function eligibleMissions(s: GameState, ctx: MissionContext = {}): Missio
     if (m.counter === 'dupes') return hasDupes;
     if (m.counter === 'sets') return setClose;
     if (m.counter === 'adsWatched') return ctx.adsAvailable !== false;
+    if (m.counter === 'luckyPulls') { if (ctx.now === undefined) return true; const lh = luckyHour(ctx.now); return lh.active || new Date(lh.startsAt).getDate() === new Date(ctx.now).getDate(); }
     return true;
   });
   return ok.length >= 3 ? ok : [...MISSION_POOL];

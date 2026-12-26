@@ -796,3 +796,19 @@ track move without finishing missions.
   transaction id as `ref`. CANCELLATION with `cancel_reason` CUSTOMER_SUPPORT
   and EXPIRATION revoke grants that still have time left; other
   cancellations keep access to the paid-through date.
+
+## Dec 26 additions
+
+- Lucky Hour surfaces: a header banner counts down during the hour before
+  and shows time left while on (tap goes to the Shelf); web gets a
+  Notification ten minutes ahead where permission was already granted;
+  mission `q_lucky3` "Golden Hour" counts pulls during the hour
+  (`luckyPulls`) and is only rolled while today's hour is ahead or on
+  (`MissionContext.now`).
+- Header strip semantics: the rotating strip is a labelled group (no live
+  region, so screen readers are not interrupted every 5 seconds); streak
+  and Lucky Hour banners are keyboard buttons.
+- `applyGrants(s, claimed, entitlements, revoked, now)` is the pure core of
+  the cloud grant sync. Subscription grants mark the transaction but leave
+  the expiry to the entitlement list, so a renewal claimed alongside the
+  original never stacks weeks.

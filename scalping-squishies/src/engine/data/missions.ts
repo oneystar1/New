@@ -23,4 +23,5 @@ export const MISSION_POOL: MissionDef[] = [
   { id: 'q_dupe10', name: 'Liquidation Sale', blurb: 'Flip 10 duplicates from the Shelf.', target: 10, counter: 'dupes', rewardClout: 6, rewardPassXp: 80 },
   { id: 'q_set1', name: 'Binder Day', blurb: 'Complete any set.', target: 1, counter: 'sets', rewardClout: 8, rewardPassXp: 120 },
   { id: 'q_tap500', name: 'Carpal Tunnel Vision', blurb: 'Tap the shelf 500 times.', target: 500, counter: 'taps', rewardClout: 10, rewardPassXp: 140 },
+  { id: 'q_lucky3', name: 'Golden Hour', blurb: 'Pull 3 times during Lucky Hour.', target: 3, counter: 'luckyPulls', rewardClout: 6, rewardPassXp: 90 },
 ];
