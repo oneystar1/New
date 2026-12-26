@@ -113,6 +113,14 @@ play the published page.
   trail). Reward: the Coal Crust topping (lava and hot trails burn half as
   hot), the Coal Breaker badge and a quest entry. The ride back from the
   hollow always lands at the locker.
+- **Licorice Rail Yard** (optional). A door in the west wall of the Sugar
+  Mines' entry hall opens on a rail loop with three spurs. The Licorice
+  Express runs the loop clockwise with nobody in the cab, and steel does
+  nothing to it. Each spur ends in a buffer: throw its switch while the
+  express is coming and the buffer stops it hard. A crash jams that switch
+  for good, shakes sparks loose, and sends the train back the other way,
+  faster. Three buffers finish it and open the chest on the island for the
+  Conductor's Cap. Stoker Stan by the door explains the sums.
 - **Candy Cane Forest** (optional). A path leaves Sugarfield to the
   southeast, past the cave road. The trees here are striped candy cane
   poles, solid as oaks. Peppermint Beetles wander, curl up and roll at you

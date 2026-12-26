@@ -25,7 +25,7 @@ const log=await pg.evaluate(async()=>{const out={};const run=n=>{for(let i=0;i<n
   // 6. saving through the downloads capability: filename, PNG blob, SAVED tag, stat and badge
   const saves=[];capDownloads={save:o=>{saves.push(o);return Promise.resolve();}};savePhoto();await tick();await tick();
   out.saved=saves.length===1&&/^marshmallow-quest-candy-cane-forest-\d{6}\.png$/.test(saves[0].filename)&&saves[0].data instanceof Blob&&saves[0].data.type==='image/png'&&saves[0].data.size>1000&&G.photo.saved>0&&G.stats.photos===1&&G.lastPhoto.size===saves[0].data.size;
-  checkBadges();out.badge=!!(G.badges&&G.badges.photo)&&BADGES.length===27;
+  checkBadges();out.badge=!!(G.badges&&G.badges.photo)&&BADGES.length===28;
   // a declined save is quiet; a failed save says so
   capDownloads={save:()=>Promise.reject({code:'declined'})};G.photo.saved=0;savePhoto();await tick();await tick();out.declinedQuiet=G.photo.saved===0;
   capDownloads={save:()=>Promise.reject(new Error('nope'))};savePhoto();await tick();await tick();out.failTag=G.photo.saved<0;render();out.failDrawn=bright(60,H-HUD+4,136,14)>0;

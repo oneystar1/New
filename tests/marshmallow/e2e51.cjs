@@ -20,7 +20,7 @@ const log=await pg.evaluate(async()=>{const out={};const run=n=>{for(let i=0;i<n
   startPhoto();G.photo.frame=1;const p0=(G.stats&&G.stats.photos)||0;savePhoto();await wait(50);endPhoto();HTMLAnchorElement.prototype.click=click0;window.capDownloads=cd0;
   const sp=loadScrap();out.photoKept=sp.length===1&&sp[0].place==='Village'&&G.stats.photos===p0+1;
   // 2. the System row opens it; the grid, the view, the tear-out, the close
-  const row=systemRows().find(r=>r.label==='Scrapbook');out.row=!!row;G.paused=true;row.act();out.opens=!!G.scrap&&G.paused===false&&G.scrap.i===0;
+  const row=systemRows().find(r=>/^Scrapbook/.test(r.label));out.row=!!row;G.paused=true;row.act();out.opens=!!G.scrap&&G.paused===false&&G.scrap.i===0;
   for(let i=0;i<9;i++){loadMap(i%2?'tower':'coast',i%2?7:22,i%2?59:12,1);G.trans=null;G.ents=[];addScrap(fake(60,40,'#abcdef'));}G.scrapCache=null;await wait(80);
   render();out.gridDraws=true;const n=scrapList().list.length;out.ten=n===10;
   press('right');step();out.right=G.scrap.i===1;press('down');step();out.down=G.scrap.i===5;press('up');step();out.up=G.scrap.i===1;press('left');step();press('left');step();out.wraps=G.scrap.i===n-1;

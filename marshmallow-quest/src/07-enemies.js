@@ -1,5 +1,5 @@
 // ---------- update: enemies, hazards, heat ----------
-const CAUSE_NAMES={drip:'toffee drip',chewy:'Sir Chewy',gull:'Sugar Gull',crumb:'Burnt Crumb',ovenlord:'Oven Lord',ember:'Ember lunge',blue:'blue flame',knight:'Torch Knight',candle:'Candle Knight',slime:'fire slime',bat:'fire bat',snail:'lava snail',toad:'Magma Toad',golem:'Coal Golem',beetle:'peppermint beetle',vine:'licorice vine',butler:'Gumdrop Butler',willo:'bog light',bogtoad:'Bog Toad',boss:'Pyre Lord'};
+const CAUSE_NAMES={train:'Licorice Express',drip:'toffee drip',chewy:'Sir Chewy',gull:'Sugar Gull',crumb:'Burnt Crumb',ovenlord:'Oven Lord',ember:'Ember lunge',blue:'blue flame',knight:'Torch Knight',candle:'Candle Knight',slime:'fire slime',bat:'fire bat',snail:'lava snail',toad:'Magma Toad',golem:'Coal Golem',beetle:'peppermint beetle',vine:'licorice vine',butler:'Gumdrop Butler',willo:'bog light',bogtoad:'Bog Toad',boss:'Pyre Lord'};
 function hurtPlayer(amt,from,kb=3.5,cause){if(P.hurt||P.roll||P.carried||P.hop||P.vault)return;
   P.lastHurt={cause:cause||(from&&from.kind?CAUSE_NAMES[from.kind]:'fireball'),t:G.t};
   if(P.soggy)amt*=0.3;if(toastRatio()>0.5)amt*=0.6;if(assist('nodmg'))amt=0;
@@ -135,6 +135,8 @@ function updateEnemy(e){const tg=target(e);const d=dist(e,tg);e.st++;const calm=
       else{moveEnt(e,Math.cos(e.ang)*0.4,Math.sin(e.ang*0.7)*0.3);}
       if(!calm&&inMud()&&d<60&&e.st>30&&!P.roll){e.state='flare';e.st=0;audio.sfx('douse',e);}                 // caught standing in the mud: the light turns on you
       break;}
+    case 'train':{if(G.flags.trainDead)break;e.rt+=e.tspeed/T;if(e.rt>=1){e.rt=0;e.ri+=e.di;e.rj+=e.dj;const nx=railNext(e.ri,e.rj,e.di,e.dj);if(!nx)trainCrash(e);else{if(nx[0]!==e.di||nx[1]!==e.dj)audio.step('stone');e.di=nx[0];e.dj=nx[1];}}
+      e.x=(e.ri+e.di*e.rt)*T-1;e.y=(e.rj+e.dj*e.rt)*T+1;e.face=e.di<0?-1:1;if(e.st%36===0)audio.step('stone');if(e.st%8===0)puff(e.x+(e.di<0?12:4),e.y-3,'#3c3c52',1);break;} // the express keeps to its loop; only a buffer stops it
     case 'drip':{if(!calm&&d<150&&e.st%100===60){G.shots.push({x:e.x+2,y:e.y+8,vx:0,vy:1.1,life:90,sticky:true});audio.sfx('push',e);}break;} // lets go of the ceiling when Puff is near
     case 'chewy':{e.phase++;const p2=e.hp<=Math.ceil(e.maxhp/2);e.face=tg.x<e.x?-1:1;const sp=e.speed*(p2?1.2:1);
       if(e.state==='wander'){if(calm)wander(e);else{chase(e,sp,tg);if(d<26){e.state='windup';e.st=0;e.sw=tg.x+tg.w/2>e.x+e.w/2?1:-1;}else if(e.st>(p2?70:110)&&d<150){e.state='pull';e.st=0;}}}
@@ -146,7 +148,7 @@ function updateEnemy(e){const tg=target(e);const d=dist(e,tg);e.st++;const calm=
       if(e.state==='wander'){if(e.st>(p2?34:46)){e.state='hop';e.st=0;const a=Math.atan2(tg.y-e.y,tg.x-e.x);e.vx=Math.cos(a)*e.speed;e.vy=Math.sin(a)*e.speed;}
         if(e.st===18&&d<160&&!calm){for(let k=-1;k<=1;k++){const a=Math.atan2(tg.y-e.y,tg.x-e.x)+k*0.3;G.shots.push({x:e.x+8,y:e.y+4,vx:Math.cos(a)*1.4,vy:Math.sin(a)*1.4,life:110,mud:true});}audio.sfx('boss',e);}}
       else if(e.state==='hop'){e.z=Math.sin(e.st/24*Math.PI)*12;if(!moveEnt(e,e.vx,e.vy)){e.vx=0;e.vy=0;}
-        if(e.st>24){e.z=0;G.shake=4;audio.sfx('push',e);if(p2){for(let k=0;k<6;k++){const a=k/6*Math.PI*2;G.shots.push({x:e.x+8,y:e.y+6,vx:Math.cos(a)*1.1,vy:Math.sin(a)*1.1,life:60,mud:true});}} // late in the fight every landing splashes a ring of mud
+        if(e.st>24){e.z=0;G.shake=4;audio.sfx('push',e);if(G.ngplus)G.taffy.push({x:e.x+2,y:e.y+10,ttl:300,mud:true});if(p2){for(let k=0;k<6;k++){const a=k/6*Math.PI*2;G.shots.push({x:e.x+8,y:e.y+6,vx:Math.cos(a)*1.1,vy:Math.sin(a)*1.1,life:60,mud:true});}} // late in the fight every landing splashes a ring of mud
           e.state='wander';e.st=0;}}
       break;}
     case 'butler':{e.phase++;e.face=tg.x<e.x?-1:1;const p2=e.hp<=Math.ceil(e.maxhp/2);
@@ -185,6 +187,11 @@ function fireOnScreen(){const cx=G.cam.x-16,cy=G.cam.y-16,cw=W+32,ch=H+32;const 
   return false;}
 function swingBox(e){const r=14;return e.sw>0?{x:e.x+e.w-2,y:e.y-4,w:r,h:e.h+8}:{x:e.x-r+2,y:e.y-4,w:r,h:e.h+8};}
 function nearLava(x,y){const i=Math.floor(x/T),j=Math.floor(y/T);for(let a=-2;a<=2;a++)for(let b=-2;b<=2;b++)if(G.map.t[j+b]?.[i+a]==='L')return true;return false;}
+function trainCrash(e){G.shake=10;audio.sfx('kill',e);puff(e.x+9,e.y+7,'#ffd23f',16);G.hitstop=6;e.hp--;e.hurt=30;e.flash=8;
+  const bf=G.map.objs.find(o=>o.type==='buffer'&&Math.abs(o.x-e.ri)+Math.abs(o.y-e.rj)===1);if(bf){G.flags['lever_'+bf.lever]=false;G.flags['jam_'+bf.lever]=true;} // the impact throws the switch back and jams it
+  if(e.hp<=0){e.dead=60;G.flags.trainDead=true;G.flags.bossFight=false;audio.play('cave');say(["The Licorice Express hits the last buffer with a sound like a dropped piano, folds in half, and sighs steam from every seam.","On the island in the middle of the loop, a chest rattles open."]);saveGame();return;}
+  e.di=-e.di;e.dj=-e.dj;e.rt=0;e.tspeed*=1.3;G.banner={title:'CRASH!',text:e.hp+' buffer'+(e.hp===1?'':'s')+' to go. It comes back faster.',t:120};
+  let n=0;for(const[a,b]of[[-1,0],[1,0],[0,1],[0,-1],[-1,1],[1,1],[-2,0],[2,0]]){if(n>=2)break;const tx=e.ri+a,ty=e.rj+b;if(tileFree(tx,ty)&&!railHas(tx,ty)){G.ents.push(mkEnemy({kind:'ember',x:tx,y:ty}));n++;}}} // sparks shaken loose
 function onTaffyEnt(e){if(FLYERS.has(e.kind)||e.chewy||e.z>0)return false;const ch=G.map.t[Math.floor((e.y+e.h-2)/T)]?.[Math.floor((e.x+e.w/2)/T)];return ch==='T';} // toffee floor slows walkers; Sir Chewy is made of the stuff
 function updateEnemies(){
   for(const e of G.ents){if(e.type!=='enemy')continue;

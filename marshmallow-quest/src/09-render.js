@@ -17,7 +17,7 @@ function drawMap(){const m=G.map,cx=Math.round(G.cam.x),cy=Math.round(G.cam.y);c
     if(ch==='L'){const fz=G.frozen[i+','+j];if(fz>0){const x=i*T-cx,y=j*T-cy;ctx.fillStyle=fz<60&&(G.t>>2&1)?'#5a3a40':'#3a2a30';ctx.fillRect(x,y,16,16);ctx.fillStyle='#6a5a66';ctx.fillRect(x+2,y+3,5,1);ctx.fillRect(x+9,y+8,4,1);ctx.fillRect(x+4,y+12,6,1);ctx.fillStyle='#bfefff88';ctx.fillRect(x+1,y+1,3,1);ctx.fillRect(x+11,y+5,2,1);}else lights.push({x:i*T+8-cx,y:j*T+8-cy,r:22});}}
   if(m.rail)drawRails(cx,cy,i0,j0,i1,j1);
   if(puddlesHere()){const dry=G.puddles.drying>0&&!rainHere()?G.puddles.drying/900:1;for(const p of G.puddles.list){const px=p.x*T-cx,py=p.y*T-cy;if(px<-16||py<-16||px>W||py>H)continue;ctx.fillStyle='rgba(70,120,210,'+(0.5*dry)+')';ctx.fillRect(px+2,py+5,12,8);ctx.fillRect(px+4,py+3,8,12);ctx.fillStyle='rgba(210,235,255,'+(0.7*dry)+')';ctx.fillRect(px+4+((G.t>>3)&3),py+6,3,1);if(((G.t+p.x*7)>>4)&1)ctx.fillRect(px+9,py+11,2,1);}}
-  for(const g of G.taffy){ctx.fillStyle='rgba(200,137,58,'+Math.min(0.9,g.ttl/90)+')';ctx.fillRect(Math.round(g.x-cx),Math.round(g.y-cy),14,8);ctx.fillStyle='rgba(255,240,200,0.5)';ctx.fillRect(Math.round(g.x-cx)+2,Math.round(g.y-cy)+2,3,1);}
+  for(const g of G.taffy){ctx.fillStyle=(g.mud?'rgba(90,58,26,':'rgba(200,137,58,')+Math.min(0.9,g.ttl/90)+')';ctx.fillRect(Math.round(g.x-cx),Math.round(g.y-cy),14,8);ctx.fillStyle='rgba(255,240,200,0.5)';ctx.fillRect(Math.round(g.x-cx)+2,Math.round(g.y-cy)+2,3,1);}
   for(const g of G.goo){ctx.fillStyle='rgba(120,70,30,'+Math.min(0.8,g.ttl/120)+')';ctx.fillRect(Math.round(g.x-cx),Math.round(g.y-cy)+2,12,6);ctx.fillRect(Math.round(g.x-cx)+2,Math.round(g.y-cy)+1,8,8);}
   for(const a of G.ash){ctx.drawImage(ASH,Math.round(a.x-cx)-3,Math.round(a.y-cy)-4);if(a.t>180&&(G.t>>2&1)){ctx.fillStyle='#ff8c1a';ctx.fillRect(Math.round(a.x-cx)+4,Math.round(a.y-cy)+4,2,2);}}
   for(const p of G.patches){const px=p.x*T-cx,py=p.y*T-cy;const a=Math.min(1,p.ttl/80);ctx.globalAlpha=a*0.9;ctx.fillStyle='#5a0a14';ctx.fillRect(px+2,py+3,12,11);ctx.fillStyle='#ff3b1f';ctx.fillRect(px+3,py+4,10,9);ctx.fillStyle='#ff8c1a';ctx.fillRect(px+5,py+6+(f?1:0),6,5);ctx.fillStyle='#ffd23f';ctx.fillRect(px+7,py+8,2,2);ctx.globalAlpha=1;lights.push({x:px+8,y:py+8,r:16*a});}
@@ -25,6 +25,7 @@ function drawMap(){const m=G.map,cx=Math.round(G.cam.x),cy=Math.round(G.cam.y);c
     switch(o.type){
       case 'house':drawDonutHouse(o.x-cx,o.y-cy,o.style,G.t);break;
       case 'tower':drawTower(o.x*T-cx,o.y*T-cy);break;
+      case 'buffer':{const jam=G.flags['jam_'+o.lever];ctx.fillStyle='#1a0d12';ctx.fillRect(ox+1,oy+(jam?8:4),14,jam?6:10);for(let i=0;i<4;i++){ctx.fillStyle=i%2?'#fffaf0':'#c41e1e';ctx.fillRect(ox+2+i*3,oy+(jam?9:5),3,jam?4:8);}ctx.fillStyle='#3c3c52';ctx.fillRect(ox+3,oy+13,10,2);if(jam){ctx.fillStyle='#1a0d12';ctx.fillRect(ox+5,oy+2,6,5);ctx.fillStyle='#6a6a88';ctx.fillRect(ox+6,oy+3,4,3);}break;}
       case 'campfire':ctx.drawImage(CAMPFIRE,ox,oy);drawFlame(ox+3,oy-6,10,f);break;
       case 'tide':if(tideHigh()){ctx.drawImage(tile('~',15,f,0),ox,oy);ctx.fillStyle='rgba(255,255,255,0.25)';ctx.fillRect(ox+2+(f?3:0),oy+5,5,1);}break;
       case 'shell':ctx.fillStyle='#fff0c8';ctx.fillRect(ox+6,oy+9,4,3);ctx.fillStyle='#ffb6d9';ctx.fillRect(ox+7,oy+10,2,1);break;
@@ -141,6 +142,9 @@ function drawEnemy(e,x,y,f){const fl=e.flash>0;if(fl){ctx.save();ctx.filter='bri
     case 'wisp':{const fl2=e.state==='flare';if(fl2){ctx.save();ctx.filter='brightness(1.8)';}ctx.drawImage(WISP[(G.t>>3)&1],x-1,y-2+Math.sin(G.t/7)*2,fl2?14:10,fl2?14:10);if(fl2)ctx.restore();lights.push({x:x+4,y:y+2,r:fl2?36:18});break;}
     case 'snail':drawShadow(x+7,y+10,14);ctx.drawImage((e.face<0?SNAIL_L:SNAIL)[f],x-1+shakeX,y-7);lights.push({x:x+7,y:y-1,r:18});break;
     case 'willo':{const fl2=e.state==='flare';if(fl2){ctx.save();ctx.filter='brightness(1.6)';}ctx.drawImage(WILLO[(G.t>>3)&1],x-1,y-2+Math.sin(G.t/6)*2,fl2?14:10,fl2?14:10);if(fl2)ctx.restore();lights.push({x:x+4,y:y+2,r:fl2?34:18});break;}
+    case 'train':{const fl=e.di<0;drawShadow(x+9,y+14,18);ctx.fillStyle='#1a0d12';ctx.fillRect(x,y+2,18,12);ctx.fillStyle='#2a2438';ctx.fillRect(x+1,y+3,16,10);ctx.fillStyle='#3c3c52';ctx.fillRect(x+2,y+4,14,3);ctx.fillStyle='#c41e1e';ctx.fillRect(x+2,y+8,14,2);
+      const fx=fl?x+2:x+12;ctx.fillStyle='#ffd23f';ctx.fillRect(fx,y-2,4,5);ctx.fillStyle='#1a0d12';ctx.fillRect(fx-1,y-3,6,1);ctx.fillStyle='#ffd23f';ctx.fillRect(fl?x:x+16,y+5,2,3);ctx.fillStyle='#fff3a0';ctx.fillRect(fl?x:x+17,y+6,1,1);
+      for(const wx of[3,8,13]){ctx.fillStyle='#1a0d12';ctx.fillRect(x+wx-1,y+12,4,3);ctx.fillStyle=(G.t>>2)&1?'#ff3b1f':'#c41e1e';ctx.fillRect(x+wx,y+13,2,1);}lights.push({x:fl?x:x+18,y:y+6,r:22});break;}
     case 'drip':{const bob=(G.t>>3)&1;ctx.fillStyle='#8a5a2a';ctx.fillRect(x+3,y-8,2,8+bob);ctx.fillStyle='#c8893a';ctx.fillRect(x,y+bob,8,9);ctx.fillRect(x+1,y+9+bob,6,2);ctx.fillStyle='#e0a850';ctx.fillRect(x+1,y+1+bob,3,4);ctx.fillStyle='#fff0c8';ctx.fillRect(x+2,y+2+bob,1,2);ctx.fillStyle='#1a0d12';ctx.fillRect(x+2,y+5+bob,1,1);ctx.fillRect(x+5,y+5+bob,1,1);break;}
     case 'chewy':{drawShadow(x+5,y+12,12);ctx.drawImage((e.face<0?CHEWY_L:CHEWY)[e.state==='windup'?1:f],x-3+shakeX,y-6);break;}
     case 'bogtoad':{const z=e.z||0;drawShadow(x+10,y+16,22-z*0.5);ctx.drawImage((e.face<0?BOGTOAD_L:BOGTOAD)[e.state==='hop'?1:f],x-2,y-6-z);break;}

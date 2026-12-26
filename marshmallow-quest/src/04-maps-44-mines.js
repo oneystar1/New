@@ -25,4 +25,5 @@
   [[6,24],[16,22]].forEach(p=>m.enemies.push({kind:'slime',x:p[0],y:p[1]}));[[20,12],[24,7]].forEach(p=>m.enemies.push({kind:'bat',x:p[0],y:p[1]}));
   [[21,20],[18,26]].forEach(p=>m.enemies.push({kind:'ember',x:p[0],y:p[1]}));m.enemies.push({kind:'snail',x:36,y:4});
   m.hard=[{kind:'ember',x:22,y:8}];m.ngplus=[{kind:'bat',x:8,y:26},{kind:'ember',x:26,y:7},{kind:'slime',x:32,y:14}];
+  m.t[24][2]='x';m.objs.push({type:'warp',x:2,y:24,to:'yard',tx:37,ty:20,dir:2,w:1,h:1});m.objs.push({type:'sign',x:4,y:25,text:"WEST: the old RAIL YARD. The express still runs. Nobody knows who stokes it."}); // the way out to the yard
   m.spawn={x:6,y:26};MAPS.mines=m;}

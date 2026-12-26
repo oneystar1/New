@@ -5,7 +5,7 @@ fs.writeFileSync(TMP,html);const b=await chromium.launch();const pg=await b.newP
 await pg.goto('file://'+TMP);await pg.waitForTimeout(400);
 const log=await pg.evaluate(()=>{const out={};const run=n=>{for(let i=0;i<n;i++)step();};const clearKeys=()=>{for(const k in keys)keys[k]=0;for(const k in pressed)pressed[k]=0;};
   Math.random=()=>0.5;G.scene='play';G.weather='clear';G.opts.attract=false;G.flags.sword=true;G.flags.spear=true;G.cleared=true;G.bestRush=null;localStorage.removeItem('marshmallow-quest-best-rush');
-  out.tables=RUSH_ORDER.length===9&&BOSS_FLAGS.length===9&&RUSH_ORDER.every(r=>BOSS_FLAGS.length&&typeof r[0]==='string'&&MAPS.castle.t[r[4]][r[3]]==='_')&&BADGES.length===27&&BADGES.some(x=>x.id==='rush');
+  out.tables=RUSH_ORDER.length===9&&BOSS_FLAGS.length===9&&RUSH_ORDER.every(r=>BOSS_FLAGS.length&&typeof r[0]==='string'&&MAPS.castle.t[r[4]][r[3]]==='_')&&BADGES.length===28&&BADGES.some(x=>x.id==='rush');
   // 1. seven of eight: the pedestal offers the old gauntlet only, and says how many are missing
   for(const k of BOSS_FLAGS)G.flags[k]=true;G.flags.bogtoadDead=false;out.notReady=rushReady()===false&&rushCount()===8;
   loadMap('castle',31,6,0);G.trans=null;G.ents=[];G.msg=null;const ped=G.map.objs.find(o=>o.type==='pedestal');P.x=ped.x*T+3;P.y=(ped.y+1)*T+2;P.dir=1;
