@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { useGame } from '../engine/store';
 import { computeModifiers, incomePerSecond, remoteMessageToShow, streakAtRisk, luckyHour } from '../engine/sim';
 import { EVENTS } from '../engine/data/events';
@@ -5,7 +6,15 @@ import { formatCash, formatNumber, formatDuration } from '../engine/math';
 import { CITY_BY_ID } from '../engine/data/cities';
 import { SEASON_BY_ID, seasonEndsAt } from '../engine/data/seasons';
 
+/** Which banner the rotating strip shows: the held one while the pointer or focus is on it, else one every 5 seconds. */
+export function stripIndex(now: number, count: number, held: number | null): number {
+  if (count <= 0) return 0;
+  if (held !== null) return ((held % count) + count) % count;
+  return Math.floor(now / 5000) % count;
+}
+
 export function Header() {
+  const [held, setHeld] = useState<number | null>(null);
   const s = useGame((g) => g.s);
   const now = useGame((g) => g.now);
   const m = computeModifiers(s, now);
@@ -43,9 +52,11 @@ export function Header() {
       </div>
       {banners.length > 2 ? (
         (() => {
-          const idx = Math.floor(now / 5000) % banners.length;
+          const idx = stripIndex(now, banners.length, held);
           const b = banners[idx];
+          const step = (d: number) => setHeld(stripIndex(0, banners.length, idx + d));
           return (
+            <div className="strip-wrap" onMouseEnter={() => setHeld(idx)} onMouseLeave={() => setHeld(null)} onFocus={() => setHeld((h) => h ?? idx)} onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setHeld(null); }}>
             <div className={`banner ${b.cls} strip`} role={b.key === 'streak' || b.key === 'lucky' ? 'button' : 'group'} aria-label={b.key === 'streak' || b.key === 'lucky' ? undefined : `${b.title}. ${b.sub}`} tabIndex={b.key === 'streak' || b.key === 'lucky' ? 0 : undefined} key={b.key} onClick={b.key === 'streak' ? () => requestTab('hunt') : b.key === 'lucky' ? () => requestTab('shelf') : undefined} onKeyDown={b.key === 'streak' || b.key === 'lucky' ? (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); requestTab(b.key === 'streak' ? 'hunt' : 'shelf'); } } : undefined} style={b.key === 'streak' || b.key === 'lucky' ? { cursor: 'pointer' } : undefined}>
               <span style={{ fontSize: 22 }}>{b.icon}</span>
               <div className="t">
@@ -54,6 +65,11 @@ export function Header() {
               </div>
               <span className="dots" aria-label={`${idx + 1} of ${banners.length}`}>{banners.map((x, i) => <i key={x.key} className={i === idx ? 'on' : ''} />)}</span>
               {b.key === 'notice' && <button className="banner-x" aria-label="Dismiss message" onClick={dismissRemoteMessage}>✕</button>}
+            </div>
+            <div className="strip-nav">
+              <button type="button" aria-label="Previous banner" onClick={() => step(-1)}>‹</button>
+              <button type="button" aria-label="Next banner" onClick={() => step(1)}>›</button>
+            </div>
             </div>
           );
         })()

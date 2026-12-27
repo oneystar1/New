@@ -26,6 +26,15 @@ const ids = new Set([...shop.matchAll(/id: '(ss_[a-z_]+)'/g)].map((m) => m[1]));
 for (const n of [2, 3, 4, 5, 6]) ids.add(`ss_pass_s${n}`);
 const checklist = read('docs/launch-checklist.md') + read('docs/ci.md');
 for (const id of ids) ok(`product ${id} documented`, checklist.includes(id) || /ss_pass_s\d/.test(id) && checklist.includes('ss_pass_s'), '');
+// Store listing text fits Apple's limits and the deliver metadata folder matches the doc
+{
+  const { parseListing, listingProblems } = await import('./store-metadata.mjs');
+  const parsed = parseListing(read('docs/store-listing.md'));
+  const problems = listingProblems(parsed);
+  ok('store listing within App Store limits', problems.length === 0, problems.join('; '));
+  const gen = path.join(root, 'fastlane/metadata/en-US/description.txt');
+  ok('fastlane metadata matches docs/store-listing.md', existsSync(gen) && readFileSync(gen, 'utf8').trim() === (parsed.fields['Description'] ?? '').trim(), 'run npm run store:metadata');
+}
 // Server treats per-season passes and clout packs as consumables
 ok('server consumable rule covers pass seasons', read('server/index.mjs').includes('ss_pass_s'));
 // Bundle id consistent

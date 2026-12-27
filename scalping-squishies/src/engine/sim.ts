@@ -610,7 +610,7 @@ export function pullItem(s: GameState, storeId: string, luck: number, rand: () =
   s.shelf[key] = (s.shelf[key] ?? 0) + 1;
   s.stats.pulls += 1;
   bumpMission(s, 'pulls', 1);
-  if (luckyHour(now).active) bumpMission(s, 'luckyPulls', 1);
+  if (luckyHour(now).active) { bumpMission(s, 'luckyPulls', 1); const d = dayLog(s, now); d.luckyPulls = (d.luckyPulls ?? 0) + 1; }
   earnTokens(s, SEASON_TOKENS.pull);
   return forced ? { item, variant, pity: true } : { item, variant };
 }
@@ -816,7 +816,7 @@ export const LOG_KEEP_DAYS = 15; // two weeks, so the report can compare with th
 export function dayLog(s: GameState, now: number): DayLog {
   const key = todayKey(now);
   if (!s.log[key]) {
-    s.log[key] = { restocks: 0, grabbed: 0, bestHaul: 0, haulCash: 0, flips: 0, flipCash: 0, pulls: 0, clout: 0 };
+    s.log[key] = { restocks: 0, grabbed: 0, bestHaul: 0, haulCash: 0, flips: 0, flipCash: 0, pulls: 0, clout: 0, luckyPulls: 0 };
     const keys = Object.keys(s.log).sort();
     while (keys.length > LOG_KEEP_DAYS) delete s.log[keys.shift()!];
   }
@@ -845,10 +845,10 @@ export function logTick(s: GameState, now: number): void {
   }
   s.logMark = { pulls: s.stats.pulls, clout: s.clout };
 }
-export interface WeeklyReport { restocks: number; grabbed: number; bestHaul: number; flips: number; flipCash: number; pulls: number; clout: number; activeDays: number; /** Oldest to today: which of the 7 days had activity. */ activeDots: boolean[]; /** Weekday letters matching activeDots. */ dayLetters: string[]; verdict: string; /** "Personal best" line when a tile beats last week by 50% or more, else ''. */ best: string; /** The week before (days 7 to 13 back), or null when nothing was logged then. */ prev: { restocks: number; grabbed: number; bestHaul: number; flips: number; pulls: number; clout: number } | null }
+export interface WeeklyReport { restocks: number; grabbed: number; bestHaul: number; flips: number; flipCash: number; pulls: number; /** Of those pulls, how many landed in Lucky Hour. */ luckyPulls: number; clout: number; activeDays: number; /** Oldest to today: which of the 7 days had activity. */ activeDots: boolean[]; /** Weekday letters matching activeDots. */ dayLetters: string[]; verdict: string; /** "Personal best" line when a tile beats last week by 50% or more, else ''. */ best: string; /** The week before (days 7 to 13 back), or null when nothing was logged then. */ prev: { restocks: number; grabbed: number; bestHaul: number; flips: number; pulls: number; clout: number } | null }
 /** Totals for today and the six days before it, plus a one-line verdict. */
 export function weeklyReport(s: GameState, now: number): WeeklyReport {
-  const r: WeeklyReport = { restocks: 0, grabbed: 0, bestHaul: 0, flips: 0, flipCash: 0, pulls: 0, clout: 0, activeDays: 0, activeDots: [], dayLetters: [], verdict: '', best: '', prev: null };
+  const r: WeeklyReport = { restocks: 0, grabbed: 0, bestHaul: 0, flips: 0, flipCash: 0, pulls: 0, luckyPulls: 0, clout: 0, activeDays: 0, activeDots: [], dayLetters: [], verdict: '', best: '', prev: null };
   const letters = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
   for (let i = 6; i >= 0; i--) {
     const at = now - i * 86_400_000;
@@ -858,7 +858,7 @@ export function weeklyReport(s: GameState, now: number): WeeklyReport {
     r.activeDots.push(active);
     if (!d) continue;
     if (active) r.activeDays += 1;
-    r.restocks += d.restocks; r.grabbed += d.grabbed; r.flips += d.flips; r.flipCash += d.flipCash; r.pulls += d.pulls; r.clout += d.clout;
+    r.restocks += d.restocks; r.grabbed += d.grabbed; r.flips += d.flips; r.flipCash += d.flipCash; r.pulls += d.pulls; r.luckyPulls += d.luckyPulls ?? 0; r.clout += d.clout;
     if (d.bestHaul > r.bestHaul) r.bestHaul = d.bestHaul;
   }
   for (let i = 7; i < 14; i++) {

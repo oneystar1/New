@@ -343,7 +343,7 @@ export interface Stats {
 }
 
 /** Per-day activity, kept for the last 8 days and summarised by the weekly Scalper's Report. */
-export interface DayLog { restocks: number; grabbed: number; bestHaul: number; haulCash: number; flips: number; flipCash: number; pulls: number; clout: number }
+export interface DayLog { restocks: number; grabbed: number; bestHaul: number; haulCash: number; flips: number; flipCash: number; pulls: number; clout: number; /** Pulls made during Lucky Hour (older saves lack it). */ luckyPulls?: number }
 
 export interface GameState {
   version: number;

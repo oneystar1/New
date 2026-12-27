@@ -1007,3 +1007,35 @@ describe('lucky hour mission', () => {
     expect(s.missions[0].progress).toBe(1);
   });
 });
+
+describe('lucky hour on the weekly report', () => {
+  it('counts pulls made during the hour per day and sums them for the week; old logs without the field read as zero', async () => {
+    const { pullItem, luckyHourFor, weeklyReport, dayLog } = await import('../src/engine/sim');
+    const s = initialState(T0);
+    s.season.id = null;
+    const h = luckyHourFor('2027-07-04');
+    const start = new Date(2027, 6, 4, h, 0, 0, 0).getTime();
+    pullItem(s, 'dollar', 0, () => 0, start - 1);
+    pullItem(s, 'dollar', 0, () => 0, start + 1);
+    pullItem(s, 'dollar', 0, () => 0, start + 2);
+    expect(dayLog(s, start).luckyPulls).toBe(2);
+    const old = dayLog(s, start - 86_400_000);
+    delete old.luckyPulls; // a save written before the field existed
+    old.pulls = 4;
+    const r = weeklyReport(s, start + 3600_000);
+    expect(r.luckyPulls).toBe(2);
+  });
+});
+
+describe('header banner strip', () => {
+  it('rotates every 5 seconds, holds the hovered banner, and wraps prev/next', async () => {
+    const { stripIndex } = await import('../src/ui/Header');
+    expect(stripIndex(0, 3, null)).toBe(0);
+    expect(stripIndex(5000, 3, null)).toBe(1);
+    expect(stripIndex(15_000, 3, null)).toBe(0);
+    expect(stripIndex(15_000, 3, 2)).toBe(2);
+    expect(stripIndex(0, 3, -1)).toBe(2);
+    expect(stripIndex(0, 3, 3)).toBe(0);
+    expect(stripIndex(0, 0, null)).toBe(0);
+  });
+});

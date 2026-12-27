@@ -29,6 +29,7 @@ What is done, what you do, and what still needs code.
       entitlements `noads`, `vip`, `pass`, webhook to the backend
 - [ ] AdMob account: app id into `ios/App/App/Info.plist` (`GADApplicationIdentifier`),
       rewarded and interstitial unit ids into env, `VITE_ADMOB_TESTING=false`
+- [ ] Listing text: `npm run store:metadata` then `fastlane ios metadata` (or paste from `docs/store-listing.md`)
 - [ ] Privacy policy URL and support URL (both required by App Review)
 - [ ] Age rating questionnaire: 12+, "Simulated Gambling: Infrequent/Mild"
       (the mystery pulls), no real gambling

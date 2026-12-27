@@ -8,8 +8,8 @@ Mark done with the date. Add anything noticed during a cycle.
 
 | # | Area | Item | Size | Added |
 | --- | --- | --- | --- | --- |
-| 114 | polish | Header banner strip: pause rotation while hovered or focused and add prev/next for keyboard users | tiny | 2026-12-26 |
-| 115 | retention | Lucky Hour leaderboard note: show "pulled during Lucky Hour" on the weekly report tiles | tiny | 2026-12-26 |
+| 118 | launch | Play Store listing: generate `fastlane/metadata/android` from `docs/play-listing.md` the same way once the Android project exists | tiny | 2026-12-27 |
+| 119 | polish | Weekly report: compare Lucky Hour pulls with last week like the other tiles | tiny | 2026-12-27 |
 | 44 | launch | Landing page store badges: swap the "Coming to" placeholders for real App Store and Google Play links once the listings exist (public/press/index.html) | tiny | 2026-12-02 |
 
 ## Done
@@ -30,6 +30,9 @@ Mark done with the date. Add anything noticed during a cycle.
 | 112 | retention | Lucky Hour header banner (countdown within the hour before, time left while on, tap to Shelf), web notification 10 minutes before where permission exists, and the Golden Hour mission (3 pulls during Lucky Hour, offered only while it is still ahead or on today) | 2026-12-26 |
 | 116 | polish | Rotating header strip no longer announces every 5 seconds: it is a labelled group, not a live region; streak and Lucky Hour banners are buttons | 2026-12-26 |
 | 113 | launch | Subscription grants no longer double-extend VIP: claimed subscription grants mark the transaction and defer to the server entitlement expiry (`applyGrants`, pure and tested) | 2026-12-26 |
+| 115 | retention | Weekly report says how many pulls landed in Lucky Hour (`DayLog.luckyPulls`, `WeeklyReport.luckyPulls`) | 2026-12-27 |
+| 114 | polish | Header banner strip pauses while hovered or focused and has previous/next buttons (`stripIndex`) | 2026-12-27 |
+| 117 | launch | `npm run store:metadata` turns `docs/store-listing.md` into fastlane deliver metadata with Apple limit checks; `fastlane ios metadata` uploads it without a build; preflight checks both | 2026-12-27 |
 | 109 | polish | Haul screen says when the pity timer paid out (`PullView.pity`) | 2026-12-25 |
 | 108 | launch | RevenueCat refunds revoke: grants carry the original transaction id as `ref`; CANCELLATION by customer support and early EXPIRATION revoke still-active grants, plain unsubscribe keeps access | 2026-12-25 |
 | 106 | polish | Escape in gameplay overlays: haul screen and the done phase of a restock close, relocate sheet closes; live camp and doors phases ignore it | 2026-12-24 |

@@ -1,0 +1,76 @@
+// Turns docs/store-listing.md into fastlane deliver metadata (fastlane/metadata/en-US/*.txt)
+// and checks Apple's character limits, so the listing text can be uploaded with
+// `fastlane ios metadata` instead of pasted field by field. Run: npm run store:metadata
+// (add --check to only validate, which is what preflight does).
+import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const checkOnly = process.argv.includes('--check');
+
+/** Section heading (without the limit in parens) -> deliver file name and Apple's limit. */
+export const FIELDS = {
+  'Name': { file: 'name.txt', limit: 30 },
+  'Subtitle': { file: 'subtitle.txt', limit: 30 },
+  'Promotional text': { file: 'promotional_text.txt', limit: 170 },
+  'Description': { file: 'description.txt', limit: 4000 },
+  'Keywords': { file: 'keywords.txt', limit: 100 },
+  "What's New": { file: 'release_notes.txt', limit: 4000 },
+};
+const URL_FIELDS = { 'Support URL': 'support_url.txt', 'Marketing URL': 'marketing_url.txt', 'Privacy Policy URL': 'privacy_url.txt' };
+
+/** Parse the listing markdown into { field: text } plus the URLs table. Exported for tests. */
+export function parseListing(md) {
+  const out = {};
+  const lines = md.split('\n');
+  let current = null, buf = [];
+  const flush = () => { if (current) out[current] = buf.join('\n').trim(); buf = []; };
+  for (const line of lines) {
+    const h = /^## (.+?)(?: \(.*\))?$/.exec(line);
+    if (h) { flush(); current = h[1].trim(); continue; }
+    if (line.startsWith('# ')) { flush(); current = null; continue; }
+    if (current) buf.push(line);
+  }
+  flush();
+  const urls = {};
+  for (const row of (out['URLs'] ?? '').split('\n')) {
+    const m = /^\|\s*(.+?)\s*\|\s*(\S+)\s*\|$/.exec(row);
+    if (m && m[1] !== 'Field' && !/^-+$/.test(m[1])) urls[m[1]] = m[2];
+  }
+  return { fields: out, urls };
+}
+
+/** Problems with the parsed listing, as strings; empty when it is ready to upload. */
+export function listingProblems({ fields, urls }) {
+  const problems = [];
+  for (const [name, { limit }] of Object.entries(FIELDS)) {
+    const text = fields[name];
+    if (!text) { problems.push(`${name}: missing`); continue; }
+    if (text.length > limit) problems.push(`${name}: ${text.length} characters, limit ${limit}`);
+  }
+  const kw = fields['Keywords'] ?? '';
+  if (/\s/.test(kw)) problems.push('Keywords: contains whitespace (Apple counts it; use commas only)');
+  for (const name of Object.keys(URL_FIELDS)) if (!/^https:\/\//.test(urls[name] ?? '')) problems.push(`${name}: missing or not https`);
+  return problems;
+}
+
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  const parsed = parseListing(readFileSync(path.join(root, 'docs/store-listing.md'), 'utf8'));
+  const problems = listingProblems(parsed);
+  for (const p of problems) console.error(`❌ ${p}`);
+  if (problems.length) process.exit(1);
+  if (!checkOnly) {
+    const dir = path.join(root, 'fastlane/metadata/en-US');
+    if (!existsSync(dir)) mkdirSync(dir, { recursive: true });
+    for (const [name, { file }] of Object.entries(FIELDS)) writeFileSync(path.join(dir, file), parsed.fields[name] + '\n');
+    for (const [name, file] of Object.entries(URL_FIELDS)) writeFileSync(path.join(dir, file), parsed.urls[name] + '\n');
+    writeFileSync(path.join(root, 'fastlane/metadata/copyright.txt'), `${new Date().getFullYear()} Oney Collectibles\n`);
+    writeFileSync(path.join(root, 'fastlane/metadata/primary_category.txt'), 'GAMES\n');
+    writeFileSync(path.join(root, 'fastlane/metadata/secondary_category.txt'), 'ENTERTAINMENT\n');
+    writeFileSync(path.join(root, 'fastlane/metadata/primary_first_sub_category.txt'), 'GAMES_SIMULATION\n');
+    writeFileSync(path.join(root, 'fastlane/metadata/primary_second_sub_category.txt'), 'GAMES_CASUAL\n');
+    console.log(`wrote fastlane/metadata (${Object.keys(FIELDS).length + Object.keys(URL_FIELDS).length} listing files)`);
+  }
+  for (const [name, { limit }] of Object.entries(FIELDS)) console.log(`✅ ${name}: ${parsed.fields[name].length}/${limit}`);
+}

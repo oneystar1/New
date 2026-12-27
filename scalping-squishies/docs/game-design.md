@@ -812,3 +812,18 @@ track move without finishing missions.
   the cloud grant sync. Subscription grants mark the transaction but leave
   the expiry to the entitlement list, so a renewal claimed alongside the
   original never stacks weeks.
+
+## Dec 27 additions
+
+- The weekly Scalper's Report counts pulls made during Lucky Hour
+  (`DayLog.luckyPulls`, summed into `WeeklyReport.luckyPulls`) and shows a
+  line under the tiles when any landed. Older logs without the field read
+  as zero.
+- The header strip (three or more live banners) pauses while the pointer
+  or keyboard focus is on it and has previous/next buttons; `stripIndex`
+  is the pure picker.
+- Store listing text lives in `docs/store-listing.md`; `npm run
+  store:metadata` writes it to `fastlane/metadata` for `fastlane ios
+  metadata`, which uploads listing text to App Store Connect without a
+  build. Preflight fails when the doc breaks an Apple limit or the
+  generated folder is stale.

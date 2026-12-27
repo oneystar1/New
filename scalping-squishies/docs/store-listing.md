@@ -1,6 +1,9 @@
 # App Store listing pack
 
-Everything App Store Connect asks for on the listing page, ready to paste.
+Everything App Store Connect asks for on the listing page. `npm run
+store:metadata` writes these sections to `fastlane/metadata` and checks the
+limits; `fastlane ios metadata` uploads them (needs the ASC key from
+`docs/ci.md`). Edit here, never the generated files.
 Character limits are Apple's. Screenshots come from `npm run shots:store`
 (see the bottom). The name is subject to the trademark decision in
 `docs/launch-plan.md`; everything below reads the same with a different
