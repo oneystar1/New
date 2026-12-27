@@ -145,6 +145,16 @@ play the published page.
   him between trays. Reward: the Butler's Bow Tie (a hat worn at the
   collar), the Served Cold badge and a quest entry. The slot card now counts
   every boss and mini-boss.
+- **Weather.** The sky rolls at midnight, at noon and whenever Puff sleeps:
+  clear, storm, fog or hail. Storms bring rain and puddles to the lowlands
+  and a blizzard to the Peaks, and rain makes the swamp mud deeper. Fog
+  settles on the coast, the woods and the swamp: the world fades to a
+  clearing around Puff and around every light, and monsters only notice
+  him up close. Hail falls on the Peaks and in the sky: watch the shadows
+  and step aside, because a stone stings Puff and any ground monster under
+  it. The weather stone at the village crossroads reads the sky now and
+  what is chalked for the next change, and the pause STATS page lists the
+  forecast.
 - **Scrapbook.** Every photo saved in photo mode also leaves a small print
   in the scrapbook, opened from the pause menu's SYSTEM tab. Prints are
   kept per save slot, sorted by place, up to twenty-four; the oldest falls

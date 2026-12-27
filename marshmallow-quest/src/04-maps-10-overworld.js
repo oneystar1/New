@@ -56,4 +56,5 @@
   m.hard=[{kind:'ember',x:14,y:30},{kind:'bat',x:26,y:30},{kind:'slime',x:41,y:17},{kind:'ember',x:18,y:8}];
   m.ngplus=[{kind:'ember',x:10,y:49},{kind:'ember',x:36,y:49},{kind:'bat',x:24,y:44},{kind:'slime',x:20,y:53}];m.ngPatches=[[8,52],[21,42],[40,52],[30,49]];
   for(let k=0;k<80;k++){const i=2+(rnd()*44|0),j=2+(rnd()*52|0);if(m.t[j][i]==='.'&&!(j>=43&&j<=49))m.objs.push({type:rnd()<0.7?'tuft':'shroom',x:i,y:j});}
+  m.objs.push({type:'wstone',x:27,y:49}); // the village weather stone
   m.spawn={x:24,y:52};MAPS.overworld=m;}

@@ -18,6 +18,7 @@ function interact(){const f=facingTile();let o=objAt(f.i,f.j);const danger=inDan
   if(!o&&!danger){const ci=Math.floor((P.x+5)/T),cj=Math.floor((P.y+5)/T);for(const[a,b]of[[0,1],[0,-1],[1,0],[-1,0]]){const sgn=objAt(ci+a,cj+b,'sign');if(sgn){o=sgn;break;}}}
   if(!o)return false;
   if(o.type==='sign'){if(danger)return false;say(o.text,null,'SIGN');return true;}
+  if(o.type==='wstone'){if(danger)return false;say(weatherStoneText(),null,'WEATHER STONE');tip('wstone','The WEATHER STONE tells the weather now and what is chalked for the next change, at noon or midnight.');return true;}
   if(o.type==='npc'){talk(o);return true;}
   if(o.type==='cart')return boardCart(o);
   if(o.type==='lever'){if(G.flags['jam_'+o.id]){say([o.jamText||'The switch is jammed solid.'],null,'LEVER');return true;}const k='lever_'+o.id;G.flags[k]=!G.flags[k];audio.sfx('switch');G.shake=2;say([G.flags[k]?o.onText:o.offText],null,'LEVER');saveGame();return true;}
@@ -119,10 +120,17 @@ function trySqueeze(){const f=facingTile();if(G.map.t[f.j]?.[f.i]!=='q')return f
   P.squeeze={t:0,dur:hasFollower('squish')?16:40,fx:P.x,fy:P.y,tx:f2.i*T+3,ty:f2.j*T+3};clearActions();audio.sfx('squeeze');tip('squeeze','Narrow gaps: Puff squeezes through on his own. Squish makes it quick.');return true;}
 // ---------- weather: some days a storm rolls in. Rain in the lowlands, a blizzard on the Peaks ----------
 function stormy(){return G.weather==='storm';}
+function foggy(){return G.weather==='fog';}
+function fogHere(){return foggy()&&!!G.map&&!G.map.interior&&(G.mapName==='coast'||G.mapName==='overworld'||G.mapName==='forest'||G.mapName==='swamp');}
+function hailHere(){return G.weather==='hail'&&(G.mapName==='peaks'||G.mapName==='sky');}
+const WEATHER_NAMES={clear:'clear',storm:'storm',fog:'fog',hail:'hail'};
+function pickWeather(){const r=Math.random();return r<0.28?'storm':r<0.42?'fog':r<0.54?'hail':'clear';}
+function weatherStoneText(){const w=G.weather;const now=w==='storm'?(G.mapName==='peaks'?"The stone is crusted with snow: BLIZZARD on the Peaks, rain below.":"The stone is wet: RAIN in the lowlands, a blizzard on the Peaks."):w==='fog'?"The stone is hard to make out: FOG on the coast and in the woods. Monsters cannot see far either.":w==='hail'?"The stone is bouncing: HAIL on the Peaks and in the sky. Mind your head up there.":"The stone is dry: CLEAR skies.";
+  const nx=G.nextWeather||'clear';return [now,"Chalked underneath: '"+(nx==='clear'?'Clearing':nx==='storm'?'Storm':nx==='fog'?'Fog':'Hail')+" by "+(G.dayT%14400<7200?'noon':'midnight')+".'"];}
 function lightningAlpha(){if(!G.lightning)return 0;const k=G.lightning/10;return reduced()?0.08*k:(G.lightning>7?0.55:0.3)*k;}
 function rainHere(){return stormy()&&!!G.map&&!G.map.interior&&(G.mapName==='overworld'||G.mapName==='coast'||G.mapName==='sky'||G.mapName==='forest'||G.mapName==='swamp');}
 function blizzardHere(){return stormy()&&G.mapName==='peaks';}
-function rollWeather(force){const was=G.weather;G.weather=force||(Math.random()<0.35?'storm':'clear');if(G.weather!==was){if(G.puddles&&was==='storm'&&G.weather==='clear')G.puddles.drying=900;else G.puddles=null;}}
+function rollWeather(force){const was=G.weather;G.weather=force||G.nextWeather||pickWeather();G.nextWeather=pickWeather();if(G.weather!=='hail')G.hail=[];if(G.weather!==was){if(G.puddles&&was==='storm'&&G.weather==='clear')G.puddles.drying=900;else G.puddles=null;}}
 function seedPuddles(){const m=G.map;const rnd=seeded(1000+m.w*31+m.h);const list=[];for(let k=0;k<60;k++){const i=1+(rnd()*(m.w-2)|0),j=1+(rnd()*(m.h-2)|0);const ch=m.t[j][i];if((ch==='.'||ch==='p'||ch==='d')&&!m.objs.some(o=>o.x===i&&o.y===j)&&!list.some(q=>q.x===i&&q.y===j))list.push({x:i,y:j});}G.puddles={map:G.mapName,list};}
 function puddlesHere(){return !!(G.puddles&&G.puddles.map===G.mapName&&(rainHere()||G.puddles.drying>0));}
 function puddleAt(i,j){return puddlesHere()&&G.puddles.list.some(p=>p.x===i&&p.y===j);}
@@ -131,7 +139,14 @@ function updateWeather(){const t=G.dayT%14400;if(t===0||t===7200)rollWeather();
   if(rainHere()){if(!G.puddles||G.puddles.map!==G.mapName)seedPuddles();else delete G.puddles.drying;for(let k=0;k<2;k++)G.amb.push({kind:'rain',x:G.cam.x+Math.random()*(W+40),y:G.cam.y-10,vx:-0.5,vy:3.6,life:70,ph:0});
     if(G.t%30===0)tip('rain','RAIN: puddles leave Puff soggy for a while, and fire monsters sulk in the wet.');}
   if(G.lightning>0)G.lightning--;if(rainHere()&&!G.msg&&Math.random()<1/700){G.lightning=10;audio.thunder&&audio.thunder();}
+  if(fogHere()){if(G.t%10===0)G.amb.push({kind:'fog',x:G.cam.x-40+Math.random()*(W+80),y:G.cam.y+Math.random()*(H-HUD),vx:0.2+Math.random()*0.2,vy:0,life:260,ph:Math.random()*6});if(G.t%30===0)tip('fog','FOG: monsters only notice Puff up close. Slip past them, or let them come to you.');}
+  if(rainHere()&&G.mapName==='swamp'&&G.t%30===0)tip('bograin','RAIN IN THE SWAMP: the mud is deeper. Keep to the planks.');
+  if(hailHere()){if(G.t%(hard()?14:20)===0){const near=Math.random()<0.5;G.hail.push({x:near?P.x+5+(Math.random()-0.5)*90:G.cam.x+Math.random()*W,y:near?P.y+5+(Math.random()-0.5)*70:G.cam.y+Math.random()*(H-HUD),t:0,dur:40});}
+    for(const h of G.hail){h.t++;if(h.t===h.dur)hailLand(h);}G.hail=G.hail.filter(h=>h.t<h.dur+8);if(G.t%30===0)tip('hail','HAIL: watch the shadows and step aside. Stones sting monsters too.');}else if(G.hail.length)G.hail=[];
   if(blizzardHere()&&G.t%2===0){G.amb.push({kind:'snow',x:G.cam.x+Math.random()*(W+60),y:G.cam.y-6,vx:-0.9,vy:0.9+Math.random()*0.6,life:300,ph:Math.random()*6});}}
+function hailLand(h){puff(h.x,h.y,'#eef6ff',3);if(Math.random()<0.4)audio.step('stone');const px=P.x+5,py=P.y+5;
+  if(Math.hypot(px-h.x,py-h.y)<9&&!P.ride){chill(0.2,{kind:'hail'});P.kb.x=(px-h.x)*0.25;P.kb.y=(py-h.y)*0.25;}
+  for(const e of G.ents){if(e.type!=='enemy'||e.dead||e.boss||e.mini||FLYERS.has(e.kind))continue;if(Math.hypot(e.x+e.w/2-h.x,e.y+e.h/2-h.y)<9)damageEnemy(e,0.5);}} // a hailstone lands: a sting for whoever stands under it
 function windAt(px,py){const w=G.map.wind;if(!w)return null;const i=Math.floor(px/T),j=Math.floor(py/T);for(const r of w){if(i>=r.x&&i<r.x+r.w&&j>=r.y&&j<r.y+r.h)return r;}return null;}
 function windStrength(w){const st=stormy()&&G.mapName==='sky';return w.gusty?Math.max(st?0.25:0,Math.sin(G.t/(st?50:70)+(w.ph||0))):0.6;}
 function updatePlayer(){
@@ -166,7 +181,7 @@ function updatePlayer(){
   if(joy.on&&(joy.x||joy.y)){const m=Math.hypot(joy.x,joy.y);const k=0.45+0.55*Math.min(1,m);dx=joy.x/m*k;dy=joy.y/m*k;}
   // sprint: hold Shift (or hold the roll button, or click a stick) to run at one and a half speed
   P.cHold=keys.c?(P.cHold||0)+1:0;P.sprint=!!((keys.run||P.cHold>14)&&(dx||dy)&&!P.charge&&!P.frozen&&!P.slide);
-  const spd=P.speed*(toastRatio()>0.5?0.85:1)*(P.charge>0?0.5:1)*(P.frozen?0.5:1)*(P.sprint?1.5:1)*(P.snared?0.45:1)*(inMud()?0.55:1)*(onDrips()?0.6:1)*(inTaffy()?0.5:1);
+  const spd=P.speed*(toastRatio()>0.5?0.85:1)*(P.charge>0?0.5:1)*(P.frozen?0.5:1)*(P.sprint?1.5:1)*(P.snared?0.45:1)*(inMud()?(rainHere()?0.4:0.55):1)*(onDrips()?0.6:1)*(inTaffy()?0.5:1);
   // ice: one step on and you slide until something stops you
   {const ici=Math.floor((P.x+5)/T),icj=Math.floor((P.y+5)/T);const onIce=G.map.t[icj]?.[ici]==='i';
     if(P.slide){const moved=moveEnt(P,P.slide.x*1.9,P.slide.y*1.9);P.anim++;const ni=Math.floor((P.x+5)/T),nj=Math.floor((P.y+5)/T);if(!moved||G.map.t[nj]?.[ni]!=='i'){P.slide=null;if(G.map.t[nj]?.[ni]==='o'&&G.mapName==='glacier'&&!G.flags.glacierDoor){G.flags.glacierDoor=true;audio.sfx('switch');refreshSolids();G.shake=4;say(["The plate clicks under the ice. Far off, a frozen door cracks open."]);saveGame();}}dx=dy=0;}
@@ -188,7 +203,7 @@ function updatePlayer(){
   if(justPressed('item'))useItem();
   const ci=Math.floor((P.x+P.w/2)/T),cj=Math.floor((P.y+P.h/2)/T);
   P.prompt=null;{const f=facingTile();let o=objAt(f.i,f.j);if(!o){for(const[a,b2]of[[0,1],[0,-1],[1,0],[-1,0]]){const sg=objAt(ci+a,cj+b2,'sign');if(sg){o=sg;break;}}}
-    const usable=o&&((o.type==='sign')||(o.type==='statue'&&badgeCount()>=18)||(o.type==='npc')||(o.type==='chest'&&!G.opened[o.id])||o.type==='bed'||(o.type==='shelf'&&!G.flags[o.id])||o.type==='pedestal'||(o.type==='trophy'&&G.flags[o.what])||(o.type==='portrait'&&G.freed[o.who])||o.type==='badges'||o.type==='ovendoor'||o.type==='campfire'||o.type==='block'||(o.type==='beacon'&&!G.flags.beaconLit)||o.type==='cart'||o.type==='lever')&&!(o.type==='chest'&&chestHidden(o));
+    const usable=o&&((o.type==='sign')||(o.type==='wstone')||(o.type==='statue'&&badgeCount()>=18)||(o.type==='npc')||(o.type==='chest'&&!G.opened[o.id])||o.type==='bed'||(o.type==='shelf'&&!G.flags[o.id])||o.type==='pedestal'||(o.type==='trophy'&&G.flags[o.what])||(o.type==='portrait'&&G.freed[o.who])||o.type==='badges'||o.type==='ovendoor'||o.type==='campfire'||o.type==='block'||(o.type==='beacon'&&!G.flags.beaconLit)||o.type==='cart'||o.type==='lever')&&!(o.type==='chest'&&chestHidden(o));
     if(usable)P.prompt={x:o.x*T+((o.w||1)*T)/2,y:o.y*T-(o.type==='bed'?6:0),push:o.type==='block'};}
   // shallow water: instant cool-down, soggy for a while
   if(puddleAt(ci,cj)&&!P.soggy&&!P.hop&&!P.roll&&!P.falling){P.toast=Math.max(0,P.toast-0.3);P.soggy=300;audio.sfx('splash');puff(P.x+5,P.y+8,'#8fc0ff',6);}

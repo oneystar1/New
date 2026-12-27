@@ -63,6 +63,8 @@ const audio={ctx:null,muted:false,music:{track:null,next:0,step:0,timer:null},si
   ambient(){if(!this.ctx||this.muted||typeof G==='undefined'||G.scene!=='play')return;const now=this.ctx.currentTime;if(now<(this.ambNext||0))return;const m=G.mapName;let gap=0.6;
     if(rainHere()){this.noise(0.6,0.022,900);gap=0.45+Math.random()*0.1;}
     else if(blizzardHere()){this.noise(1.0,0.02,250);gap=0.6+Math.random()*0.3;}
+    else if(hailHere()){this.noise(0.03,0.02,2600);gap=0.12+Math.random()*0.25;}
+    else if(fogHere()){if(Math.random()<0.25)this.tone(m==='coast'?98:147,1.4,'triangle',0.02,-6);gap=2.5+Math.random()*2.5;}
     else if(m==='overworld'&&nightAmount()>0.5){if(Math.random()<0.5){for(let i=0;i<3;i++)this.tone(4200+Math.random()*300,0.03,'sine',0.012,0,i*0.07);}gap=0.5+Math.random()*0.8;}
     else if(m==='cave'){if(Math.random()<0.35)this.tone(1800+Math.random()*900,0.25,'sine',0.02,-600);gap=0.8+Math.random()*1.6;}
     else if(m==='grotto'){if(Math.random()<0.6)this.tone(240+Math.random()*120,0.08,'sine',0.02,160);gap=0.4+Math.random()*0.8;}

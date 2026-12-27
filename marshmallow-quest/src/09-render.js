@@ -25,6 +25,7 @@ function drawMap(){const m=G.map,cx=Math.round(G.cam.x),cy=Math.round(G.cam.y);c
     switch(o.type){
       case 'house':drawDonutHouse(o.x-cx,o.y-cy,o.style,G.t);break;
       case 'tower':drawTower(o.x*T-cx,o.y*T-cy);break;
+      case 'wstone':{ctx.fillStyle='#1a0d12';ctx.fillRect(ox+2,oy-6,3,22);ctx.fillRect(ox+2,oy-6,11,3);ctx.fillStyle='#6a4a2a';ctx.fillRect(ox+3,oy-5,1,20);ctx.fillRect(ox+3,oy-5,9,1);ctx.fillStyle='#c9b58a';ctx.fillRect(ox+11,oy-3,1,5);const w=G.weather;ctx.fillStyle='#1a0d12';ctx.fillRect(ox+8,oy+2,7,8);ctx.fillStyle=w==='storm'?'#6a7aa0':w==='hail'?'#dfe9f5':w==='fog'?'#b9b9c6':'#8a8a96';ctx.fillRect(ox+9,oy+3,5,6);ctx.fillStyle=w==='storm'?'#8fa4d0':w==='hail'?'#ffffff':w==='fog'?'#d0d0dc':'#a8a8b4';ctx.fillRect(ox+10,oy+4,2,2);if(w==='storm'&&(G.t>>3)%5===0){ctx.fillStyle='#8fc0ff';ctx.fillRect(ox+11,oy+10,1,2);}break;}
       case 'buffer':{const jam=G.flags['jam_'+o.lever];ctx.fillStyle='#1a0d12';ctx.fillRect(ox+1,oy+(jam?8:4),14,jam?6:10);for(let i=0;i<4;i++){ctx.fillStyle=i%2?'#fffaf0':'#c41e1e';ctx.fillRect(ox+2+i*3,oy+(jam?9:5),3,jam?4:8);}ctx.fillStyle='#3c3c52';ctx.fillRect(ox+3,oy+13,10,2);if(jam){ctx.fillStyle='#1a0d12';ctx.fillRect(ox+5,oy+2,6,5);ctx.fillStyle='#6a6a88';ctx.fillRect(ox+6,oy+3,4,3);}break;}
       case 'campfire':ctx.drawImage(CAMPFIRE,ox,oy);drawFlame(ox+3,oy-6,10,f);break;
       case 'tide':if(tideHigh()){ctx.drawImage(tile('~',15,f,0),ox,oy);ctx.fillStyle='rgba(255,255,255,0.25)';ctx.fillRect(ox+2+(f?3:0),oy+5,5,1);}break;
@@ -85,6 +86,7 @@ function drawAmbience(){const cx=Math.round(G.cam.x),cy=Math.round(G.cam.y);
     if(a.kind==='leaf')ctx.drawImage(LEAF[a.s],x,y);
     else if(a.kind==='snow'){ctx.fillStyle='rgba(255,255,255,0.85)';ctx.fillRect(x,y,2,2);}
     else if(a.kind==='rain'){ctx.fillStyle='rgba(190,215,255,0.75)';ctx.fillRect(x,y,1,4);}
+    else if(a.kind==='fog'){ctx.fillStyle='rgba(236,240,248,'+(0.12+0.08*Math.sin(a.ph+G.t/30)).toFixed(3)+')';ctx.fillRect(x-16,y-3,32,6);ctx.fillRect(x-10,y-5,20,10);}
     else if(a.kind==='gust'){ctx.strokeStyle='rgba(255,255,255,'+Math.min(0.7,a.life/20)+')';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x-a.vx*3,y-a.vy*3);ctx.stroke();}
     else if(a.kind==='dust'){ctx.fillStyle='rgba(255,230,200,'+(0.25+Math.sin(a.ph)*0.15)+')';ctx.fillRect(x,y,1,1);}
     else{ctx.fillStyle='rgba(255,255,255,'+(a.life/40*0.35)+')';ctx.fillRect(x,y,1,2);}}}
@@ -212,6 +214,8 @@ function drawScene(){if(reduced())G.shake=Math.min(G.shake,1);ctx.save();if(G.sh
   if(G.ink>0){G.ink--;ctx.fillStyle='rgba(20,8,40,'+Math.min(0.85,G.ink/60)+')';ctx.fillRect(0,0,W,H);}
   drawDarkness();if(G.mapName==='overworld'){const n=nightAmount();if(n>0){ctx.fillStyle=`rgba(20,20,90,${0.18*n})`;ctx.fillRect(0,0,W,H);}}
   if(G.mapName==='coast'&&G.flags.beaconLit)drawBeam();
+  if(G.hail.length){for(const h of G.hail){const sx=Math.round(h.x-G.cam.x),sy=Math.round(h.y-G.cam.y);if(sy>H-HUD)continue;if(h.t<h.dur){const k=h.t/h.dur;ctx.fillStyle='rgba(20,20,50,'+(0.18+0.32*k).toFixed(2)+')';ctx.fillRect(sx-1-Math.round(k*2),sy-1,3+Math.round(k*4),2);const hy=Math.round(sy-(1-k)*96);if(hy>-4&&hy<H-HUD){ctx.fillStyle='#4a6a9a';ctx.fillRect(sx-2,hy-3,5,5);ctx.fillStyle='#dfe9f5';ctx.fillRect(sx-1,hy-2,3,3);ctx.fillStyle='#ffffff';ctx.fillRect(sx-1,hy-2,1,1);}}else{const k=(h.t-h.dur)/8;ctx.fillStyle='rgba(255,255,255,'+(0.8*(1-k)).toFixed(2)+')';const o=1+Math.round(k*4);ctx.fillRect(sx-o,sy,1,1);ctx.fillRect(sx+o,sy,1,1);ctx.fillRect(sx,sy-o,1,1);ctx.fillRect(sx,sy+o,1,1);}}}
+  if(fogHere())drawFog();
   if(rainHere()){ctx.fillStyle='rgba(30,50,90,0.16)';ctx.fillRect(0,0,W,H);}if(G.lightning>0){ctx.fillStyle='rgba(235,240,255,'+lightningAlpha()+')';ctx.fillRect(0,0,W,H);}if(blizzardHere()){ctx.fillStyle='rgba(225,236,255,'+(0.2+(reduced()?0:Math.sin(G.t/40)*0.04))+')';ctx.fillRect(0,0,W,H);}
   ctx.restore();}
 // once lit, the lighthouse sweeps a bar of light over the bay at night
@@ -219,6 +223,11 @@ function drawBeam(){const n=nightAmount();if(n<=0)return false;const o=G.map.obj
   ctx.save();ctx.globalCompositeOperation='lighter';ctx.fillStyle='rgba(255,220,120,'+(0.22*n)+')';ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+Math.cos(a-sp)*L,y+Math.sin(a-sp)*L*0.55);ctx.lineTo(x+Math.cos(a+sp)*L,y+Math.sin(a+sp)*L*0.55);ctx.closePath();ctx.fill();
   ctx.fillStyle='rgba(255,240,180,'+(0.5*n)+')';ctx.fillRect(x-3,y-2,6,4);ctx.restore();return true;}
 // cave darkness and night: a dark layer with a hole around Puff (bigger with the lamp) and soft holes around fires
+function drawFog(){const px=Math.round(P.x-G.cam.x)+5,py=Math.round(P.y-G.cam.y)+5;const r=(G.items.lamp||G.hat==='helmet')?72:54;
+  bctx.globalCompositeOperation='source-over';bctx.clearRect(0,0,W,H);bctx.fillStyle=G.mapName==='swamp'?'rgba(196,204,190,0.74)':'rgba(214,220,232,0.74)';bctx.fillRect(0,0,W,H-HUD);
+  bctx.globalCompositeOperation='destination-out';let g=bctx.createRadialGradient(px,py,r*0.35,px,py,r);g.addColorStop(0,'rgba(0,0,0,0.9)');g.addColorStop(1,'rgba(0,0,0,0)');bctx.fillStyle=g;bctx.fillRect(px-r,py-r,r*2,r*2);
+  for(const l of lights){if(l.r<14)continue;const rr=l.r*0.8;g=bctx.createRadialGradient(l.x,l.y,2,l.x,l.y,rr);g.addColorStop(0,'rgba(0,0,0,0.6)');g.addColorStop(1,'rgba(0,0,0,0)');bctx.fillStyle=g;bctx.fillRect(l.x-rr,l.y-rr,rr*2,rr*2);}
+  bctx.globalCompositeOperation='source-over';ctx.drawImage(buf,0,0);} // fog: a pale blanket with a clearing around Puff and around every light
 function drawDarkness(){const night=G.mapName==='overworld'?nightAmount():0;const cave=G.mapName==='cave'||G.mapName==='mines';if(!cave&&night<=0)return;
   const alpha=cave?0.62:0.5*night;const px=Math.round(P.x-G.cam.x)+5,py=Math.round(P.y-G.cam.y)+5;const r=(G.items.lamp||G.hat==='helmet')?78:34;
   bctx.globalCompositeOperation='source-over';bctx.clearRect(0,0,W,H);bctx.fillStyle=cave?`rgba(8,4,18,${alpha})`:`rgba(10,8,50,${alpha})`;bctx.fillRect(0,0,W,H-HUD);

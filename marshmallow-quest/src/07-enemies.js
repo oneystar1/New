@@ -1,12 +1,12 @@
 // ---------- update: enemies, hazards, heat ----------
-const CAUSE_NAMES={train:'Licorice Express',drip:'toffee drip',chewy:'Sir Chewy',gull:'Sugar Gull',crumb:'Burnt Crumb',ovenlord:'Oven Lord',ember:'Ember lunge',blue:'blue flame',knight:'Torch Knight',candle:'Candle Knight',slime:'fire slime',bat:'fire bat',snail:'lava snail',toad:'Magma Toad',golem:'Coal Golem',beetle:'peppermint beetle',vine:'licorice vine',butler:'Gumdrop Butler',willo:'bog light',bogtoad:'Bog Toad',boss:'Pyre Lord'};
+const CAUSE_NAMES={hail:'hailstone',train:'Licorice Express',drip:'toffee drip',chewy:'Sir Chewy',gull:'Sugar Gull',crumb:'Burnt Crumb',ovenlord:'Oven Lord',ember:'Ember lunge',blue:'blue flame',knight:'Torch Knight',candle:'Candle Knight',slime:'fire slime',bat:'fire bat',snail:'lava snail',toad:'Magma Toad',golem:'Coal Golem',beetle:'peppermint beetle',vine:'licorice vine',butler:'Gumdrop Butler',willo:'bog light',bogtoad:'Bog Toad',boss:'Pyre Lord'};
 function hurtPlayer(amt,from,kb=3.5,cause){if(P.hurt||P.roll||P.carried||P.hop||P.vault)return;
   P.lastHurt={cause:cause||(from&&from.kind?CAUSE_NAMES[from.kind]:'fireball'),t:G.t};
   if(P.soggy)amt*=0.3;if(toastRatio()>0.5)amt*=0.6;if(assist('nodmg'))amt=0;
   if(hasTop('graham'))amt*=0.8;
   P.hurt=40;P.toast=Math.min(P.cap,P.toast+amt);audio.sfx('hurt');G.shake=5;if(navigator.vibrate)try{navigator.vibrate(40);}catch(e){}
   if(from){const a=Math.atan2(P.y+P.h/2-(from.y+from.h/2),P.x+P.w/2-(from.x+from.w/2));P.kb.x=Math.cos(a)*kb;P.kb.y=Math.sin(a)*kb;if(inTaffy()){P.kb.x=0;P.kb.y=0;}}}
-function chill(amt,from){if(P.hurt||P.roll||P.carried||P.hop)return;if(G.items.mitten)amt*=0.3;if(assist('nodmg'))amt=0;P.hurt=40;P.cold=Math.min(1,P.cold+amt);P.lastHurt={cause:from&&from.kind?(from.kind==='marshal'?'Frost Marshal':from.kind==='icebat'?'icicle bat':'snow slime'):'icicle',t:G.t};audio.sfx('hurt');G.shake=4;
+function chill(amt,from){if(P.hurt||P.roll||P.carried||P.hop)return;if(G.items.mitten)amt*=0.3;if(assist('nodmg'))amt=0;P.hurt=40;P.cold=Math.min(1,P.cold+amt);P.lastHurt={cause:from&&from.kind?(from.kind==='marshal'?'Frost Marshal':from.kind==='icebat'?'icicle bat':from.kind==='hail'?'hailstone':'snow slime'):'icicle',t:G.t};audio.sfx('hurt');G.shake=4;
   if(from){const a=Math.atan2(P.y+P.h/2-(from.y+from.h/2),P.x+P.w/2-(from.x+from.w/2));P.kb.x=Math.cos(a)*3;P.kb.y=Math.sin(a)*3;}}
 function target(e){if(G.F&&G.F.id==='bibi'&&!G.F.parked&&dist(e,G.F)<70)return G.F;return P;}
 function leash(e,base){return e.path&&e.path.length?base*1.8:base;} // a chaser on a detour keeps chasing a bit farther
@@ -31,7 +31,7 @@ function chase(e,sp,tg){tg=tg||target(e);const a=Math.atan2(tg.y+tg.h/2-(e.y+e.h
   // straight line blocked by trees, rock or water (or only creeping along them): walk the tile grid around it
   const wp=pathWaypoint(e,tg);if(wp){const b=Math.atan2(wp.y-(e.y+e.h/2),wp.x-(e.x+e.w/2));if(moveEnt(e,Math.cos(b)*sp,Math.sin(b)*sp))return;}
   e.blocked=20;e.bA=a+(Math.random()<0.5?1:-1)*Math.PI/2;}
-function updateEnemy(e){const tg=target(e);const d=dist(e,tg);e.st++;const calm=inSteam(e);
+function updateEnemy(e){const tg=target(e);const d=dist(e,tg);e.st++;const calm=inSteam(e)||(fogHere()&&!e.boss&&!e.mini&&d>56); // in fog a monster only notices Puff up close
   const ignore=(e.kind==='ember'||e.kind==='blue')&&tg===P&&toastRatio()>0.6; // embers leave well-toasted marshmallows alone
   switch(e.kind){
     case 'ember':case 'blue':
