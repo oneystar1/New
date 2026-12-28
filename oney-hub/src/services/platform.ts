@@ -9,6 +9,12 @@ export interface WebhookResult {
   body: string;
 }
 
+export interface DrmState {
+  state: 'unsupported' | 'installing' | 'ready' | 'failed';
+  version?: string;
+  detail?: string;
+}
+
 export interface OneyBridge {
   isElectron: true;
   platform: string;
@@ -16,6 +22,8 @@ export interface OneyBridge {
   getMode(): Promise<{ kiosk: boolean }>;
   toggleKiosk(): Promise<void>;
   quit(): Promise<void>;
+  getDrm(): Promise<DrmState>;
+  onDrm(cb: (drm: DrmState) => void): () => void;
   botWebhook(req: { url: string; token?: string; payload: unknown; timeoutMs?: number }): Promise<WebhookResult>;
   onMode(cb: (mode: { kiosk: boolean }) => void): () => void;
   onShortcut(cb: (name: string) => void): () => void;

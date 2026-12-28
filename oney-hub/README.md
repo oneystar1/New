@@ -38,10 +38,10 @@ npm start            # run the built app (add `-- --kiosk`, or use `npm run star
 - **Home**: date, status pill, mic mute, settings, large clock, time-of-day greeting,
   daily verse (from `src/data/verses.json`, KJV), bot chips, the glowing "Ask Grok Bot"
   bar and the dock.
-- **Embedded apps** (YouTube, Spotify, Plex): each opens in an Electron `<webview>` with
+- **Embedded apps** (YouTube, Spotify, Apple Music, Plex): each opens in an Electron `<webview>` with
   a slim dock that keeps Back, Reload, Close, Home, the app switcher and the bot bar on
   screen. Opened apps stay loaded in the background; video apps pause when you leave,
-  Spotify keeps playing. URLs are editable in Settings.
+  Spotify and Apple Music keep playing. URLs are editable in Settings.
 - **Bot drawer**: opens from the bar, `Space`, or the "Simulate wake word" button. It
   pauses and mutes any playing media, shows the active bot, a live waveform, the
   transcript, a text input and the reply, then closes on tap / `Esc` / a timer and
@@ -126,8 +126,16 @@ return them from `createSpeech()`. For a real wake word, call
   `--ozone-platform-hint=auto` to the Electron arguments.
 - Text entry on the touchscreen relies on the system on-screen keyboard
   (for example `squeekboard` or `wvkbd`); the app does not ship its own.
-- **DRM**: stock Electron does not include Widevine, so Spotify's web player, and
-  protected video on Plex and YouTube, will not play until you use a Widevine-enabled
-  Electron build or hand those apps to system Chromium. Ordinary YouTube videos and
-  your own Plex library play fine.
+- **DRM (Apple Music, Spotify, protected video)**: the project uses the
+  [castLabs Electron build](https://github.com/castlabs/electron-releases), a drop-in
+  replacement for Electron that adds Widevine. It downloads the Widevine module from
+  Google on first launch, so the first run needs internet. Settings → About →
+  "Protected playback" shows whether it is ready; reload an app that was opened before
+  it finished. castLabs ships a Linux ARM64 build, but whether Google serves a Widevine
+  module for the Pi has to be confirmed on the device. If it says "Could not install"
+  there, the fallbacks are AirPlay to the Pi (`shairport-sync`) or opening those apps
+  in system Chromium with the `libwidevinecdm0` package.
+- On Windows and macOS the castLabs build is signed for development only. If a service
+  refuses to play there, sign the app with castLabs' free EVS service (see their wiki).
+  Linux has no such signing step.
 - The pointer is hidden in kiosk mode.

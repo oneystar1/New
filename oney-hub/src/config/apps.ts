@@ -1,5 +1,5 @@
 /** Dock destinations. Embedded apps load in a <webview>; the rest are native screens. */
-export type EmbeddedAppId = 'youtube' | 'spotify' | 'plex';
+export type EmbeddedAppId = 'youtube' | 'spotify' | 'applemusic' | 'plex';
 export type ViewId = 'home' | 'dashboard' | EmbeddedAppId;
 
 export interface EmbeddedApp {
@@ -13,6 +13,7 @@ export interface EmbeddedApp {
 export const EMBEDDED_APPS: Record<EmbeddedAppId, EmbeddedApp> = {
   youtube: { id: 'youtube', name: 'YouTube', defaultUrl: 'https://www.youtube.com', backgroundAudio: false },
   spotify: { id: 'spotify', name: 'Spotify', defaultUrl: 'https://open.spotify.com', backgroundAudio: true },
+  applemusic: { id: 'applemusic', name: 'Apple Music', defaultUrl: 'https://music.apple.com', backgroundAudio: true },
   plex: { id: 'plex', name: 'Plex', defaultUrl: 'https://app.plex.tv/desktop', backgroundAudio: false },
 };
 
@@ -22,6 +23,7 @@ export const DOCK_ITEMS: { id: ViewId; label: string }[] = [
   { id: 'home', label: 'Home' },
   { id: 'youtube', label: 'YouTube' },
   { id: 'spotify', label: 'Spotify' },
+  { id: 'applemusic', label: 'Apple Music' },
   { id: 'plex', label: 'Plex' },
   { id: 'dashboard', label: 'Dashboard' },
 ];

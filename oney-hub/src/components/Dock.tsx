@@ -46,7 +46,7 @@ export function Dock() {
   return (
     <nav className="shrink-0 px-12 pb-9">
       <GrokBar />
-      <div className="mt-6 grid grid-cols-5 gap-5">
+      <div className="mt-6 grid grid-cols-6 gap-4">
         {DOCK_ITEMS.map((item) => {
           const active = item.id === view;
           return (
@@ -55,12 +55,12 @@ export function Dock() {
               type="button"
               aria-current={active ? 'page' : undefined}
               onClick={() => openView(item.id)}
-              className={`tap relative flex h-[116px] items-center justify-center gap-5 rounded-[26px] border ${
+              className={`tap relative flex h-[116px] items-center justify-center gap-4 rounded-[26px] border ${
                 active ? 'border-cyan/50 bg-cyan/[0.06] text-cyan' : 'surface text-fog hover:text-snow'
               }`}
             >
-              <ViewIcon id={item.id} size={40} />
-              <span className={`text-[26px] font-medium tracking-tight ${active ? 'text-snow' : ''}`}>{item.label}</span>
+              <ViewIcon id={item.id} size={36} />
+              <span className={`text-[24px] font-medium tracking-tight ${active ? 'text-snow' : ''}`}>{item.label}</span>
               {active && (
                 <span className="absolute bottom-0 left-1/2 h-[3px] w-24 -translate-x-1/2 rounded-full bg-cyan shadow-[0_0_16px_var(--color-cyan)]" />
               )}

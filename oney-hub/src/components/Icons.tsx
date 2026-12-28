@@ -44,6 +44,14 @@ export const SpotifyIcon = (p: IconProps) => (
     <path d="M8.6 15.4c2-.5 4-.3 5.8.7" />
   </Svg>
 );
+export const AppleMusicIcon = (p: IconProps) => (
+  <Svg {...p}>
+    <rect x="3" y="3" width="18" height="18" rx="4.5" />
+    <path d="M10 15.5V8.2l5.5-1.2v7" />
+    <circle cx="8.4" cy="15.6" r="1.6" />
+    <circle cx="13.9" cy="14.1" r="1.6" />
+  </Svg>
+);
 export const PlexIcon = (p: IconProps) => (
   <Svg {...p}>
     <rect x="3" y="3" width="18" height="18" rx="4.5" />
@@ -129,6 +137,8 @@ export function ViewIcon({ id, ...p }: IconProps & { id: ViewId }) {
       return <YouTubeIcon {...p} />;
     case 'spotify':
       return <SpotifyIcon {...p} />;
+    case 'applemusic':
+      return <AppleMusicIcon {...p} />;
     case 'plex':
       return <PlexIcon {...p} />;
     case 'dashboard':

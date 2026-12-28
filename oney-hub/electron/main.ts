@@ -7,7 +7,7 @@
  *  - lock down embedded <webview> guests (no node, no popups, persistent login session)
  *  - proxy the bot webhook call so it is not subject to browser CORS
  */
-import { app, BrowserWindow, ipcMain, Menu, session, shell, type WebContents } from 'electron';
+import { app, BrowserWindow, components, ipcMain, Menu, session, shell, type WebContents } from 'electron';
 import path from 'node:path';
 
 const DESIGN = { width: 1920, height: 1200 };
@@ -19,6 +19,41 @@ const DEV_URL = process.env.ONEY_DEV_URL;
 const startInKiosk = process.argv.includes('--kiosk') || process.env.ONEY_KIOSK === '1';
 
 let win: BrowserWindow | null = null;
+
+/**
+ * Widevine DRM (needed by Apple Music, Spotify and protected video).
+ * The castLabs Electron build downloads the Widevine CDM on first launch.
+ * We never block startup on it: the kiosk must boot offline too.
+ */
+interface DrmState {
+  state: 'unsupported' | 'installing' | 'ready' | 'failed';
+  version?: string;
+  detail?: string;
+}
+let drm: DrmState = { state: 'unsupported', detail: 'This Electron build has no Widevine support.' };
+
+function initDrm(): void {
+  // `components` only exists in the castLabs build; stock Electron leaves it undefined.
+  if (!components) return;
+  drm = { state: 'installing' };
+  // Offline, the download can wait forever; report that instead of spinning.
+  const timeout = new Promise<never>((_, reject) =>
+    setTimeout(() => reject(new Error('Timed out downloading the Widevine module. Check the internet connection and restart.')), 90_000),
+  );
+  Promise.race([components.whenReady(), timeout])
+    .then(() => {
+      const cdm = components.status()[components.WIDEVINE_CDM_ID];
+      drm = { state: 'ready', version: cdm?.version ?? undefined };
+    })
+    .catch((err: unknown) => {
+      const errors = (err as { errors?: { message?: string }[] }).errors;
+      drm = {
+        state: 'failed',
+        detail: errors?.map((e) => e.message).join('; ') || (err instanceof Error ? err.message : String(err)),
+      };
+    })
+    .finally(() => win?.webContents.send('oney:drm', drm));
+}
 
 // Let the drawer resume paused media without needing a fresh touch.
 app.commandLine.appendSwitch('autoplay-policy', 'no-user-gesture-required');
@@ -152,12 +187,14 @@ app.whenReady().then(() => {
   const appSession = session.fromPartition(APP_PARTITION);
   appSession.setUserAgent(appSession.getUserAgent().replace(/\s(Electron|oney-hub)\/\S+/g, ''));
   appSession.setPermissionRequestHandler((_wc, permission, callback) => {
-    callback(permission === 'fullscreen' || permission === 'media');
+    // mediaKeySystem = permission to use DRM (protected media identifier).
+    callback(permission === 'fullscreen' || permission === 'media' || permission === 'mediaKeySystem');
   });
 
   ipcMain.handle('oney:get-mode', () => ({ kiosk: isKiosk() }));
   ipcMain.handle('oney:toggle-kiosk', () => setKiosk(!isKiosk()));
   ipcMain.handle('oney:quit', () => app.quit());
+  ipcMain.handle('oney:get-drm', () => drm);
 
   /** POST the bot webhook from Node so it is not blocked by CORS. */
   ipcMain.handle(
@@ -190,6 +227,7 @@ app.whenReady().then(() => {
   );
 
   createWindow();
+  initDrm();
   app.on('activate', () => {
     if (BrowserWindow.getAllWindows().length === 0) createWindow();
   });

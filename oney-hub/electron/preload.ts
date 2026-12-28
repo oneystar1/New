@@ -11,6 +11,12 @@ contextBridge.exposeInMainWorld('oney', {
   getMode: () => ipcRenderer.invoke('oney:get-mode'),
   toggleKiosk: () => ipcRenderer.invoke('oney:toggle-kiosk'),
   quit: () => ipcRenderer.invoke('oney:quit'),
+  getDrm: () => ipcRenderer.invoke('oney:get-drm'),
+  onDrm: (cb: (drm: unknown) => void) => {
+    const fn = (_e: unknown, drm: unknown) => cb(drm);
+    ipcRenderer.on('oney:drm', fn);
+    return () => ipcRenderer.removeListener('oney:drm', fn);
+  },
   botWebhook: (req: unknown) => ipcRenderer.invoke('oney:bot-webhook', req),
   onMode: (cb: (mode: { kiosk: boolean }) => void) => {
     const fn = (_e: unknown, mode: { kiosk: boolean }) => cb(mode);

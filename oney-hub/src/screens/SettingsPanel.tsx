@@ -3,7 +3,7 @@ import { CloseIcon, ExpandIcon } from '../components/Icons';
 import { IconButton } from '../components/IconButton';
 import { Toggle } from '../components/Toggle';
 import { EMBEDDED_APPS, EMBEDDED_APP_IDS } from '../config/apps';
-import { platform } from '../services/platform';
+import { platform, type DrmState } from '../services/platform';
 import { defaultAppUrls, normaliseUrl } from '../state/settings';
 import { useHub } from '../state/store';
 
@@ -82,6 +82,41 @@ function Segmented<T extends number>({ value, options, onChange, label }: { valu
         </button>
       ))}
     </div>
+  );
+}
+
+const DRM_TEXT: Record<DrmState['state'], string> = {
+  ready: 'Ready',
+  installing: 'Downloading the Widevine module…',
+  failed: 'Could not install',
+  unsupported: 'Not available',
+};
+
+/** Shows whether protected playback (Apple Music, Spotify, Plex/YouTube rentals) can work. */
+function DrmRow() {
+  const [drm, setDrm] = useState<DrmState | null>(null);
+  useEffect(() => {
+    if (!platform.bridge) return;
+    void platform.bridge.getDrm().then(setDrm);
+    return platform.bridge.onDrm(setDrm);
+  }, []);
+
+  const tone = drm?.state === 'ready' ? 'text-cyan' : drm?.state === 'installing' ? 'text-amber' : 'text-danger';
+  const hint = !drm
+    ? 'Protected playback needs the Electron app; it is not available in the browser preview.'
+    : drm.state === 'ready'
+      ? 'Apple Music, Spotify and protected video can play. Reload an app that was opened earlier.'
+      : drm.state === 'installing'
+        ? 'First launch needs an internet connection. Reload the app once this says Ready.'
+        : drm.state === 'failed'
+          ? `The Widevine module could not be downloaded (${drm.detail ?? 'unknown error'}). Connect to the internet and restart.`
+          : (drm.detail ?? 'Apple Music and Spotify will not play full tracks.');
+  return (
+    <Row label="Protected playback (Widevine)" hint={hint}>
+      <span className={`shrink-0 font-mono text-[17px] uppercase tracking-[0.14em] ${drm ? tone : 'text-fog'}`}>
+        {drm ? `${DRM_TEXT[drm.state]}${drm.version ? ` · ${drm.version}` : ''}` : 'Browser'}
+      </span>
+    </Row>
   );
 }
 
@@ -226,6 +261,7 @@ export function SettingsPanel() {
             </Section>
 
             <Section title="About">
+              <DrmRow />
               <div className="flex items-center justify-between gap-6">
                 <div className="font-mono text-[17px] text-fog">
                   Oney Hub 0.1.0 · {platform.label}
