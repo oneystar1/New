@@ -1,0 +1,35 @@
+{
+  "name": "oney-hub",
+  "version": "0.1.0",
+  "description": "Oney Hub - a touch-first smart home kiosk for a 1920x1200 display (Electron + React + Vite + Tailwind).",
+  "private": true,
+  "main": "dist-electron/main.js",
+  "scripts": {
+    "dev": "node scripts/dev.mjs",
+    "dev:kiosk": "node scripts/dev.mjs --kiosk",
+    "dev:web": "vite",
+    "build": "npm run typecheck && vite build && npm run build:electron",
+    "build:electron": "tsc -p electron/tsconfig.json",
+    "start": "electron .",
+    "start:kiosk": "electron . --kiosk",
+    "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p electron/tsconfig.json --noEmit"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "@fontsource-variable/inter": "^6.0.1",
+    "@fontsource-variable/jetbrains-mono": "^6.0.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.3.5",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "electron": "^45.8.2",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6"
+  }
+}

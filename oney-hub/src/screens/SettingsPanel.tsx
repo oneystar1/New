@@ -1,0 +1,247 @@
+import { useEffect, useState, type ReactNode } from 'react';
+import { CloseIcon, ExpandIcon } from '../components/Icons';
+import { IconButton } from '../components/IconButton';
+import { Toggle } from '../components/Toggle';
+import { EMBEDDED_APPS, EMBEDDED_APP_IDS } from '../config/apps';
+import { platform } from '../services/platform';
+import { defaultAppUrls, normaliseUrl } from '../state/settings';
+import { useHub } from '../state/store';
+
+function Section({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <section className="border-t border-line py-8 first:border-t-0 first:pt-2">
+      <h3 className="label text-cyan">{title}</h3>
+      <div className="mt-5 flex flex-col gap-5">{children}</div>
+    </section>
+  );
+}
+
+function Row({ label, hint, children }: { label: string; hint?: string; children: ReactNode }) {
+  return (
+    <div className="flex min-h-[56px] items-center justify-between gap-8">
+      <div className="min-w-0">
+        <div className="text-[23px] text-snow">{label}</div>
+        {hint && <div className="mt-0.5 text-[17px] leading-snug text-fog">{hint}</div>}
+      </div>
+      {children}
+    </div>
+  );
+}
+
+interface FieldProps {
+  label: string;
+  value: string;
+  onCommit(value: string): string | void;
+  placeholder?: string;
+  type?: 'text' | 'url' | 'password';
+}
+
+/** Text field that saves on blur or Enter. `onCommit` may return a corrected value. */
+function Field({ label, value, onCommit, placeholder, type = 'text' }: FieldProps) {
+  const [draft, setDraft] = useState(value);
+  useEffect(() => setDraft(value), [value]);
+  const commit = () => {
+    const corrected = onCommit(draft);
+    setDraft(typeof corrected === 'string' ? corrected : draft);
+  };
+  return (
+    <label className="block">
+      <span className="text-[19px] text-fog">{label}</span>
+      <input
+        type={type}
+        value={draft}
+        placeholder={placeholder}
+        spellCheck={false}
+        autoComplete="off"
+        onChange={(e) => setDraft(e.target.value)}
+        onBlur={commit}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter') e.currentTarget.blur();
+        }}
+        className="mt-2 h-[68px] w-full rounded-2xl border border-line bg-ink/80 px-6 font-mono text-[20px] text-snow outline-none placeholder:text-dim focus:border-cyan/60"
+      />
+    </label>
+  );
+}
+
+function Segmented<T extends number>({ value, options, onChange, label }: { value: T; options: [T, string][]; onChange(v: T): void; label: string }) {
+  return (
+    <div className="flex shrink-0 rounded-2xl border border-line bg-ink/80 p-1.5" role="radiogroup" aria-label={label}>
+      {options.map(([v, text]) => (
+        <button
+          key={v}
+          type="button"
+          role="radio"
+          aria-checked={v === value}
+          onClick={() => onChange(v)}
+          className={`tap h-[52px] min-w-[72px] rounded-xl px-4 font-mono text-[17px] ${
+            v === value ? 'bg-cyan/15 text-cyan shadow-[inset_0_0_0_1px_rgb(56_232_255_/_0.5)]' : 'text-fog'
+          }`}
+        >
+          {text}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+export function SettingsPanel() {
+  const { settingsOpen, setSettingsOpen, settings, updateSettings, resetSettings, kiosk, toggleKiosk } = useHub();
+  const close = () => setSettingsOpen(false);
+
+  return (
+    <div className={`absolute inset-0 z-30 ${settingsOpen ? '' : 'pointer-events-none'}`} aria-hidden={!settingsOpen}>
+      <div
+        onClick={close}
+        className={`absolute inset-0 bg-black/60 transition-opacity duration-300 ${settingsOpen ? 'opacity-100' : 'opacity-0'}`}
+      />
+      <aside
+        role="dialog"
+        aria-label="Settings"
+        className={`absolute inset-y-0 right-0 flex w-[820px] flex-col border-l border-line bg-[#10151b] shadow-[-40px_0_80px_-20px_rgb(0_0_0_/_0.8)] transition-transform duration-[380ms] ease-[cubic-bezier(0.2,0.85,0.2,1)] ${
+          settingsOpen ? 'translate-x-0' : 'translate-x-full'
+        }`}
+      >
+        <header className="flex h-[112px] shrink-0 items-center justify-between px-10">
+          <h2 className="text-[38px] font-medium tracking-tight">Settings</h2>
+          <IconButton label="Close settings" onClick={close}>
+            <CloseIcon />
+          </IconButton>
+        </header>
+
+        {/* Only render the form while open so hidden inputs are never focusable. */}
+        {settingsOpen && (
+          <div className="thin-scroll min-h-0 flex-1 overflow-y-auto px-10 pb-12">
+            <Section title="Profile">
+              <Field
+                label="Your name (used in the greeting)"
+                value={settings.userName}
+                onCommit={(v) => updateSettings({ userName: v.trim() })}
+              />
+              <Row label="24-hour clock">
+                <Toggle label="24-hour clock" checked={settings.clock24h} onChange={(clock24h) => updateSettings({ clock24h })} />
+              </Row>
+            </Section>
+
+            <Section title="App URLs">
+              {EMBEDDED_APP_IDS.map((id) => (
+                <Field
+                  key={id}
+                  type="url"
+                  label={EMBEDDED_APPS[id].name}
+                  value={settings.appUrls[id]}
+                  placeholder={EMBEDDED_APPS[id].defaultUrl}
+                  onCommit={(v) => {
+                    // Empty or invalid input falls back to the default URL.
+                    const url = normaliseUrl(v) ?? EMBEDDED_APPS[id].defaultUrl;
+                    updateSettings({ appUrls: { ...settings.appUrls, [id]: url } });
+                    return url;
+                  }}
+                />
+              ))}
+              <button
+                type="button"
+                onClick={() => updateSettings({ appUrls: defaultAppUrls() })}
+                className="tap h-[60px] self-start rounded-full border border-line px-7 text-[19px] text-fog hover:text-snow"
+              >
+                Restore default URLs
+              </button>
+            </Section>
+
+            <Section title="Grok Bot">
+              <Row label="Demo Mode" hint="Simulated replies per bot. Turn off to call your webhook.">
+                <Toggle label="Demo Mode" checked={settings.demoMode} onChange={(demoMode) => updateSettings({ demoMode })} />
+              </Row>
+              <Field
+                type="url"
+                label="Webhook URL"
+                value={settings.webhookUrl}
+                placeholder="https://your-server.example/grok-bot"
+                onCommit={(v) => {
+                  const url = v.trim() ? (normaliseUrl(v) ?? v.trim()) : '';
+                  updateSettings({ webhookUrl: url });
+                  return url;
+                }}
+              />
+              <Field
+                type="password"
+                label="Bearer token (stored on this device)"
+                value={settings.webhookToken}
+                placeholder="Paste token"
+                onCommit={(v) => updateSettings({ webhookToken: v.trim() })}
+              />
+              <Row label="Speak replies aloud" hint="Uses the system voice for now. Piper will replace it on the Pi.">
+                <Toggle label="Speak replies aloud" checked={settings.speakReplies} onChange={(speakReplies) => updateSettings({ speakReplies })} />
+              </Row>
+              <Row label="Close the drawer after a reply">
+                <Segmented
+                  label="Auto-dismiss delay"
+                  value={settings.autoDismissSeconds}
+                  onChange={(autoDismissSeconds) => updateSettings({ autoDismissSeconds })}
+                  options={[[0, 'Never'], [6, '6s'], [10, '10s'], [20, '20s']]}
+                />
+              </Row>
+            </Section>
+
+            <Section title="Display">
+              <Row label="Dim when idle" hint="Fades to a minimal clock on Home and Dashboard. Tap to wake.">
+                <Segmented
+                  label="Idle dimmer delay"
+                  value={settings.idleSeconds}
+                  onChange={(idleSeconds) => updateSettings({ idleSeconds })}
+                  options={[[0, 'Never'], [15, '15s'], [120, '2m'], [300, '5m'], [900, '15m']]}
+                />
+              </Row>
+              <Row
+                label={kiosk ? 'Kiosk fullscreen is on' : 'Desktop preview window'}
+                hint="Shortcut: F11 or Ctrl/Cmd + Shift + F"
+              >
+                <button
+                  type="button"
+                  onClick={toggleKiosk}
+                  className="tap glow-soft flex h-[60px] shrink-0 items-center gap-3 rounded-full px-7 text-[19px] font-medium text-cyan"
+                >
+                  <ExpandIcon size={22} />
+                  {kiosk ? 'Exit kiosk' : 'Enter kiosk'}
+                </button>
+              </Row>
+            </Section>
+
+            <Section title="Shortcuts">
+              <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-3 text-[19px]">
+                {[
+                  ['Space', 'Open or close the bot drawer'],
+                  ['Ctrl/Cmd + Space', 'Same, even inside an embedded app'],
+                  ['Esc', 'Close the drawer, then go Home'],
+                  ['Ctrl/Cmd + H', 'Home'],
+                  ['F11', 'Kiosk fullscreen / preview window'],
+                  ['Ctrl/Cmd + Q', 'Quit'],
+                ].map(([key, what]) => (
+                  <div key={key} className="contents">
+                    <dt className="font-mono text-cyan">{key}</dt>
+                    <dd className="text-fog">{what}</dd>
+                  </div>
+                ))}
+              </dl>
+            </Section>
+
+            <Section title="About">
+              <div className="flex items-center justify-between gap-6">
+                <div className="font-mono text-[17px] text-fog">
+                  Oney Hub 0.1.0 · {platform.label}
+                </div>
+                <button
+                  type="button"
+                  onClick={resetSettings}
+                  className="tap h-[60px] shrink-0 rounded-full border border-danger/50 px-7 text-[19px] text-danger"
+                >
+                  Reset all settings
+                </button>
+              </div>
+            </Section>
+          </div>
+        )}
+      </aside>
+    </div>
+  );
+}
