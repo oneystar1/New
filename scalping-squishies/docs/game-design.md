@@ -827,3 +827,15 @@ track move without finishing missions.
   metadata`, which uploads listing text to App Store Connect without a
   build. Preflight fails when the doc breaks an Apple limit or the
   generated folder is stale.
+
+## Dec 28 additions
+
+- Login calendar: the Hunt tab's daily card shows the 7-day reward cycle
+  as a row. `dailyCalendar(s, now)` marks each day claimed, today or
+  upcoming from the streak and the shield rule, so a broken streak shows
+  the cycle restarting at day 1. Day 7 (25 Clout) is highlighted.
+- The weekly report's Lucky Hour line carries a week-over-week arrow and
+  can be the personal-best tile (`prev.luckyPulls`).
+- `npm run store:metadata` now also writes Play Console listing text from
+  `docs/play-listing.md` into the fastlane supply layout (title, short and
+  full description, default changelog) with Google's limits enforced.

@@ -28,12 +28,17 @@ const checklist = read('docs/launch-checklist.md') + read('docs/ci.md');
 for (const id of ids) ok(`product ${id} documented`, checklist.includes(id) || /ss_pass_s\d/.test(id) && checklist.includes('ss_pass_s'), '');
 // Store listing text fits Apple's limits and the deliver metadata folder matches the doc
 {
-  const { parseListing, listingProblems } = await import('./store-metadata.mjs');
+  const { parseListing, listingProblems, playProblems } = await import('./store-metadata.mjs');
   const parsed = parseListing(read('docs/store-listing.md'));
   const problems = listingProblems(parsed);
   ok('store listing within App Store limits', problems.length === 0, problems.join('; '));
   const gen = path.join(root, 'fastlane/metadata/en-US/description.txt');
   ok('fastlane metadata matches docs/store-listing.md', existsSync(gen) && readFileSync(gen, 'utf8').trim() === (parsed.fields['Description'] ?? '').trim(), 'run npm run store:metadata');
+  const play = parseListing(read('docs/play-listing.md'));
+  const pp = playProblems(play);
+  ok('Play listing within Play Console limits', pp.length === 0, pp.join('; '));
+  const pgen = path.join(root, 'fastlane/metadata/android/en-US/full_description.txt');
+  ok('fastlane Play metadata matches docs/play-listing.md', existsSync(pgen) && readFileSync(pgen, 'utf8').trim() === (play.fields['Full description'] ?? '').trim(), 'run npm run store:metadata');
 }
 // Server treats per-season passes and clout packs as consumables
 ok('server consumable rule covers pass seasons', read('server/index.mjs').includes('ss_pass_s'));

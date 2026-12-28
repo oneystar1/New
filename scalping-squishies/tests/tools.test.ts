@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { parseListing, listingProblems, FIELDS } from '../tools/store-metadata.mjs';
+import { parseListing, listingProblems, playProblems, FIELDS, PLAY_FIELDS } from '../tools/store-metadata.mjs';
 import { readFileSync } from 'node:fs';
 
 describe('store listing metadata', () => {
@@ -16,5 +16,14 @@ describe('store listing metadata', () => {
     expect(problems.some((p) => p.startsWith('Keywords: contains whitespace'))).toBe(true);
     expect(problems).toContain('Support URL: missing or not https');
     expect(problems).toContain('Description: missing');
+  });
+  it('parses the Play listing doc within Play Console limits and flags oversize fields', () => {
+    const play = parseListing(readFileSync(new URL('../docs/play-listing.md', import.meta.url), 'utf8'));
+    expect(playProblems(play)).toEqual([]);
+    for (const name of Object.keys(PLAY_FIELDS)) expect(play.fields[name].length).toBeGreaterThan(0);
+    expect(play.fields['Short description'].length).toBeLessThanOrEqual(80);
+    const bad = parseListing('# x\n\n## App name (30)\n\nCamp\n\n## Short description (80)\n\n' + 'B'.repeat(81) + '\n');
+    expect(playProblems(bad)).toContain('Short description: 81 characters, limit 80');
+    expect(playProblems(bad)).toContain('Full description: missing');
   });
 });

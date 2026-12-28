@@ -8,8 +8,8 @@ Mark done with the date. Add anything noticed during a cycle.
 
 | # | Area | Item | Size | Added |
 | --- | --- | --- | --- | --- |
-| 118 | launch | Play Store listing: generate `fastlane/metadata/android` from `docs/play-listing.md` the same way once the Android project exists | tiny | 2026-12-27 |
-| 119 | polish | Weekly report: compare Lucky Hour pulls with last week like the other tiles | tiny | 2026-12-27 |
+| 121 | retention | Login calendar: tap a future day to preview the reward in a toast; animate the check when today is claimed | tiny | 2026-12-28 |
+| 122 | launch | Android workflow: call `fastlane supply` with `fastlane/metadata/android` once the Android project exists, mirroring the iOS metadata lane | small | 2026-12-28 |
 | 44 | launch | Landing page store badges: swap the "Coming to" placeholders for real App Store and Google Play links once the listings exist (public/press/index.html) | tiny | 2026-12-02 |
 
 ## Done
@@ -33,6 +33,9 @@ Mark done with the date. Add anything noticed during a cycle.
 | 115 | retention | Weekly report says how many pulls landed in Lucky Hour (`DayLog.luckyPulls`, `WeeklyReport.luckyPulls`) | 2026-12-27 |
 | 114 | polish | Header banner strip pauses while hovered or focused and has previous/next buttons (`stripIndex`) | 2026-12-27 |
 | 117 | launch | `npm run store:metadata` turns `docs/store-listing.md` into fastlane deliver metadata with Apple limit checks; `fastlane ios metadata` uploads it without a build; preflight checks both | 2026-12-27 |
+| 120 | retention | Seven-day login calendar under the daily card on the Hunt tab: claimed, today and upcoming days with reward icons (`dailyCalendar`, `rewardIcon`) | 2026-12-28 |
+| 119 | polish | Weekly report compares Lucky Hour pulls with the week before (arrow and personal-best line) | 2026-12-28 |
+| 118 | launch | `npm run store:metadata` also writes `fastlane/metadata/android/en-US` from `docs/play-listing.md` with Play Console limit checks; preflight covers both | 2026-12-28 |
 | 109 | polish | Haul screen says when the pity timer paid out (`PullView.pity`) | 2026-12-25 |
 | 108 | launch | RevenueCat refunds revoke: grants carry the original transaction id as `ref`; CANCELLATION by customer support and early EXPIRATION revoke still-active grants, plain unsubscribe keeps access | 2026-12-25 |
 | 106 | polish | Escape in gameplay overlays: haul screen and the done phase of a restock close, relocate sheet closes; live camp and doors phases ignore it | 2026-12-24 |

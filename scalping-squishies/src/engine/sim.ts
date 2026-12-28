@@ -779,6 +779,29 @@ export const DAILY_REWARDS: Reward[] = [
   { kind: 'clout', amount: 25 },
 ];
 
+export interface CalendarDay { day: number; reward: Reward; state: 'claimed' | 'today' | 'upcoming' }
+/** The 7-day login cycle as the Hunt tab shows it: days already claimed in this cycle, the day waiting (or just
+ *  claimed) today, and the rest. A broken streak restarts the cycle, so the calendar restarts with it. */
+export function dailyCalendar(s: GameState, now: number): CalendarDay[] {
+  const claimedToday = !dailyAvailable(s, now);
+  // Day the next claim lands on: streak continues when yesterday (or a shielded gap) was claimed, else restarts at 1.
+  const continues = s.lastDailyClaim === yesterdayKey(now) || (s.lastDailyClaim === todayKey(now - 2 * 86_400_000) && streakShieldReady(s, now));
+  const todayDay = claimedToday ? ((s.dailyStreak - 1) % DAILY_REWARDS.length) + 1 : continues ? (s.dailyStreak % DAILY_REWARDS.length) + 1 : 1;
+  return DAILY_REWARDS.map((reward, i) => {
+    const day = i + 1;
+    return { day, reward, state: day < todayDay ? 'claimed' : day === todayDay ? 'today' : 'upcoming' };
+  });
+}
+export function rewardIcon(r: Reward): string {
+  switch (r.kind) {
+    case 'cash': return '💵';
+    case 'clout': return '💠';
+    case 'boost': return '⚡';
+    case 'pulls': return '🎁';
+    case 'item': return '⭐';
+  }
+}
+
 /** One-line weekly digest for the iOS notification: what is waiting on the shelf. */
 export function collectorDigest(s: GameState, now: number, seasonDaysLeft: number | null): string {
   const parts: string[] = [];
@@ -845,7 +868,7 @@ export function logTick(s: GameState, now: number): void {
   }
   s.logMark = { pulls: s.stats.pulls, clout: s.clout };
 }
-export interface WeeklyReport { restocks: number; grabbed: number; bestHaul: number; flips: number; flipCash: number; pulls: number; /** Of those pulls, how many landed in Lucky Hour. */ luckyPulls: number; clout: number; activeDays: number; /** Oldest to today: which of the 7 days had activity. */ activeDots: boolean[]; /** Weekday letters matching activeDots. */ dayLetters: string[]; verdict: string; /** "Personal best" line when a tile beats last week by 50% or more, else ''. */ best: string; /** The week before (days 7 to 13 back), or null when nothing was logged then. */ prev: { restocks: number; grabbed: number; bestHaul: number; flips: number; pulls: number; clout: number } | null }
+export interface WeeklyReport { restocks: number; grabbed: number; bestHaul: number; flips: number; flipCash: number; pulls: number; /** Of those pulls, how many landed in Lucky Hour. */ luckyPulls: number; clout: number; activeDays: number; /** Oldest to today: which of the 7 days had activity. */ activeDots: boolean[]; /** Weekday letters matching activeDots. */ dayLetters: string[]; verdict: string; /** "Personal best" line when a tile beats last week by 50% or more, else ''. */ best: string; /** The week before (days 7 to 13 back), or null when nothing was logged then. */ prev: { restocks: number; grabbed: number; bestHaul: number; flips: number; pulls: number; luckyPulls: number; clout: number } | null }
 /** Totals for today and the six days before it, plus a one-line verdict. */
 export function weeklyReport(s: GameState, now: number): WeeklyReport {
   const r: WeeklyReport = { restocks: 0, grabbed: 0, bestHaul: 0, flips: 0, flipCash: 0, pulls: 0, luckyPulls: 0, clout: 0, activeDays: 0, activeDots: [], dayLetters: [], verdict: '', best: '', prev: null };
@@ -864,8 +887,8 @@ export function weeklyReport(s: GameState, now: number): WeeklyReport {
   for (let i = 7; i < 14; i++) {
     const d = s.log[todayKey(now - i * 86_400_000)];
     if (!d) continue;
-    const p = r.prev ?? (r.prev = { restocks: 0, grabbed: 0, bestHaul: 0, flips: 0, pulls: 0, clout: 0 });
-    p.restocks += d.restocks; p.grabbed += d.grabbed; p.flips += d.flips; p.pulls += d.pulls; p.clout += d.clout;
+    const p = r.prev ?? (r.prev = { restocks: 0, grabbed: 0, bestHaul: 0, flips: 0, pulls: 0, luckyPulls: 0, clout: 0 });
+    p.restocks += d.restocks; p.grabbed += d.grabbed; p.flips += d.flips; p.pulls += d.pulls; p.luckyPulls += d.luckyPulls ?? 0; p.clout += d.clout;
     if (d.bestHaul > p.bestHaul) p.bestHaul = d.bestHaul;
   }
   r.best = personalBest(r);
@@ -883,7 +906,7 @@ export function personalBest(r: WeeklyReport): string {
   if (!r.prev) return '';
   const labels: Record<keyof NonNullable<WeeklyReport['prev']>, (n: number) => string> = {
     restocks: (n) => `${n} restock${n === 1 ? '' : 's'}`, grabbed: (n) => `${n} units`, flips: (n) => `${n} flip${n === 1 ? '' : 's'}`,
-    bestHaul: (n) => `a ${formatCash(n)} haul`, pulls: (n) => `${n} pull${n === 1 ? '' : 's'}`, clout: (n) => `${n} Clout`,
+    bestHaul: (n) => `a ${formatCash(n)} haul`, pulls: (n) => `${n} pull${n === 1 ? '' : 's'}`, luckyPulls: (n) => `${n} Lucky Hour pull${n === 1 ? '' : 's'}`, clout: (n) => `${n} Clout`,
   };
   let bestKey: keyof NonNullable<WeeklyReport['prev']> | null = null, bestRatio = PERSONAL_BEST_RATIO;
   for (const k of Object.keys(labels) as (keyof NonNullable<WeeklyReport['prev']>)[]) {

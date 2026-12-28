@@ -1,6 +1,6 @@
 import { useState, useCallback } from 'react';
 import { useGame } from '../engine/store';
-import { computeModifiers, tapValue, dailyAvailable, DAILY_REWARDS, highestUnlockedStore, streakShieldReady, nextStreakMilestone, rewardLabel } from '../engine/sim';
+import { computeModifiers, tapValue, dailyAvailable, DAILY_REWARDS, highestUnlockedStore, streakShieldReady, nextStreakMilestone, rewardLabel, dailyCalendar, rewardIcon } from '../engine/sim';
 import { MISSION_POOL } from '../engine/data/missions';
 import { STORE_BY_ID, STORES } from '../engine/data/stores';
 import { restockReady, isBanned } from '../engine/restock';
@@ -116,6 +116,14 @@ export function HuntTab() {
           {(() => { const nm = nextStreakMilestone(s.dailyStreak); const left = nm.streak - s.dailyStreak; return <div className="sub" style={{ color: 'var(--gold)' }}>🏆 {left === 1 ? 'Tomorrow' : `${left} days`} to "{nm.label}": +{rewardLabel(nm.reward)}</div>; })()}
         </div>
         <button className="btn mint sm" disabled={!daily} onClick={claimDailyReward} aria-label={daily ? 'Claim daily reward' : 'Daily reward claimed'}>{daily ? 'Claim' : '✓'}</button>
+      </div>
+      <div className="login-cal" role="list" aria-label="Seven-day login rewards">
+        {dailyCalendar(s, now).map((d) => (
+          <div key={d.day} role="listitem" className={`login-day ${d.state}`} title={`Day ${d.day}: ${rewardLabel(d.reward)}`} aria-label={`Day ${d.day}, ${rewardLabel(d.reward)}, ${d.state === 'claimed' ? 'claimed' : d.state === 'today' ? (daily ? 'today' : 'claimed today') : 'upcoming'}`}>
+            <span className="login-ico">{d.state === 'claimed' || (d.state === 'today' && !daily) ? '✓' : rewardIcon(d.reward)}</span>
+            <span className="login-lbl">{d.day === 7 ? 'Day 7' : `D${d.day}`}</span>
+          </div>
+        ))}
       </div>
 
       <SeasonCard />

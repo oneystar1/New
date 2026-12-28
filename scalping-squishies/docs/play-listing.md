@@ -1,8 +1,10 @@
 # Google Play listing pack
 
 Everything the Play Console asks for on the store listing and the Data
-safety form, ready to paste. Mirrors `docs/store-listing.md`; the name is
-subject to the same trademark decision.
+safety form. Mirrors `docs/store-listing.md`; the name is subject to the
+same trademark decision. `npm run store:metadata` writes the listing
+sections to `fastlane/metadata/android/en-US` for `fastlane supply` and
+checks Google's limits; edit here, never the generated files.
 
 ## App name (30)
 

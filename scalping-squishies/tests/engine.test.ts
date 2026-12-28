@@ -484,16 +484,16 @@ describe('weekly report', () => {
     expect(weeklyReportText(weeklyReport(s, now))).toMatch(/^My week in Camp the Line: 17 restocks, 38 units, 17 flips, 0 pulls, best haul/);
     expect(dayLog(s, now).restocks).toBe(11);
     const wk = weeklyReport(s, now);
-    expect(wk.prev).toEqual({ restocks: 5, grabbed: 20, bestHaul: 104, flips: 5, pulls: 0, clout: 0 }); // days 7..11 back exist, 12 and 13 do not
+    expect(wk.prev).toEqual({ restocks: 5, grabbed: 20, bestHaul: 104, flips: 5, pulls: 0, luckyPulls: 0, clout: 0 }); // days 7..11 back exist, 12 and 13 do not
     for (let d = 12; d < 24; d++) logFlip(s, T0 + d * DAY, 1);
     expect(Object.keys(s.log).length).toBe(LOG_KEEP_DAYS);
     expect(weeklyReport(initialState(T0), T0).prev).toBeNull();
     expect(weeklyReport(initialState(T0), T0).best).toBe('');
     const { personalBest } = await import('../src/engine/sim');
     const base = weeklyReport(initialState(T0), T0);
-    expect(personalBest({ ...base, restocks: 6, flips: 10, prev: { restocks: 4, grabbed: 0, bestHaul: 0, flips: 4, pulls: 0, clout: 0 } })).toBe('Personal best: 10 flips, up 150% on last week.');
-    expect(personalBest({ ...base, restocks: 5, prev: { restocks: 4, grabbed: 0, bestHaul: 0, flips: 0, pulls: 0, clout: 0 } })).toBe(''); // under 50%
-    expect(personalBest({ ...base, bestHaul: 300, prev: { restocks: 0, grabbed: 0, bestHaul: 100, flips: 0, pulls: 0, clout: 0 } })).toMatch(/^Personal best: a \$300(\.00)? haul, up 200%/);
+    expect(personalBest({ ...base, restocks: 6, flips: 10, prev: { restocks: 4, grabbed: 0, bestHaul: 0, flips: 4, pulls: 0, luckyPulls: 0, clout: 0 } })).toBe('Personal best: 10 flips, up 150% on last week.');
+    expect(personalBest({ ...base, restocks: 5, prev: { restocks: 4, grabbed: 0, bestHaul: 0, flips: 0, pulls: 0, luckyPulls: 0, clout: 0 } })).toBe(''); // under 50%
+    expect(personalBest({ ...base, bestHaul: 300, prev: { restocks: 0, grabbed: 0, bestHaul: 100, flips: 0, pulls: 0, luckyPulls: 0, clout: 0 } })).toMatch(/^Personal best: a \$300(\.00)? haul, up 200%/);
     expect(migrate({ cash: 1 }, T0).log).toEqual({});
     const old = migrate({ cash: 1, clout: 9, log: { '2026-01-01': { restocks: 1, grabbed: 2, bestHaul: 3, haulCash: 3, flips: 0, flipCash: 0 } } }, T0);
     expect(old.log['2026-01-01'].pulls).toBe(0);
@@ -1037,5 +1037,40 @@ describe('header banner strip', () => {
     expect(stripIndex(0, 3, -1)).toBe(2);
     expect(stripIndex(0, 3, 3)).toBe(0);
     expect(stripIndex(0, 0, null)).toBe(0);
+  });
+});
+
+describe('daily login calendar', () => {
+  it('marks claimed, today and upcoming days, follows the streak, and restarts after a broken streak', async () => {
+    const { dailyCalendar, claimDaily, DAILY_REWARDS } = await import('../src/engine/sim');
+    const DAY = 86_400_000;
+    const s = initialState(T0);
+    s.season.id = null;
+    const states = (now: number) => dailyCalendar(s, now).map((d) => d.state[0]).join('');
+    expect(states(T0)).toBe('tuuuuuu'); // fresh player: day 1 waits
+    claimDaily(s, T0, () => 0);
+    expect(states(T0)).toBe('tuuuuuu'); // still "today", just claimed
+    expect(states(T0 + DAY)).toBe('ctuuuuu'); // tomorrow, before claiming: day 2 waits
+    for (let i = 1; i < 7; i++) claimDaily(s, T0 + i * DAY, () => 0);
+    expect(states(T0 + 6 * DAY)).toBe('cccccct');
+    expect(states(T0 + 7 * DAY)).toBe('tuuuuuu'); // cycle wraps to day 1 of the next week
+    expect(dailyCalendar(s, T0).map((d) => d.reward)).toEqual(DAILY_REWARDS);
+    // miss two days with no shield: the next claim restarts at day 1
+    const late = initialState(T0);
+    late.season.id = null;
+    claimDaily(late, T0, () => 0); claimDaily(late, T0 + DAY, () => 0);
+    late.streakShieldUsedOn = (await import('../src/engine/math')).todayKey(T0 + DAY); // shield spent
+    expect(dailyCalendar(late, T0 + 4 * DAY).map((d) => d.state[0]).join('')).toBe('tuuuuuu');
+  });
+  it('lucky hour pulls compare with the week before like the other tiles', async () => {
+    const { weeklyReport, dayLog, personalBest } = await import('../src/engine/sim');
+    const DAY = 86_400_000;
+    const s = initialState(T0);
+    dayLog(s, T0).luckyPulls = 6; dayLog(s, T0).pulls = 6;
+    dayLog(s, T0 - 8 * DAY).luckyPulls = 2; dayLog(s, T0 - 8 * DAY).pulls = 2;
+    const r = weeklyReport(s, T0);
+    expect(r.luckyPulls).toBe(6);
+    expect(r.prev?.luckyPulls).toBe(2);
+    expect(personalBest(r)).toMatch(/Lucky Hour pulls, up 200%/);
   });
 });
