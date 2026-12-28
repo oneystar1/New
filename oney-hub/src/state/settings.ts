@@ -9,6 +9,13 @@ export interface Settings {
   clock24h: boolean;
   /** Simulated replies instead of calling the webhook. */
   demoMode: boolean;
+  /** Which live service answers when Demo Mode is off. */
+  liveBackend: 'grok' | 'webhook';
+  /** OpenAI-style chat API. Defaults to xAI; any compatible server works. */
+  grokBaseUrl: string;
+  /** Stored in plain text on this device, like the webhook token. */
+  grokApiKey: string;
+  grokModel: string;
   webhookUrl: string;
   /** Stored in plain text on this device. Move to the OS keychain before shipping. */
   webhookToken: string;
@@ -19,6 +26,10 @@ export interface Settings {
   /** Seconds after a reply before the drawer closes itself. 0 = stay open. */
   autoDismissSeconds: number;
 }
+
+export const DEFAULT_GROK_BASE_URL = 'https://api.x.ai/v1';
+/** xAI renames models over time; Settings can list the ones your key can use. */
+export const DEFAULT_GROK_MODEL = 'grok-4';
 
 const STORAGE_KEY = 'oney-hub.settings.v1';
 
@@ -36,6 +47,10 @@ export function defaultSettings(): Settings {
     micMuted: false,
     clock24h: false,
     demoMode: true,
+    liveBackend: 'grok',
+    grokBaseUrl: DEFAULT_GROK_BASE_URL,
+    grokApiKey: '',
+    grokModel: DEFAULT_GROK_MODEL,
     webhookUrl: '',
     webhookToken: '',
     speakReplies: false,

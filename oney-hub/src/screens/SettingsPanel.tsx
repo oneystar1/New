@@ -4,7 +4,8 @@ import { IconButton } from '../components/IconButton';
 import { Toggle } from '../components/Toggle';
 import { EMBEDDED_APPS, EMBEDDED_APP_IDS } from '../config/apps';
 import { platform, type DrmState } from '../services/platform';
-import { defaultAppUrls, normaliseUrl } from '../state/settings';
+import { BotClientError, listGrokModels } from '../services/botClient';
+import { DEFAULT_GROK_BASE_URL, DEFAULT_GROK_MODEL, defaultAppUrls, normaliseUrl } from '../state/settings';
 import { useHub } from '../state/store';
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
@@ -64,7 +65,7 @@ function Field({ label, value, onCommit, placeholder, type = 'text' }: FieldProp
   );
 }
 
-function Segmented<T extends number>({ value, options, onChange, label }: { value: T; options: [T, string][]; onChange(v: T): void; label: string }) {
+function Segmented<T extends number | string>({ value, options, onChange, label }: { value: T; options: [T, string][]; onChange(v: T): void; label: string }) {
   return (
     <div className="flex shrink-0 rounded-2xl border border-line bg-ink/80 p-1.5" role="radiogroup" aria-label={label}>
       {options.map(([v, text]) => (
@@ -117,6 +118,87 @@ function DrmRow() {
         {drm ? `${DRM_TEXT[drm.state]}${drm.version ? ` · ${drm.version}` : ''}` : 'Browser'}
       </span>
     </Row>
+  );
+}
+
+/** xAI connection: key, model, and a test that lists the models the key can use. */
+function GrokFields() {
+  const { settings, updateSettings } = useHub();
+  const [test, setTest] = useState<{ state: 'idle' | 'busy' | 'ok' | 'error'; text?: string; models?: string[] }>({ state: 'idle' });
+
+  const runTest = async () => {
+    setTest({ state: 'busy' });
+    try {
+      const models = await listGrokModels(settings.grokBaseUrl, settings.grokApiKey);
+      setTest({ state: 'ok', models, text: `Connected. ${models.length} model${models.length === 1 ? '' : 's'} available. Tap one to use it.` });
+    } catch (err) {
+      setTest({ state: 'error', text: err instanceof BotClientError ? err.message : 'The test failed.' });
+    }
+  };
+
+  return (
+    <>
+      <Field
+        type="password"
+        label="xAI API key (from console.x.ai, stored on this device)"
+        value={settings.grokApiKey}
+        placeholder="xai-…"
+        onCommit={(v) => updateSettings({ grokApiKey: v.trim() })}
+      />
+      <Field
+        label="Model"
+        value={settings.grokModel}
+        placeholder={DEFAULT_GROK_MODEL}
+        onCommit={(v) => {
+          const model = v.trim() || DEFAULT_GROK_MODEL;
+          updateSettings({ grokModel: model });
+          return model;
+        }}
+      />
+      <Field
+        type="url"
+        label="API address (leave as is for xAI)"
+        value={settings.grokBaseUrl}
+        placeholder={DEFAULT_GROK_BASE_URL}
+        onCommit={(v) => {
+          const url = (normaliseUrl(v) ?? DEFAULT_GROK_BASE_URL).replace(/\/+$/, '');
+          updateSettings({ grokBaseUrl: url });
+          return url;
+        }}
+      />
+      <div className="flex items-center gap-5">
+        <button
+          type="button"
+          onClick={() => void runTest()}
+          disabled={test.state === 'busy'}
+          className="tap glow-soft h-[60px] shrink-0 rounded-full px-7 text-[19px] font-medium text-cyan disabled:opacity-50"
+        >
+          {test.state === 'busy' ? 'Testing…' : 'Test connection'}
+        </button>
+        {test.text && (
+          <span role="status" className={`text-[18px] leading-snug ${test.state === 'error' ? 'text-danger' : 'text-fog'}`}>
+            {test.text}
+          </span>
+        )}
+      </div>
+      {test.models && test.models.length > 0 && (
+        <div className="flex flex-wrap gap-3">
+          {test.models.map((model) => (
+            <button
+              key={model}
+              type="button"
+              aria-pressed={model === settings.grokModel}
+              onClick={() => updateSettings({ grokModel: model })}
+              className={`tap h-[52px] rounded-full border px-5 font-mono text-[16px] ${
+                model === settings.grokModel ? 'border-cyan/70 bg-cyan/10 text-cyan' : 'border-line text-fog'
+              }`}
+            >
+              {model}
+            </button>
+          ))}
+        </div>
+      )}
+    </>
   );
 }
 
@@ -184,27 +266,41 @@ export function SettingsPanel() {
             </Section>
 
             <Section title="Grok Bot">
-              <Row label="Demo Mode" hint="Simulated replies per bot. Turn off to call your webhook.">
+              <Row label="Demo Mode" hint="Simulated replies per bot. Turn off to ask the real Grok.">
                 <Toggle label="Demo Mode" checked={settings.demoMode} onChange={(demoMode) => updateSettings({ demoMode })} />
               </Row>
+              <Row label="When Demo Mode is off, ask">
+                <Segmented
+                  label="Live service"
+                  value={settings.liveBackend}
+                  onChange={(liveBackend) => updateSettings({ liveBackend })}
+                  options={[['grok', 'xAI Grok'], ['webhook', 'My webhook']]}
+                />
+              </Row>
+              {settings.liveBackend === 'grok' ? (
+                <GrokFields />
+              ) : (
+                <>
               <Field
-                type="url"
-                label="Webhook URL"
-                value={settings.webhookUrl}
-                placeholder="https://your-server.example/grok-bot"
-                onCommit={(v) => {
-                  const url = v.trim() ? (normaliseUrl(v) ?? v.trim()) : '';
-                  updateSettings({ webhookUrl: url });
-                  return url;
-                }}
-              />
-              <Field
-                type="password"
-                label="Bearer token (stored on this device)"
-                value={settings.webhookToken}
-                placeholder="Paste token"
-                onCommit={(v) => updateSettings({ webhookToken: v.trim() })}
-              />
+                  type="url"
+                  label="Webhook URL"
+                  value={settings.webhookUrl}
+                  placeholder="https://your-server.example/grok-bot"
+                  onCommit={(v) => {
+                    const url = v.trim() ? (normaliseUrl(v) ?? v.trim()) : '';
+                    updateSettings({ webhookUrl: url });
+                    return url;
+                  }}
+                />
+                <Field
+                  type="password"
+                  label="Bearer token (stored on this device)"
+                  value={settings.webhookToken}
+                  placeholder="Paste token"
+                  onCommit={(v) => updateSettings({ webhookToken: v.trim() })}
+                />
+                </>
+              )}
               <Row label="Speak replies aloud" hint="Uses the system voice for now. Piper will replace it on the Pi.">
                 <Toggle label="Speak replies aloud" checked={settings.speakReplies} onChange={(speakReplies) => updateSettings({ speakReplies })} />
               </Row>

@@ -72,8 +72,17 @@ export function GrokOverlay() {
   messagesRef.current = messages;
 
   const client = useMemo(
-    () => createBotClient({ demoMode: settings.demoMode, webhookUrl: settings.webhookUrl, webhookToken: settings.webhookToken }),
-    [settings.demoMode, settings.webhookUrl, settings.webhookToken],
+    () =>
+      createBotClient({
+        demoMode: settings.demoMode,
+        liveBackend: settings.liveBackend,
+        grokBaseUrl: settings.grokBaseUrl,
+        grokApiKey: settings.grokApiKey,
+        grokModel: settings.grokModel,
+        webhookUrl: settings.webhookUrl,
+        webhookToken: settings.webhookToken,
+      }),
+    [settings.demoMode, settings.liveBackend, settings.grokBaseUrl, settings.grokApiKey, settings.grokModel, settings.webhookUrl, settings.webhookToken],
   );
   const speech = useMemo(() => createSpeech({ speakReplies: settings.speakReplies }), [settings.speakReplies]);
   useEffect(() => () => {
@@ -248,7 +257,7 @@ export function GrokOverlay() {
               <span className="text-right">
                 <span className="block text-[20px] font-medium">Demo Mode</span>
                 <span className="block font-mono text-[13px] uppercase tracking-[0.14em] text-fog">
-                  {settings.demoMode ? 'Simulated replies' : 'Live webhook'}
+                  {settings.demoMode ? 'Simulated replies' : settings.liveBackend === 'grok' ? `Live · ${settings.grokModel}` : 'Live webhook'}
                 </span>
               </span>
               <Toggle label="Demo Mode" checked={settings.demoMode} onChange={(demoMode) => updateSettings({ demoMode })} />

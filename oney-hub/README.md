@@ -67,7 +67,7 @@ src/
   data/verses.json   daily verses
   state/             store.tsx (app state), settings.ts (persisted settings)
   services/
-    botClient.ts     BotClient interface, DemoBotClient, WebhookBotClient
+    botClient.ts     BotClient interface; Demo, Grok (xAI) and Webhook clients
     demoReplies.ts   simulated per-bot replies
     speech.ts        SpeechToText / TextToSpeech interfaces + simulated/browser versions
     media.ts         pause / resume / mute for embedded apps
@@ -82,12 +82,31 @@ The UI is drawn on a fixed 1920x1200 stage and scaled uniformly to the window
 (`components/Stage.tsx`), so the preview window shows exactly what the panel will,
 and a panel with a different resolution still gets a correctly proportioned UI.
 
-## Connecting the real Grok Bot
+## Connecting the real Grok
 
-1. Settings → Grok Bot → turn **Demo Mode** off.
-2. Enter the webhook URL and Bearer token.
+Grok is xAI's cloud model, so it cannot run on the Pi itself. The hub calls xAI
+directly, with no server of your own in between:
 
-`src/services/botClient.ts` then sends:
+1. Create an API key at [console.x.ai](https://console.x.ai) (API use is billed by xAI
+   separately from any Grok or X subscription).
+2. Settings → Grok Bot → paste the key, tap **Test connection**, and tap one of the
+   models it lists.
+3. Turn **Demo Mode** off.
+
+`GrokBotClient` in `src/services/botClient.ts` sends `POST <API address>/chat/completions`
+with a system prompt built from the active bot's `persona` in `src/config/bots.ts`
+(which is how Jarvis, Shuri and the others keep their voices), the conversation so
+far, and the new message. Replies are asked to be one to three plain sentences so
+they fit the drawer and can be spoken.
+
+The API is the common OpenAI-style one, so changing **API address** points the same
+client at any compatible server, for example a local model served by Ollama
+(`http://<host>:11434/v1`) if you ever want a fully offline bot.
+
+### Using your own webhook instead
+
+Settings → Grok Bot → "When Demo Mode is off, ask" → **My webhook**, then enter the
+URL and Bearer token. `WebhookBotClient` sends:
 
 ```
 POST <webhook URL>
@@ -100,13 +119,12 @@ Content-Type: application/json
 ```
 
 The reply can be plain text or JSON with the text in `reply`, `text`, `message`,
-`output`, `response`, `answer`, `content`, or `choices[0].message.content`. Adjust
-`buildPayload` / `extractReply` if your endpoint differs. In Electron the request is
-made from the main process, so CORS does not apply.
+`output`, `response`, `answer`, `content`, or `choices[0].message.content`.
 
-The token is stored in plain text in the app's local storage. That is fine for a
-prototype on your own device; move it to the OS keychain (`safeStorage`) before
-sharing the device or the build.
+In Electron both kinds of request are made from the main process, so CORS does not
+apply. The API key and token are stored in plain text in the app's local storage.
+That is fine for a prototype on your own device; move them to the OS keychain
+(`safeStorage`) before sharing the device or the build.
 
 ## Speech (later)
 

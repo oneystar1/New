@@ -196,10 +196,10 @@ app.whenReady().then(() => {
   ipcMain.handle('oney:quit', () => app.quit());
   ipcMain.handle('oney:get-drm', () => drm);
 
-  /** POST the bot webhook from Node so it is not blocked by CORS. */
+  /** Make the bot's HTTP calls (xAI API or webhook) from Node so CORS does not apply. */
   ipcMain.handle(
     'oney:bot-webhook',
-    async (_e, req: { url: string; token?: string; payload: unknown; timeoutMs?: number }) => {
+    async (_e, req: { url: string; method?: 'GET' | 'POST'; token?: string; payload?: unknown; timeoutMs?: number }) => {
       let url: URL;
       try {
         url = new URL(req.url);
@@ -211,13 +211,13 @@ app.whenReady().then(() => {
       }
       try {
         const res = await fetch(url, {
-          method: 'POST',
+          method: req.method ?? 'POST',
           headers: {
             'Content-Type': 'application/json',
             ...(req.token ? { Authorization: `Bearer ${req.token}` } : {}),
           },
-          body: JSON.stringify(req.payload),
-          signal: AbortSignal.timeout(req.timeoutMs ?? 30_000),
+          body: req.method === 'GET' ? undefined : JSON.stringify(req.payload),
+          signal: AbortSignal.timeout(req.timeoutMs ?? 60_000),
         });
         return { ok: res.ok, status: res.status, body: await res.text() };
       } catch (err) {

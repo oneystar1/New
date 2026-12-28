@@ -24,7 +24,7 @@ export interface OneyBridge {
   quit(): Promise<void>;
   getDrm(): Promise<DrmState>;
   onDrm(cb: (drm: DrmState) => void): () => void;
-  botWebhook(req: { url: string; token?: string; payload: unknown; timeoutMs?: number }): Promise<WebhookResult>;
+  botWebhook(req: { url: string; method?: 'GET' | 'POST'; token?: string; payload?: unknown; timeoutMs?: number }): Promise<WebhookResult>;
   onMode(cb: (mode: { kiosk: boolean }) => void): () => void;
   onShortcut(cb: (name: string) => void): () => void;
 }
