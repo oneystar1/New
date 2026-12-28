@@ -170,14 +170,19 @@ function startGauntlet(){G.gauntlet={stage:1,t:0,spawnT:G.t+60};G.ents=G.ents.fi
 // Boss Rush: every boss and mini-boss in the trophy room, back to back, on one clock. Opens at the pedestal once all eight are beaten.
 const RUSH_ORDER=[['toad','MAGMA TOAD','"Back for seconds?"',35,9],['golem','COAL GOLEM','It does not speak. It leans.',35,8],['bogtoad','BOG TOAD','"Dry floor. Rude."',35,9],['butler','GUMDROP BUTLER','"The second course, sir."',35,8],['chewy','SIR CHEWY','"Have at thee, pudding."',35,8],
   ['marshal','FROST MARSHAL','"At ease. Forever."',35,8],['kraken','KRAKEN','Something wet rises through the flagstones.',35,8],['ovenlord','OVEN LORD','"Room for one more in the kitchen?"',35,8],['boss','PYRE LORD','"You again. Fine. AGAIN."',35,7]];
+const BOSS_FLAG_OF={toad:'toadDead',golem:'golemDead',bogtoad:'bogtoadDead',butler:'butlerDead',chewy:'chewyDead',marshal:'marshalDead',kraken:'krakenDead',ovenlord:'ovenDead',boss:'bossDead'};
+function rematchCount(){return RUSH_ORDER.filter(r=>G.bestBoss&&G.bestBoss[r[0]]!=null).length;}
+function startRematch(i){const[kind,title]=RUSH_ORDER[i];G.gauntlet={rush:true,rematch:i,i,t:0,spawnT:G.t+60,stage:0,splits:[]};G.ents=G.ents.filter(e=>!e.boss&&!e.mini&&!e.tent);G.shots=[];G.flags.bossFight=true;say(["The plaque glows. One plinth hums. "+title.charAt(0)+title.slice(1).toLowerCase()+" is coming back for seconds."]);}
+function finishRematch(g){const kind=RUSH_ORDER[g.rematch][0],title=RUSH_ORDER[g.rematch][1],t=g.t;G.bestBoss=G.bestBoss||{};const best=G.bestBoss[kind]==null||t<G.bestBoss[kind];if(best)G.bestBoss[kind]=t;
+  G.gauntlet=null;G.flags.bossFight=false;G.bossPhase=0;audio.play('keep');say([title+' rematch won in '+fmtTime(t)+'!'+(best?' A new best time!':' Best: '+fmtTime(G.bestBoss[kind])+'.'),rematchCount()>=RUSH_ORDER.length?'Every plaque has a time under it. The trophy room is a kitchen record board now.':(RUSH_ORDER.length-rematchCount())+' plaque'+(RUSH_ORDER.length-rematchCount()===1?'':'s')+' still without a time.'],null,'REMATCH');saveGame();}
 function rushReady(){return BOSS_FLAGS.every(k=>G.flags[k]);}
 function rushCount(){return BOSS_FLAGS.filter(k=>G.flags[k]).length;}
 function startRush(){G.gauntlet={rush:true,i:0,t:0,spawnT:G.t+60,stage:0,splits:[]};G.ents=G.ents.filter(e=>!e.boss&&!e.mini&&!e.tent);G.shots=[];G.flags.bossFight=true;say(["Every plinth glows at once. The whole menu is coming out of the kitchen..."]);}
 function rushSpawn(g){const[kind,title,text,x,y]=RUSH_ORDER[g.i];const b=mkEnemy({kind,x,y});G.ents.push(b);G.flags.bossFight=true;if(kind==='boss')audio.play('boss');audio.sfx('boss');G.shake=10;G.banner={title,text,t:150};}
 function rushKill(e){const g=G.gauntlet;g.i++;(g.splits||(g.splits=[])).push(g.t);G.shots=[];G.meteors=[];G.patches=[];G.bossPhase=0;for(const x of G.ents)if((x.kind==='crumb'||x.kind==='tent'||x.kind==='snowslime'||x.kind==='ember')&&!x.dead)x.dead=20;
   P.toast=Math.max(0,P.toast-0.25);P.cold=0;P.snared=0;puff(P.x+5,P.y+5,'#9cc8ff',12);audio.sfx('steam'); // the plinths breathe out a cold mist between courses
-  if(g.i>=RUSH_ORDER.length)g.stage=3;else g.spawnT=G.t+90;}
-function finishRush(g){const t=g.t;const best=G.bestRush==null||t<G.bestRush;if(best){G.bestRush=t;try{localStorage.setItem('marshmallow-quest-best-rush',String(t));}catch(e){}}
+  if(g.rematch!=null||g.i>=RUSH_ORDER.length)g.stage=3;else g.spawnT=G.t+90;}
+function finishRush(g){if(g.rematch!=null)return finishRematch(g);const t=g.t;const best=G.bestRush==null||t<G.bestRush;if(best){G.bestRush=t;try{localStorage.setItem('marshmallow-quest-best-rush',String(t));}catch(e){}}
   const sp=(g.splits||[]).map((x,i)=>RUSH_ORDER[i][0].toUpperCase()+' '+fmtTime(x-(g.splits[i-1]||0)));G.flags.rushDone=true;
   G.gauntlet=null;G.flags.bossFight=false;G.bossPhase=0;audio.play('keep');say([`BOSS RUSH cleared in ${fmtTime(t)}!`+(best?' A new best time!':' Best: '+fmtTime(G.bestRush)+'.'),RUSH_ORDER.length+' courses, no seconds. The plinths go dark, satisfied.'].concat(sp.length?['Splits: '+sp.join(', ')+'.']:[]),null,'BOSS RUSH');saveGame();}
 function updateGauntlet(){const g=G.gauntlet;g.t++;

@@ -935,7 +935,7 @@ MAPS.home=interior('Puff\'s Home',3,null,{ox:38,oy:48,objs:[{type:'bed',x:8,y:1,
   rect(m,14,2,12,11,'_');rect(m,19,2,2,11,'c');rect(m,14,13,12,1,'#');rect(m,18,13,4,1,'g'); // throne room and boss door
   rect(m,10,15,3,2,'L');rect(m,27,15,3,2,'L');rect(m,15,5,2,2,'L');rect(m,23,5,2,2,'L');rect(m,29,6,5,5,'L');m.t[8][31]='_';m.objs.push({type:'seal',id:'seal4',x:31,y:8});
   m.t[15][33]='#';m.t[17][33]='#';rect(m,34,15,3,3,'_');m.objs.push({type:'pdoor',id:'closet',x:33,y:16,w:1});m.t[17][31]='o';m.objs.push({type:'chest',id:'frostchest',x:36,y:16,item:'frost3'});
-  m.objs.push({type:'shelf',x:36,y:4,item:'seal',id:'seal3'});m.objs.push({type:'pedestal',x:31,y:5});m.t[29][24]='s';m.objs.push({type:'sign',x:30,y:17,text:"A golden plate with no block in sight. Something heavy must stand here. Someone, perhaps."});
+  m.objs.push({type:'shelf',x:36,y:4,item:'seal',id:'seal3'});m.objs.push({type:'pedestal',x:31,y:5});for(let i=0;i<9;i++)m.objs.push({type:'plaque',i,x:37,y:4+i});m.objs.push({type:'sign',x:35,y:4,text:"RECORD BOARD. One plaque per beaten boss, east wall. Face a plaque and press A for a rematch on the clock. Best times are kept under each."});m.t[29][24]='s';m.objs.push({type:'sign',x:30,y:17,text:"A golden plate with no block in sight. Something heavy must stand here. Someone, perhaps."});
   m.objs.push({type:'warp',x:19,y:31,w:2,h:1,to:'overworld',tx:23,ty:10,dir:0});
   m.objs.push({type:'bossdoor',x:18,y:13,w:4});
   m.objs.push({type:'pdoor',id:'east',x:34,y:21,w:2});m.objs.push({type:'pdoor',id:'west',x:6,y:13,w:2});
@@ -1120,14 +1120,14 @@ function drawSlots(){ctx.fillStyle='rgba(23,17,28,0.96)';ctx.fillRect(0,0,W,H);t
     text(fmtTime(i.playT)+' '+(i.diff==='hard'?'Hard':i.diff==='easy'?'Easy':'Normal')+(i.ngplus?' NG+':i.cleared?(i.rush!=null?' Rush '+fmtTime(i.rush):' Cleared'):'')+' Melts '+i.melts,14,y+36,'#b9a5c6');}
   if(G.t>>4&1)text('A OR B TO CLOSE',W/2,H-16,'#ffb347','center');tapZones=[{x:0,y:0,w:W,h:H,cb:()=>{pressed.a=1;pressedT.a=performance.now();}}];}
 function saveGame(){if(G.demoOn)return;try{const d={flags:G.flags,freed:G.freed,opened:G.opened,q:G.q,taken:G.taken,deaths:G.deaths,lastHome:G.lastHome,cap:P.cap,diff:G.diff,visited:G.visited,
-    coins:G.coins,items:G.items,seals:G.seals,toppings:G.toppings,follower:G.follower,dayT:G.dayT,opts:G.opts,playT:G.playT,cleared:G.cleared,ngplus:G.ngplus,stats:G.stats,badges:G.badges||{},bestRush:G.bestRush,weather:G.weather||'clear',nextWeather:G.nextWeather||null,hat:G.hat||null,v:SAVE_VER,
+    coins:G.coins,items:G.items,seals:G.seals,toppings:G.toppings,follower:G.follower,dayT:G.dayT,opts:G.opts,playT:G.playT,cleared:G.cleared,ngplus:G.ngplus,stats:G.stats,badges:G.badges||{},bestRush:G.bestRush,bestBoss:G.bestBoss||{},weather:G.weather||'clear',nextWeather:G.nextWeather||null,hat:G.hat||null,v:SAVE_VER,
     map:G.map.interior?G.mapName:G.lastHome.map,tx:G.map.interior?Math.floor((P.x+5)/T):G.lastHome.x,ty:G.map.interior?Math.floor((P.y+5)/T):G.lastHome.y};
   localStorage.setItem(saveKey(),JSON.stringify(d));G.hasSave=true;}catch(e){}}
 const SAVE_VER=6;
 function migrateSave(d){if(!d)return d;let v=d.v||3;if(v<4){d.badges=d.badges||{};if(d.stats){d.stats.kills=d.stats.kills||0;d.stats.coins=d.stats.coins||0;}v=4;}if(v<5){d.weather=d.weather||'clear';v=5;}if(v<6){d.hat=d.hat||null;v=6;}d.v=v;return d;}
 function loadSave(){try{const d=migrateSave(JSON.parse(localStorage.getItem(saveKey())));if(!d||!d.flags)return false;
     Object.assign(G,{flags:d.flags,freed:d.freed,opened:d.opened,q:d.q||{},taken:d.taken||{},deaths:d.deaths||0,lastHome:d.lastHome,diff:d.diff||'normal',visited:d.visited||{},
-      coins:d.coins||0,items:d.items||{frost:0,lamp:false,swordLv:1},seals:d.seals||0,toppings:d.toppings||null,follower:d.follower||null,dayT:d.dayT||2600,opts:d.opts||{timer:false,cooling:'normal'},playT:d.playT||0,cleared:!!d.cleared,ngplus:!!d.ngplus,stats:d.stats||{melts:{},causes:{},time:{}},badges:d.badges||{},weather:d.weather||'clear',nextWeather:d.nextWeather||null,hat:d.hat||null});G.puddles=null;P.cap=d.cap||1;
+      coins:d.coins||0,items:d.items||{frost:0,lamp:false,swordLv:1},seals:d.seals||0,toppings:d.toppings||null,follower:d.follower||null,dayT:d.dayT||2600,opts:d.opts||{timer:false,cooling:'normal'},playT:d.playT||0,cleared:!!d.cleared,ngplus:!!d.ngplus,stats:d.stats||{melts:{},causes:{},time:{}},badges:d.badges||{},weather:d.weather||'clear',nextWeather:d.nextWeather||null,bestBoss:d.bestBoss||{},hat:d.hat||null});G.puddles=null;P.cap=d.cap||1;
     G.saved={map:d.map,tx:d.tx,ty:d.ty};return true;}catch(e){return false;}}
 function checkSave(){try{G.hasSave=!!localStorage.getItem(saveKey());const sv=JSON.parse(localStorage.getItem(saveKey()));G.savedCleared=!!(sv&&sv.cleared);}catch(e){G.hasSave=false;G.savedCleared=false;}}
 function takenKey(o){return G.mapName+':'+o.x+','+o.y;}
@@ -1187,6 +1187,7 @@ function interact(){const f=facingTile();let o=objAt(f.i,f.j);const danger=inDan
     const best=G.best!=null?'Best time: '+fmtTime(G.best)+'.':'No time set yet.';
     const rb=G.bestRush!=null?'Rush best: '+fmtTime(G.bestRush)+'.':rushReady()?'BOSS RUSH open: all eight, one clock.':'Boss Rush opens at '+BOSS_FLAGS.length+' bosses beaten ('+rushCount()+' so far).';
     ask('GAUNTLET: Magma Toad, then the Pyre Lord. '+best+' '+rb,rushReady()?['Gauntlet','Boss Rush','Not now']:['Begin','Not now'],i=>{if(i===0)startGauntlet();else if(i===1&&rushReady())startRush();});return true;}
+  if(o.type==='plaque'){if(G.gauntlet)return false;const[kind,title]=RUSH_ORDER[o.i];if(!G.flags[BOSS_FLAG_OF[kind]]){say(["A blank plaque. Whoever earns it has not been beaten yet."],null,'PLAQUE');return true;}const b=G.bestBoss&&G.bestBoss[kind];ask(title+' rematch, one on one, on the clock. '+(b!=null?'Best: '+fmtTime(b)+'.':'No time yet.'),['Fight','Not now'],i=>{if(i===0)startRematch(o.i);});return true;}
   if(o.type==='trophy'){say([o.what==='toadDead'?"A deflated Magma Toad, mounted on a plaque. It still smells faintly of sulfur.":"The Pyre Lord's crown of flame, snuffed and bronzed. The buddies polish it on weekends."],null,'TROPHY');return true;}
   if(o.type==='ovendoor'){if(G.flags.ovenDead){ask('The oven door hangs open. The coils inside are dark. Go in?',['Go in','Not now'],i=>{if(i===0){audio.sfx('door');startFade(()=>{loadMap('oven',9,12,1);saveGame();},1);}});return true;}
     ask("An iron OVEN DOOR, hot to the touch. Scratched into it: 'PREHEATING. DO NOT OPEN.' Open it?",['Open','Not yet'],i=>{if(i===0){audio.sfx('door');startFade(()=>{loadMap('oven',9,12,1);saveGame();},1);}});return true;}
@@ -1273,6 +1274,7 @@ function updateWeather(){const t=G.dayT%14400;if(t===0||t===7200)rollWeather();
   if(rainHere()){if(!G.puddles||G.puddles.map!==G.mapName)seedPuddles();else delete G.puddles.drying;for(let k=0;k<2;k++)G.amb.push({kind:'rain',x:G.cam.x+Math.random()*(W+40),y:G.cam.y-10,vx:-0.5,vy:3.6,life:70,ph:0});
     if(G.t%30===0)tip('rain','RAIN: puddles leave Puff soggy for a while, and fire monsters sulk in the wet.');}
   if(G.lightning>0)G.lightning--;if(rainHere()&&!G.msg&&Math.random()<1/700){G.lightning=10;audio.thunder&&audio.thunder();}
+  if(rainHere()||blizzardHere())G.flags.seen_storm=true;if(fogHere())G.flags.seen_fog=true;if(hailHere())G.flags.seen_hail=true;
   if(fogHere()){if(G.t%10===0)G.amb.push({kind:'fog',x:G.cam.x-40+Math.random()*(W+80),y:G.cam.y+Math.random()*(H-HUD),vx:0.2+Math.random()*0.2,vy:0,life:260,ph:Math.random()*6});if(G.t%30===0)tip('fog','FOG: monsters only notice Puff up close. Slip past them, or let them come to you.');}
   if(rainHere()&&G.mapName==='swamp'&&G.t%30===0)tip('bograin','RAIN IN THE SWAMP: the mud is deeper. Keep to the planks.');
   if(hailHere()){if(G.t%(hard()?14:20)===0){const near=Math.random()<0.5;G.hail.push({x:near?P.x+5+(Math.random()-0.5)*90:G.cam.x+Math.random()*W,y:near?P.y+5+(Math.random()-0.5)*70:G.cam.y+Math.random()*(H-HUD),t:0,dur:40});}
@@ -1337,7 +1339,7 @@ function updatePlayer(){
   if(justPressed('item'))useItem();
   const ci=Math.floor((P.x+P.w/2)/T),cj=Math.floor((P.y+P.h/2)/T);
   P.prompt=null;{const f=facingTile();let o=objAt(f.i,f.j);if(!o){for(const[a,b2]of[[0,1],[0,-1],[1,0],[-1,0]]){const sg=objAt(ci+a,cj+b2,'sign');if(sg){o=sg;break;}}}
-    const usable=o&&((o.type==='sign')||(o.type==='wstone')||(o.type==='statue'&&badgeCount()>=18)||(o.type==='npc')||(o.type==='chest'&&!G.opened[o.id])||o.type==='bed'||(o.type==='shelf'&&!G.flags[o.id])||o.type==='pedestal'||(o.type==='trophy'&&G.flags[o.what])||(o.type==='portrait'&&G.freed[o.who])||o.type==='badges'||o.type==='ovendoor'||o.type==='campfire'||o.type==='block'||(o.type==='beacon'&&!G.flags.beaconLit)||o.type==='cart'||o.type==='lever')&&!(o.type==='chest'&&chestHidden(o));
+    const usable=o&&((o.type==='sign')||(o.type==='wstone')||(o.type==='statue'&&badgeCount()>=18)||(o.type==='npc')||(o.type==='chest'&&!G.opened[o.id])||o.type==='bed'||(o.type==='shelf'&&!G.flags[o.id])||o.type==='pedestal'||(o.type==='trophy'&&G.flags[o.what])||o.type==='plaque'||(o.type==='portrait'&&G.freed[o.who])||o.type==='badges'||o.type==='ovendoor'||o.type==='campfire'||o.type==='block'||(o.type==='beacon'&&!G.flags.beaconLit)||o.type==='cart'||o.type==='lever')&&!(o.type==='chest'&&chestHidden(o));
     if(usable)P.prompt={x:o.x*T+((o.w||1)*T)/2,y:o.y*T-(o.type==='bed'?6:0),push:o.type==='block'};}
   // shallow water: instant cool-down, soggy for a while
   if(puddleAt(ci,cj)&&!P.soggy&&!P.hop&&!P.roll&&!P.falling){P.toast=Math.max(0,P.toast-0.3);P.soggy=300;audio.sfx('splash');puff(P.x+5,P.y+8,'#8fc0ff',6);}
@@ -1388,7 +1390,9 @@ const BADGES=[
   {id:'photo',name:'Say Cheese',desc:'Save a picture in photo mode.',col:'#ffd23f',cond:()=>!!(G.stats&&G.stats.photos>=1)},
   {id:'bog',name:'Bog Standard',desc:'Deflate the Bog Toad.',col:'#5fa84a',cond:()=>!!G.flags.bogtoadDead},
   {id:'tower',name:'Sticky Fingers',desc:'Unseat Sir Chewy at the top of Toffee Tower.',col:'#e0a850',cond:()=>!!G.flags.chewyDead},
-  {id:'yard',name:'Right of Way',desc:'Stop the Licorice Express.',col:'#3c3c52',cond:()=>!!G.flags.trainDead}];
+  {id:'yard',name:'Right of Way',desc:'Stop the Licorice Express.',col:'#3c3c52',cond:()=>!!G.flags.trainDead},
+  {id:'rematch',name:'Second Helpings',desc:'Win a rematch against every boss on the record board.',col:'#d8a040',cond:()=>rematchCount()>=RUSH_ORDER.length},
+  {id:'seasons',name:'Four Seasons',desc:'Stand out in rain, fog and hail.',col:'#9cc8ff',cond:()=>!!(G.flags.seen_storm&&G.flags.seen_fog&&G.flags.seen_hail)}];
 function stat(k){return (G.stats&&G.stats[k])||0;}
 function bump(k,n=1){G.stats=G.stats||{melts:{},causes:{},time:{}};G.stats[k]=(G.stats[k]||0)+n;}
 function badgeCount(){return BADGES.filter(b=>G.badges&&G.badges[b.id]).length;}
@@ -2099,14 +2103,19 @@ function startGauntlet(){G.gauntlet={stage:1,t:0,spawnT:G.t+60};G.ents=G.ents.fi
 // Boss Rush: every boss and mini-boss in the trophy room, back to back, on one clock. Opens at the pedestal once all eight are beaten.
 const RUSH_ORDER=[['toad','MAGMA TOAD','"Back for seconds?"',35,9],['golem','COAL GOLEM','It does not speak. It leans.',35,8],['bogtoad','BOG TOAD','"Dry floor. Rude."',35,9],['butler','GUMDROP BUTLER','"The second course, sir."',35,8],['chewy','SIR CHEWY','"Have at thee, pudding."',35,8],
   ['marshal','FROST MARSHAL','"At ease. Forever."',35,8],['kraken','KRAKEN','Something wet rises through the flagstones.',35,8],['ovenlord','OVEN LORD','"Room for one more in the kitchen?"',35,8],['boss','PYRE LORD','"You again. Fine. AGAIN."',35,7]];
+const BOSS_FLAG_OF={toad:'toadDead',golem:'golemDead',bogtoad:'bogtoadDead',butler:'butlerDead',chewy:'chewyDead',marshal:'marshalDead',kraken:'krakenDead',ovenlord:'ovenDead',boss:'bossDead'};
+function rematchCount(){return RUSH_ORDER.filter(r=>G.bestBoss&&G.bestBoss[r[0]]!=null).length;}
+function startRematch(i){const[kind,title]=RUSH_ORDER[i];G.gauntlet={rush:true,rematch:i,i,t:0,spawnT:G.t+60,stage:0,splits:[]};G.ents=G.ents.filter(e=>!e.boss&&!e.mini&&!e.tent);G.shots=[];G.flags.bossFight=true;say(["The plaque glows. One plinth hums. "+title.charAt(0)+title.slice(1).toLowerCase()+" is coming back for seconds."]);}
+function finishRematch(g){const kind=RUSH_ORDER[g.rematch][0],title=RUSH_ORDER[g.rematch][1],t=g.t;G.bestBoss=G.bestBoss||{};const best=G.bestBoss[kind]==null||t<G.bestBoss[kind];if(best)G.bestBoss[kind]=t;
+  G.gauntlet=null;G.flags.bossFight=false;G.bossPhase=0;audio.play('keep');say([title+' rematch won in '+fmtTime(t)+'!'+(best?' A new best time!':' Best: '+fmtTime(G.bestBoss[kind])+'.'),rematchCount()>=RUSH_ORDER.length?'Every plaque has a time under it. The trophy room is a kitchen record board now.':(RUSH_ORDER.length-rematchCount())+' plaque'+(RUSH_ORDER.length-rematchCount()===1?'':'s')+' still without a time.'],null,'REMATCH');saveGame();}
 function rushReady(){return BOSS_FLAGS.every(k=>G.flags[k]);}
 function rushCount(){return BOSS_FLAGS.filter(k=>G.flags[k]).length;}
 function startRush(){G.gauntlet={rush:true,i:0,t:0,spawnT:G.t+60,stage:0,splits:[]};G.ents=G.ents.filter(e=>!e.boss&&!e.mini&&!e.tent);G.shots=[];G.flags.bossFight=true;say(["Every plinth glows at once. The whole menu is coming out of the kitchen..."]);}
 function rushSpawn(g){const[kind,title,text,x,y]=RUSH_ORDER[g.i];const b=mkEnemy({kind,x,y});G.ents.push(b);G.flags.bossFight=true;if(kind==='boss')audio.play('boss');audio.sfx('boss');G.shake=10;G.banner={title,text,t:150};}
 function rushKill(e){const g=G.gauntlet;g.i++;(g.splits||(g.splits=[])).push(g.t);G.shots=[];G.meteors=[];G.patches=[];G.bossPhase=0;for(const x of G.ents)if((x.kind==='crumb'||x.kind==='tent'||x.kind==='snowslime'||x.kind==='ember')&&!x.dead)x.dead=20;
   P.toast=Math.max(0,P.toast-0.25);P.cold=0;P.snared=0;puff(P.x+5,P.y+5,'#9cc8ff',12);audio.sfx('steam'); // the plinths breathe out a cold mist between courses
-  if(g.i>=RUSH_ORDER.length)g.stage=3;else g.spawnT=G.t+90;}
-function finishRush(g){const t=g.t;const best=G.bestRush==null||t<G.bestRush;if(best){G.bestRush=t;try{localStorage.setItem('marshmallow-quest-best-rush',String(t));}catch(e){}}
+  if(g.rematch!=null||g.i>=RUSH_ORDER.length)g.stage=3;else g.spawnT=G.t+90;}
+function finishRush(g){if(g.rematch!=null)return finishRematch(g);const t=g.t;const best=G.bestRush==null||t<G.bestRush;if(best){G.bestRush=t;try{localStorage.setItem('marshmallow-quest-best-rush',String(t));}catch(e){}}
   const sp=(g.splits||[]).map((x,i)=>RUSH_ORDER[i][0].toUpperCase()+' '+fmtTime(x-(g.splits[i-1]||0)));G.flags.rushDone=true;
   G.gauntlet=null;G.flags.bossFight=false;G.bossPhase=0;audio.play('keep');say([`BOSS RUSH cleared in ${fmtTime(t)}!`+(best?' A new best time!':' Best: '+fmtTime(G.bestRush)+'.'),RUSH_ORDER.length+' courses, no seconds. The plinths go dark, satisfied.'].concat(sp.length?['Splits: '+sp.join(', ')+'.']:[]),null,'BOSS RUSH');saveGame();}
 function updateGauntlet(){const g=G.gauntlet;g.t++;
@@ -2166,6 +2175,7 @@ function drawMap(){const m=G.map,cx=Math.round(G.cam.x),cy=Math.round(G.cam.y);c
         if(badgeCount()>0)lights.push({x:ox+16,y:oy+8,r:14});break;}
       case 'portrait':{ctx.fillStyle='#3a2214';ctx.fillRect(ox+2,oy+3,12,12);ctx.fillStyle='#d6a63a';ctx.fillRect(ox+3,oy+4,10,10);if(G.freed[o.who]){ctx.fillStyle='#6b4322';ctx.fillRect(ox+4,oy+5,8,8);ctx.save();ctx.translate(ox+8,oy+9);ctx.scale(0.5,0.5);drawMallow(-8,-8,0,0,0,'happy');ctx.restore();}else{ctx.fillStyle='#8a6a3a';ctx.fillRect(ox+4,oy+5,8,8);}break;}
       case 'statue':if(badgeCount()>=18){ctx.fillStyle='#3a2214';ctx.fillRect(ox+1,oy+9,14,6);ctx.fillStyle='#d6a63a';ctx.fillRect(ox+2,oy+10,12,4);ctx.fillStyle='#f4d26a';ctx.fillRect(ox+3,oy+10,10,1);ctx.save();ctx.filter='sepia(1) saturate(3) brightness(1.1)';drawMallow(ox,oy-6,0,0,0.35,'happy');ctx.restore();drawCrown(ox+1,oy-12);lights.push({x:ox+8,y:oy+2,r:14});}break;
+      case 'plaque':{const[kind,title]=RUSH_ORDER[o.i];const won=G.flags[BOSS_FLAG_OF[kind]];const b=G.bestBoss&&G.bestBoss[kind]!=null;ctx.fillStyle='#1a0d12';ctx.fillRect(ox+4,oy+1,11,13);ctx.fillStyle=won?'#8a5a2a':'#3a3040';ctx.fillRect(ox+5,oy+2,9,11);ctx.fillStyle=won?'#c9933a':'#4a4050';ctx.fillRect(ox+6,oy+3,7,9);if(won){text(title.charAt(0),ox+10,oy+5,'#1a0d12','center');}if(b){ctx.fillStyle='#ffd23f';ctx.fillRect(ox+6,oy+13,7,1);ctx.fillStyle='#fffaf0';ctx.fillRect(ox+9,oy+13,1,1);}break;}
       case 'trophy':if(G.flags[o.what]){ctx.fillStyle='#3a2214';ctx.fillRect(ox+2,oy+10,12,5);ctx.fillStyle='#8a5a2a';ctx.fillRect(ox+3,oy+11,10,3);if(o.what==='toadDead'){ctx.drawImage(TOAD[0],ox-4,oy-6,24,16);}else{drawCrown(ox+2,oy+2);}}break;
       case 'bush':if(!o.cut)ctx.drawImage(BUSH,ox,oy+4);else{ctx.fillStyle='#3f8a3a';ctx.fillRect(ox+5,oy+11,2,2);ctx.fillRect(ox+9,oy+12,2,2);}break;
       case 'tuft':if(o.snow){ctx.fillStyle='#c9d6ee';ctx.fillRect(ox+4,oy+10,3,2);ctx.fillRect(ox+9,oy+11,4,2);ctx.fillStyle='#ffffff';ctx.fillRect(ox+5,oy+9,2,1);}else drawTuft(ox,oy);break;
@@ -2412,7 +2422,8 @@ function questList(){const fc=freedCount();const main={id:'main',name:'Free the 
     {id:'knit',name:"Granny's yarn",area:'peaks',status:G.q.knit>=3?'done':G.q.knit?'active':(G.visited.peaks||G.items.mitten)?'new':'locked',line:G.q.knit>=3?'Yarn returned. Knit Bonnet earned.':G.q.knit===2?'Bring the yarn back to Granny.':G.q.knit===1?'Find the yarn by the campfire south of the glacier door.':'Granny lost something on the Peaks.'},
     {id:'home',name:'Everyone home',area:'village',status:fc>=5?'done':fc?'active':'new',line:`${Math.min(fc,5)} of 5 buddies back in Donut Village. Visit them, or ask one along.`},
     {id:'gauntlet',name:'Boss gauntlet',area:'keep',status:G.best!=null?'done':G.cleared?'active':'locked',line:G.best!=null?'Best time '+fmtTime(G.best)+'. Beat it?':G.cleared?'The trophy room pedestal awaits.':'Finish the main quest first.'},
-    {id:'rush',name:'Boss Rush',area:'keep',status:G.bestRush!=null?'done':rushReady()?'active':G.cleared?'new':'locked',line:G.bestRush!=null?'Best time '+fmtTime(G.bestRush)+'. Eight in a row.':rushReady()?'Every boss is beaten. The pedestal offers the full menu.':'Beat every boss and mini-boss: '+rushCount()+' of '+BOSS_FLAGS.length+'.'}];
+    {id:'rush',name:'Boss Rush',area:'keep',status:G.bestRush!=null?'done':rushReady()?'active':G.cleared?'new':'locked',line:G.bestRush!=null?'Best time '+fmtTime(G.bestRush)+'. Nine in a row.':rushReady()?'Every boss is beaten. The pedestal offers the full menu.':'Beat every boss and mini-boss: '+rushCount()+' of '+BOSS_FLAGS.length+'.'},
+    {id:'rematch',name:'Record board',area:'keep',status:rematchCount()>=RUSH_ORDER.length?'done':rematchCount()>0?'active':(G.cleared&&rushCount()>0)?'new':'locked',line:rematchCount()>=RUSH_ORDER.length?'Every plaque has a time under it.':rematchCount()>0?'Rematches won: '+rematchCount()+' of '+RUSH_ORDER.length+'. The plaques keep your best times.':'Plaques on the trophy room wall offer one-on-one rematches on the clock.'}];
   return q.filter(x=>x.status!=='locked');}
 function drawQuests(){const qs=questList();const per=4;const pages=Math.max(1,Math.ceil(qs.length/per));G.questPage=Math.min(G.questPage||0,pages-1);let y=27;
   for(const q of qs.slice(G.questPage*per,G.questPage*per+per)){const col=q.status==='done'?'#7cc47a':q.status==='active'?'#ffd23f':'#b9a5c6';const mark=q.status==='done'?'v':q.status==='active'?'>':'?';text(mark+' '+q.name,8,y,col);y+=10;
@@ -2437,7 +2448,7 @@ function drawHUDBody(){
   // top overlay: sprinkles, seals, optional timer
   ctx.drawImage(COIN[0],W-44,3);text(String(G.coins),W-33,3,'#ffd23f');if(G.seals){ctx.drawImage(SEAL,W-96,0,12,12);text(G.seals+'/6',W-83,3,'#fffaf0');}
   if(G.opts.timer)text(fmtTime(G.playT),4,3,'#b9a5c6');
-  if(G.gauntlet){const g=G.gauntlet;text((g.rush?'RUSH '+Math.min(g.i+1,RUSH_ORDER.length)+'/'+RUSH_ORDER.length:'GAUNTLET')+'  '+fmtTime(g.t),4,G.opts.timer?13:3,'#ffb347');}
+  if(G.gauntlet){const g=G.gauntlet;text((g.rush?(g.rematch!=null?RUSH_ORDER[g.rematch][1]:'RUSH '+Math.min(g.i+1,RUSH_ORDER.length)+'/'+RUSH_ORDER.length):'GAUNTLET')+'  '+fmtTime(g.t),4,G.opts.timer?13:3,'#ffb347');}
   if(G.items.compass&&G.mapName==='overworld'){const AREA_POS={village:[24,52],woods:[34,28],cave:[42,19],keep:[23,10],grotto:[18,41],peaks:[0,24],coast:[47,30]};const tgt=AREA_POS[goalArea()]||AREA_POS.village;const dx=tgt[0]*T-(P.x+5),dy=tgt[1]*T-(P.y+5);const d=Math.hypot(dx,dy);
     if(d>96){const a=Math.atan2(dy,dx);const cx=W/2,cy=(H-HUD)/2;const r=Math.min(cx-14,cy-14);const ax=cx+Math.cos(a)*r,ay=cy+Math.sin(a)*r;ctx.save();ctx.translate(ax,ay);ctx.rotate(a);ctx.fillStyle='#1a0d12';ctx.beginPath();ctx.moveTo(8,0);ctx.lineTo(-5,-6);ctx.lineTo(-5,6);ctx.closePath();ctx.fill();ctx.fillStyle='#ffd23f';ctx.beginPath();ctx.moveTo(6,0);ctx.lineTo(-3,-4);ctx.lineTo(-3,4);ctx.closePath();ctx.fill();ctx.restore();}}}
 function drawChoice(){if(!G.choice)return;const c=G.choice;const tl=wrap(c.title,27);const h=12+tl.length*10+c.opts.length*11;const by=H-HUD-h-4;drawBox(8,by,W-16,h);
@@ -2565,7 +2576,7 @@ function drawEnding(){const t=G.endT;const k=Math.min(1,t/900);dawnSky(k);
 function resetWorld(){for(const k in MAPS)for(const o of MAPS[k].objs){delete o.talked;delete o.hits;delete o.out;delete o.cut;}
   for(const k in MAPS)MAPS[k].objs=MAPS[k].objs.filter(o=>!o.fromBush&&!o.drop&&o.type!=='sprinkle');G.msg=null;G.msgQ=[];G.choice=null;G.goal='';G.banner=null;G.bossPhase=0;G.gauntlet=null;}
 function newGame(plus){const keep=plus?{cap:P.cap,coins:G.coins,items:G.items,seals:G.seals,toppings:G.toppings,badges:G.badges||{},best:G.best,hat:G.hat}:null;
-  G.flags={};G.freed={};G.opened={};G.q={};G.taken={};G.deaths=0;G.win=false;G.visited={};G.stats={melts:{},causes:{},time:{}};G.badges={};G.hat=null;G.weather='clear';G.nextWeather=null;G.hail=[];G.puddles=null;G.coins=0;G.items={frost:0,lamp:false,swordLv:1};G.seals=0;G.toppings=null;G.follower=null;G.F=null;G.dayT=2600;G.playT=0;G.cleared=false;G.ngplus=!!plus;
+  G.flags={};G.freed={};G.opened={};G.q={};G.taken={};G.deaths=0;G.win=false;G.visited={};G.stats={melts:{},causes:{},time:{}};G.badges={};G.hat=null;G.bestBoss={};G.weather='clear';G.nextWeather=null;G.hail=[];G.puddles=null;G.coins=0;G.items={frost:0,lamp:false,swordLv:1};G.seals=0;G.toppings=null;G.follower=null;G.F=null;G.dayT=2600;G.playT=0;G.cleared=false;G.ngplus=!!plus;
   resetWorld();Object.assign(P,mkPlayer(0,0));G.lastHome={map:'home',x:5,y:7};
   if(plus){P.cap=keep.cap;G.coins=keep.coins;G.items=keep.items;G.seals=keep.seals;G.toppings=keep.toppings;G.badges=keep.badges;G.hat=keep.hat||null;G.flags.sword=true;G.flags.spear=true;G.diff='hard';for(let k=1;k<=4;k++)if(k<=keep.seals)G.flags['seal'+k]=true;}
   loadMap('overworld',24,52,1);G.scene='play';

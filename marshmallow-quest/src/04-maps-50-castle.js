@@ -11,7 +11,7 @@
   rect(m,14,2,12,11,'_');rect(m,19,2,2,11,'c');rect(m,14,13,12,1,'#');rect(m,18,13,4,1,'g'); // throne room and boss door
   rect(m,10,15,3,2,'L');rect(m,27,15,3,2,'L');rect(m,15,5,2,2,'L');rect(m,23,5,2,2,'L');rect(m,29,6,5,5,'L');m.t[8][31]='_';m.objs.push({type:'seal',id:'seal4',x:31,y:8});
   m.t[15][33]='#';m.t[17][33]='#';rect(m,34,15,3,3,'_');m.objs.push({type:'pdoor',id:'closet',x:33,y:16,w:1});m.t[17][31]='o';m.objs.push({type:'chest',id:'frostchest',x:36,y:16,item:'frost3'});
-  m.objs.push({type:'shelf',x:36,y:4,item:'seal',id:'seal3'});m.objs.push({type:'pedestal',x:31,y:5});m.t[29][24]='s';m.objs.push({type:'sign',x:30,y:17,text:"A golden plate with no block in sight. Something heavy must stand here. Someone, perhaps."});
+  m.objs.push({type:'shelf',x:36,y:4,item:'seal',id:'seal3'});m.objs.push({type:'pedestal',x:31,y:5});for(let i=0;i<9;i++)m.objs.push({type:'plaque',i,x:37,y:4+i});m.objs.push({type:'sign',x:35,y:4,text:"RECORD BOARD. One plaque per beaten boss, east wall. Face a plaque and press A for a rematch on the clock. Best times are kept under each."});m.t[29][24]='s';m.objs.push({type:'sign',x:30,y:17,text:"A golden plate with no block in sight. Something heavy must stand here. Someone, perhaps."});
   m.objs.push({type:'warp',x:19,y:31,w:2,h:1,to:'overworld',tx:23,ty:10,dir:0});
   m.objs.push({type:'bossdoor',x:18,y:13,w:4});
   m.objs.push({type:'pdoor',id:'east',x:34,y:21,w:2});m.objs.push({type:'pdoor',id:'west',x:6,y:13,w:2});

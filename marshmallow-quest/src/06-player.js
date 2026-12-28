@@ -53,6 +53,7 @@ function interact(){const f=facingTile();let o=objAt(f.i,f.j);const danger=inDan
     const best=G.best!=null?'Best time: '+fmtTime(G.best)+'.':'No time set yet.';
     const rb=G.bestRush!=null?'Rush best: '+fmtTime(G.bestRush)+'.':rushReady()?'BOSS RUSH open: all eight, one clock.':'Boss Rush opens at '+BOSS_FLAGS.length+' bosses beaten ('+rushCount()+' so far).';
     ask('GAUNTLET: Magma Toad, then the Pyre Lord. '+best+' '+rb,rushReady()?['Gauntlet','Boss Rush','Not now']:['Begin','Not now'],i=>{if(i===0)startGauntlet();else if(i===1&&rushReady())startRush();});return true;}
+  if(o.type==='plaque'){if(G.gauntlet)return false;const[kind,title]=RUSH_ORDER[o.i];if(!G.flags[BOSS_FLAG_OF[kind]]){say(["A blank plaque. Whoever earns it has not been beaten yet."],null,'PLAQUE');return true;}const b=G.bestBoss&&G.bestBoss[kind];ask(title+' rematch, one on one, on the clock. '+(b!=null?'Best: '+fmtTime(b)+'.':'No time yet.'),['Fight','Not now'],i=>{if(i===0)startRematch(o.i);});return true;}
   if(o.type==='trophy'){say([o.what==='toadDead'?"A deflated Magma Toad, mounted on a plaque. It still smells faintly of sulfur.":"The Pyre Lord's crown of flame, snuffed and bronzed. The buddies polish it on weekends."],null,'TROPHY');return true;}
   if(o.type==='ovendoor'){if(G.flags.ovenDead){ask('The oven door hangs open. The coils inside are dark. Go in?',['Go in','Not now'],i=>{if(i===0){audio.sfx('door');startFade(()=>{loadMap('oven',9,12,1);saveGame();},1);}});return true;}
     ask("An iron OVEN DOOR, hot to the touch. Scratched into it: 'PREHEATING. DO NOT OPEN.' Open it?",['Open','Not yet'],i=>{if(i===0){audio.sfx('door');startFade(()=>{loadMap('oven',9,12,1);saveGame();},1);}});return true;}
@@ -139,6 +140,7 @@ function updateWeather(){const t=G.dayT%14400;if(t===0||t===7200)rollWeather();
   if(rainHere()){if(!G.puddles||G.puddles.map!==G.mapName)seedPuddles();else delete G.puddles.drying;for(let k=0;k<2;k++)G.amb.push({kind:'rain',x:G.cam.x+Math.random()*(W+40),y:G.cam.y-10,vx:-0.5,vy:3.6,life:70,ph:0});
     if(G.t%30===0)tip('rain','RAIN: puddles leave Puff soggy for a while, and fire monsters sulk in the wet.');}
   if(G.lightning>0)G.lightning--;if(rainHere()&&!G.msg&&Math.random()<1/700){G.lightning=10;audio.thunder&&audio.thunder();}
+  if(rainHere()||blizzardHere())G.flags.seen_storm=true;if(fogHere())G.flags.seen_fog=true;if(hailHere())G.flags.seen_hail=true;
   if(fogHere()){if(G.t%10===0)G.amb.push({kind:'fog',x:G.cam.x-40+Math.random()*(W+80),y:G.cam.y+Math.random()*(H-HUD),vx:0.2+Math.random()*0.2,vy:0,life:260,ph:Math.random()*6});if(G.t%30===0)tip('fog','FOG: monsters only notice Puff up close. Slip past them, or let them come to you.');}
   if(rainHere()&&G.mapName==='swamp'&&G.t%30===0)tip('bograin','RAIN IN THE SWAMP: the mud is deeper. Keep to the planks.');
   if(hailHere()){if(G.t%(hard()?14:20)===0){const near=Math.random()<0.5;G.hail.push({x:near?P.x+5+(Math.random()-0.5)*90:G.cam.x+Math.random()*W,y:near?P.y+5+(Math.random()-0.5)*70:G.cam.y+Math.random()*(H-HUD),t:0,dur:40});}
@@ -203,7 +205,7 @@ function updatePlayer(){
   if(justPressed('item'))useItem();
   const ci=Math.floor((P.x+P.w/2)/T),cj=Math.floor((P.y+P.h/2)/T);
   P.prompt=null;{const f=facingTile();let o=objAt(f.i,f.j);if(!o){for(const[a,b2]of[[0,1],[0,-1],[1,0],[-1,0]]){const sg=objAt(ci+a,cj+b2,'sign');if(sg){o=sg;break;}}}
-    const usable=o&&((o.type==='sign')||(o.type==='wstone')||(o.type==='statue'&&badgeCount()>=18)||(o.type==='npc')||(o.type==='chest'&&!G.opened[o.id])||o.type==='bed'||(o.type==='shelf'&&!G.flags[o.id])||o.type==='pedestal'||(o.type==='trophy'&&G.flags[o.what])||(o.type==='portrait'&&G.freed[o.who])||o.type==='badges'||o.type==='ovendoor'||o.type==='campfire'||o.type==='block'||(o.type==='beacon'&&!G.flags.beaconLit)||o.type==='cart'||o.type==='lever')&&!(o.type==='chest'&&chestHidden(o));
+    const usable=o&&((o.type==='sign')||(o.type==='wstone')||(o.type==='statue'&&badgeCount()>=18)||(o.type==='npc')||(o.type==='chest'&&!G.opened[o.id])||o.type==='bed'||(o.type==='shelf'&&!G.flags[o.id])||o.type==='pedestal'||(o.type==='trophy'&&G.flags[o.what])||o.type==='plaque'||(o.type==='portrait'&&G.freed[o.who])||o.type==='badges'||o.type==='ovendoor'||o.type==='campfire'||o.type==='block'||(o.type==='beacon'&&!G.flags.beaconLit)||o.type==='cart'||o.type==='lever')&&!(o.type==='chest'&&chestHidden(o));
     if(usable)P.prompt={x:o.x*T+((o.w||1)*T)/2,y:o.y*T-(o.type==='bed'?6:0),push:o.type==='block'};}
   // shallow water: instant cool-down, soggy for a while
   if(puddleAt(ci,cj)&&!P.soggy&&!P.hop&&!P.roll&&!P.falling){P.toast=Math.max(0,P.toast-0.3);P.soggy=300;audio.sfx('splash');puff(P.x+5,P.y+8,'#8fc0ff',6);}
@@ -254,7 +256,9 @@ const BADGES=[
   {id:'photo',name:'Say Cheese',desc:'Save a picture in photo mode.',col:'#ffd23f',cond:()=>!!(G.stats&&G.stats.photos>=1)},
   {id:'bog',name:'Bog Standard',desc:'Deflate the Bog Toad.',col:'#5fa84a',cond:()=>!!G.flags.bogtoadDead},
   {id:'tower',name:'Sticky Fingers',desc:'Unseat Sir Chewy at the top of Toffee Tower.',col:'#e0a850',cond:()=>!!G.flags.chewyDead},
-  {id:'yard',name:'Right of Way',desc:'Stop the Licorice Express.',col:'#3c3c52',cond:()=>!!G.flags.trainDead}];
+  {id:'yard',name:'Right of Way',desc:'Stop the Licorice Express.',col:'#3c3c52',cond:()=>!!G.flags.trainDead},
+  {id:'rematch',name:'Second Helpings',desc:'Win a rematch against every boss on the record board.',col:'#d8a040',cond:()=>rematchCount()>=RUSH_ORDER.length},
+  {id:'seasons',name:'Four Seasons',desc:'Stand out in rain, fog and hail.',col:'#9cc8ff',cond:()=>!!(G.flags.seen_storm&&G.flags.seen_fog&&G.flags.seen_hail)}];
 function stat(k){return (G.stats&&G.stats[k])||0;}
 function bump(k,n=1){G.stats=G.stats||{melts:{},causes:{},time:{}};G.stats[k]=(G.stats[k]||0)+n;}
 function badgeCount(){return BADGES.filter(b=>G.badges&&G.badges[b.id]).length;}

@@ -145,6 +145,12 @@ play the published page.
   him between trays. Reward: the Butler's Bow Tie (a hat worn at the
   collar), the Served Cold badge and a quest entry. The slot card now counts
   every boss and mini-boss.
+- **Record board.** Nine plaques hang on the east wall of the castle
+  trophy room, one per boss. A plaque is blank until its boss is beaten;
+  after that, face it and press A for a one-on-one rematch on the clock,
+  fought on the trophy room plinths. Each plaque keeps your best time for
+  that boss, per save, and a gold bar under it marks a time set. Win a
+  rematch against all nine for the Second Helpings badge.
 - **Weather.** The sky rolls at midnight, at noon and whenever Puff sleeps:
   clear, storm, fog or hail. Storms bring rain and puddles to the lowlands
   and a blizzard to the Peaks, and rain makes the swamp mud deeper. Fog
