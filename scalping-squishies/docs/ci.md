@@ -144,7 +144,7 @@ Same shape as iOS, no Mac and no Fastlane. One-time on your side:
 | --- | --- |
 | `ANDROID_KEYSTORE_BASE64` | `base64 -i release.keystore \| tr -d '\n'` |
 | `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD` | what you typed into keytool |
-| `PLAY_SERVICE_ACCOUNT_JSON` | optional: a Play Console service account with release access; enables the upload step |
+| `PLAY_SERVICE_ACCOUNT_JSON` | optional: a Play Console service account with release access; enables the upload step. Release notes come from `docs/play-listing.md` (via `npm run store:metadata`). Set the repository **variable** `SS_PLAY_UPLOAD_LISTING=true` to also push the listing title and descriptions with `fastlane supply`; leave it unset for routine builds. |
 | `ADMOB_ANDROID_APP_ID`, `ADMOB_ANDROID_REWARDED_UNIT`, `ADMOB_ANDROID_INTERSTITIAL_UNIT` | optional until release; Google's test ids otherwise |
 | `RC_ANDROID_KEY` | RevenueCat public Android SDK key; optional |
 

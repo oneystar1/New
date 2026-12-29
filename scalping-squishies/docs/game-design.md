@@ -839,3 +839,16 @@ track move without finishing missions.
 - `npm run store:metadata` now also writes Play Console listing text from
   `docs/play-listing.md` into the fastlane supply layout (title, short and
   full description, default changelog) with Google's limits enforced.
+
+## Dec 29 additions
+
+- Login calendar days are buttons. Tapping one toasts the reward and when
+  it lands ("Day 3: 1 free pull, in 2 days."); the check mark animates in
+  when today's claim lands. Store action `previewDailyReward(day)`.
+- Touch targets: `.btn.sm` has a 34px minimum height and the header strip
+  arrows are 32px wide. A Playwright sweep of every tab for controls under
+  28px, unnamed controls, images without alt and heading jumps found only
+  the two shop buttons; the sweep script is a backlog item to keep in CI.
+- Android workflow: the Play upload now sends release notes generated from
+  `docs/play-listing.md`, and an opt-in step uploads the listing text with
+  fastlane supply when the `SS_PLAY_UPLOAD_LISTING` variable is true.

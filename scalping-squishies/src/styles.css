@@ -57,7 +57,10 @@ button:disabled { opacity: 0.45; cursor: default; }
 .banner.strip .t { min-width: 0; }
 .banner.strip .t b, .banner.strip .t .small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; }
 .login-cal { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin: 6px 0 2px; }
-.login-day { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 0 4px; border-radius: 8px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.08); font-size: 11px; color: var(--muted); }
+.login-day { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 0 4px; border-radius: 8px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.08); font-size: 11px; color: var(--muted); font: inherit; font-size: 11px; cursor: pointer; min-height: 44px; }
+.login-day:focus-visible { outline: 2px solid var(--gold); outline-offset: 1px; }
+.login-day.today.just .login-ico { animation: checkPop 0.5s cubic-bezier(0.2, 1.4, 0.4, 1); color: var(--mint); }
+@keyframes checkPop { 0% { transform: scale(0.2) rotate(-30deg); opacity: 0; } 60% { transform: scale(1.35) rotate(6deg); opacity: 1; } 100% { transform: none; } }
 .login-day .login-ico { font-size: 16px; line-height: 1; }
 .login-day.claimed { opacity: 0.55; }
 .login-day.claimed .login-ico { color: var(--mint); }
@@ -66,7 +69,7 @@ button:disabled { opacity: 0.45; cursor: default; }
 .strip-wrap { display: flex; align-items: stretch; gap: 6px; margin-top: 8px; }
 .strip-wrap .banner { flex: 1; margin-top: 0; min-width: 0; }
 .strip-nav { display: flex; flex-direction: column; gap: 4px; flex: none; }
-.strip-nav button { flex: 1; width: 26px; background: rgba(255,255,255,0.1); color: inherit; border: 1px solid rgba(255,255,255,0.18); border-radius: 8px; font-size: 16px; line-height: 1; cursor: pointer; padding: 0; }
+.strip-nav button { flex: 1; width: 32px; min-height: 26px; background: rgba(255,255,255,0.1); color: inherit; border: 1px solid rgba(255,255,255,0.18); border-radius: 8px; font-size: 16px; line-height: 1; cursor: pointer; padding: 0; }
 .strip-nav button:hover, .strip-nav button:focus-visible { background: rgba(255,255,255,0.22); }
 .dots { display: flex; gap: 4px; flex: none; }
 .dots i { width: 6px; height: 6px; border-radius: 50%; background: rgba(255,255,255,0.25); }
@@ -98,7 +101,7 @@ h2.sec { font-size: 13px; text-transform: uppercase; letter-spacing: 1px; color:
 .btn.mint { background: var(--mint); color: #0d2b20; border-color: transparent; }
 .btn.gold { background: var(--gold); color: #3a2d00; border-color: transparent; }
 .btn.ghost { background: transparent; }
-.btn.sm { padding: 6px 10px; font-size: 12px; border-radius: 9px; }
+.btn.sm { padding: 6px 10px; font-size: 12px; border-radius: 9px; min-height: 34px; }
 .btn.block { width: 100%; }
 .btn .price { font-size: 11px; opacity: 0.85; font-weight: 700; }
 .btn-col { display: flex; flex-direction: column; align-items: center; line-height: 1.1; }

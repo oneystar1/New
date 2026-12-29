@@ -14,8 +14,7 @@ import { initialState, deserialize, serialize, SAVE_KEY } from './state';
 import {
   tick, computeModifiers, applyOfflineOnLoad, claimOffline, claimComeback, storeUnlocked, startCycle, earn, tapValue,
   pullItem, highestUnlockedStore, sellDuplicate, prestige, credForRun, rollMissions, claimMission,
-  claimDaily, claimPassTier, addBoost, timeSkip, grantReward, bumpMission, isVip, isAdFree, interstitialDue, setRemoteConfig, remoteConfig, remoteRefreshDue, rewardLabel, weeklyReport, weeklyReportText, weeklyReportDue, markReportShown, claimPersonalBest, PERSONAL_BEST_CLOUT, rollCityOffer, unpull, completedSets, newlyCompletedSets, setCompletionLines, type MissionContext, luckyHour,
-} from './sim';
+  claimDaily, claimPassTier, addBoost, timeSkip, grantReward, bumpMission, isVip, isAdFree, interstitialDue, setRemoteConfig, remoteConfig, remoteRefreshDue, rewardLabel, weeklyReport, weeklyReportText, weeklyReportDue, markReportShown, claimPersonalBest, PERSONAL_BEST_CLOUT, rollCityOffer, unpull, completedSets, newlyCompletedSets, setCompletionLines, type MissionContext, luckyHour, dailyCalendar, dailyAvailable, rewardIcon } from './sim';
 import { STORE_BY_ID } from './data/stores';
 import { MANAGER_BY_STORE } from './data/managers';
 import { UPGRADE_BY_ID } from './data/upgrades';
@@ -156,6 +155,8 @@ interface GameStore {
   toast: (text: string, icon?: string, kind?: Toast['kind'], tab?: TabId, view?: ShelfView) => void;
   /** A sticky toast with a tap action; stays until tapped or dismissed. */
   toastAction: (text: string, icon: string, action: () => void) => void;
+  /** Tap on a login-calendar day: says what that day pays, from the player's point in the cycle. */
+  previewDailyReward: (day: number) => void;
   dismissToast: (id: number) => void;
   setSetting: <K extends keyof GameState['settings']>(k: K, v: GameState['settings'][K]) => void;
 }
@@ -879,6 +880,13 @@ export const useGame = create<GameStore>((set, get) => {
     fakeToss: (idx) => mutate((s) => { tossFake(s, idx); toast('Tossed. Integrity intact.', '🗑️'); }),
     fakeFlip: (idx) => mutate((s) => { const v = flipFake(s, idx, Date.now()); if (v > 0) toast('Sold a fake as real. +8 heat.', '😬', 'bad'); }),
     toast,
+    previewDailyReward: (day) => {
+      const st = get();
+      const entry = dailyCalendar(st.s, st.now).find((d) => d.day === day);
+      if (!entry) return;
+      const when = entry.state === 'claimed' ? 'claimed this cycle' : entry.state === 'today' ? (dailyAvailable(st.s, st.now) ? 'waiting for you today' : 'claimed today') : `in ${day - dailyCalendar(st.s, st.now).findIndex((d) => d.state === 'today') - 1} day${day - dailyCalendar(st.s, st.now).findIndex((d) => d.state === 'today') - 1 === 1 ? '' : 's'}`;
+      toast(`Day ${day}: ${rewardLabel(entry.reward)}, ${when}.`, rewardIcon(entry.reward), 'info');
+    },
     toastAction: (text, icon, action) => { const id = toastSeq++; set((st) => ({ toasts: [...st.toasts.slice(-4), { id, text, icon, kind: 'info', action }] })); },
     dismissToast: (id) => set((st) => ({ toasts: st.toasts.filter((t) => t.id !== id) })),
     setSetting: (k, v) => mutate((s) => { s.settings = { ...s.settings, [k]: v }; if (k === 'sfx') setSfxEnabled(Boolean(v)); }),

@@ -8,8 +8,8 @@ Mark done with the date. Add anything noticed during a cycle.
 
 | # | Area | Item | Size | Added |
 | --- | --- | --- | --- | --- |
-| 121 | retention | Login calendar: tap a future day to preview the reward in a toast; animate the check when today is claimed | tiny | 2026-12-28 |
-| 122 | launch | Android workflow: call `fastlane supply` with `fastlane/metadata/android` once the Android project exists, mirroring the iOS metadata lane | small | 2026-12-28 |
+| 124 | polish | Run the touch-target sweep (tools/a11y idea: buttons under 28px, unnamed controls, images without alt) as a smoke step so regressions fail CI | small | 2026-12-29 |
+| 125 | retention | Login calendar: a "come back tomorrow for X" line under the row when today is claimed, using the next day's reward | tiny | 2026-12-29 |
 | 44 | launch | Landing page store badges: swap the "Coming to" placeholders for real App Store and Google Play links once the listings exist (public/press/index.html) | tiny | 2026-12-02 |
 
 ## Done
@@ -36,6 +36,9 @@ Mark done with the date. Add anything noticed during a cycle.
 | 120 | retention | Seven-day login calendar under the daily card on the Hunt tab: claimed, today and upcoming days with reward icons (`dailyCalendar`, `rewardIcon`) | 2026-12-28 |
 | 119 | polish | Weekly report compares Lucky Hour pulls with the week before (arrow and personal-best line) | 2026-12-28 |
 | 118 | launch | `npm run store:metadata` also writes `fastlane/metadata/android/en-US` from `docs/play-listing.md` with Play Console limit checks; preflight covers both | 2026-12-28 |
+| 121 | retention | Login calendar days are buttons: tap previews the reward and when it lands in a toast (`previewDailyReward`); the check pops in when today is claimed | 2026-12-29 |
+| 123 | polish | Touch targets: small buttons are at least 34px tall and the header strip arrows 32px wide (sweep found two 27px shop buttons) | 2026-12-29 |
+| 122 | launch | Android workflow: Play upload carries release notes from `docs/play-listing.md`, and an opt-in `fastlane supply` step (variable `SS_PLAY_UPLOAD_LISTING=true`) pushes the listing text | 2026-12-29 |
 | 109 | polish | Haul screen says when the pity timer paid out (`PullView.pity`) | 2026-12-25 |
 | 108 | launch | RevenueCat refunds revoke: grants carry the original transaction id as `ref`; CANCELLATION by customer support and early EXPIRATION revoke still-active grants, plain unsubscribe keeps access | 2026-12-25 |
 | 106 | polish | Escape in gameplay overlays: haul screen and the done phase of a restock close, relocate sheet closes; live camp and doors phases ignore it | 2026-12-24 |

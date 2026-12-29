@@ -1074,3 +1074,29 @@ describe('daily login calendar', () => {
     expect(personalBest(r)).toMatch(/Lucky Hour pulls, up 200%/);
   });
 });
+
+describe('login calendar preview', () => {
+  it('toasts what a tapped day pays and when, from the current point in the cycle', async () => {
+    const { useGame } = await import('../src/engine/store');
+    const { claimDaily } = await import('../src/engine/sim');
+    const g = useGame.getState();
+    g.reset();
+    const now = Date.now();
+    useGame.setState({ now, toasts: [] });
+    g.previewDailyReward(3);
+    let t = useGame.getState().toasts.at(-1)!;
+    expect(t.text).toBe('Day 3: 1 free pull, in 2 days.');
+    expect(t.icon).toBe('🎁');
+    g.previewDailyReward(1);
+    expect(useGame.getState().toasts.at(-1)!.text).toBe('Day 1: 10m of income, waiting for you today.');
+    const s = useGame.getState().s;
+    claimDaily(s, now, () => 0);
+    useGame.setState({ s: { ...s } });
+    g.previewDailyReward(1);
+    expect(useGame.getState().toasts.at(-1)!.text).toBe('Day 1: 10m of income, claimed today.');
+    g.previewDailyReward(2);
+    expect(useGame.getState().toasts.at(-1)!.text).toBe('Day 2: 5 Clout, in 1 day.');
+    g.previewDailyReward(99);
+    expect(useGame.getState().toasts.at(-1)!.text).toBe('Day 2: 5 Clout, in 1 day.'); // unknown day: nothing added
+  });
+});

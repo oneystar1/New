@@ -21,6 +21,7 @@ export function HuntTab() {
   const tap = useGame((g) => g.tap);
   const huntMeter = useGame((g) => g.huntMeter);
   const claimDailyReward = useGame((g) => g.claimDailyReward);
+  const previewDailyReward = useGame((g) => g.previewDailyReward);
   const claimMissionReward = useGame((g) => g.claimMissionReward);
   const restockStart = useGame((g) => g.restockStart);
   const onlineBoard = useGame((g) => g.onlineBoard);
@@ -119,10 +120,10 @@ export function HuntTab() {
       </div>
       <div className="login-cal" role="list" aria-label="Seven-day login rewards">
         {dailyCalendar(s, now).map((d) => (
-          <div key={d.day} role="listitem" className={`login-day ${d.state}`} title={`Day ${d.day}: ${rewardLabel(d.reward)}`} aria-label={`Day ${d.day}, ${rewardLabel(d.reward)}, ${d.state === 'claimed' ? 'claimed' : d.state === 'today' ? (daily ? 'today' : 'claimed today') : 'upcoming'}`}>
-            <span className="login-ico">{d.state === 'claimed' || (d.state === 'today' && !daily) ? '✓' : rewardIcon(d.reward)}</span>
+          <button key={d.day} type="button" role="listitem" className={`login-day ${d.state}${d.state === 'today' && !daily ? ' just' : ''}`} onClick={() => previewDailyReward(d.day)} aria-label={`Day ${d.day}, ${rewardLabel(d.reward)}, ${d.state === 'claimed' ? 'claimed' : d.state === 'today' ? (daily ? 'today' : 'claimed today') : 'upcoming'}`}>
+            <span className="login-ico" key={d.state === 'today' && !daily ? 'done' : 'open'}>{d.state === 'claimed' || (d.state === 'today' && !daily) ? '✓' : rewardIcon(d.reward)}</span>
             <span className="login-lbl">{d.day === 7 ? 'Day 7' : `D${d.day}`}</span>
-          </div>
+          </button>
         ))}
       </div>
 
