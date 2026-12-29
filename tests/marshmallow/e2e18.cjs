@@ -18,7 +18,7 @@ const log=await pg.evaluate(()=>{const out={};const run=n=>{for(let i=0;i<n;i++)
   const coldAfter=()=>{loadMap('peaks',30,30,1);G.msg=null;G.ents=[];G.map.objs=G.map.objs.filter(o=>o.type!=='campfire');P.x=12*16+3;P.y=20*16+3;P.cold=0;P.frozen=false;for(let i=0;i<120;i++)step();return P.cold;};
   G.items.mitten=false;rollWeather('clear');const c1=coldAfter();rollWeather('storm');const c2=coldAfter();out.blizzardCold=c2>c1*1.3;render();
   // 6. weather rolls at midnight and noon without errors, and sleeping rerolls
-  G.dayT=14399;run(2);out.rolled=G.weather==='clear'||G.weather==='storm';G.dayT=7199;run(2);out.rolledNoon=G.weather==='clear'||G.weather==='storm';
+  G.dayT=14399;run(2);out.rolled=!!WEATHER_NAMES[G.weather];G.dayT=7199;run(2);out.rolledNoon=!!WEATHER_NAMES[G.weather];
   // 7. save keeps the weather; old saves migrate to v5
   rollWeather('storm');saveGame();const d=JSON.parse(localStorage.getItem(SAVE_KEY));out.saved=d.v===SAVE_VER&&d.weather==='storm';const old=Object.assign({},d);delete old.weather;old.v=4;localStorage.setItem(SAVE_KEY,JSON.stringify(old));G.weather='storm';out.migrated=loadSave()&&G.weather==='clear';localStorage.setItem(SAVE_KEY,JSON.stringify(d));loadSave();out.reloaded=G.weather==='storm';
   // 8. HUD label and villager lines

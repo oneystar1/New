@@ -46,7 +46,7 @@ function interact(){const f=facingTile();let o=objAt(f.i,f.j);const danger=inDan
     saveGame();return true;}
   if(o.type==='shelf'&&!G.flags[o.id]){if(!G.F||G.F.parked){say(["A high shelf. Something glints on top, far out of reach. If only someone could give Puff a boost..."],null,'SHELF');return true;}
     G.flags[o.id]=true;giveSeal();say([`Puff climbs onto ${BUDDY_NAMES[G.F.id]}'s head and grabs the MARSHMALLOW SEAL!`],null,'SHELF');return true;}
-  if(o.type==='bed'){ask('Sleep until morning?',['Sleep','Not now'],i=>{if(i===0){G.dayT=2600;bump('sleeps');rollWeather();P.toast=0;P.soggy=0;audio.sfx('glaze');startFade(()=>{say(["Puff sleeps like a log. A soft, white, well-rested log. It is morning."]);saveGame();});}});return true;}
+  if(o.type==='bed'){ask('Sleep until morning?',['Sleep','Not now'],i=>{if(i===0){G.dayT=2600;bump('sleeps');G.dayN=dayN()+1;rollWeather();P.toast=0;P.soggy=0;audio.sfx('glaze');startFade(()=>{say(["Puff sleeps like a log. A soft, white, well-rested log. It is morning."]);saveGame();});}});return true;}
   if(o.type==='beacon'){if(G.flags.beaconLit){say(["The lamp burns steady and bright, sweeping the bay."],null,'LAMP');return true;}
     lightBeacon();return true;}
   if(o.type==='pedestal'){if(!G.cleared){say(["A stone pedestal with two empty plinths. An inscription: 'When the Keep is cool, the brave may fight the flames again.'"],null,'PEDESTAL');return true;}
@@ -183,7 +183,7 @@ function updatePlayer(){
   if(joy.on&&(joy.x||joy.y)){const m=Math.hypot(joy.x,joy.y);const k=0.45+0.55*Math.min(1,m);dx=joy.x/m*k;dy=joy.y/m*k;}
   // sprint: hold Shift (or hold the roll button, or click a stick) to run at one and a half speed
   P.cHold=keys.c?(P.cHold||0)+1:0;P.sprint=!!((keys.run||P.cHold>14)&&(dx||dy)&&!P.charge&&!P.frozen&&!P.slide);
-  const spd=P.speed*(toastRatio()>0.5?0.85:1)*(P.charge>0?0.5:1)*(P.frozen?0.5:1)*(P.sprint?1.5:1)*(P.snared?0.45:1)*(inMud()?(rainHere()?0.4:0.55):1)*(onDrips()?0.6:1)*(inTaffy()?0.5:1);
+  const spd=P.speed*(toastRatio()>0.5?0.85:1)*(P.charge>0?0.5:1)*(P.frozen?0.5:1)*(P.sprint?1.5:1)*(snackOn('pepper')?1.25:1)*(P.snared?0.45:1)*(inMud()?(rainHere()?0.4:0.55):1)*(onDrips()?0.6:1)*(inTaffy()?0.5:1);
   // ice: one step on and you slide until something stops you
   {const ici=Math.floor((P.x+5)/T),icj=Math.floor((P.y+5)/T);const onIce=G.map.t[icj]?.[ici]==='i';
     if(P.slide){const moved=moveEnt(P,P.slide.x*1.9,P.slide.y*1.9);P.anim++;const ni=Math.floor((P.x+5)/T),nj=Math.floor((P.y+5)/T);if(!moved||G.map.t[nj]?.[ni]!=='i'){P.slide=null;if(G.map.t[nj]?.[ni]==='o'&&G.mapName==='glacier'&&!G.flags.glacierDoor){G.flags.glacierDoor=true;audio.sfx('switch');refreshSolids();G.shake=4;say(["The plate clicks under the ice. Far off, a frozen door cracks open."]);saveGame();}}dx=dy=0;}

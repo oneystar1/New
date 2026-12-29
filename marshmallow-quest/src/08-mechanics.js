@@ -108,14 +108,23 @@ function toppingsMenu(){const t=tops();const ids=Object.keys(TOPPINGS).filter(id
   const eq=['crust','glaze','sprinkle'].map(sl=>t.eq[sl]?TOPPINGS[t.eq[sl]].name:'-').join(' / ');
   ask('TOPPINGS: '+eq,ids.map(id=>(hasTop(id)?'[on] ':'[  ] ')+TOPPINGS[id].name).concat(['Done']),i=>{if(i<0||i>=ids.length)return;const id=ids[i];const sl=TOPPINGS[id].slot;t.eq[sl]=hasTop(id)?null:id;audio.sfx('menu');saveGame();toppingsMenu();});}
 function marketPhase(){if(nightAmount()>0.5)return 'night';const t=(G.dayT%14400)/14400;return t<0.2?'morning':t<0.4?'noon':'evening';} // the market's shelves turn with the clock
+function dayN(){return G.dayN||0;}
+function pantryToday(){const d=dayN();return [0,1,2].map(k=>SNACK_IDS[(d*2+k)%SNACK_IDS.length]);}
+function snackOn(id){return !!(G.snack&&G.snack.id===id&&G.snack.t>0);}
+function eatSnack(id,who){const s=SNACKS[id];G.snack={id,t:SNACK_DUR};bump('snacks');audio.sfx('glaze');puff(P.x+5,P.y+5,s.col,8);say([s.name.toUpperCase()+': '+s.desc+' It lasts about '+Math.round(SNACK_DUR/60)+' seconds.'],null,who);}
+function updateSnack(){if(!G.snack)return;G.snack.t--;if(G.snack.id==='cocoa'&&!P.melting)P.toast=Math.max(0,P.toast-0.0012);if(G.snack.t<=0){const s=SNACKS[G.snack.id];G.snack=null;if(!G.banner)G.banner={title:'SNACK',text:'The '+s.name+' has worn off.',t:120};}}
+function tradeIn(o){const t=tops();const list=Object.keys(t.owned).filter(id=>t.owned[id]&&TOPPINGS[id]&&!hasTop(id));if(!list.length){say(["Nothing to trade. I take toppings you own but are not wearing; six sprinkles each."],null,o.name);return;}
+  ask('Trade in a topping? Six sprinkles each.',list.map(id=>TOPPINGS[id].name).concat(['Nothing']),i=>{if(i<0||i>=list.length)return;const id=list[i];delete t.owned[id];G.coins+=6;bump('tradeins');audio.sfx('coin');say([TOPPINGS[id].name+' handed over. Six sprinkles. '+(list.length>1?'Anything else?':'That is the lot.')],null,o.name);saveGame();});}
 function shopMenu(o){if(nightAmount()>0.5&&!o.openLate){say(["We're closed for the night, dearie. Come back in the morning, or sleep it off at home."],null,o.name);return;}
-  const items=o.shop.filter(it=>!(it.once&&G.items[it.id])&&!(it.id==='glaze'&&(G.items.glazeBought||0)>=3)&&!(it.top&&tops().owned[it.top])&&!(it.needs&&!G.flags[it.needs])&&!(it.hat&&G.flags['hat_'+it.hat])&&!(it.when&&!it.when.includes(marketPhase())));if(!items.length){say(["Nothing left to sell you today!"],null,o.name);return;}
+  const items=o.shop.filter(it=>!(it.once&&G.items[it.id])&&!(it.id==='glaze'&&(G.items.glazeBought||0)>=3)&&!(it.top&&tops().owned[it.top])&&!(it.needs&&!G.flags[it.needs])&&!(it.hat&&G.flags['hat_'+it.hat])&&!(it.when&&!it.when.includes(marketPhase()))&&!(it.snack&&!pantryToday().includes(it.snack)));if(!items.length){say(["Nothing left to sell you today!"],null,o.name);return;}
   const locked=it=>it.badges&&badgeCount()<it.badges;
-  ask(`Buy something? You have ${G.coins} sprinkles.`,items.map(it=>locked(it)?`${it.name} (needs ${it.badges} badges)`:`${it.craft?'Craft: ':''}${it.name} (${it.price})`).concat(['Nothing']),i=>{if(i<0||i>=items.length)return;const it=items[i];
+  ask(`Buy something? You have ${G.coins} sprinkles.`,items.map(it=>locked(it)?`${it.name} (needs ${it.badges} badges)`:it.price?`${it.craft?'Craft: ':''}${it.name} (${it.price})`:it.name).concat(['Nothing']),i=>{if(i<0||i>=items.length)return;const it=items[i];
     if(locked(it)){say([`That one's for the badge shelf. Come back with ${it.badges} badges; you have ${badgeCount()}.`],null,o.name);return;}
     if(G.coins<it.price){say(["Not enough sprinkles, I'm afraid. Monsters and bushes drop them."],null,o.name);return;}
+    if(it.id==='tradein'){tradeIn(o);return;}
     G.coins-=it.price;audio.sfx('item');
-    if(it.top){giveTopping(it.top,o.name);}
+    if(it.snack){eatSnack(it.snack,o.name);}
+    else if(it.top){giveTopping(it.top,o.name);}
     else if(it.id==='frost'){G.items.frost++;say(["One FROST JAR. Press V (ITEM) to throw it. Freezes lava into a crust and snuffs any flame, even the blue ones."],null,o.name);}
     else if(it.id==='lamp'){G.items.lamp=true;say(["A sturdy LAMP. Dark caves and dark nights will be a lot friendlier now."],null,o.name);}
     else if(it.id==='glaze'){G.items.glazeBought=(G.items.glazeBought||0)+1;giveCap(0.1);say(["Honey glaze, fresh from the oven. Your TOAST meter grows a little."],null,o.name);}
@@ -146,7 +155,7 @@ function frostSweep(){const cx=P.x+5,cy=P.y+5;P.atk=12;P.atkType='sweep';P.toast
   for(let k=0;k<20;k++)G.fx.push({x:cx,y:cy,vx:Math.cos(k/20*6.28)*2.2,vy:Math.sin(k/20*6.28)*2.2,life:20,col:'#bfefff'});audio.sfx('freeze');G.shake=4;}
 function spearThrow(){const d=dirVec(P.dir);P.spearOut={x:P.x+3,y:P.y+2,vx:d[0]*3.5,vy:d[1]*3.5,t:0,ret:false,dir:P.dir};audio.sfx('throw');}
 function updateMechanics(){
-  if(G.scene==='play'&&!G.paused){G.dayT=(G.dayT+1)%14400;G.playT++;updateWeather();if(G.playT%60===0){G.stats=G.stats||{melts:{},causes:{},time:{}};const a=areaName();G.stats.time[a]=(G.stats.time[a]||0)+1;}if(G.playT%45===7&&!G.cut)checkBadges();}
+  if(G.scene==='play'&&!G.paused){G.dayT=(G.dayT+1)%14400;if(G.dayT===0)G.dayN=dayN()+1;G.playT++;updateWeather();updateSnack();if(G.playT%60===0){G.stats=G.stats||{melts:{},causes:{},time:{}};const a=areaName();G.stats.time[a]=(G.stats.time[a]||0)+1;}if(G.playT%45===7&&!G.cut)checkBadges();}
   for(const s of G.steam)s.ttl--;G.steam=G.steam.filter(s=>s.ttl>0);
   for(const g of G.goo)g.ttl--;G.goo=G.goo.filter(g=>g.ttl>0);for(const g of G.taffy)g.ttl--;G.taffy=G.taffy.filter(g=>g.ttl>0);
   let thaw=false;for(const k in G.frozen){G.frozen[k]--;if(G.frozen[k]<=0){delete G.frozen[k];thaw=true;}}

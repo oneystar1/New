@@ -3,7 +3,7 @@ const CAUSE_NAMES={hail:'hailstone',train:'Licorice Express',drip:'toffee drip',
 function hurtPlayer(amt,from,kb=3.5,cause){if(P.hurt||P.roll||P.carried||P.hop||P.vault)return;
   P.lastHurt={cause:cause||(from&&from.kind?CAUSE_NAMES[from.kind]:'fireball'),t:G.t};
   if(P.soggy)amt*=0.3;if(toastRatio()>0.5)amt*=0.6;if(assist('nodmg'))amt=0;
-  if(hasTop('graham'))amt*=0.8;
+  if(hasTop('graham'))amt*=0.8;if(snackOn('caramel'))amt*=0.5;
   P.hurt=40;P.toast=Math.min(P.cap,P.toast+amt);audio.sfx('hurt');G.shake=5;if(navigator.vibrate)try{navigator.vibrate(40);}catch(e){}
   if(from){const a=Math.atan2(P.y+P.h/2-(from.y+from.h/2),P.x+P.w/2-(from.x+from.w/2));P.kb.x=Math.cos(a)*kb;P.kb.y=Math.sin(a)*kb;if(inTaffy()){P.kb.x=0;P.kb.y=0;}}}
 function chill(amt,from){if(P.hurt||P.roll||P.carried||P.hop)return;if(G.items.mitten)amt*=0.3;if(assist('nodmg'))amt=0;P.hurt=40;P.cold=Math.min(1,P.cold+amt);P.lastHurt={cause:from&&from.kind?(from.kind==='marshal'?'Frost Marshal':from.kind==='icebat'?'icicle bat':from.kind==='hail'?'hailstone':'snow slime'):'icicle',t:G.t};audio.sfx('hurt');G.shake=4;
@@ -199,7 +199,7 @@ function updateEnemies(){
     e.speed=e.baseSpeed*(assist('slow')?0.7:1)*(inGoo(e)?0.4:1)*(onTaffyEnt(e)?0.5:1)*(e.kind==='ember'&&G.mapName==='overworld'&&nightAmount()>0.5?1.3:1)*(rainHere()&&e.flame?0.8:1);
     if(e.dead){e.dead--;if(e.dead<=0){e.gone=true;if(!e.tent)bump('kills');if(!e.boss&&!e.mini&&!e.tent){const tx=Math.floor((e.x+e.w/2)/T),ty=Math.floor((e.y+e.h/2)/T);const r=Math.random();
         if(e.elite)G.map.objs.push({type:'coin',x:tx,y:ty,drop:G.t});
-        const night=G.mapName==='overworld'&&nightAmount()>0.5;if(r<0.1&&!e.sureCoin)G.map.objs.push({type:'jar',x:tx,y:ty,drop:G.t});else if(e.sureCoin||r<(night?0.8:0.6)+(hasTop('gold')?0.2:0))G.map.objs.push({type:'coin',x:tx,y:ty,drop:G.t});
+        const night=G.mapName==='overworld'&&nightAmount()>0.5;if(r<0.1&&!e.sureCoin)G.map.objs.push({type:'jar',x:tx,y:ty,drop:G.t});else if(e.sureCoin||r<(night?0.8:0.6)+(hasTop('gold')?0.2:0)+(snackOn('lucky')?0.25:0))G.map.objs.push({type:'coin',x:tx,y:ty,drop:G.t});
         if((e.kind==='ember'||e.kind==='blue')&&nearLava(e.x+5,e.y+5))G.ash.push({x:e.x,y:e.y,t:0,kind:e.kind});}}continue;}
     if(e.pinned>0){e.pinned--;if(e.pinned%8===0)puff(e.x+5,e.y,'#8fc0ff',1);continue;}
     if(e.hurt){e.hurt--;moveEnt(e,e.vx,e.vy);e.vx*=0.8;e.vy*=0.8;continue;}
@@ -237,7 +237,7 @@ function updateEnemies(){
   if(heat>0)P.heatSrc=topSrc;
   heat*=G.map.heat*(hard()?1.4:easy()?0.7:1);
   if(P.soggy||P.carried||P.hop||P.ride)heat=0;
-  if(G.map.cold){if(G.items.mitten)P.cold=Math.max(0,P.cold-0.02);else if(heat>0)P.cold=Math.max(0,P.cold-0.012);else if(!assist('nodmg'))P.cold=Math.min(1,P.cold+0.0012*(hasTop('mint')?0.5:1)*(assist('cool')?0.5:1)*(blizzardHere()?1.6:1));
+  if(G.map.cold){if(G.items.mitten||snackOn('mintleaf'))P.cold=Math.max(0,P.cold-0.02);else if(heat>0)P.cold=Math.max(0,P.cold-0.012);else if(!assist('nodmg'))P.cold=Math.min(1,P.cold+0.0012*(hasTop('mint')?0.5:1)*(assist('cool')?0.5:1)*(blizzardHere()?1.6:1));
     P.toast=Math.max(0,P.toast-0.01);if(heat>0)heat*=0.15;
     if(P.cold>=1&&!P.frozen){P.frozen=true;audio.sfx('freeze');tip('frozen','FROZEN STIFF: half speed, no rolling. Get to a campfire to thaw.');}if(P.frozen&&P.cold<0.6)P.frozen=false;}
   else{P.cold=Math.max(0,P.cold-0.02);P.frozen=false;}

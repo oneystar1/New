@@ -145,6 +145,15 @@ play the published page.
   him between trays. Reward: the Butler's Bow Tie (a hat worn at the
   collar), the Served Cold badge and a quest entry. The slot card now counts
   every boss and mini-boss.
+- **Pim's Pantry.** A second counter in the back corner of the Marzipan
+  Market, no badges needed. Pim sells snacks: eat one and its effect lasts
+  about forty-five seconds, with its name and a little timer on the HUD.
+  Pepper Drop quickens Puff, Mint Leaf keeps the cold out, Caramel Chew
+  halves the toast from hits, Lucky Sugar makes monsters drop more
+  sprinkles, Glowberry lights the dark and the fog, Hot Cocoa lets toast
+  fade on its own. Three of the six sit on the shelf each day; the shelf
+  turns at midnight and whenever Puff sleeps. Pim also takes toppings you
+  own but are not wearing, six sprinkles each.
 - **Record board.** Nine plaques hang on the east wall of the castle
   trophy room, one per boss. A plaque is blank until its boss is beaten;
   after that, face it and press A for a one-on-one rematch on the clock,
