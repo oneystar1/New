@@ -122,7 +122,7 @@ function drawDeath(e,x,y,f){const max=e.boss?70:e.mini?50:e.tent?10:20;const k=M
 function drawEnemy(e,x,y,f){const fl=e.flash>0;if(fl){ctx.save();ctx.filter='brightness('+(reduced()?1.5:2+2*(1-e.hp/e.maxhp)).toFixed(1)+')';}
   const shakeX=e.state==='windup'?((G.t&1)?1:-1):0;
   switch(e.kind){
-    case 'boss':drawShadow(x+11,y+22,28);ctx.drawImage(BOSS[f],x-5+shakeX,y-10);lights.push({x:x+11,y:y+2,r:G.bossPhase===2?52:40});break;
+    case 'boss':drawShadow(x+11,y+22,28);if(e.dream){ctx.fillStyle='rgba(180,120,255,'+(0.18+0.1*Math.sin(G.t/9)).toFixed(2)+')';for(let k=0;k<8;k++){const a=k*Math.PI/4+G.t/40;ctx.fillRect(Math.round(x+11+Math.cos(a)*18)-1,Math.round(y+11+Math.sin(a)*14)-1,3,3);}}ctx.drawImage(BOSS[f],x-5+shakeX,y-10);lights.push({x:x+11,y:y+2,r:G.bossPhase===2?52:40});break;
     case 'blue':drawShadow(x+5,y+12,10);ctx.drawImage(BLUE[f],x-3+shakeX,y-4+(f?1:0));lights.push({x:x+5,y:y+3,r:22});break;
     case 'candle':drawShadow(x+5,y+12,12);ctx.drawImage((e.face<0?CANDLE_L:CANDLE)[f],x-3+shakeX,y-6);lights.push({x:x+5,y:y-5,r:16});break;
     case 'knight':{drawShadow(x+5,y+12,12);ctx.drawImage((e.face<0?KNIGHT_L:KNIGHT)[f],x-3+shakeX,y-6);lights.push({x:x+5,y:y-5,r:14});

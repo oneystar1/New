@@ -145,6 +145,13 @@ play the published page.
   him between trays. Reward: the Butler's Bow Tie (a hat worn at the
   collar), the Served Cold badge and a quest entry. The slot card now counts
   every boss and mini-boss.
+- **The Dream Oven** (bonus). Once Puff has twenty badges and the keep is
+  cool, the bed at home offers a dream as well as sleep. The dream is three
+  rooms remembered wrong: the cave with lava on the ceiling, the glacier
+  warm to the touch but still slippery, and the throne room bricked over
+  like an oven, where the Pyre Lord waits as the dream has him, taller and
+  humming. Putting him out earns the Dream Glaze, which lets toast fade on
+  its own, and wakes Puff at home. Melting in the dream only wakes him.
 - **Pim's Pantry.** A second counter in the back corner of the Marzipan
   Market, no badges needed. Pim sells snacks: eat one and its effect lasts
   about forty-five seconds, with its name and a little timer on the HUD.

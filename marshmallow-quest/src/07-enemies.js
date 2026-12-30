@@ -263,7 +263,7 @@ function updateAmbience(){const m=G.map;const cx=G.cam.x,cy=G.cam.y;
   if(G.t%6===0){const i0=Math.floor(cx/T),j0=Math.floor(cy/T);for(let j=j0;j<j0+13;j++)for(let i=i0;i<i0+17;i++){if(m.t[j]?.[i]==='L'&&!(G.frozen[i+','+j]>0)&&Math.random()<0.08)G.amb.push({kind:'heat',x:i*T+Math.random()*16,y:j*T+8,vx:0,vy:-0.4,life:40,ph:Math.random()*6});}}
   for(const a of G.amb){a.life--;a.ph+=0.05;a.x+=a.vx+(a.kind==='leaf'?Math.sin(a.ph)*0.4:a.kind==='snow'?Math.sin(a.ph*1.5)*0.5:a.kind==='heat'?Math.sin(a.ph*3)*0.3:0);a.y+=a.vy;}
   G.amb=G.amb.filter(a=>a.life>0&&a.y<cy+H&&a.y>cy-20);if(G.amb.length>80)G.amb.splice(0,G.amb.length-80);}
-function areaName(){return G.map.interior?'Village':G.mapName==='overworld'?(P.y>40*T?'Village':'Woods'):G.map.name;}
+function areaName(){return G.mapName==='dream'?'the Dream Oven':G.map.interior?'Village':G.mapName==='overworld'?(P.y>40*T?'Village':'Woods'):G.map.name;}
 function recordMelt(){const cause=(P.lastHurt&&G.t-P.lastHurt.t<90)?P.lastHurt.cause:(P.heatSrc||'heat');const area=areaName();G.stats=G.stats||{melts:{},causes:{},time:{}};
   G.stats.melts[area]=(G.stats.melts[area]||0)+1;G.stats.causes[cause]=(G.stats.causes[cause]||0)+1;G.lastMelt={cause,area};}
 function updateMelt(){P.melting--;if(P.melting<=0){P.melting=0;P.toast=0;G.deaths++;G.flags.bossFight=false;G.gauntlet=null;

@@ -98,7 +98,8 @@ const TOPPINGS={
   coal:{slot:'crust',name:'Coal Crust',desc:'Lava and hot trails burn half as hot.'},
   cane:{slot:'sprinkle',name:'Cane Sprinkles',desc:'Sword swings 15% faster.'},
   marzipan:{slot:'glaze',name:'Marzipan Glaze',desc:'Picked-up sprinkles count double.'},
-  fudge:{slot:'crust',name:'Fudge Crust',desc:'Mud neither slows nor warms Puff.'}};
+  fudge:{slot:'crust',name:'Fudge Crust',desc:'Mud neither slows nor warms Puff.'},
+  dream:{slot:'glaze',name:'Dream Glaze',desc:'Toast fades on its own, slowly.'}};
 function tops(){if(!G.toppings)G.toppings={owned:{},eq:{crust:null,glaze:null,sprinkle:null}};return G.toppings;}
 function hasTop(id){const t=tops();return t.eq[TOPPINGS[id].slot]===id;}
 function giveTopping(id,who){const t=tops();t.owned[id]=true;audio.sfx('item');const d=TOPPINGS[id];
@@ -155,7 +156,7 @@ function frostSweep(){const cx=P.x+5,cy=P.y+5;P.atk=12;P.atkType='sweep';P.toast
   for(let k=0;k<20;k++)G.fx.push({x:cx,y:cy,vx:Math.cos(k/20*6.28)*2.2,vy:Math.sin(k/20*6.28)*2.2,life:20,col:'#bfefff'});audio.sfx('freeze');G.shake=4;}
 function spearThrow(){const d=dirVec(P.dir);P.spearOut={x:P.x+3,y:P.y+2,vx:d[0]*3.5,vy:d[1]*3.5,t:0,ret:false,dir:P.dir};audio.sfx('throw');}
 function updateMechanics(){
-  if(G.scene==='play'&&!G.paused){G.dayT=(G.dayT+1)%14400;if(G.dayT===0)G.dayN=dayN()+1;G.playT++;updateWeather();updateSnack();if(G.playT%60===0){G.stats=G.stats||{melts:{},causes:{},time:{}};const a=areaName();G.stats.time[a]=(G.stats.time[a]||0)+1;}if(G.playT%45===7&&!G.cut)checkBadges();}
+  if(G.scene==='play'&&!G.paused){G.dayT=(G.dayT+1)%14400;if(G.dayT===0)G.dayN=dayN()+1;G.playT++;updateWeather();updateSnack();if(hasTop('dream')&&!P.melting&&G.t%2===0)P.toast=Math.max(0,P.toast-0.0012);if(G.playT%60===0){G.stats=G.stats||{melts:{},causes:{},time:{}};const a=areaName();G.stats.time[a]=(G.stats.time[a]||0)+1;}if(G.playT%45===7&&!G.cut)checkBadges();}
   for(const s of G.steam)s.ttl--;G.steam=G.steam.filter(s=>s.ttl>0);
   for(const g of G.goo)g.ttl--;G.goo=G.goo.filter(g=>g.ttl>0);for(const g of G.taffy)g.ttl--;G.taffy=G.taffy.filter(g=>g.ttl>0);
   let thaw=false;for(const k in G.frozen){G.frozen[k]--;if(G.frozen[k]<=0){delete G.frozen[k];thaw=true;}}
