@@ -1100,3 +1100,17 @@ describe('login calendar preview', () => {
     expect(useGame.getState().toasts.at(-1)!.text).toBe('Day 2: 5 Clout, in 1 day.'); // unknown day: nothing added
   });
 });
+
+describe('next daily reward', () => {
+  it("names today's reward while it waits and tomorrow's once claimed, wrapping after day 7", async () => {
+    const { nextDailyReward, claimDaily, DAILY_REWARDS } = await import('../src/engine/sim');
+    const DAY = 86_400_000;
+    const s = initialState(T0);
+    s.season.id = null;
+    expect(nextDailyReward(s, T0)).toEqual({ reward: DAILY_REWARDS[0], tomorrow: false });
+    claimDaily(s, T0, () => 0);
+    expect(nextDailyReward(s, T0)).toEqual({ reward: DAILY_REWARDS[1], tomorrow: true });
+    for (let i = 1; i < 7; i++) claimDaily(s, T0 + i * DAY, () => 0);
+    expect(nextDailyReward(s, T0 + 6 * DAY)).toEqual({ reward: DAILY_REWARDS[0], tomorrow: true }); // day 7 claimed: cycle wraps
+  });
+});

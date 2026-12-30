@@ -792,6 +792,13 @@ export function dailyCalendar(s: GameState, now: number): CalendarDay[] {
     return { day, reward, state: day < todayDay ? 'claimed' : day === todayDay ? 'today' : 'upcoming' };
   });
 }
+/** The reward the next claim pays: tomorrow's when today is claimed, today's when it is still waiting. */
+export function nextDailyReward(s: GameState, now: number): { reward: Reward; tomorrow: boolean } {
+  const cal = dailyCalendar(s, now);
+  const today = cal.find((d) => d.state === 'today')!;
+  if (dailyAvailable(s, now)) return { reward: today.reward, tomorrow: false };
+  return { reward: DAILY_REWARDS[today.day % DAILY_REWARDS.length], tomorrow: true };
+}
 export function rewardIcon(r: Reward): string {
   switch (r.kind) {
     case 'cash': return '💵';

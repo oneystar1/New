@@ -8,8 +8,8 @@ Mark done with the date. Add anything noticed during a cycle.
 
 | # | Area | Item | Size | Added |
 | --- | --- | --- | --- | --- |
-| 124 | polish | Run the touch-target sweep (tools/a11y idea: buttons under 28px, unnamed controls, images without alt) as a smoke step so regressions fail CI | small | 2026-12-29 |
-| 125 | retention | Login calendar: a "come back tomorrow for X" line under the row when today is claimed, using the next day's reward | tiny | 2026-12-29 |
+| 128 | polish | Accessibility sweep: add a colour-contrast check for text under 14px against its card background | small | 2026-12-30 |
+| 129 | retention | Daily card: when the streak is at risk in the evening, the "come back" line should say the shield status too | tiny | 2026-12-30 |
 | 44 | launch | Landing page store badges: swap the "Coming to" placeholders for real App Store and Google Play links once the listings exist (public/press/index.html) | tiny | 2026-12-02 |
 
 ## Done
@@ -39,6 +39,9 @@ Mark done with the date. Add anything noticed during a cycle.
 | 121 | retention | Login calendar days are buttons: tap previews the reward and when it lands in a toast (`previewDailyReward`); the check pops in when today is claimed | 2026-12-29 |
 | 123 | polish | Touch targets: small buttons are at least 34px tall and the header strip arrows 32px wide (sweep found two 27px shop buttons) | 2026-12-29 |
 | 122 | launch | Android workflow: Play upload carries release notes from `docs/play-listing.md`, and an opt-in `fastlane supply` step (variable `SS_PLAY_UPLOAD_LISTING=true`) pushes the listing text | 2026-12-29 |
+| 125 | retention | "Come back tomorrow for X" under the login calendar once today is claimed (`nextDailyReward`) | 2026-12-30 |
+| 124 | polish | `npm run smoke:a11y` sweeps the header, every tab and the report, haul, restock and relocate overlays for controls under 28px, unnamed controls, images without alt and heading jumps; runs in CI | 2026-12-30 |
+| 126 | launch | App Review notes live in `docs/store-listing.md` and generate into `fastlane/metadata/review_information/notes.txt`; contact files are gitignored for the user to add | 2026-12-30 |
 | 109 | polish | Haul screen says when the pity timer paid out (`PullView.pity`) | 2026-12-25 |
 | 108 | launch | RevenueCat refunds revoke: grants carry the original transaction id as `ref`; CANCELLATION by customer support and early EXPIRATION revoke still-active grants, plain unsubscribe keeps access | 2026-12-25 |
 | 106 | polish | Escape in gameplay overlays: haul screen and the done phase of a restock close, relocate sheet closes; live camp and doors phases ignore it | 2026-12-24 |

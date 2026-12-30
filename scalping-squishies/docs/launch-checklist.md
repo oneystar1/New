@@ -30,6 +30,7 @@ What is done, what you do, and what still needs code.
 - [ ] AdMob account: app id into `ios/App/App/Info.plist` (`GADApplicationIdentifier`),
       rewarded and interstitial unit ids into env, `VITE_ADMOB_TESTING=false`
 - [ ] Listing text: `npm run store:metadata` then `fastlane ios metadata` (or paste from `docs/store-listing.md`)
+- [ ] App Review notes are generated with the listing (`fastlane/metadata/review_information/notes.txt`); add your contact name, phone and email in App Store Connect or as `first_name.txt`, `last_name.txt`, `phone_number.txt`, `email_address.txt` beside it (not committed)
 - [ ] Privacy policy URL and support URL (both required by App Review)
 - [ ] Age rating questionnaire: 12+, "Simulated Gambling: Infrequent/Mild"
       (the mystery pulls), no real gambling

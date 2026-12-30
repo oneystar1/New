@@ -63,6 +63,10 @@ jobs:
         env:
           PLAYWRIGHT_PATH: playwright
         run: npm run smoke:season
+      - name: Accessibility and touch-target sweep
+        env:
+          PLAYWRIGHT_PATH: playwright
+        run: npm run smoke:a11y
       - uses: actions/upload-artifact@v4
         if: always()
         with:

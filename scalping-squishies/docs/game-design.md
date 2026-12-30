@@ -852,3 +852,16 @@ track move without finishing missions.
 - Android workflow: the Play upload now sends release notes generated from
   `docs/play-listing.md`, and an opt-in step uploads the listing text with
   fastlane supply when the `SS_PLAY_UPLOAD_LISTING` variable is true.
+
+## Dec 30 additions
+
+- Under the login calendar, once today is claimed: "Come back tomorrow
+  for <icon> <reward>." from `nextDailyReward(s, now)`, which wraps to day
+  1 after day 7.
+- `tests/smoke-a11y.mjs` (CI step "Accessibility and touch-target sweep")
+  fails the build on controls under 28px, controls without an accessible
+  name, images without alt text, or heading-level jumps, across the header,
+  all six tabs and the four main overlays.
+- App Review notes (how to reach ads, sandbox purchases, pull odds, the
+  restock run; no login; parody disclaimer) are a section of the store
+  listing doc and generate into deliver's review_information folder.

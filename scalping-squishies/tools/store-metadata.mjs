@@ -19,6 +19,8 @@ export const FIELDS = {
   "What's New": { file: 'release_notes.txt', limit: 4000 },
 };
 const URL_FIELDS = { 'Support URL': 'support_url.txt', 'Marketing URL': 'marketing_url.txt', 'Privacy Policy URL': 'privacy_url.txt' };
+/** App Review information (deliver's review_information folder); contact fields are the user's to add. */
+export const REVIEW_FIELDS = { 'Review notes': { file: 'review_information/notes.txt', limit: 4000 } };
 /** Play Console fields (fastlane supply layout) and Google's limits. */
 export const PLAY_FIELDS = {
   'App name': { file: 'title.txt', limit: 30 },
@@ -51,7 +53,7 @@ export function parseListing(md) {
 /** Problems with the parsed listing, as strings; empty when it is ready to upload. */
 export function listingProblems({ fields, urls }) {
   const problems = [];
-  for (const [name, { limit }] of Object.entries(FIELDS)) {
+  for (const [name, { limit }] of Object.entries({ ...FIELDS, ...REVIEW_FIELDS })) {
     const text = fields[name];
     if (!text) { problems.push(`${name}: missing`); continue; }
     if (text.length > limit) problems.push(`${name}: ${text.length} characters, limit ${limit}`);
@@ -84,6 +86,8 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     if (!existsSync(dir)) mkdirSync(dir, { recursive: true });
     for (const [name, { file }] of Object.entries(FIELDS)) writeFileSync(path.join(dir, file), parsed.fields[name] + '\n');
     for (const [name, file] of Object.entries(URL_FIELDS)) writeFileSync(path.join(dir, file), parsed.urls[name] + '\n');
+    mkdirSync(path.join(root, 'fastlane/metadata/review_information'), { recursive: true });
+    for (const [name, { file }] of Object.entries(REVIEW_FIELDS)) writeFileSync(path.join(root, 'fastlane/metadata', file), parsed.fields[name] + '\n');
     writeFileSync(path.join(root, 'fastlane/metadata/copyright.txt'), `${new Date().getFullYear()} Oney Collectibles\n`);
     writeFileSync(path.join(root, 'fastlane/metadata/primary_category.txt'), 'GAMES\n');
     writeFileSync(path.join(root, 'fastlane/metadata/secondary_category.txt'), 'ENTERTAINMENT\n');
@@ -94,6 +98,6 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     for (const [name, { file }] of Object.entries(PLAY_FIELDS)) writeFileSync(path.join(adir, file), play.fields[name] + '\n');
     console.log(`wrote fastlane/metadata (${Object.keys(FIELDS).length + Object.keys(URL_FIELDS).length} App Store files, ${Object.keys(PLAY_FIELDS).length} Play files)`);
   }
-  for (const [name, { limit }] of Object.entries(FIELDS)) console.log(`✅ App Store ${name}: ${parsed.fields[name].length}/${limit}`);
+  for (const [name, { limit }] of Object.entries({ ...FIELDS, ...REVIEW_FIELDS })) console.log(`✅ App Store ${name}: ${parsed.fields[name].length}/${limit}`);
   for (const [name, { limit }] of Object.entries(PLAY_FIELDS)) console.log(`✅ Play ${name}: ${play.fields[name].length}/${limit}`);
 }

@@ -73,6 +73,37 @@ idle,tycoon,clicker,incremental,squishy,fidget,collect,flip,resale,toys,blindbox
 
 First release. Restock the drops, flip the globs, get banned. Weekly Scalper's Report, daily streak with milestone rewards, optional reminders you control in Settings.
 
+## Review notes (4000, App Review only, not shown to players)
+
+No account or login is needed; the game starts on first launch and saves on
+the device. Everything below can be reached in the first minutes:
+
+1. Rewarded ads are optional and tap-to-watch (Shelf tab "Free pull" and
+   the Hustle tab boosts). Two interstitial placements run after a Relocate and
+   after a restock, never during the first three restocks and never with
+   Remove Ads or VIP. Google's test ad units are used until release.
+2. In-app purchases: Shop tab. Sandbox purchases complete through StoreKit
+   and the Clout balance in the header updates at once. "Restore purchases"
+   is at the bottom of the Shop tab. Every product and price is listed in
+   the submission's In-App Purchases section.
+3. Mystery pulls (Shelf tab) use the in-game currency Clout, show the exact
+   odds for every rarity before the pull, and a pity counter guarantees a
+   Rare within 15 pulls. Clout is earned in play or bought; pulls are never
+   sold for money directly.
+4. The restock run (Hunt tab, "Camp the line") is a short animated scene of
+   waiting in a store line. It can be skipped at any time.
+5. Notifications are local only (streak reminder at 8pm, restock ready,
+   season start): scheduled on the device, no push service, no token. They
+   are off until the player turns them on under Hustle, Settings, Reminders.
+6. All store, product and character names are invented parodies. No real
+   trademarks or logos appear.
+
+Privacy: no personal data is collected and there is no tracking without the
+ATT prompt, which the ad SDK shows before its first request. The optional
+cloud save and weekly leaderboard use a random device id only. The privacy
+policy and support page are linked below and inside the app (Hustle tab,
+Settings).
+
 ## URLs
 
 | Field | Value |
@@ -120,18 +151,6 @@ Answer "Yes, we collect data" and then:
 Nothing is linked to the user's identity: the only identifier is a
 random device id. Set "Data Linked to You" to none. Mark AdMob's SDK as
 the third party. The in-app privacy policy says the same in plain words.
-
-## Review notes (App Review "Notes" field)
-
-Test account: none needed, the game has no login. Purchases use the
-sandbox. Rewarded ads are optional; two interstitial placements run
-after a Relocate and after a restock, never during the first three
-restocks, never with Remove Ads or VIP. Mystery pulls use an in-game
-currency (Clout) and show odds before every pull. All store and product
-names are invented; no real brands appear. Local notifications only
-(streak reminder at 8pm, restock ready, season start): scheduled on
-device, no push service, no token; Hustle → Settings → Reminders turns
-them off. No account, no login, no tracking without the ATT prompt.
 
 ## Screenshots
 

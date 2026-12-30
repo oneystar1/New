@@ -30,6 +30,10 @@ Actions → Variables):
 | `SS_SUPPORT_EMAIL` | Fills the contact line on `privacy.html` / `support.html` and the in-game Send feedback button. |
 | `SS_SITE_URL` | Where Settings links to for privacy/support. Defaults to the Pages URL. |
 
+The CI job also runs `npm run smoke:a11y`, a headless sweep for touch
+targets under 28px, controls without a name, images without alt text and
+heading jumps. A regression fails the job with the offending element listed.
+
 ## 2. Backend (Fly.io)
 
 One-time on your side: create a Fly account, `fly auth token` (or
