@@ -63,13 +63,13 @@ function drawMeteors(cx,cy,f){for(const mt of G.meteors){const k=1-mt.t/55;const
 const FLYERS=new Set(['bat','icebat','gull','wisp','willo','jelly','crumb']);
 function spawnTile(m,i,j){const ok=(a,b)=>{const ch=m.t[b]?.[a];return ch!=null&&!SOLID.has(ch);};if(ok(i,j))return{i,j};for(let r=1;r<5;r++)for(let a=-r;a<=r;a++)for(let b=-r;b<=r;b++){if(Math.max(Math.abs(a),Math.abs(b))!==r)continue;if(ok(i+a,j+b))return{i:i+a,j:j+b};}return{i,j};}
 function loadMap(name,tx,ty,dir){const m=MAPS[name];G.map=m;if(name==='castle'&&m.ringOn)throneRing(false);G.mapName=name;G.visited[name]=true;
-  m.objs=m.objs.filter(o=>!o.drop);G.ents=[];G.shots=[];G.fx=[];G.amb=[];G.patches=[];G.steam=[];G.goo=[];G.taffy=[];G.meteors=[];G.frozen={};G.ash=[];P.spearOut=null;P.carried=null;P.vault=0;P.hop=null;P.squeeze=null;P.dotUsed=false;P.slide=null;P.falling=0;
+  m.objs=m.objs.filter(o=>!o.drop);G.ents=[];G.shots=[];G.fx=[];G.amb=[];G.patches=[];G.hazards=mapHazards(name);G.steam=[];G.goo=[];G.taffy=[];G.meteors=[];G.frozen={};G.ash=[];P.spearOut=null;P.carried=null;P.vault=0;P.hop=null;P.squeeze=null;P.dotUsed=false;P.slide=null;P.falling=0;
   if(G.gauntlet&&name!=='castle')G.gauntlet=null;
   if(G.ngplus&&m.ngplus){for(const e of m.ngplus)m.enemies.includes(e)||0;}
   if(G.ngplus&&m.ngPatches)for(const[x,y]of m.ngPatches)G.patches.push({x,y,ttl:1e9});
   P.ride=null;for(const o of m.objs){if(o.type==='cart'){o.x=o.ox!=null?o.ox:(o.ox=o.x);o.y=o.oy!=null?o.oy:(o.oy=o.y);o.px=o.py=null;}if(o.type==='block'){o.x=o.ox!=null?o.ox:(o.ox=o.x);o.y=o.oy!=null?o.oy:(o.oy=o.y);o.ax=o.ay=0;}}
   const cooled=name==='castle'&&G.flags.bossDead&&!G.gauntlet;
-  const extras=G.ngplus&&m.ngplus?m.ngplus.map(e=>{const t=nearestFree(e.x,e.y);return Object.assign({},e,{x:t.i,y:t.j});}):[];
+  const extras=G.ngplus&&m.ngplus?m.ngplus.map(e=>{const t=spawnTile(m,e.x,e.y);return Object.assign({},e,{x:t.i,y:t.j});}):[]; // tile-only: the solid-object table is not built yet on a first visit
   const list=(cooled?[]:m.enemies).concat(!cooled&&hard()&&m.hard?m.hard:[]).concat(extras).map((e,i)=>G.ngplus&&i%3===2?Object.assign({},e,{elite:true}):e);
   for(const e0 of list){if(e0.kind==='boss'||e0.kind==='marshal'||e0.kind==='kraken'||e0.kind==='ovenlord'||e0.kind==='golem'||e0.kind==='butler'||e0.kind==='bogtoad'||e0.kind==='chewy'||e0.kind==='train')continue;if(e0.kind==='toad'&&G.flags.toadDead)continue;let e=e0;
     if(!FLYERS.has(e0.kind)){const t=spawnTile(m,e0.x,e0.y);if(t.i!==e0.x||t.j!==e0.y)e=Object.assign({},e0,{x:t.i,y:t.j});} // walkers placed on a solid tile step to the nearest open one

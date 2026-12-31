@@ -109,6 +109,25 @@ function toppingsMenu(){const t=tops();const ids=Object.keys(TOPPINGS).filter(id
   const eq=['crust','glaze','sprinkle'].map(sl=>t.eq[sl]?TOPPINGS[t.eq[sl]].name:'-').join(' / ');
   ask('TOPPINGS: '+eq,ids.map(id=>(hasTop(id)?'[on] ':'[  ] ')+TOPPINGS[id].name).concat(['Done']),i=>{if(i<0||i>=ids.length)return;const id=ids[i];const sl=TOPPINGS[id].slot;t.eq[sl]=hasTop(id)?null:id;audio.sfx('menu');saveGame();toppingsMenu();});}
 function marketPhase(){if(nightAmount()>0.5)return 'night';const t=(G.dayT%14400)/14400;return t<0.2?'morning':t<0.4?'noon':'evening';} // the market's shelves turn with the clock
+// ---------- New Game+ hazards: one marked change per region, present only on a second run ----------
+const NG_HAZARDS={
+  overworld:[{k:'bramble',x:16,y:22,w:2,h:1},{k:'bramble',x:40,y:41,w:1,h:2}],forest:[{k:'bramble',x:10,y:9,w:2,h:1},{k:'bramble',x:36,y:21,w:2,h:1}],swamp:[{k:'bramble',x:14,y:7,w:2,h:1},{k:'bramble',x:20,y:23,w:2,h:1}],
+  cave:[{k:'flue',x:6,y:10},{k:'flue',x:20,y:13}],grotto:[{k:'flue',x:18,y:5},{k:'flue',x:20,y:17}],oven:[{k:'flue',x:5,y:6},{k:'flue',x:14,y:6}],mines:[{k:'flue',x:20,y:12},{k:'flue',x:31,y:14}],yard:[{k:'flue',x:5,y:12},{k:'flue',x:30,y:24}],castle:[{k:'flue',x:8,y:8},{k:'flue',x:24,y:15}],dream:[{k:'flue',x:10,y:50}],
+  coast:[{k:'gust',x:8,y:20,w:3,h:2,dx:1}],lighthouse:[{k:'gust',x:7,y:36,w:2,h:4,dx:1}],tower:[{k:'gust',x:4,y:16,w:2,h:3,dx:1},{k:'gust',x:3,y:30,w:2,h:3,dx:1}],sky:[{k:'gust',x:17,y:11,w:2,h:3,dx:1}],
+  peaks:[{k:'icicle',x:13,y:2},{k:'icicle',x:26,y:20}],glacier:[{k:'icicle',x:5,y:7},{k:'icicle',x:24,y:7}]};
+function hazInView(x,y){return x>=G.cam.x-16&&x<G.cam.x+W+16&&y>=G.cam.y-16&&y<G.cam.y+H+16;}
+function mapHazards(name){return (G.ngplus&&NG_HAZARDS[name]||[]).map(h=>Object.assign({t:0},h));}
+function updateHazards(){const hz=G.hazards;if(!hz||!hz.length||G.cut)return;let near=false;for(const h of hz){h.t++;const hx=h.x*T,hy=h.y*T,w=(h.w||1)*T,hh=(h.h||1)*T;
+    if(h.k==='flue'){h.on=h.t%240>=170;if(h.t%240===170){puff(hx+8,hy+4,'#ffb347',6);if(hazInView(hx,hy))audio.sfx('steam');const box={x:hx+2,y:hy+2,w:12,h:12};for(const e of G.ents)if(e.type==='enemy'&&!e.boss&&!e.mini&&!e.dead&&!FLYERS.has(e.kind)&&overlap(e,box))damageEnemy(e,0.5);}
+      if(h.on&&!P.hop&&!P.roll&&overlap({x:hx+3,y:hy+3,w:10,h:10},P))hurtPlayer((hasFollower('fluff')?0.05:0.1)*(G.items.mitt?0.5:1),null,1.5,'fire flue');}
+    else if(h.k==='bramble'){if(!P.hop&&!P.roll&&!P.carried&&overlap({x:hx+2,y:hy+2,w:w-4,h:hh-4},P)){P.snared=Math.max(P.snared,8);if(h.t%45===0)hurtPlayer(0.04,null,0.5,'bramble');}}
+    else if(h.k==='gust'){if(!P.hop&&!P.carried&&overlap({x:hx,y:hy,w,h:hh},P)){moveEnt(P,(h.dx||0)*0.6,(h.dy||0)*0.6);if(h.t%40===0)puff(P.x+5,P.y+5,'#ffffff',2);}}
+    else if(h.k==='icicle'){if(!h.state)h.state='hang';
+      if(h.state==='hang'){if(h.rearm>0)h.rearm--;else if(Math.abs(P.x+5-(hx+8))<9&&P.y>hy&&P.y-hy<6*T&&!P.hurt){h.state='fall';h.fy=hy+6;h.ty=P.y;if(hazInView(hx,hy))audio.sfx('push');}}
+      else if(h.state==='fall'){h.fy+=4;if(h.fy>=h.ty){h.state='shard';h.st=70;G.shake=Math.max(G.shake||0,3);puff(hx+8,h.fy+8,'#dff4ff',8);if(!P.roll&&overlap({x:hx+3,y:h.fy+2,w:10,h:12},P)){chill(0.3,null);hurtPlayer(0.06,null,2,'icicle');}}}
+      else if(h.state==='shard'){if(--h.st<=0){h.state='hang';h.rearm=200;}}}
+    if(Math.abs(hx-P.x)<96&&Math.abs(hy-P.y)<80)near=true;}
+  if(near)tip('nghaz','NEW GAME+: the land has changed. Flues, brambles, gusts and icicles mark where.');}
 function dayN(){return G.dayN||0;}
 function pantryToday(){const d=dayN();return [0,1,2].map(k=>SNACK_IDS[(d*2+k)%SNACK_IDS.length]);}
 function snackOn(id){return !!(G.snack&&G.snack.id===id&&G.snack.t>0);}
@@ -156,7 +175,7 @@ function frostSweep(){const cx=P.x+5,cy=P.y+5;P.atk=12;P.atkType='sweep';P.toast
   for(let k=0;k<20;k++)G.fx.push({x:cx,y:cy,vx:Math.cos(k/20*6.28)*2.2,vy:Math.sin(k/20*6.28)*2.2,life:20,col:'#bfefff'});audio.sfx('freeze');G.shake=4;}
 function spearThrow(){const d=dirVec(P.dir);P.spearOut={x:P.x+3,y:P.y+2,vx:d[0]*3.5,vy:d[1]*3.5,t:0,ret:false,dir:P.dir};audio.sfx('throw');}
 function updateMechanics(){
-  if(G.scene==='play'&&!G.paused){G.dayT=(G.dayT+1)%14400;if(G.dayT===0)G.dayN=dayN()+1;G.playT++;updateWeather();updateSnack();if(hasTop('dream')&&!P.melting&&G.t%2===0)P.toast=Math.max(0,P.toast-0.0012);if(G.playT%60===0){G.stats=G.stats||{melts:{},causes:{},time:{}};const a=areaName();G.stats.time[a]=(G.stats.time[a]||0)+1;}if(G.playT%45===7&&!G.cut)checkBadges();}
+  if(G.scene==='play'&&!G.paused){G.dayT=(G.dayT+1)%14400;if(G.dayT===0)G.dayN=dayN()+1;G.playT++;updateWeather();updateSnack();updateHazards();if(hasTop('dream')&&!P.melting&&G.t%2===0)P.toast=Math.max(0,P.toast-0.0012);if(G.playT%60===0){G.stats=G.stats||{melts:{},causes:{},time:{}};const a=areaName();G.stats.time[a]=(G.stats.time[a]||0)+1;}if(G.playT%45===7&&!G.cut)checkBadges();}
   for(const s of G.steam)s.ttl--;G.steam=G.steam.filter(s=>s.ttl>0);
   for(const g of G.goo)g.ttl--;G.goo=G.goo.filter(g=>g.ttl>0);for(const g of G.taffy)g.ttl--;G.taffy=G.taffy.filter(g=>g.ttl>0);
   let thaw=false;for(const k in G.frozen){G.frozen[k]--;if(G.frozen[k]<=0){delete G.frozen[k];thaw=true;}}

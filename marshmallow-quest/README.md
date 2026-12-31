@@ -145,6 +145,13 @@ play the published page.
   him between trays. Reward: the Butler's Bow Tie (a hat worn at the
   collar), the Served Cold badge and a quest entry. The slot card now counts
   every boss and mini-boss.
+- **New Game+ remix.** A second run changes the land, and marks where.
+  Fire flues grate the floors of the cave, grotto, mines, rail yard, oven,
+  keep and dream, and gout flame on a cycle that burns Puff and anything
+  standing on them. Brambles snag the woods, the forest and the swamp.
+  Gusts shove Puff along the coast, the lighthouse, the tower and the sky
+  bakery. Icicles hang over the peaks and the glacier and drop when Puff
+  walks under them. Clearing New Game+ earns the Twice Baked badge.
 - **The Dream Oven** (bonus). Once Puff has twenty badges and the keep is
   cool, the bed at home offers a dream as well as sleep. The dream is three
   rooms remembered wrong: the cave with lava on the ceiling, the glacier

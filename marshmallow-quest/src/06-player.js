@@ -250,6 +250,7 @@ const BADGES=[
   {id:'runner',name:'Gauntlet Runner',desc:'Finish the boss gauntlet.',col:'#ffd23f',cond:()=>G.best!=null},
   {id:'rush',name:'Eight Course Meal',desc:'Clear the Boss Rush.',col:'#ff8c1a',cond:()=>G.bestRush!=null},
   {id:'second',name:'Second Helping',desc:'Start New Game+.',col:'#b9a5c6',cond:()=>!!G.ngplus},
+  {id:'twice',name:'Twice Baked',desc:'Clear New Game+.',col:'#ffb347',cond:()=>!!G.flags.ngClear},
   {id:'sky',name:'Head in the Clouds',desc:'Ride the updraft to the sky.',col:'#8fc0ff',cond:()=>!!G.visited.sky},
   {id:'oven',name:"Baker's Dozen",desc:'Shut the Oven Lord down.',col:'#ff8c3a',cond:()=>!!G.flags.ovenDead},
   {id:'coal',name:'Coal Breaker',desc:'Crack the Coal Golem.',col:'#a8a8c4',cond:()=>!!G.flags.golemDead},
@@ -436,7 +437,7 @@ function freeBuddy(o){G.freed[o.id]=true;audio.sfx('free');refreshSolids();
       {type:'say',lines:["Ember Keep is ours again, and nobody got toasted. Well. Nobody got toasted MUCH."],who:'Squish'},
       {type:'say',lines:["Come, all of you. The village has been dark long enough. Let us go home."],who:'King Mallow'},
       {type:'sfx',n:'win'},{type:'card',name:'EMBER KEEP',sub:'is cool once more',dur:150},{type:'wait',dur:20}],
-      ()=>{G.win=true;G.cleared=true;G.scene='ending';G.endT=0;audio.play('ending');G.follower=null;G.F=null;saveGame();});return;}
+      ()=>{G.win=true;G.cleared=true;if(G.ngplus)G.flags.ngClear=true;G.scene='ending';G.endT=0;audio.play('ending');G.follower=null;G.F=null;saveGame();});return;}
   if(o.id!=='king'){giveCap(0.15);}
   const lines=["Puff! You came! I was getting so toasty in there."];
   if(n===5){lines.push("A deep rumble... the throne room door slides open. The Pyre Lord is waiting.");}

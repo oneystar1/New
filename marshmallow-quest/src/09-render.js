@@ -122,7 +122,7 @@ function drawDeath(e,x,y,f){const max=e.boss?70:e.mini?50:e.tent?10:20;const k=M
 function drawEnemy(e,x,y,f){const fl=e.flash>0;if(fl){ctx.save();ctx.filter='brightness('+(reduced()?1.5:2+2*(1-e.hp/e.maxhp)).toFixed(1)+')';}
   const shakeX=e.state==='windup'?((G.t&1)?1:-1):0;
   switch(e.kind){
-    case 'boss':drawShadow(x+11,y+22,28);if(e.dream){ctx.fillStyle='rgba(180,120,255,'+(0.18+0.1*Math.sin(G.t/9)).toFixed(2)+')';for(let k=0;k<8;k++){const a=k*Math.PI/4+G.t/40;ctx.fillRect(Math.round(x+11+Math.cos(a)*18)-1,Math.round(y+11+Math.sin(a)*14)-1,3,3);}}ctx.drawImage(BOSS[f],x-5+shakeX,y-10);lights.push({x:x+11,y:y+2,r:G.bossPhase===2?52:40});break;
+    case 'boss':drawShadow(x+11,y+22,28);if(e.dream){ctx.fillStyle='rgba(196,140,255,'+(0.55+0.25*Math.sin(G.t/9)).toFixed(2)+')';for(let k=0;k<8;k++){const a=k*Math.PI/4+G.t/40;ctx.fillRect(Math.round(x+11+Math.cos(a)*18)-1,Math.round(y+11+Math.sin(a)*14)-1,3,3);}ctx.fillStyle='rgba(232,208,255,0.6)';for(let k=0;k<12;k++){const a=k*Math.PI/6-G.t/60;ctx.fillRect(Math.round(x+11+Math.cos(a)*26),Math.round(y+11+Math.sin(a)*20),2,2);}lights.push({x:x+11,y:y+11,r:30});}ctx.drawImage(BOSS[f],x-5+shakeX,y-10);lights.push({x:x+11,y:y+2,r:G.bossPhase===2?52:40});break;
     case 'blue':drawShadow(x+5,y+12,10);ctx.drawImage(BLUE[f],x-3+shakeX,y-4+(f?1:0));lights.push({x:x+5,y:y+3,r:22});break;
     case 'candle':drawShadow(x+5,y+12,12);ctx.drawImage((e.face<0?CANDLE_L:CANDLE)[f],x-3+shakeX,y-6);lights.push({x:x+5,y:y-5,r:16});break;
     case 'knight':{drawShadow(x+5,y+12,12);ctx.drawImage((e.face<0?KNIGHT_L:KNIGHT)[f],x-3+shakeX,y-6);lights.push({x:x+5,y:y-5,r:14});
@@ -160,7 +160,12 @@ function drawEnemy(e,x,y,f){const fl=e.flash>0;if(fl){ctx.save();ctx.filter='bri
   if(fl)ctx.restore();
   if(!e.boss&&e.maxhp>1&&e.hp<e.maxhp&&e.hp>0){const w=e.mini?20:10;const n=e.maxhp;const pw=Math.max(2,Math.floor((w-(n-1))/n));for(let i=0;i<n;i++){ctx.fillStyle=i<e.hp?(e.hp<=n/2?'#ff5a2b':'#ffd23f'):'#2a1a2c';ctx.fillRect(x+i*(pw+1),y+e.h+3,pw,2);}}
   if(e.pinned>0){ctx.fillStyle='#bfefff';ctx.fillRect(x+1,y-6,2,6);ctx.fillRect(x+7,y-8,2,8);ctx.fillRect(x+4,y+4,2,5);ctx.fillStyle='#3e6fd8';ctx.fillRect(x+1,y-7,2,1);ctx.fillRect(x+7,y-9,2,1);}}
-function drawEnts(){const cx=Math.round(G.cam.x),cy=Math.round(G.cam.y);const f=(G.t>>3)&1;
+function drawHazards(cx,cy){for(const h of G.hazards||[]){const x=h.x*T-cx,y=h.y*T-cy;if(x<-48||y<-48||x>W+48||y>H+48)continue;const w=(h.w||1)*T,hh=(h.h||1)*T;
+    if(h.k==='flue'){ctx.fillStyle='#2a1c1c';ctx.fillRect(x+2,y+2,12,12);ctx.fillStyle=h.on?'#ff9a3c':'#4a3030';for(let k=0;k<3;k++)ctx.fillRect(x+3,y+4+k*4,10,2);if(h.on){const f=(G.t>>2)&1;ctx.fillStyle='#ffd23c';ctx.fillRect(x+5,y-2-f*2,2,6);ctx.fillRect(x+9,y-4+f*2,2,8);ctx.fillStyle='#ff6a1f';ctx.fillRect(x+7,y-6-f,2,10);}}
+    else if(h.k==='bramble'){ctx.fillStyle='#2f4a22';ctx.fillRect(x+1,y+3,w-2,hh-4);ctx.fillStyle='#6b8f4a';for(let i=0;i<w-2;i+=5)ctx.fillRect(x+1+i,y+3+((i>>1)%3)*3,2,2);ctx.fillStyle='#1a2a14';for(let i=2;i<w-2;i+=6)ctx.fillRect(x+i,y+hh-5,1,3);ctx.fillStyle='#e8d0f0';for(let i=3;i<w-2;i+=7)ctx.fillRect(x+i,y+2,1,1);}
+    else if(h.k==='gust'){ctx.fillStyle='rgba(255,255,255,0.4)';for(let k=0;k<5;k++){if(h.dx){const ph=(G.t*2+k*17)%(w-6);ctx.fillRect(x+(h.dx>0?ph:w-6-ph),y+3+(k*7)%(hh-4),6,1);}else{const ph=(G.t*2+k*17)%(hh-6);ctx.fillRect(x+3+(k*7)%(w-4),y+((h.dy||1)>0?ph:hh-6-ph),1,6);}}}
+    else if(h.k==='icicle'){if(h.state==='shard'){const yy=h.fy-cy;ctx.fillStyle='#dff4ff';ctx.fillRect(x+3,yy+10,3,2);ctx.fillRect(x+9,yy+12,2,2);ctx.fillRect(x+6,yy+7,2,3);}else{const yy=h.state==='fall'?h.fy-cy:y+6;ctx.fillStyle='#9cc8ff';ctx.fillRect(x+5,yy,6,4);ctx.fillRect(x+6,yy+4,4,4);ctx.fillRect(x+7,yy+8,2,4);ctx.fillStyle='#eaf8ff';ctx.fillRect(x+6,yy+1,1,6);if(h.state!=='fall'&&(G.t%60)<6)ctx.fillRect(x+7,yy+12+(G.t%60),1,2);}}}}
+function drawEnts(){const cx=Math.round(G.cam.x),cy=Math.round(G.cam.y);drawHazards(cx,cy);const f=(G.t>>3)&1;
   const list=[...G.ents.map(e=>({z:e.y+e.h+(e.fly?40:0),e})),{z:P.y+P.h,e:P}].sort((a,b)=>a.z-b.z);
   for(const{e}of list){const x=Math.round(e.x-cx),y=Math.round(e.y-cy);
     if(e.type==='player'){if(P.hurt&&(G.t&2)&&!reduced())continue;if(G.photo&&G.photo.noPuff)continue;
