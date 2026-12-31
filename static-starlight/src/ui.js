@@ -92,7 +92,7 @@ function page(name, text, opts) {
     const who = dlg.querySelector('.who'), txt = dlg.querySelector('.txt'), more = dlg.querySelector('.more');
     dlg.style.display = 'block'; dlg.classList.toggle('top', !!opts.top);
     who.style.display = name ? 'block' : 'none'; who.textContent = name || '';
-    txt.textContent = ''; more.style.display = 'none';
+    txt.textContent = ''; more.style.display = 'none'; const hint = dlg.querySelector('.hint'); hint.classList.remove('on');
     let n = 0, acc = 0, t = 0;
     const w = {
       update(dt) {
@@ -105,7 +105,7 @@ function page(name, text, opts) {
             acc -= Math.floor(acc); const before = n; n = Math.min(text.length, n + add); txt.textContent = text.slice(0, n);
             if ((n >> 1) !== (before >> 1) && text[n - 1] !== ' ') audio.sfx('text');
           }
-          if (n >= text.length) more.style.display = 'block';
+          if (n >= text.length) { more.style.display = 'block'; hint.classList.add('on'); }
         } else if (press) { stack.splice(stack.indexOf(w), 1); audio.sfx('move'); res(); }
       },
     };

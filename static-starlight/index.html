@@ -77,11 +77,17 @@
   #beat i { position: absolute; inset: -.3em; border-radius: 50%; border: .3em solid var(--hi); }
   #beat.hit { border-color: var(--ok); } #beat.miss { border-color: #777; }
   /* touch */
-  .tbtn { position: absolute; pointer-events: auto; display: none; align-items: center; justify-content: center; width: 4.6em; height: 4.6em; border-radius: 50%;
-    background: rgba(244, 240, 224, .16); border: .2em solid rgba(244, 240, 224, .55); color: var(--ink); }
+  .tbtn { position: absolute; pointer-events: auto; display: none; align-items: center; justify-content: center; width: 5.4em; height: 5.4em; font-size: 1.1em; border-radius: 50%;
+    background: rgba(20, 16, 46, .55); border: .22em solid rgba(244, 240, 224, .85); color: var(--ink); text-shadow: .1em .1em 0 #000; }
   .tbtn.on { background: rgba(255, 216, 74, .45); }
   body.touch.inworld .tbtn { display: flex; }
-  #tb-a { right: 1.2em; bottom: 3.2em; } #tb-b { right: 6.6em; bottom: 1.2em; }
+  #jhint { position: absolute; left: 1.6em; bottom: 2em; width: 7.5em; height: 7.5em; border-radius: 50%; border: .2em dashed rgba(244, 240, 224, .5); background: rgba(244, 240, 224, .08); display: none; align-items: center; justify-content: center; }
+  #jhint i { position: absolute; width: 3em; height: 3em; border-radius: 50%; background: rgba(244, 240, 224, .35); }
+  #jhint span { position: absolute; bottom: -1.8em; font-size: .7em; opacity: .8; text-shadow: .1em .1em 0 #000; }
+  body.touch.inworld:not(.drag) #jhint { display: flex; }
+  #dlg .hint { position: absolute; right: 2.4em; bottom: .35em; font-size: .7em; color: #b9b4d8; display: none; }
+  body.touch #dlg .hint.on { display: block; }
+  #tb-a { right: 1.2em; bottom: 4em; } #tb-b { right: 7.2em; bottom: 1.6em; }
   #tb-m { right: 1em; top: 1em; width: 3.4em; height: 3.4em; border-radius: .6em; }
   #joy { position: fixed; width: 110px; height: 110px; margin: -55px 0 0 -55px; border-radius: 50%; border: 3px solid rgba(244, 240, 224, .4); background: rgba(244, 240, 224, .07); display: none; pointer-events: none; }
   #joy i { position: absolute; left: 50%; top: 50%; width: 46px; height: 46px; margin: -23px 0 0 -23px; border-radius: 50%; background: rgba(244, 240, 224, .5); }
@@ -90,25 +96,26 @@
 </head>
 <body>
 <canvas id="c"></canvas>
+<div id="fade"></div>
 <div id="ui">
   <div class="layer" id="layer">
-    <div id="title"><div class="logo">STATIC<br><span>&amp;</span> STARLIGHT</div><div class="tag">Chapter 1 &middot; The 3:17 Call</div><div class="ver">daily build 001</div></div>
+    <div id="title"><div class="logo">STATIC<br><span>&amp;</span> STARLIGHT</div><div class="tag">Chapter 1 &middot; The 3:17 Call</div><div class="ver">daily build 002</div></div>
     <div id="cards"></div>
     <div id="groove" class="win">GROOVE<div class="bar"><i></i></div></div>
     <div id="bmsg" class="win"></div>
     <div id="ptr">&#9660;</div>
     <div id="beat"><i></i></div>
-    <div id="dlg" class="win"><div class="who"></div><div class="txt"></div><div class="more">&#9660;</div></div>
+    <div id="dlg" class="win"><div class="who"></div><div class="txt"></div><div class="hint">TAP</div><div class="more">&#9660;</div></div>
     <div id="panel" class="win"></div>
     <div id="banner"><div class="big"></div><div class="sub"></div></div>
     <div id="toast" class="win"></div>
+    <div id="jhint"><i></i><span>MOVE</span></div>
     <div class="tbtn tap" id="tb-a" data-btn="a">A</div>
     <div class="tbtn tap" id="tb-b" data-btn="b">B</div>
     <div class="tbtn tap" id="tb-m" data-btn="menu">&#9776;</div>
   </div>
 </div>
 <div id="joy"><i></i></div>
-<div id="fade"></div>
 <div id="flash"></div>
 <div id="err"></div>
 <script>

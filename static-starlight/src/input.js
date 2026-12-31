@@ -66,6 +66,9 @@ function pollPad() {
   padPrev = new Set(padHeld);
 }
 
+// Show the on-screen controls from the first frame on anything with a touchscreen.
+if ((navigator.maxTouchPoints || 0) > 0 || 'ontouchstart' in window || (window.matchMedia && matchMedia('(pointer: coarse)').matches)) { document.body.classList.add('touch'); input.device = 'touch'; }
+
 // ---------- touch gestures
 // Each gesture is { name, test(g), fire(g) } evaluated when the last finger lifts.
 // g = { taps: number of fingers that went down, moved, ms, x, y }
@@ -93,7 +96,7 @@ addEventListener('pointermove', e => {
   if (d > 12) { p.moved = true; if (gest) gest.moved = true; }
   if (e.pointerId === joyId && p.moved) {
     const R = 52, k = Math.min(1, d / R);
-    joy.on = true; joy.x = dx / (d || 1) * k; joy.y = dy / (d || 1) * k; joy.full = d > R * 1.25;
+    document.body.classList.add('drag'); joy.on = true; joy.x = dx / (d || 1) * k; joy.y = dy / (d || 1) * k; joy.full = d > R * 1.25;
     if (joyEl) {
       joyEl.style.display = 'block'; joyEl.style.left = p.x0 + 'px'; joyEl.style.top = p.y0 + 'px';
       joyEl.firstElementChild.style.transform = `translate(${joy.x * 40}px,${joy.y * 40}px)`;
@@ -103,7 +106,7 @@ addEventListener('pointermove', e => {
 function up(e) {
   if (!pts.has(e.pointerId)) return;
   pts.delete(e.pointerId);
-  if (e.pointerId === joyId) { joyId = null; joy.on = false; joy.x = joy.y = 0; joy.full = false; if (joyEl) joyEl.style.display = 'none'; }
+  if (e.pointerId === joyId) { document.body.classList.remove('drag'); joyId = null; joy.on = false; joy.x = joy.y = 0; joy.full = false; if (joyEl) joyEl.style.display = 'none'; }
   if (pts.size === 0 && gest) {
     gest.ms = performance.now() - gest.t0;
     if (e.type !== 'pointercancel') for (const g of GESTURES) if (g.test(gest)) { g.fire(gest); break; }
