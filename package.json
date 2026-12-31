@@ -12,7 +12,8 @@
     "test:mq": "node tests/marshmallow/run.mjs",
     "build:mq": "node tools/build_mq.mjs",
     "check:mq": "node tools/build_mq.mjs --check",
-    "sprites:mq": "node tools/sprites_mq.mjs"
+    "sprites:mq": "node tools/sprites_mq.mjs",
+    "test:ss": "node tests/static-starlight/play.mjs"
   },
   "license": "MIT"
 }

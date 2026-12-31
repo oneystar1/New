@@ -134,3 +134,8 @@ npm test              # simulates several CPU vs CPU games through the state mac
 node tests/diag.mjs   # prints batting-average / K% / HR% balance numbers
 npm run smoke         # Playwright: loads the game in Chromium, plays, screenshots
 ```
+
+## Also in this repository
+
+* [`marshmallow-quest/`](marshmallow-quest/) – a top-down rescue adventure.
+* [`static-starlight/`](static-starlight/) – **Static & Starlight**, a turn-based RPG in low-resolution 3D. Chapter 1 is playable; see its README for controls and the chapter plan.
