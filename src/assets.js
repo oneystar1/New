@@ -2,7 +2,7 @@
 import { SPECIES } from './data/pokemon.js';
 
 export const assets = {
-  body: null, heads: null, misc: null, font: null, meta: null,
+  body: null, heads: null, misc: null, font: null, bigfont: null, meta: null,
   composites: new Map(), // key: `${species}|${teamId}` -> { frames: {name: {canvas, flipped}} }
   headBack: new Map(),
 };
@@ -17,11 +17,11 @@ function loadImage(src) {
 }
 
 export async function loadAssets(base = 'assets/sprites/') {
-  const [body, heads, misc, font, meta] = await Promise.all([
+  const [body, heads, misc, font, bigfont, meta] = await Promise.all([
     loadImage(base + 'body.png'), loadImage(base + 'heads.png'), loadImage(base + 'misc.png'),
-    loadImage(base + 'font.png'), fetch(base + 'sprites.json').then(r => r.json()),
+    loadImage(base + 'font.png'), loadImage(base + 'bigfont.png'), fetch(base + 'sprites.json').then(r => r.json()),
   ]);
-  Object.assign(assets, { body, heads, misc, font, meta });
+  Object.assign(assets, { body, heads, misc, font, bigfont, meta });
   return assets;
 }
 
@@ -102,8 +102,14 @@ export function getComposite(species, team) {
   map.set(rgbKey(...pal.s), shade(primary, 0.72));
   map.set(rgbKey(...pal.J), team.colors.primary);
   map.set(rgbKey(...pal.j), team.colors.secondary);
-  map.set(rgbKey(...pal.P), team.colors.pants || [236, 236, 236]);
-  map.set(rgbKey(...pal.p), shade(team.colors.pants || [236, 236, 236], 0.75));
+  const pants = team.colors.pants || [236, 236, 236];
+  const sec = team.colors.secondary;
+  map.set(rgbKey(...pal.P), pants);
+  map.set(rgbKey(...pal.p), shade(pants, 0.78));
+  map.set(rgbKey(...pal.I), sec);
+  map.set(rgbKey(...pal.Q), sec);
+  map.set(rgbKey(...pal.O), sec);
+  map.set(rgbKey(...pal.o), shade(sec, 0.7));
 
   // Recolour the entire body sheet once per team+species.
   const sheet = makeCanvas(assets.body.width, assets.body.height);

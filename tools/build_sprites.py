@@ -24,7 +24,7 @@ sys.path.insert(0, os.path.join(ROOT, "tools"))
 
 from sprite_body import BODY_FRAMES, BODY_CELL  # noqa: E402
 from sprite_heads import HEADS, HEAD_SIZE  # noqa: E402
-from sprite_misc import MISC, FONT  # noqa: E402
+from sprite_misc import MISC, FONT, BIGFONT  # noqa: E402
 
 # Placeholder colours for the body template.  The runtime looks these exact
 # RGB values up and swaps them for species / team colours.
@@ -35,10 +35,15 @@ BODY_PALETTE = {
     "j": (0, 180, 0),       # jersey shade / stripe
     "P": (236, 236, 236),   # pants
     "p": (170, 170, 180),   # pants shade
+    "I": (0, 120, 0),       # jersey trim / piping (team secondary)
+    "Q": (0, 90, 0),        # pants stripe (team secondary)
+    "O": (0, 60, 0),        # stirrup socks (team secondary)
+    "o": (0, 40, 0),        # socks shade
     "G": (170, 100, 40),    # glove
     "g": (110, 60, 20),     # glove shade
     "B": (222, 184, 110),   # bat
     "b": (150, 110, 60),    # bat shade
+    "N": (120, 80, 40),     # belt buckle / bat tape
     "K": (24, 24, 32),      # black / shoes / outline
     "W": (255, 255, 255),   # white (ball)
     "R": (220, 40, 40),     # red (ball stitching)
@@ -58,7 +63,7 @@ HEAD_DEFAULT = {
     "G": (120, 200, 90),    # green
     "U": (90, 130, 230),    # blue
     "D": (70, 70, 80),      # dark grey
-    "L": (200, 200, 210),   # light grey
+    "L": (200, 200, 210),   # light grey (ball shade)
     "M": (140, 70, 160),    # purple
     "X": (120, 60, 20),     # brown
 }
@@ -141,6 +146,7 @@ def build_heads():
         pal["A"] = tuple(spec["palette"]["A"])
         cx, cy = (i % cols) * HEAD_SIZE, (i // cols) * HEAD_SIZE
         blit(img, rows, pal, cx, cy)
+        shade_heads(img, cx, cy, HEAD_SIZE)
         meta[name] = {
             "index": i,
             "primary": list(pal["A"]),
@@ -184,6 +190,62 @@ def build_misc():
     return meta
 
 
+def clamp(v):
+    return max(0, min(255, int(round(v))))
+
+
+def shade_heads(img, x0, y0, n):
+    """Procedural volume: light from the top-left.  Pixels on the lit edge get
+    a little brighter, pixels on the shadow edge darker.  Outline (near black)
+    and pure white are left alone so eyes stay crisp."""
+    px = img.load()
+    src = {(x, y): px[x0 + x, y0 + y] for x in range(n) for y in range(n)}
+
+    def kind(x, y):
+        if not (0 <= x < n and 0 <= y < n):
+            return "out"
+        r, g, b, a = src[(x, y)]
+        if a == 0:
+            return "out"
+        if r < 50 and g < 50 and b < 50:
+            return "ink"
+        return "fill"
+
+    for y in range(n):
+        for x in range(n):
+            r, g, b, a = src[(x, y)]
+            if a == 0 or kind(x, y) == "ink" or (r > 235 and g > 235 and b > 235):
+                continue
+            k = 1.0
+            below, above = kind(x, y + 1), kind(x, y - 1)
+            right, left = kind(x + 1, y), kind(x - 1, y)
+            if below != "fill" or kind(x + 1, y + 1) != "fill" and right != "fill":
+                k = 0.80
+            elif right != "fill":
+                k = 0.88
+            elif above != "fill":
+                k = 1.14
+            elif left != "fill":
+                k = 1.06
+            if k != 1.0:
+                px[x0 + x, y0 + y] = (clamp(r * k), clamp(g * k), clamp(b * k), a)
+
+
+def build_bigfont():
+    chars = list(BIGFONT.keys())
+    gw, gh = 7, 8
+    img = Image.new("RGBA", (len(chars) * (gw + 1), gh), (0, 0, 0, 0))
+    order = ""
+    for i, ch in enumerate(chars):
+        rows, w, h = parse(BIGFONT[ch])
+        if w != gw or h != gh:
+            raise SystemExit(f"bigfont glyph {ch!r} is {w}x{h}")
+        blit(img, rows, {"#": (255, 255, 255)}, i * (gw + 1), 0)
+        order += ch
+    img.save(os.path.join(OUT, "bigfont.png"))
+    return {"chars": order, "w": gw, "h": gh, "stride": gw + 1}
+
+
 def build_font():
     chars = list(FONT.keys())
     gw, gh = 5, 7
@@ -206,11 +268,12 @@ def main():
         "heads": build_heads(),
         "misc": build_misc(),
         "font": build_font(),
+        "bigfont": build_bigfont(),
         "bodyPalette": {k: list(v) for k, v in BODY_PALETTE.items()},
     }
     with open(os.path.join(OUT, "sprites.json"), "w") as f:
         json.dump(meta, f, indent=1)
-    print(f"wrote {len(BODY_FRAMES)} body frames, {len(HEADS)} heads, {len(MISC)} misc sprites, {len(FONT)} glyphs")
+    print(f"wrote {len(BODY_FRAMES)} body frames, {len(HEADS)} heads, {len(MISC)} misc sprites, {len(FONT)}+{len(BIGFONT)} glyphs")
 
 
 if __name__ == "__main__":

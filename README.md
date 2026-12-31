@@ -104,22 +104,45 @@ src/game/rules.js       innings, outs, counts, runners, scoring
 src/game/physics.js     batted / thrown ball flight
 src/game/field.js       field geometry (feet)
 src/game/play.js        pitch → swing → fielding → base-running state machine + CPU AI
+src/render/stadium.js   shared stadium dressing: sky, crowd, walls, lights, time of day
 src/render/batview.js   behind-the-pitcher view
 src/render/fieldview.js overhead field view
+src/render/fx.js        particles, screen shake, fireworks
 src/render/hud.js       scoreboard, messages
+src/render/formation.js lineup chart
 src/scenes/             title, team select, game, results
 tools/build_sprites.py  ASCII pixel art → PNG sprite sheets (+ sprites.json)
 tools/sprite_*.py       the art itself
 tests/                  headless simulation + Playwright smoke test
 ```
 
+## Graphics
+
+The ballpark is drawn procedurally once per time of day and cached: two
+crowd decks with aisles and pockets of fans in the team colours, a padded
+wall with distance markers and boards, a working LED scoreboard, light
+towers, dugouts with the next hitters on the rail, an on-deck circle,
+mowed checkerboard grass and dithered dirt. Games start in the afternoon,
+move into golden hour and finish at night under the lights.
+
+A particle layer adds contact bursts, type-coloured trails behind special
+pitches (flames, bubbles, leaves, sparks, smoke), dust on bounces and
+slides, mitt pops, wall thuds, fireworks and camera flashes on home runs,
+plus a little screen shake on big moments.
+
 ## Sprites
 
-All art is original pixel art defined as ASCII in `tools/sprite_heads.py`,
-`tools/sprite_body.py` and `tools/sprite_misc.py`. One shared body is
-recoloured at runtime (species colour for limbs, team colours for the jersey)
-and a 16×16 species head is composited on top for every animation frame —
-the same trick the SNES game used to fit a whole league into cartridge space.
+All art is pixel art defined as ASCII in `tools/sprite_heads.py`,
+`tools/sprite_body.py` and `tools/sprite_misc.py`. One shared 36×40 body
+with 19 frames (stance, load, swing, follow-through, four-frame run, slide,
+throw, ready stance, chest and overhead catches, catcher's squat, cheer and
+a three-frame pitching motion) is recoloured at runtime — species colour
+for the limbs, team colours for the jersey, piping, pants stripe and
+stirrups — and a 16×16 species head is composited on top for every frame,
+the same trick the SNES game used to fit a whole league into cartridge
+space. The build gives every head a light-from-the-top-left shading pass.
+Two bitmap fonts ship: a 5×7 text face and a 7×8 bold display face used
+for banners and the logo.
 
 Regenerate the sheets after editing the art:
 

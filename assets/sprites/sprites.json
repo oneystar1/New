@@ -1,112 +1,140 @@
 {
  "body": {
   "cell": [
-   32,
-   32
+   36,
+   40
   ],
   "frames": {
    "bat_stance": {
     "index": 0,
-    "headX": 13,
-    "headY": 18,
+    "headX": 14,
+    "headY": 23,
     "flipHead": false,
     "backHead": false
    },
    "bat_load": {
     "index": 1,
-    "headX": 14,
-    "headY": 19,
+    "headX": 15,
+    "headY": 24,
     "flipHead": false,
     "backHead": false
    },
    "bat_swing": {
     "index": 2,
-    "headX": 15,
-    "headY": 19,
+    "headX": 17,
+    "headY": 24,
     "flipHead": false,
     "backHead": false
    },
    "bat_follow": {
     "index": 3,
-    "headX": 14,
-    "headY": 19,
+    "headX": 16,
+    "headY": 24,
     "flipHead": false,
     "backHead": false
    },
    "run1": {
     "index": 4,
-    "headX": 13,
-    "headY": 19,
+    "headX": 14,
+    "headY": 24,
     "flipHead": false,
     "backHead": false
    },
    "run2": {
     "index": 5,
-    "headX": 13,
-    "headY": 19,
+    "headX": 14,
+    "headY": 23,
     "flipHead": false,
     "backHead": false
    },
    "run3": {
     "index": 6,
-    "headX": 13,
-    "headY": 19,
+    "headX": 14,
+    "headY": 24,
     "flipHead": false,
     "backHead": false
    },
    "run4": {
     "index": 7,
-    "headX": 13,
-    "headY": 19,
+    "headX": 14,
+    "headY": 23,
+    "flipHead": false,
+    "backHead": false
+   },
+   "slide": {
+    "index": 8,
+    "headX": 22,
+    "headY": 31,
     "flipHead": false,
     "backHead": false
    },
    "throw_side": {
-    "index": 8,
-    "headX": 14,
-    "headY": 19,
+    "index": 9,
+    "headX": 15,
+    "headY": 25,
     "flipHead": false,
     "backHead": false
    },
    "idle_front": {
-    "index": 9,
-    "headX": 13,
-    "headY": 18,
+    "index": 10,
+    "headX": 14,
+    "headY": 23,
+    "flipHead": false,
+    "backHead": false
+   },
+   "ready_front": {
+    "index": 11,
+    "headX": 14,
+    "headY": 24,
     "flipHead": false,
     "backHead": false
    },
    "catch_front": {
-    "index": 10,
-    "headX": 13,
-    "headY": 19,
+    "index": 12,
+    "headX": 14,
+    "headY": 24,
+    "flipHead": false,
+    "backHead": false
+   },
+   "catch_high": {
+    "index": 13,
+    "headX": 14,
+    "headY": 24,
     "flipHead": false,
     "backHead": false
    },
    "crouch_front": {
-    "index": 11,
-    "headX": 13,
-    "headY": 22,
+    "index": 14,
+    "headX": 14,
+    "headY": 28,
+    "flipHead": false,
+    "backHead": false
+   },
+   "cheer": {
+    "index": 15,
+    "headX": 14,
+    "headY": 25,
     "flipHead": false,
     "backHead": false
    },
    "pitch_set": {
-    "index": 12,
-    "headX": 13,
-    "headY": 18,
+    "index": 16,
+    "headX": 14,
+    "headY": 23,
     "flipHead": false,
     "backHead": true
    },
    "pitch_windup": {
-    "index": 13,
-    "headX": 13,
-    "headY": 19,
+    "index": 17,
+    "headX": 14,
+    "headY": 24,
     "flipHead": false,
     "backHead": true
    },
    "pitch_release": {
-    "index": 14,
-    "headX": 13,
-    "headY": 19,
+    "index": 18,
+    "headX": 14,
+    "headY": 24,
     "flipHead": false,
     "backHead": true
    }
@@ -870,87 +898,183 @@
    "w": 10,
    "h": 10
   },
+  "ball10": {
+   "x": 36,
+   "y": 0,
+   "w": 12,
+   "h": 12
+  },
+  "ball12": {
+   "x": 48,
+   "y": 0,
+   "w": 14,
+   "h": 14
+  },
   "shadow": {
-   "x": 37,
+   "x": 63,
    "y": 1,
    "w": 6,
    "h": 3
   },
+  "spark": {
+   "x": 71,
+   "y": 1,
+   "w": 5,
+   "h": 5
+  },
+  "spark_s": {
+   "x": 78,
+   "y": 1,
+   "w": 3,
+   "h": 3
+  },
+  "dust1": {
+   "x": 83,
+   "y": 1,
+   "w": 4,
+   "h": 3
+  },
+  "dust2": {
+   "x": 89,
+   "y": 1,
+   "w": 7,
+   "h": 5
+  },
+  "dust3": {
+   "x": 98,
+   "y": 1,
+   "w": 10,
+   "h": 5
+  },
+  "flame1": {
+   "x": 110,
+   "y": 1,
+   "w": 5,
+   "h": 6
+  },
+  "flame2": {
+   "x": 117,
+   "y": 1,
+   "w": 5,
+   "h": 6
+  },
+  "bubble": {
+   "x": 124,
+   "y": 1,
+   "w": 5,
+   "h": 5
+  },
+  "leaf": {
+   "x": 131,
+   "y": 1,
+   "w": 4,
+   "h": 4
+  },
+  "bolt": {
+   "x": 137,
+   "y": 1,
+   "w": 4,
+   "h": 6
+  },
+  "smoke": {
+   "x": 143,
+   "y": 1,
+   "w": 6,
+   "h": 5
+  },
+  "pebble": {
+   "x": 151,
+   "y": 1,
+   "w": 3,
+   "h": 2
+  },
+  "foul_pole": {
+   "x": 156,
+   "y": 1,
+   "w": 1,
+   "h": 18
+  },
+  "trophy": {
+   "x": 159,
+   "y": 1,
+   "w": 9,
+   "h": 11
+  },
   "base": {
-   "x": 44,
+   "x": 169,
    "y": 0,
    "w": 8,
    "h": 7
   },
   "homeplate": {
-   "x": 52,
+   "x": 177,
    "y": 0,
    "w": 9,
    "h": 7
   },
   "mound": {
-   "x": 62,
+   "x": 187,
    "y": 1,
    "w": 12,
    "h": 6
   },
   "glove_icon": {
-   "x": 75,
+   "x": 200,
    "y": 0,
    "w": 7,
    "h": 7
   },
   "bat_icon": {
-   "x": 82,
+   "x": 207,
    "y": 0,
    "w": 10,
    "h": 9
   },
   "pokeball": {
-   "x": 93,
+   "x": 218,
    "y": 1,
    "w": 12,
    "h": 11
   },
   "cursor": {
-   "x": 107,
+   "x": 232,
    "y": 1,
    "w": 8,
    "h": 8
   },
   "arrow_up": {
-   "x": 117,
+   "x": 242,
    "y": 1,
    "w": 8,
    "h": 7
   },
   "zone_corner": {
-   "x": 127,
+   "x": 252,
    "y": 1,
    "w": 3,
    "h": 3
   },
   "cloud": {
-   "x": 132,
-   "y": 1,
+   "x": 1,
+   "y": 22,
    "w": 14,
    "h": 5
   },
   "tree": {
-   "x": 148,
-   "y": 1,
+   "x": 17,
+   "y": 22,
    "w": 8,
    "h": 8
   },
   "flag": {
-   "x": 158,
-   "y": 1,
+   "x": 27,
+   "y": 22,
    "w": 6,
    "h": 7
   },
   "star": {
-   "x": 166,
-   "y": 1,
+   "x": 35,
+   "y": 22,
    "w": 7,
    "h": 6
   }
@@ -960,6 +1084,12 @@
   "w": 5,
   "h": 7,
   "stride": 6
+ },
+ "bigfont": {
+  "chars": "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789 !?.:-'/&,",
+  "w": 7,
+  "h": 8,
+  "stride": 8
  },
  "bodyPalette": {
   "S": [
@@ -992,6 +1122,26 @@
    170,
    180
   ],
+  "I": [
+   0,
+   120,
+   0
+  ],
+  "Q": [
+   0,
+   90,
+   0
+  ],
+  "O": [
+   0,
+   60,
+   0
+  ],
+  "o": [
+   0,
+   40,
+   0
+  ],
   "G": [
    170,
    100,
@@ -1011,6 +1161,11 @@
    150,
    110,
    60
+  ],
+  "N": [
+   120,
+   80,
+   40
   ],
   "K": [
    24,

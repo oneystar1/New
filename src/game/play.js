@@ -183,6 +183,7 @@ export class Play {
     m.stamina[m.fieldingTeam] = Math.max(0, stamina - def.stamina * (1.4 - ps.pitch.stamina * 0.008));
     m.pitchCount[m.fieldingTeam]++;
     this.pitchAnim = 'pitch_release'; this.pitchAnimT = 0;
+    this.emit({ type: 'pitch' });
     this.phase = 'flight';
     this.swing = null;
     sfx.pitch();
@@ -294,7 +295,7 @@ export class Play {
     this.ball.drag = 0.0016;
     this.contact = { q, exit, la, spray, type: this.swing.type };
     sfx.crack(this.swing.type === 'bunt' ? 0.3 : Math.min(1, q + 0.2));
-    this.emit('crack');
+    this.emit({ type: 'crack', q: this.swing.type === 'bunt' ? 0.2 : q, x: p.x, y: p.y });
     this.beginInPlay();
   }
 
@@ -313,6 +314,7 @@ export class Play {
       if (res === 'walk') this.playResult = 'walk';
     }
     this.callResult = res;
+    this.emit({ type: 'call', res, kind });
     this.say(text, 1.0, res === 'strikeout' || res === 'walk');
     this.phase = 'callout'; this.timer = res === 'strikeout' || res === 'walk' ? 1.5 : 0.9;
     this.pitchAnim = 'pitch_set';
@@ -405,7 +407,8 @@ export class Play {
           else this.fair = true;
         }
         sfx.bounce();
-      }
+        this.emit({ type: 'bounce', x: ball.x, z: ball.z, speed: ball.speed() });
+      } else if (bounced) this.emit({ type: 'bounce', x: ball.x, z: ball.z, speed: ball.speed() * 0.6 });
       if (ball.bounces === 1 && !this.foulDecided) this.foulDecided = true;
       // fence
       const fd = fenceDistance(ball.x, ball.z);
@@ -415,7 +418,7 @@ export class Play {
         // hit the wall: reflect inward
         const nx = ball.x / bd, nz = ball.z / bd;
         const dot = ball.vx * nx + ball.vz * nz;
-        if (dot > 0) { ball.vx -= 1.6 * dot * nx; ball.vz -= 1.6 * dot * nz; ball.vx *= 0.5; ball.vz *= 0.5; }
+        if (dot > 0) { ball.vx -= 1.6 * dot * nx; ball.vz -= 1.6 * dot * nz; ball.vx *= 0.5; ball.vz *= 0.5; this.emit({ type: 'wall', x: ball.x, z: ball.z, y: ball.y }); }
         ball.x = nx * (fd - 0.5); ball.z = nz * (fd - 0.5);
         ball.airborne = false; ball.rolling = ball.y <= 0.1;
         if (ball.airborne === false && ball.y <= 0.1 && !this.foulDecided) { this.foulDecided = true; this.fair = true; }
@@ -589,9 +592,10 @@ export class Play {
     const wasAir = ball.airborne && !this.throwing;
     const wasThrow = !!this.throwing;
     f.hasBall = true; this.ballHolder = i; this.activeFielder = i;
-    f.catchT = 0.35; this.catchFlash = 0.3;
+    f.catchT = 0.35; this.catchFlash = 0.3; f.catchHigh = ball.y > 5.5;
     ball.x = f.x; ball.z = f.z; ball.y = 4; ball.vx = ball.vy = ball.vz = 0; ball.rolling = false; ball.airborne = false; ball.stopped = true;
     sfx.glove();
+    this.emit({ type: 'catch', i, air: wasAir, x: f.x, z: f.z, y: wasAir ? Math.min(8, Math.max(2, this.ball.y)) : 3 });
     this.lastFielderTouch = i;
     this.throwing = null;
     if (wasAir && !this.caught) {
@@ -732,7 +736,8 @@ export class Play {
     if (r.state === 'back') { r.state = 'on'; r.progress = 0; r.x = BASES[r.at].x; r.z = BASES[r.at].z; return; }
     const b = r.to;
     r.x = BASES[b % 4].x; r.z = BASES[b % 4].z;
-    if (b === 4) { r.state = 'scored'; m.scoreRun(r.slot, true); this.say('RUN SCORES!', 1.0); sfx.safe(); this.updateForces(); return; }
+    if (b === 4) { r.state = 'scored'; m.scoreRun(r.slot, true); this.say('RUN SCORES!', 1.0); sfx.safe(); this.emit({ type: 'run' }); this.updateForces(); return; }
+    if (b === 2 || b === 3) this.emit({ type: 'slide', x: r.x, z: r.z, dir: r.facing });
     // tagged/forced out if a fielder holds the ball on this base
     const holder = this.fielders[this.ballHolder];
     if (holder && dist(holder.x, holder.z, r.x, r.z) < 3.2 && (r.forced || !this.caught)) {

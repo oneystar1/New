@@ -1,5 +1,6 @@
 // Pre-game lineup card: each team's defensive formation with labels.
 import { W, H, text, rect } from '../gfx.js';
+import { timeOfDay } from '../render/stadium.js';
 import { drawFormation, drawBattingOrder } from '../render/formation.js';
 import { sfx } from '../audio.js';
 
@@ -25,9 +26,9 @@ export class LineupScene {
   draw() {
     const team = this.teams[this.idx];
     const side = this.idx === 0 ? 'HOME' : 'AWAY';
-    drawFormation(team, { title: `${team.city} ${team.name}`.toUpperCase(), subtitle: `${side} DEFENSE`, t: this.t });
+    drawFormation(team, { title: `${team.city} ${team.name}`.toUpperCase(), subtitle: `${side} DEFENSE`, t: this.t, teams: [this.opts.away, this.opts.home], tod: 0 });
     if (this.showOrder) { rect(0, 17, W, H - 17, 'rgba(0,0,0,0.55)'); drawBattingOrder(team, W / 2 - 100, 28); }
-    rect(0, H - 10, W, 10, 'rgba(0,0,0,0.75)');
-    text((this.idx === 0 ? 'A: NEXT TEAM  ' : 'A: PLAY BALL!  ') + (this.showOrder ? 'B: FORMATION' : 'B: BATTING ORDER') + '  </>: FLIP', W / 2, H - 8, { align: 'center', color: '#fff' });
+    rect(0, H - 12, W, 12, 'rgba(5,7,14,0.8)');
+    text((this.idx === 0 ? 'A: NEXT TEAM  ' : 'A: PLAY BALL!  ') + (this.showOrder ? 'B: FORMATION' : 'B: BATTING ORDER') + '  </>: FLIP', W / 2, H - 9, { align: 'center', color: '#fff', shadow: '#000' });
   }
 }

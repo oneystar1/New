@@ -20,6 +20,7 @@ page.on('console', msg => { if (msg.type() === 'error') errors.push('console: ' 
 try {
   await page.goto(`http://localhost:${PORT}/index.html`);
   await page.waitForFunction(() => window.pokeBallPark && window.pokeBallPark.sceneName === 'title', null, { timeout: 15000 });
+  await page.keyboard.press('KeyM'); await page.keyboard.press('KeyM'); // dismiss the focus overlay (mute toggled twice)
   await page.waitForTimeout(600);
   await page.screenshot({ path: path.join(OUT, '01-title.png') });
   await page.keyboard.press('KeyJ'); // 1P vs CPU

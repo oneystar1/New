@@ -32,10 +32,12 @@ if (window.ResizeObserver && canvas.parentElement) new ResizeObserver(resize).ob
 const game = {
   input: new Input(),
   scene: null,
+  fade: 0,
   goto(name, opts = {}) {
     const S = { title: TitleScene, select: SelectScene, lineup: LineupScene, game: GameScene, result: ResultScene }[name];
     this.scene = new S(this, opts);
     this.sceneName = name;
+    this.fade = 1;   // fade in from black
   },
 };
 window.pokeBallPark = game; // for debugging / tests
@@ -69,6 +71,7 @@ async function boot() {
     }
     if (steps === 0) { /* nothing updated this frame */ }
     game.scene.draw();
+    if (game.fade > 0) { game.fade = Math.max(0, game.fade - 0.07 * Math.max(1, steps)); ctx.fillStyle = `rgba(0,0,0,${game.fade})`; ctx.fillRect(0, 0, W, H); }
     requestAnimationFrame(frame);
   }
   requestAnimationFrame(frame);
