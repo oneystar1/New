@@ -404,7 +404,9 @@ between rolls), SLOW MONSTERS (every monster at 70% speed) and FAST COOLING
 sits beside the meter while any of them is on and the melt report lists
 them; badges, timers and saves are unaffected.
 
-Progress saves to the browser automatically, into one of three SAVE SLOTS.
+Progress saves to the browser automatically, into one of three SAVE SLOTS:
+at every door, chest and bed, after a boss, and any time from PAUSE,
+SYSTEM, Save game. A green SAVED shows at the top right whenever it does.
 The title menu is short: Continue, New Game, New Game+, Save Slots,
 Options, How to Play. SAVE SLOTS opens a page to cycle the slot, see
 SLOT DETAILS (buddies, seals, bosses, badges, time, difficulty, melts),

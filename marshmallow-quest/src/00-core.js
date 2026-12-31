@@ -67,7 +67,7 @@ const joy={x:0,y:0,on:false};
   const upd=e=>{const r=st.getBoundingClientRect();const cx=r.left+r.width/2,cy=r.top+r.height/2;let dx=e.clientX-cx,dy=e.clientY-cy;const max=r.width/2-12;const d=Math.hypot(dx,dy);
     if(d>max){dx=dx/d*max;dy=dy/d*max;}kn.style.transform=`translate(${dx}px,${dy}px)`;const m=Math.min(1,d/max);
     if(m<0.18){joy.x=joy.y=0;}else{const a=Math.atan2(dy,dx);const k=(m-0.18)/0.82;joy.x=Math.cos(a)*k;joy.y=Math.sin(a)*k;}
-    let dir=null;if(m>0.5)dir=Math.abs(dx)>Math.abs(dy)?(dx<0?'left':'right'):(dy<0?'up':'down');else if(m<0.3)dir=null;else dir=joy.lastDir;
+    const dir=axisDir(dx,dy,joy.lastDir,m);
     if(dir&&dir!==joy.lastDir){pressed[dir]=1;pressedT[dir]=performance.now();}joy.lastDir=dir;
     // swipe to roll: a fast flick from the centre
     if(G.opts.touch&&G.opts.touch.swipe&&!joy.swiped&&m>0.9&&performance.now()-joy.downT<130){joy.swiped=true;pressed.c=1;pressedT.c=performance.now();}};
@@ -84,9 +84,11 @@ if(matchMedia('(pointer:coarse)').matches)document.body.classList.add('touch');
 // gamepad: standard mapping. Left stick or d-pad moves, A sword, B/Y spear, X roll (hold to sprint), L3/R3 sprint, Start pauses.
 const gp={prev:{}};
 // a stick pushed past half way counts as a d-pad press in that direction (menus, choices, pause tabs); held, it repeats
-function stickDir(st,ax,ay){const m=Math.hypot(ax,ay);const now=performance.now();let dir=null;if(m>0.5)dir=Math.abs(ax)>Math.abs(ay)?(ax<0?'left':'right'):(ay<0?'up':'down');else if(m>=0.3)dir=st.dir||null;
-  if(dir!==st.dir){if(st.dir)keys[st.dir]=0;if(dir){pressed[dir]=1;pressedT[dir]=now;keys[dir]=1;st.dirT=now;if(typeof G!=='undefined')G.lastInput=now;}st.dir=dir;}
-  else if(dir&&now-st.dirT>380){pressed[dir]=1;pressedT[dir]=now;st.dirT=now-250;}}
+function axisDir(ax,ay,cur,m){if(m<=0.5)return m>=0.3?cur||null:null;const vert=cur==='up'||cur==='down',horz=cur==='left'||cur==='right';const bias=1.6; // a held direction keeps the stick's vote until the other axis clearly wins, so a diagonal wobble does not flip the menu
+  const useX=vert?Math.abs(ax)>Math.abs(ay)*bias:horz?Math.abs(ax)*bias>Math.abs(ay):Math.abs(ax)>Math.abs(ay);return useX?(ax<0?'left':'right'):(ay<0?'up':'down');}
+function stickDir(st,ax,ay){const m=Math.hypot(ax,ay);const now=performance.now();const dir=axisDir(ax,ay,st.dir,m);
+  if(dir!==st.dir){if(st.dir)keys[st.dir]=0;if(dir){pressed[dir]=1;pressedT[dir]=now;keys[dir]=1;st.dirT=now;st.rep=0;if(typeof G!=='undefined')G.lastInput=now;}st.dir=dir;}
+  else if(dir&&now-st.dirT>(st.rep?170:420)){pressed[dir]=1;pressedT[dir]=now;st.dirT=now;st.rep=1;}}
 function pollGamepad(){if(!navigator.getGamepads)return;const pads=navigator.getGamepads();let g=null;for(const p of pads)if(p&&p.connected){g=p;break;}if(!g)return;
   const b=i=>!!(g.buttons[i]&&g.buttons[i].pressed);const ax=g.axes[0]||0,ay=g.axes[1]||0;
   if(Math.hypot(ax,ay)>0.25){joy.on=true;joy.x=ax;joy.y=ay;gp.joy=true;}else if(gp.joy){joy.on=false;joy.x=joy.y=0;gp.joy=false;}

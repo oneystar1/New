@@ -150,7 +150,7 @@ function drawSlots(){ctx.fillStyle='rgba(23,17,28,0.96)';ctx.fillRect(0,0,W,H);t
 function saveGame(){if(G.demoOn)return;try{const d={flags:G.flags,freed:G.freed,opened:G.opened,q:G.q,taken:G.taken,deaths:G.deaths,lastHome:G.lastHome,cap:P.cap,diff:G.diff,visited:G.visited,
     coins:G.coins,items:G.items,seals:G.seals,toppings:G.toppings,follower:G.follower,dayT:G.dayT,opts:G.opts,playT:G.playT,cleared:G.cleared,ngplus:G.ngplus,stats:G.stats,badges:G.badges||{},bestRush:G.bestRush,bestBoss:G.bestBoss||{},dayN:G.dayN||0,snack:G.snack||null,weather:G.weather||'clear',nextWeather:G.nextWeather||null,hat:G.hat||null,v:SAVE_VER,
     map:G.map.interior?G.mapName:G.lastHome.map,tx:G.map.interior?Math.floor((P.x+5)/T):G.lastHome.x,ty:G.map.interior?Math.floor((P.y+5)/T):G.lastHome.y};
-  localStorage.setItem(saveKey(),JSON.stringify(d));G.hasSave=true;}catch(e){}}
+  localStorage.setItem(saveKey(),JSON.stringify(d));G.hasSave=true;if(G.scene==='play'){G.savedT=G.t;if(!G.banner)tip('save','Progress saved. It saves at every door, chest and bed, or any time from PAUSE, SYSTEM, Save game.');}}catch(e){}}
 const SAVE_VER=6;
 function migrateSave(d){if(!d)return d;let v=d.v||3;if(v<4){d.badges=d.badges||{};if(d.stats){d.stats.kills=d.stats.kills||0;d.stats.coins=d.stats.coins||0;}v=4;}if(v<5){d.weather=d.weather||'clear';v=5;}if(v<6){d.hat=d.hat||null;v=6;}d.v=v;return d;}
 function loadSave(){try{const d=migrateSave(JSON.parse(localStorage.getItem(saveKey())));if(!d||!d.flags)return false;

@@ -20,7 +20,7 @@ function drawHelp(){const touch=document.body.classList.contains('touch');ctx.fi
     :[['Move','Arrows / WASD'],['Sword, talk','Z or J'],['Spear thrust','X or K'],['Spear throw','X twice fast'],['Frost sweep','hold X, release'],['Vault gap','X while rolling'],['Roll / sprint','C / L, hold Shift'],['Item / Mallo','V or I'],['Pause, map','Enter'],['Mute','M']];
   rows.forEach((r,i)=>{text(r[0],14,20+i*11,'#b9a5c6');text(r[1],118,20+i*11,'#fffaf0');});
   ctx.fillStyle='#4a3756';ctx.fillRect(14,132,W-28,1);
-  ['Fire TOASTS you. Full = melt.','Jars, water, houses cool you.','Soggy Puff cannot be toasted.','Half toasted: slow but tough.'].forEach((l,i)=>text(l,14,138+i*11,'#e9d6c4'));
+  ['Fire TOASTS you. Full = melt.','Jars, water, houses cool you.','Soggy Puff cannot be toasted.','Saves at doors, chests, beds,','or PAUSE, SYSTEM, Save game.'].forEach((l,i)=>text(l,14,138+i*11,'#e9d6c4'));
   if(G.t>>4&1)text(touch?'TAP OR A TO CLOSE':'A OR ENTER TO CLOSE',W/2,H-16,'#ffb347','center');tapZones=[{x:0,y:0,w:W,h:H,cb:()=>{pressed.a=1;}}];}
 function menuPage(){return G.menuPage||'main';}
 function menuItems(){const it=[];const page=menuPage();

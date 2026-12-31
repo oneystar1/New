@@ -31,6 +31,8 @@ up next to the SNES classics. Single HTML file, no build step, phone-first.
 - [x] The Keep's arrival pans up the carpet to the boss door; arrivals take a pans list (Dec 5)
 - [x] Sugar Lighthouse: optional three-floor tower on an island off the Caramel Coast (second low-tide causeway); crate-and-plate hall with Keeper Shelby, windy gallery over open air with three planks, lamp room with the beacon; Keeper's Glaze, Lamplighter badge (19), quest entry, arrival card, night beam over the bay, demo vignette, lamp mark on the pause map (Dec 14)
 - [x] Candy Cane Forest: optional region southeast of Sugarfield with a new solid tile (N, candy cane pole) and a new enemy family: Peppermint Beetles (roll, armored while rolling, soft while dizzy) and Licorice Vines (hidden and harmless until close, grab and snare, rest in the open); Minty the hermit, the sweet spot chest with Cane Sprinkles, Cane Walker badge (22), quest entry, arrival card, pause map box, rain and bird ambience (Dec 18)
+- [x] Stick menus (user report, Dec 31): axisDir() in 00-core gives the gamepad stick and the touch stick angular hysteresis (a held direction keeps its vote until the other axis beats it by 1.6x), release below 0.3, a 420 ms first repeat then 170 ms; the pause, title and choice menus no longer flip on a diagonal wobble (e2e58)
+- [x] Save clarity (user report, Dec 31): a Save game row in PAUSE, SYSTEM with a green note naming the slot; every save in play shows SAVED at the HUD's top right for about two seconds and tips once about doors, chests, beds and the menu; the help screen and the quit prompt say the same (e2e58)
 - [x] New Game+ hazards: NG_HAZARDS in 08-mechanics (per map, kinds flue/bramble/gust/icicle with x,y,w,h,dx,dy), G.hazards built in loadMap by mapHazards(name) only when G.ngplus; updateHazards() in the play tick (flue 240-frame cycle on from 170, burns Puff 0.1 and damageEnemy 0.5 on ground enemies at ignition; bramble snares 8 and scratches 0.04 every 45; gust moveEnt 0.6 a frame while inside; icicle hang/fall/shard/re-arm 200, chill 0.3 + hurt 0.06, falls when Puff is in its column within six tiles below); drawHazards(cx,cy) at the top of drawEnts; tip 'nghaz'; badge Twice Baked from G.flags.ngClear set in the win branch; 15 maps, 26 placements, all probed free (Dec 31)
 - [x] Bug: a first visit to a map with NG+ extra enemies crashed, nearestFree read m.solidObj before refreshSolids built it; extras now use spawnTile (Dec 31)
 - [x] Dream Lord halo brightened with an outer ring and a light (Dec 31)
@@ -202,6 +204,7 @@ up next to the SNES classics. Single HTML file, no build step, phone-first.
 - In Puff's home, tile (8,1) faces the bed when looking down; tests must face up (dir 1) to hit the wall.
 
 ## Log
+- Dec 31 (user report): stick menu hysteresis and save visibility (e2e58)
 - Dec 31: New Game+ hazards in fifteen regions with markers and the Twice Baked badge, NG+ first-visit crash fixed, Dream Lord halo (e2e57)
 - Dec 30: the Dream Oven bonus dungeon with the Dream Lord and Dream Glaze, snack saved on the slot (e2e56)
 - Dec 29: Pim's Pantry with six timed snacks on a three-day shelf and a topping trade-in, day counter, plaque colours, roof hail (e2e55)
