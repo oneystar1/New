@@ -1,11 +1,11 @@
 // Unified input: keyboard, gamepad and touch feed the same logical buttons.
-// Buttons: a (confirm/talk), b (cancel/run), menu, up/down/left/right (edges with auto-repeat).
+// Buttons, laid out like an Xbox pad: a (confirm/talk), b (cancel/run), x (items), y = menu, up/down/left/right (edges with auto-repeat).
 // Touch gestures live in GESTURES below so new ones can be added one at a time.
 import { audio } from './audio.js';
 
 const KEYS = {
   ArrowUp: 'up', KeyW: 'up', ArrowDown: 'down', KeyS: 'down', ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right',
-  KeyZ: 'a', KeyJ: 'a', Space: 'a', Enter: 'a', KeyX: 'b', KeyK: 'b', ShiftLeft: 'b', ShiftRight: 'b', Backspace: 'b',
+  KeyZ: 'a', KeyJ: 'a', Space: 'a', Enter: 'a', KeyX: 'b', KeyK: 'b', KeyV: 'x', KeyI: 'x', ShiftLeft: 'b', ShiftRight: 'b', Backspace: 'b',
   Escape: 'menu', KeyC: 'menu', Tab: 'menu',
 };
 const keyHeld = new Set(), padHeld = new Set(), touchHeld = new Set();
@@ -17,6 +17,7 @@ const rep = { dir: null, t: 0 };
 export const input = {
   ax: 0, ay: 0, run: false, device: 'key',
   pressed: n => now.has(n),
+  confirm: () => now.has('a') || now.has('tap'),     // A button, or a tap on empty screen
   held: n => keyHeld.has(n) || padHeld.has(n) || touchHeld.has(n),
   press: n => next.add(n),
   clear() { next.clear(); now.clear(); },
@@ -46,14 +47,14 @@ addEventListener('keydown', e => {
   if (e.code === 'KeyM') { audio.toggleMute(); return; }
   const k = KEYS[e.code]; if (!k) return;
   e.preventDefault(); audio.unlock(); input.device = 'key';
-  if (!e.repeat) { keyHeld.add(k); if (k === 'a' || k === 'b' || k === 'menu') next.add(k); }
+  if (!e.repeat) { keyHeld.add(k); if (k === 'a' || k === 'b' || k === 'x' || k === 'menu') next.add(k); }
 });
 addEventListener('keyup', e => { const k = KEYS[e.code]; if (k) keyHeld.delete(k); });
 addEventListener('blur', () => { keyHeld.clear(); touchHeld.clear(); });
 
 // ---------- gamepad (standard mapping)
 const pad = { x: 0, y: 0 };
-const PADMAP = { 0: 'a', 1: 'b', 2: 'b', 3: 'menu', 9: 'menu', 12: 'up', 13: 'down', 14: 'left', 15: 'right' };
+const PADMAP = { 0: 'a', 1: 'b', 2: 'x', 3: 'menu', 9: 'menu', 12: 'up', 13: 'down', 14: 'left', 15: 'right' };
 function pollPad() {
   pad.x = 0; pad.y = 0; padHeld.clear();
   const pads = navigator.getGamepads ? navigator.getGamepads() : [];
@@ -62,7 +63,7 @@ function pollPad() {
     if (Math.abs(p.axes[0]) > 0.25 || Math.abs(p.axes[1]) > 0.25) { pad.x += p.axes[0]; pad.y += p.axes[1]; input.device = 'pad'; }
     for (const i in PADMAP) if (p.buttons[i] && p.buttons[i].pressed) { padHeld.add(PADMAP[i]); input.device = 'pad'; }
   }
-  for (const b of padHeld) if (!padPrev.has(b) && (b === 'a' || b === 'b' || b === 'menu')) { next.add(b); audio.unlock(); }
+  for (const b of padHeld) if (!padPrev.has(b) && (b === 'a' || b === 'b' || b === 'x' || b === 'menu')) { next.add(b); audio.unlock(); }
   padPrev = new Set(padHeld);
 }
 
@@ -74,7 +75,7 @@ if ((navigator.maxTouchPoints || 0) > 0 || 'ontouchstart' in window || (window.m
 // g = { taps: number of fingers that went down, moved, ms, x, y }
 export const GESTURES = [
   { name: 'two-finger tap: open menu', test: g => g.fingers >= 2 && !g.moved && g.ms < 450, fire: () => input.press('menu') },
-  { name: 'tap: confirm / talk', test: g => g.fingers === 1 && !g.moved && g.ms < 350, fire: () => input.press('a') },
+  { name: 'tap: confirm / talk', test: g => g.fingers === 1 && !g.moved && g.ms < 350, fire: () => input.press('tap') },
 ];
 const pts = new Map();
 let gest = null, joyId = null;

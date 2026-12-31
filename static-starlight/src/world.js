@@ -190,8 +190,9 @@ export const world = {
       }
     }
     // talk / inspect / menu
-    if (input.pressed('a')) this.interact();
+    if (input.confirm()) this.interact();
     else if (input.pressed('menu')) this.run(g.pause);
+    else if (input.pressed('x')) this.run(g.items);
   },
   solidBox(x, y) { const r = 0.3; return this.solid(Math.floor(x - r), Math.floor(y - r)) || this.solid(Math.floor(x + r), Math.floor(y - r)) || this.solid(Math.floor(x - r), Math.floor(y + r)) || this.solid(Math.floor(x + r), Math.floor(y + r)); },
 

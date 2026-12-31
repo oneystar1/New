@@ -26,10 +26,10 @@ export const battle = {
     if (beatState) {
       const b = beatState; b.t += dt;
       const k = Math.max(0, 1 - b.t / b.dur); beatEl.firstElementChild.style.transform = `scale(${1 + k * 1.6})`;
-      if (!b.done && input.pressed('a')) { b.done = true; b.hit = Math.abs(b.t - b.dur) < 0.13; beatEl.classList.add(b.hit ? 'hit' : 'miss'); if (b.hit) audio.sfx('beat'); }
+      if (!b.done && input.confirm()) { b.done = true; b.hit = Math.abs(b.t - b.dur) < 0.13; beatEl.classList.add(b.hit ? 'hit' : 'miss'); if (b.hit) audio.sfx('beat'); }
       if (b.t > b.dur + 0.14) { beatEl.style.display = 'none'; beatState = null; b.res(b.hit); }
     }
-    if (msgSkip && input.pressed('a')) msgSkip();
+    if (msgSkip && input.confirm()) msgSkip();
   },
 };
 function layout() {

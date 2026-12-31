@@ -22,15 +22,15 @@ export async function pauseMenu(g) {
     if (idx === 2) await equipMenu(g);
     if (idx === 3) audio.toggleMute();
     if (idx === 4) await ui.info(`<h3>How to play</h3>
-      <div>Touch: drag anywhere to walk (push far to run). Tap to talk or confirm. Tap menu rows to pick them.</div><div class="dim">${GESTURES.map(x => x.name).join('<br>')}</div><hr>
-      <div>Keyboard: arrows or WASD to move, Z / Space to confirm, X / Shift to cancel or run, Esc for this menu, M to mute.</div><hr>
-      <div>Gamepad: stick or d-pad to move, A confirm, B cancel or run, Y / Start for this menu.</div><hr>
+      <div>Touch: drag anywhere to walk (push far to run). A talks and confirms, B cancels (hold to run), X opens Items, Y opens this menu. You can also tap the screen to talk and tap menu rows to pick them.</div><div class="dim">${GESTURES.map(x => x.name).join('<br>')}</div><hr>
+      <div>Keyboard: arrows or WASD to move, Z / Space to confirm, X / Shift to cancel or run, V for Items, Esc for this menu, M to mute.</div><hr>
+      <div>Gamepad: stick or d-pad to move, A confirm, B cancel or run, X Items, Y / Start for this menu.</div><hr>
       <div>In battle, press confirm (or tap) as the ring closes on a Bash to land it ON BEAT for extra damage and Groove. Fill the Groove meter for an ENCORE.</div>
       <div class="dim">Blue mailboxes save the game. It also saves whenever you change area.</div>`);
   }
 }
 
-async function itemsMenu(g) {
+export async function itemsMenu(g) {
   const s = g.s; let idx = 0;
   for (;;) {
     const ids = Object.keys(s.inv);

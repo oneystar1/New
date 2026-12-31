@@ -6,7 +6,7 @@ import { ui } from './ui.js';
 import { tick, wait } from './clock.js';
 import { world } from './world.js';
 import { battle, startBattle } from './battle.js';
-import { pauseMenu, shop } from './menus.js';
+import { pauseMenu, shop, itemsMenu } from './menus.js';
 import { MAPS } from './maps.js';
 import { CHARS, ITEMS } from './data.js';
 import { newState, loadGame, saveGame, mkChar, maxHp, maxSp } from './state.js';
@@ -30,6 +30,7 @@ const g = {
   save() { const p = world.player; g.s.x = p.x; g.s.y = p.y; g.s.dir = p.dir; g.s.map = world.id; return saveGame(g.s); },
   shop: stock => shop(g, stock),
   pause: () => pauseMenu(g),
+  items: () => itemsMenu(g),
   async warp(map, x, y, dir, sound) {
     if (sound) audio.sfx(sound);
     await ui.fade(1, 0.22);
@@ -78,7 +79,7 @@ async function title() {
   await ui.fade(0, 1.0); audio.sfx('ring'); await wait(0.9); audio.sfx('ring'); await wait(0.9);
   await ui.say(null, 'RRRING. RRRRRING.'); await ui.say('Wren', '...The landline? We still HAVE a landline?');
   audio.music('night'); world.locked--;
-  ui.toast(input.device === 'touch' ? 'Drag to walk. Tap to talk.' : 'Arrows / WASD to walk. Z or Space to talk.', 4);
+  ui.toast(input.device === 'touch' ? 'Drag to walk. A to talk. Y for the menu.' : 'Arrows / WASD to walk. Z or Space to talk.', 4);
 }
 
 let last = 0;
@@ -88,6 +89,7 @@ function frame(now) {
   input.update(dt); tick(dt); ui.update(dt);
   const inWorld = mode === 'world' && !battle.active;
   document.body.classList.toggle('inworld', inWorld && !world.locked && !ui.busy());
+  document.body.classList.toggle('ingame', mode === 'world');
   if (battle.active) { battle.update(dt); renderer.render(battle.scene, battle.camera); }
   else if (mode === 'world') { if (!world.locked && !ui.busy()) world.update(dt); world.sync(dt); renderer.render(world.scene, world.camera); }
   else { titleBg.update(dt); renderer.render(titleBg.scene, titleBg.camera); }

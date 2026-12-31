@@ -26,11 +26,12 @@ No build step. Plain ES modules, three.js vendored in `vendor/`.
 
 | Action            | Touch (iPhone)              | Keyboard          | Gamepad        |
 |-------------------|-----------------------------|-------------------|----------------|
-| Walk              | drag anywhere               | arrows / WASD     | stick / d-pad  |
-| Run               | drag far, or hold B         | hold X or Shift   | hold B         |
-| Talk, confirm     | tap, or A                   | Z, Space, Enter   | A              |
-| Cancel            | Back row in menus           | X                 | B              |
-| Menu              | two-finger tap, or the bars | Esc               | Y / Start      |
+| Walk              | left stick, or drag anywhere | arrows / WASD     | stick / d-pad  |
+| Run               | hold B, or push the stick far | hold X or Shift   | hold B         |
+| Talk, confirm     | A (or tap the screen)        | Z, Space, Enter   | A              |
+| Cancel            | B                           | X                 | B              |
+| Items             | X                           | V                 | X              |
+| Menu              | Y (or two-finger tap)       | Esc               | Y / Start      |
 | Mute              | Sound in the menu           | M                 |                |
 
 Works in portrait and landscape; the camera widens to fit.

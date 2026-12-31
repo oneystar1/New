@@ -76,19 +76,31 @@
   #beat { position: absolute; width: 5em; height: 5em; margin: -2.5em 0 0 -2.5em; border-radius: 50%; border: .3em solid var(--ink); display: none; }
   #beat i { position: absolute; inset: -.3em; border-radius: 50%; border: .3em solid var(--hi); }
   #beat.hit { border-color: var(--ok); } #beat.miss { border-color: #777; }
-  /* touch */
-  .tbtn { position: absolute; pointer-events: auto; display: none; align-items: center; justify-content: center; width: 5.4em; height: 5.4em; font-size: 1.1em; border-radius: 50%;
-    background: rgba(20, 16, 46, .55); border: .22em solid rgba(244, 240, 224, .85); color: var(--ink); text-shadow: .1em .1em 0 #000; }
-  .tbtn.on { background: rgba(255, 216, 74, .45); }
-  body.touch.inworld .tbtn { display: flex; }
-  #jhint { position: absolute; left: 1.6em; bottom: 2em; width: 7.5em; height: 7.5em; border-radius: 50%; border: .2em dashed rgba(244, 240, 224, .5); background: rgba(244, 240, 224, .08); display: none; align-items: center; justify-content: center; }
-  #jhint i { position: absolute; width: 3em; height: 3em; border-radius: 50%; background: rgba(244, 240, 224, .35); }
-  #jhint span { position: absolute; bottom: -1.8em; font-size: .7em; opacity: .8; text-shadow: .1em .1em 0 #000; }
-  body.touch.inworld:not(.drag) #jhint { display: flex; }
+  /* touch: stick bottom-left, Xbox-style diamond bottom-right (A bottom, B right, X left, Y top) */
+  #pad { position: absolute; right: 14px; bottom: 22px; width: 176px; height: 176px; display: none; }
+  .tbtn { position: absolute; pointer-events: auto; display: flex; align-items: center; justify-content: center; width: 62px; height: 62px; border-radius: 50%;
+    font-size: 20px; line-height: 1; background: rgba(20, 16, 46, .6); border: 3px solid currentColor; text-shadow: 2px 2px 0 #000; }
+  .tbtn.on { background: currentColor; text-shadow: none; }
+  .tbtn.on b { color: #14102e; } .tbtn b { font-weight: normal; }
+  #tb-a { left: 57px; bottom: 0; color: #6fdc6f; } #tb-b { right: 0; top: 57px; color: #ff6b6b; }
+  #tb-x { left: 0; top: 57px; color: #5ec8ff; } #tb-y { left: 57px; top: 0; color: #ffd84a; }
+  .tbtn small { position: absolute; top: 100%; margin-top: 3px; font-size: 7px; white-space: nowrap; color: var(--ink); opacity: .85; text-shadow: 1px 1px 0 #000; pointer-events: none; }
+  #tb-y small, #tb-x small, #tb-b small { top: auto; bottom: 100%; margin: 0 0 3px; }
+  body.touch.ingame #pad { display: block; }
+  #jhint { position: absolute; left: 22px; bottom: 44px; width: 132px; height: 132px; border-radius: 50%; border: 3px dashed rgba(244, 240, 224, .55); background: rgba(244, 240, 224, .08); display: none; align-items: center; justify-content: center; }
+  #jhint i { position: absolute; width: 54px; height: 54px; border-radius: 50%; background: rgba(244, 240, 224, .38); }
+  body.touch.ingame:not(.drag) #jhint { display: flex; }
   #dlg .hint { position: absolute; right: 2.4em; bottom: .35em; font-size: .7em; color: #b9b4d8; display: none; }
   body.touch #dlg .hint.on { display: block; }
-  #tb-a { right: 1.2em; bottom: 4em; } #tb-b { right: 7.2em; bottom: 1.6em; }
-  #tb-m { right: 1em; top: 1em; width: 3.4em; height: 3.4em; border-radius: .6em; }
+  /* keep text and menus clear of the thumbs */
+  body.touch #dlg { bottom: auto; top: 1em; }
+  body.touch #toast { top: auto; bottom: 46%; }
+  body.touch .m-cmd { left: 176px; bottom: 1em; }
+  body.touch #cards { left: auto; right: 204px; transform: none; }
+  @media (orientation: portrait) {
+    body.touch #cards { left: 50%; right: auto; transform: translateX(-50%); bottom: 216px; }
+    body.touch .m-cmd { left: 1em; bottom: calc(216px + 8em); }
+  }
   #joy { position: fixed; width: 110px; height: 110px; margin: -55px 0 0 -55px; border-radius: 50%; border: 3px solid rgba(244, 240, 224, .4); background: rgba(244, 240, 224, .07); display: none; pointer-events: none; }
   #joy i { position: absolute; left: 50%; top: 50%; width: 46px; height: 46px; margin: -23px 0 0 -23px; border-radius: 50%; background: rgba(244, 240, 224, .5); }
   #err { position: fixed; left: 0; right: 0; top: 0; background: #7a1030; color: #fff; padding: .6em; font-size: .8em; display: none; white-space: pre-wrap; user-select: text; z-index: 9; }
@@ -99,7 +111,7 @@
 <div id="fade"></div>
 <div id="ui">
   <div class="layer" id="layer">
-    <div id="title"><div class="logo">STATIC<br><span>&amp;</span> STARLIGHT</div><div class="tag">Chapter 1 &middot; The 3:17 Call</div><div class="ver">daily build 002</div></div>
+    <div id="title"><div class="logo">STATIC<br><span>&amp;</span> STARLIGHT</div><div class="tag">Chapter 1 &middot; The 3:17 Call</div><div class="ver">daily build 003</div></div>
     <div id="cards"></div>
     <div id="groove" class="win">GROOVE<div class="bar"><i></i></div></div>
     <div id="bmsg" class="win"></div>
@@ -109,10 +121,13 @@
     <div id="panel" class="win"></div>
     <div id="banner"><div class="big"></div><div class="sub"></div></div>
     <div id="toast" class="win"></div>
-    <div id="jhint"><i></i><span>MOVE</span></div>
-    <div class="tbtn tap" id="tb-a" data-btn="a">A</div>
-    <div class="tbtn tap" id="tb-b" data-btn="b">B</div>
-    <div class="tbtn tap" id="tb-m" data-btn="menu">&#9776;</div>
+    <div id="jhint"><i></i></div>
+    <div id="pad">
+      <div class="tbtn tap" id="tb-y" data-btn="menu"><b>Y</b><small>MENU</small></div>
+      <div class="tbtn tap" id="tb-x" data-btn="x"><b>X</b><small>ITEMS</small></div>
+      <div class="tbtn tap" id="tb-b" data-btn="b"><b>B</b><small>BACK/RUN</small></div>
+      <div class="tbtn tap" id="tb-a" data-btn="a"><b>A</b><small>OK</small></div>
+    </div>
   </div>
 </div>
 <div id="joy"><i></i></div>

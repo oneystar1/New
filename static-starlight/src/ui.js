@@ -56,7 +56,7 @@ export const ui = {
         update() {
           if (input.pressed('up')) { sel = (sel + opts.length - 1) % opts.length; audio.sfx('move'); paint(); }
           else if (input.pressed('down')) { sel = (sel + 1) % opts.length; audio.sfx('move'); paint(); }
-          else if (input.pressed('a') && input.device !== 'touch') pick();
+          else if (input.pressed('a')) pick();
           else if ((input.pressed('b') || input.pressed('menu')) && cancel) { audio.sfx('cancel'); done(-1); }
         },
       };
@@ -68,7 +68,7 @@ export const ui = {
   info(html) {
     return new Promise(res => {
       panel.innerHTML = html; panel.style.display = 'block';
-      const w = { update() { if (input.pressed('a') || input.pressed('b') || input.pressed('menu')) { stack.splice(stack.indexOf(w), 1); panel.style.display = 'none'; audio.sfx('cancel'); res(); } } };
+      const w = { update() { if (input.confirm() || input.pressed('b') || input.pressed('menu')) { stack.splice(stack.indexOf(w), 1); panel.style.display = 'none'; audio.sfx('cancel'); res(); } } };
       stack.push(w);
     });
   },
@@ -81,7 +81,7 @@ export const ui = {
     return new Promise(res => {
       banner.firstElementChild.textContent = big; banner.lastElementChild.textContent = sub || ''; banner.style.display = 'flex';
       let t = 0;
-      const w = { update(dt) { t += dt; if (t > 1 && input.pressed('a')) { stack.splice(stack.indexOf(w), 1); banner.style.display = 'none'; res(); } } };
+      const w = { update(dt) { t += dt; if (t > 1 && input.confirm()) { stack.splice(stack.indexOf(w), 1); banner.style.display = 'none'; res(); } } };
       stack.push(w);
     });
   },
@@ -97,7 +97,7 @@ function page(name, text, opts) {
     const w = {
       update(dt) {
         t += dt;
-        const press = input.pressed('a') || input.pressed('b');
+        const press = input.confirm() || input.pressed('b');
         if (n < text.length) {
           acc += dt * (input.held('b') ? 160 : 52);
           const add = press && t > 0.1 ? text.length : Math.floor(acc);
