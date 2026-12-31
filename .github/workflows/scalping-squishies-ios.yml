@@ -68,6 +68,16 @@ jobs:
           VITE_RC_IOS_KEY: ${{ secrets.RC_IOS_KEY }}
           VITE_APP_VERSION: 0.1.${{ github.run_number }}
         run: npx tsc --noEmit && npx vite build
+      - name: Listing text and TestFlight notes (from docs/store-listing.md)
+        id: notes
+        run: |
+          node tools/store-metadata.mjs --check
+          node tools/store-metadata.mjs
+          {
+            echo 'notes<<EOF'
+            cat fastlane/metadata/en-US/release_notes.txt
+            echo EOF
+          } >> "$GITHUB_OUTPUT"
       - name: Generate the Xcode project
         run: |
           [ -d ios ] || npx cap add ios
@@ -91,8 +101,20 @@ jobs:
           FASTLANE_HIDE_CHANGELOG: '1'
           CI: 'true'
           VITE_APP_VERSION: 0.1.${{ github.run_number }}
-          TESTFLIGHT_NOTES: ${{ github.event.head_commit.message || format('CI build {0}', github.run_number) }}
+          TESTFLIGHT_NOTES: ${{ steps.notes.outputs.notes || format('CI build {0}', github.run_number) }}
         run: fastlane ios beta
+      # Opt in with the repository variable SS_ASC_UPLOAD_LISTING=true: pushes the listing text and App Review
+      # notes from fastlane/metadata to App Store Connect without a build. Off by default so routine builds
+      # never touch the live listing.
+      - name: Upload the App Store listing text
+        if: vars.SS_ASC_UPLOAD_LISTING == 'true'
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_CONTENT: ${{ secrets.ASC_KEY_CONTENT }}
+          FASTLANE_SKIP_UPDATE_CHECK: '1'
+          CI: 'true'
+        run: fastlane ios metadata
       - uses: actions/upload-artifact@v4
         if: always()
         with:

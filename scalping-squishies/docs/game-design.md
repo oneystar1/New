@@ -865,3 +865,16 @@ track move without finishing missions.
 - App Review notes (how to reach ads, sandbox purchases, pull odds, the
   restock run; no login; parody disclaimer) are a section of the store
   listing doc and generate into deliver's review_information folder.
+
+## Dec 31 additions
+
+- From 6pm, while a streak of two or more days is unclaimed, the login
+  calendar shows "Claim before midnight to keep your N-day streak" with the
+  shield state (ready: one missed day is forgiven; recharging: a miss
+  restarts at day 1). `streakRiskLine(s, now)`.
+- The accessibility sweep now measures colour contrast for text under 14px
+  (composited backgrounds, gradients skipped) and fails under 4.5:1. The
+  shop's price badges are dark-on-red (6.5:1) instead of white-on-red.
+- iOS workflow: TestFlight notes come from the listing doc, and the listing
+  text plus App Review notes can be pushed with an opt-in variable, the
+  same shape as the Android workflow.

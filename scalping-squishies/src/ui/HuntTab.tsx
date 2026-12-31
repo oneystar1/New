@@ -1,6 +1,6 @@
 import { useState, useCallback } from 'react';
 import { useGame } from '../engine/store';
-import { computeModifiers, tapValue, dailyAvailable, DAILY_REWARDS, highestUnlockedStore, streakShieldReady, nextStreakMilestone, rewardLabel, dailyCalendar, rewardIcon, nextDailyReward } from '../engine/sim';
+import { computeModifiers, tapValue, dailyAvailable, DAILY_REWARDS, highestUnlockedStore, streakShieldReady, nextStreakMilestone, rewardLabel, dailyCalendar, rewardIcon, nextDailyReward, streakRiskLine } from '../engine/sim';
 import { MISSION_POOL } from '../engine/data/missions';
 import { STORE_BY_ID, STORES } from '../engine/data/stores';
 import { restockReady, isBanned } from '../engine/restock';
@@ -127,6 +127,7 @@ export function HuntTab() {
         ))}
       </div>
       {!daily && (() => { const nx = nextDailyReward(s, now); return <div className="small center login-next">Come back tomorrow for {rewardIcon(nx.reward)} {rewardLabel(nx.reward)}.</div>; })()}
+      {daily && (() => { const line = streakRiskLine(s, now); return line ? <div className="small center login-next" style={{ color: 'var(--gold)' }}>🔥 {line}</div> : null; })()}
 
       <SeasonCard />
 

@@ -799,6 +799,12 @@ export function nextDailyReward(s: GameState, now: number): { reward: Reward; to
   if (dailyAvailable(s, now)) return { reward: today.reward, tomorrow: false };
   return { reward: DAILY_REWARDS[today.day % DAILY_REWARDS.length], tomorrow: true };
 }
+/** Evening nudge under the login calendar while a 2+ day streak is unclaimed, with what a miss would cost. */
+export function streakRiskLine(s: GameState, now: number): string | null {
+  if (!streakAtRisk(s, now)) return null;
+  const shield = streakShieldReady(s, now) ? 'Shield ready: one missed day is forgiven.' : 'Shield recharging: a miss restarts the cycle at day 1.';
+  return `Claim before midnight to keep your ${s.dailyStreak}-day streak. 🛡️ ${shield}`;
+}
 export function rewardIcon(r: Reward): string {
   switch (r.kind) {
     case 'cash': return '💵';

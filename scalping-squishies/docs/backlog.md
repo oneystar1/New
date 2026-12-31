@@ -8,8 +8,8 @@ Mark done with the date. Add anything noticed during a cycle.
 
 | # | Area | Item | Size | Added |
 | --- | --- | --- | --- | --- |
-| 128 | polish | Accessibility sweep: add a colour-contrast check for text under 14px against its card background | small | 2026-12-30 |
-| 129 | retention | Daily card: when the streak is at risk in the evening, the "come back" line should say the shield status too | tiny | 2026-12-30 |
+| 132 | polish | Accessibility sweep: extend the contrast check to 14px+ text at 3:1 for bold and 4.5:1 otherwise | tiny | 2026-12-31 |
+| 133 | retention | Streak risk: a one-tap "remind me at 8pm" on the evening line when reminders are off | small | 2026-12-31 |
 | 44 | launch | Landing page store badges: swap the "Coming to" placeholders for real App Store and Google Play links once the listings exist (public/press/index.html) | tiny | 2026-12-02 |
 
 ## Done
@@ -42,6 +42,9 @@ Mark done with the date. Add anything noticed during a cycle.
 | 125 | retention | "Come back tomorrow for X" under the login calendar once today is claimed (`nextDailyReward`) | 2026-12-30 |
 | 124 | polish | `npm run smoke:a11y` sweeps the header, every tab and the report, haul, restock and relocate overlays for controls under 28px, unnamed controls, images without alt and heading jumps; runs in CI | 2026-12-30 |
 | 126 | launch | App Review notes live in `docs/store-listing.md` and generate into `fastlane/metadata/review_information/notes.txt`; contact files are gitignored for the user to add | 2026-12-30 |
+| 129 | retention | Evening streak-risk line under the login calendar names the shield state (`streakRiskLine`) | 2026-12-31 |
+| 128 | polish | Accessibility sweep checks colour contrast of text under 14px (4.5:1); shop badges went from white-on-red 2.78:1 to dark-on-red 6.5:1 | 2026-12-31 |
+| 131 | launch | iOS workflow: TestFlight "What to test" comes from the listing doc's What's New, and an opt-in `fastlane ios metadata` step (variable `SS_ASC_UPLOAD_LISTING=true`) pushes listing text and review notes | 2026-12-31 |
 | 109 | polish | Haul screen says when the pity timer paid out (`PullView.pity`) | 2026-12-25 |
 | 108 | launch | RevenueCat refunds revoke: grants carry the original transaction id as `ref`; CANCELLATION by customer support and early EXPIRATION revoke still-active grants, plain unsubscribe keeps access | 2026-12-25 |
 | 106 | polish | Escape in gameplay overlays: haul screen and the done phase of a restock close, relocate sheet closes; live camp and doors phases ignore it | 2026-12-24 |

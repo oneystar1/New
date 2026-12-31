@@ -182,7 +182,7 @@ h2.sec { font-size: 13px; text-transform: uppercase; letter-spacing: 1px; color:
 
 /* Shop */
 .product { display: flex; gap: 10px; align-items: center; }
-.card .badge { position: absolute; top: -8px; right: 10px; background: var(--red); color: #fff; font-size: 10px; font-weight: 900; padding: 2px 8px; border-radius: 999px; }
+.card .badge { position: absolute; top: -8px; right: 10px; background: var(--red); color: #1a1030; font-size: 11px; font-weight: 900; padding: 2px 8px; border-radius: 999px; }
 .card.rel { position: relative; }
 .card.vip { border-color: var(--gold); background: linear-gradient(135deg, #3a2d10, var(--card)); }
 .card.starter { border-color: var(--pink); background: linear-gradient(135deg, #4a1f3e, var(--card)); }

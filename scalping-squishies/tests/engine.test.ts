@@ -1114,3 +1114,24 @@ describe('next daily reward', () => {
     expect(nextDailyReward(s, T0 + 6 * DAY)).toEqual({ reward: DAILY_REWARDS[0], tomorrow: true }); // day 7 claimed: cycle wraps
   });
 });
+
+describe('streak risk line', () => {
+  it('shows only in the evening with an unclaimed 2+ day streak, and names the shield state', async () => {
+    const { streakRiskLine, claimDaily, STREAK_RISK_HOUR } = await import('../src/engine/sim');
+    const { todayKey } = await import('../src/engine/math');
+    const DAY = 86_400_000;
+    const s = initialState(T0);
+    s.season.id = null;
+    const evening = (base: number) => { const d = new Date(base); d.setHours(STREAK_RISK_HOUR, 30, 0, 0); return d.getTime(); };
+    const morning = (base: number) => { const d = new Date(base); d.setHours(9, 0, 0, 0); return d.getTime(); };
+    expect(streakRiskLine(s, evening(T0))).toBeNull(); // no streak yet
+    claimDaily(s, morning(T0), () => 0); claimDaily(s, morning(T0 + DAY), () => 0);
+    expect(s.dailyStreak).toBe(2);
+    expect(streakRiskLine(s, morning(T0 + 2 * DAY))).toBeNull(); // too early in the day
+    expect(streakRiskLine(s, evening(T0 + 2 * DAY))).toBe('Claim before midnight to keep your 2-day streak. 🛡️ Shield ready: one missed day is forgiven.');
+    s.streakShieldUsedOn = todayKey(T0 + DAY);
+    expect(streakRiskLine(s, evening(T0 + 2 * DAY))).toMatch(/Shield recharging: a miss restarts the cycle at day 1\./);
+    claimDaily(s, evening(T0 + 2 * DAY), () => 0);
+    expect(streakRiskLine(s, evening(T0 + 2 * DAY))).toBeNull(); // claimed
+  });
+});
