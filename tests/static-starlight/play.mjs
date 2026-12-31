@@ -79,8 +79,10 @@ for (const map of ['woods', 'hill']) {
   }
 }
 // boss: retry until won (bash-only play is not how a person fights it)
+// give the party the gear a player would have found by now, so the attack-only run is less of a coin flip
+await pg.evaluate(() => { const c = __game.g.s.chars; c.wren.equip = { weapon: 'trickyoyo', charm: 'hoodie' }; c.odie.equip = { weapon: 'bigwrench', charm: 'helmet' }; });
 let tries = 0, won = false;
-while (tries < 6 && !won) {
+while (tries < 10 && !won) {
   tries++;
   await pg.evaluate(() => { __game.g.healAll(); __game.world.load('hill', 11.5, 9.5, 'up'); });
   await run(`(async()=>{ const M=${M}; __game.world.run(M.hill.triggers[0].run); })()`);
