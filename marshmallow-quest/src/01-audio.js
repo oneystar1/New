@@ -69,7 +69,7 @@ const audio={ctx:null,muted:false,music:{track:null,next:0,step:0,timer:null},si
     else if(m==='cave'){if(Math.random()<0.35)this.tone(1800+Math.random()*900,0.25,'sine',0.02,-600);gap=0.8+Math.random()*1.6;}
     else if(m==='grotto'){if(Math.random()<0.6)this.tone(240+Math.random()*120,0.08,'sine',0.02,160);gap=0.4+Math.random()*0.8;}
     else if(m==='peaks'||m==='glacier'){this.noise(1.2,0.012+Math.random()*0.01,300);gap=1.0+Math.random()*0.6;}
-    else if(m==='sky'){this.noise(1.6,0.016+Math.random()*0.012,240);gap=0.7+Math.random()*0.5;}
+    else if(m==='sky'||m==='loft'){this.noise(1.6,0.016+Math.random()*0.012,240);gap=0.7+Math.random()*0.5;}
     else if(m==='swamp'){if(Math.random()<0.5){const f0=110+Math.random()*40;this.tone(f0,0.12,'square',0.014,-30);this.tone(f0*0.9,0.1,'square',0.012,-20,0.14);}else if(Math.random()<0.4)this.noise(0.08,0.012,2200);gap=0.7+Math.random()*1.2;}
     else if(m==='yard'){if(Math.random()<0.5){this.tone(220,0.04,'square',0.016,0);this.tone(220,0.04,'square',0.012,0,0.09);}else if(Math.random()<0.3)this.tone(660,0.5,'triangle',0.012,-40);gap=1.2+Math.random()*1.6;} // couplings clank and a far whistle
     else if(G.weather==='hail'&&(m==='tower'||m==='glacier')){this.noise(0.02,0.008,3200);gap=0.2+Math.random()*0.5;} // hail on the roof, heard from inside

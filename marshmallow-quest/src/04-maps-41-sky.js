@@ -13,4 +13,5 @@
   [[20,12],[25,13],[33,12],[8,12]].forEach(p=>m.enemies.push({kind:'gull',x:p[0],y:p[1]}));
   m.hard=[{kind:'gull',x:4,y:10},{kind:'crumb',x:24,y:12}];
   m.ngplus=[{kind:'gull',x:20,y:26},{kind:'crumb',x:33,y:13}];
+  m.objs.push({type:'warp',x:37,y:12,to:'loft',tx:2,ty:12,dir:3,w:1,h:1});m.objs.push({type:'sign',x:36,y:14,text:"A crust stair climbs off the east edge of this cloud. Gull feathers all the way up: the MERINGUE LOFT."});
   m.spawn={x:6,y:26};MAPS.sky=m;}

@@ -145,6 +145,13 @@ play the published page.
   him between trays. Reward: the Butler's Bow Tie (a hat worn at the
   collar), the Served Cold badge and a quest entry. The slot card now counts
   every boss and mini-boss.
+- **Meringue Loft.** A crust stair off the east cloud of the Sky Bakery
+  climbs to a higher cloud: three platforms joined by planks in gusting
+  wind, crumbs and gulls, and the nest of the GULL REGENT, a gull the size
+  of a bakery cart with a crown of crust. It circles out of reach, dives
+  two or three times, then lands to catch its breath, and only then can
+  it be hit. Late in the fight it flings crumbs when it lands. Grounding
+  it opens the nest chest with the Regent's Crown and earns a badge.
 - **New Game+ remix.** A second run changes the land, and marks where.
   Fire flues grate the floors of the cave, grotto, mines, rail yard, oven,
   keep and dream, and gout flame on a cycle that burns Puff and anything

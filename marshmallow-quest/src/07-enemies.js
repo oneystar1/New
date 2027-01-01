@@ -1,5 +1,5 @@
 // ---------- update: enemies, hazards, heat ----------
-const CAUSE_NAMES={hail:'hailstone',train:'Licorice Express',drip:'toffee drip',chewy:'Sir Chewy',gull:'Sugar Gull',crumb:'Burnt Crumb',ovenlord:'Oven Lord',ember:'Ember lunge',blue:'blue flame',knight:'Torch Knight',candle:'Candle Knight',slime:'fire slime',bat:'fire bat',snail:'lava snail',toad:'Magma Toad',golem:'Coal Golem',beetle:'peppermint beetle',vine:'licorice vine',butler:'Gumdrop Butler',willo:'bog light',bogtoad:'Bog Toad',boss:'Pyre Lord'};
+const CAUSE_NAMES={regent:'Gull Regent',hail:'hailstone',train:'Licorice Express',drip:'toffee drip',chewy:'Sir Chewy',gull:'Sugar Gull',crumb:'Burnt Crumb',ovenlord:'Oven Lord',ember:'Ember lunge',blue:'blue flame',knight:'Torch Knight',candle:'Candle Knight',slime:'fire slime',bat:'fire bat',snail:'lava snail',toad:'Magma Toad',golem:'Coal Golem',beetle:'peppermint beetle',vine:'licorice vine',butler:'Gumdrop Butler',willo:'bog light',bogtoad:'Bog Toad',boss:'Pyre Lord'};
 function hurtPlayer(amt,from,kb=3.5,cause){if(P.hurt||P.roll||P.carried||P.hop||P.vault)return;
   P.lastHurt={cause:cause||(from&&from.kind?CAUSE_NAMES[from.kind]:'fireball'),t:G.t};
   if(P.soggy)amt*=0.3;if(toastRatio()>0.5)amt*=0.6;if(assist('nodmg'))amt=0;
@@ -138,6 +138,13 @@ function updateEnemy(e){const tg=target(e);const d=dist(e,tg);e.st++;const calm=
     case 'train':{if(G.flags.trainDead)break;e.rt+=e.tspeed/T;if(e.rt>=1){e.rt=0;e.ri+=e.di;e.rj+=e.dj;const nx=railNext(e.ri,e.rj,e.di,e.dj);if(!nx)trainCrash(e);else{if(nx[0]!==e.di||nx[1]!==e.dj)audio.step('stone');e.di=nx[0];e.dj=nx[1];}}
       e.x=(e.ri+e.di*e.rt)*T-1;e.y=(e.rj+e.dj*e.rt)*T+1;e.face=e.di<0?-1:1;if(e.st%36===0)audio.step('stone');if(e.st%8===0)puff(e.x+(e.di<0?12:4),e.y-3,'#3c3c52',1);break;} // the express keeps to its loop; only a buffer stops it
     case 'drip':{if(!calm&&d<150&&e.st%100===60){G.shots.push({x:e.x+2,y:e.y+8,vx:0,vy:1.1,life:90,sticky:true});audio.sfx('push',e);}break;} // lets go of the ceiling when Puff is near
+    case 'regent':{e.phase++;const p2=e.hp<=Math.ceil(e.maxhp/2);e.face=tg.x+5<e.x+e.w/2?-1:1;
+      if(e.state==='circle'){e.ang+=0.035*(p2?1.4:1);const cx=tg.x+5+Math.cos(e.ang)*64,cy=tg.y+5+Math.sin(e.ang)*40-16;e.x+=(cx-e.x-e.w/2)*0.08;e.y+=(cy-e.y-e.h/2)*0.08;e.z=14;
+        if(e.st>(p2?90:130)&&!calm){e.state='dive';e.st=0;e.dives=p2?3:2;const b=Math.atan2(tg.y+5-(e.y+e.h/2),tg.x+5-(e.x+e.w/2));e.vx=Math.cos(b)*3;e.vy=Math.sin(b)*3;audio.sfx('charge',e);}}
+      else if(e.state==='dive'){e.x+=e.vx;e.y+=e.vy;e.z=Math.max(0,14-e.st*1.2);if(overlap(e,P)&&!P.hurt&&!P.roll)hurtPlayer(0.1,e,3,'Gull Regent');
+        if(e.st>26){e.dives--;if(e.dives>0){e.st=0;const b=Math.atan2(tg.y+5-(e.y+e.h/2),tg.x+5-(e.x+e.w/2));e.vx=Math.cos(b)*3;e.vy=Math.sin(b)*3;}else{e.state='perch';e.st=0;e.vx=e.vy=0;e.z=0;audio.sfx('push',e);if(p2&&!calm){for(let k=0;k<6;k++){const a=k*Math.PI/3+e.phase/40;G.shots.push({x:e.x+e.w/2,y:e.y+e.h/2,vx:Math.cos(a)*1.3,vy:Math.sin(a)*1.3,life:90,who:'Gull Regent',crumb:true});}audio.sfx('boss',e);}}}} // it lands after its dives, and that is the only time it can be hit
+      else if(e.state==='perch'){if(e.st>(p2?70:100)){e.state='circle';e.st=0;}}
+      e.x=Math.max(8,Math.min(G.map.w*T-e.w-8,e.x));e.y=Math.max(8,Math.min(G.map.h*T-e.h-8,e.y));break;}
     case 'chewy':{e.phase++;const p2=e.hp<=Math.ceil(e.maxhp/2);e.face=tg.x<e.x?-1:1;const sp=e.speed*(p2?1.2:1);
       if(e.state==='wander'){if(calm)wander(e);else{chase(e,sp,tg);if(d<26){e.state='windup';e.st=0;e.sw=tg.x+tg.w/2>e.x+e.w/2?1:-1;}else if(e.st>(p2?70:110)&&d<150){e.state='pull';e.st=0;}}}
       else if(e.state==='windup'){if(e.st>20){e.state='swing';e.st=0;audio.sfx('sword',e);}}
@@ -221,7 +228,7 @@ function updateEnemies(){
   for(const s of G.shots){s.x+=s.vx;s.y+=s.vy;s.life--;const sch=G.map.t[Math.floor((s.y+3)/T)]?.[Math.floor((s.x+3)/T)];if(solidAt(s.x+3,s.y+3)&&!G.map.solidObj[Math.floor((s.x+3)/T)+','+Math.floor((s.y+3)/T)]&&!(s.ink&&sch==='~'))s.life=0; // ink flies over the Kraken's pool
     const sb={x:s.x,y:s.y,w:6,h:6};
     if(P.atk&&P.atkType==='spear'&&overlap(attackBox(),sb)){s.life=0;puff(s.x+3,s.y+3,'#9cc8ff',4);audio.sfx('douse');continue;}
-    if(overlap(sb,P)&&!P.hurt&&!P.roll){s.life=0;if(s.ice)chill(0.2,s);else if(s.ink){G.ink=120;hurtPlayer(0.06,s,1,'Kraken ink');}else if(s.gum){P.snared=45;hurtPlayer(0.08,s,1,'Gumdrop Butler');}else if(s.sticky){P.snared=50;hurtPlayer(0.05,s,1,s.who||'toffee drip');}else if(s.mud){P.snared=60;hurtPlayer(0.06,s,1,'Bog Toad');}else hurtPlayer(0.12,s,2);}
+    if(overlap(sb,P)&&!P.hurt&&!P.roll){s.life=0;if(s.ice)chill(0.2,s);else if(s.ink){G.ink=120;hurtPlayer(0.06,s,1,'Kraken ink');}else if(s.gum){P.snared=45;hurtPlayer(0.08,s,1,'Gumdrop Butler');}else if(s.sticky){P.snared=50;hurtPlayer(0.05,s,1,s.who||'toffee drip');}else if(s.mud){P.snared=60;hurtPlayer(0.06,s,1,'Bog Toad');}else if(s.who)hurtPlayer(0.08,s,2,s.who);else hurtPlayer(0.12,s,2);}
     if(G.F&&!G.F.parked&&overlap(sb,G.F)){s.life=0;G.F.toast+=0.1;}}
   G.shots=G.shots.filter(s=>s.life>0);
   // radiant heat

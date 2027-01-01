@@ -9,7 +9,7 @@ const {chromium}=require('playwright');const fs=require('fs');const os=require('
     if(!G.lastHome)G.lastHome={map:'overworld',x:24,y:50};
     const m=MAPS.castle;const pl=m.objs.filter(o=>o.type==='plaque');
     out.plaques=pl.length===9&&pl.every((o,i)=>o.i===i&&o.x===37&&o.y===4+i&&m.t[o.y][o.x]==='_')&&m.objs.some(o=>o.type==='sign'&&o.x===35&&o.y===4);
-    out.tables=Object.keys(BOSS_FLAG_OF).length===9&&RUSH_ORDER.every(r=>BOSS_FLAGS.includes(BOSS_FLAG_OF[r[0]]))&&BADGES.some(b=>b.id==='rematch')&&BADGES.some(b=>b.id==='seasons')&&BADGES.length===32;
+    out.tables=Object.keys(BOSS_FLAG_OF).length===9&&RUSH_ORDER.every(r=>BOSS_FLAGS.includes(BOSS_FLAG_OF[r[0]]))&&BADGES.some(b=>b.id==='rematch')&&BADGES.some(b=>b.id==='seasons')&&BADGES.length===33;
     loadMap('castle',36,6,3);G.trans=null;G.ents=[];G.msg=null;let g0=0;while(G.cut&&g0++<400){press('start');step();}G.msg=null;
     out.walkable=!G.map.solidObj['37,5'];
     // 1. a blank plaque

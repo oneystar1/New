@@ -113,7 +113,7 @@ function marketPhase(){if(nightAmount()>0.5)return 'night';const t=(G.dayT%14400
 const NG_HAZARDS={
   overworld:[{k:'bramble',x:16,y:22,w:2,h:1},{k:'bramble',x:40,y:41,w:1,h:2}],forest:[{k:'bramble',x:10,y:9,w:2,h:1},{k:'bramble',x:36,y:21,w:2,h:1}],swamp:[{k:'bramble',x:14,y:7,w:2,h:1},{k:'bramble',x:20,y:23,w:2,h:1}],
   cave:[{k:'flue',x:6,y:10},{k:'flue',x:20,y:13}],grotto:[{k:'flue',x:18,y:5},{k:'flue',x:20,y:17}],oven:[{k:'flue',x:5,y:6},{k:'flue',x:14,y:6}],mines:[{k:'flue',x:20,y:12},{k:'flue',x:31,y:14}],yard:[{k:'flue',x:5,y:12},{k:'flue',x:30,y:24}],castle:[{k:'flue',x:8,y:8},{k:'flue',x:24,y:15}],dream:[{k:'flue',x:10,y:50}],
-  coast:[{k:'gust',x:8,y:20,w:3,h:2,dx:1}],lighthouse:[{k:'gust',x:7,y:36,w:2,h:4,dx:1}],tower:[{k:'gust',x:4,y:16,w:2,h:3,dx:1},{k:'gust',x:3,y:30,w:2,h:3,dx:1}],sky:[{k:'gust',x:17,y:11,w:2,h:3,dx:1}],
+  coast:[{k:'gust',x:8,y:20,w:3,h:2,dx:1}],wreck:[{k:'gust',x:12,y:10,w:2,h:2,dx:1}],manor:[{k:'flue',x:10,y:7},{k:'flue',x:20,y:20}],loft:[{k:'gust',x:14,y:10,w:2,h:3,dx:1}],lighthouse:[{k:'gust',x:7,y:36,w:2,h:4,dx:1}],tower:[{k:'gust',x:4,y:16,w:2,h:3,dx:1},{k:'gust',x:3,y:30,w:2,h:3,dx:1}],sky:[{k:'gust',x:17,y:11,w:2,h:3,dx:1}],
   peaks:[{k:'icicle',x:13,y:2},{k:'icicle',x:26,y:20}],glacier:[{k:'icicle',x:5,y:7},{k:'icicle',x:24,y:7}]};
 function hazInView(x,y){return x>=G.cam.x-16&&x<G.cam.x+W+16&&y>=G.cam.y-16&&y<G.cam.y+H+16;}
 function mapHazards(name){return (G.ngplus&&NG_HAZARDS[name]||[]).map(h=>Object.assign({t:0},h));}
