@@ -41,11 +41,11 @@ const home = {
     'WWWWWWWWWWWWW',
     'Wbk_W_f_xxx_W',
     'W___W_______W',
-    'W_cc_____oo_W',
-    'W_ccW_______W',
+    'W_cc__oo____W',
+    'W_cc________W',
     'WWWWW_uu__p_W',
     '    W_______W',
-    '    WWWWdWWWW',
+    '    WWWWddWWW',
   ],
   npcs: [{ x: 9, y: 2, dir: 'up', look: LOOK.mom, talk: async g => {
     const f = g.f;
@@ -95,7 +95,7 @@ const home = {
     o: async g => g.say(null, 'Homework. It can wait. It has waited this long.'),
     x: async g => g.say(null, 'Eleven sandwiches, cooling on the counter like tiny loaves of worry.'),
   },
-  warps: [{ x: 8, y: 7, dir: 'down', to: 'town', tx: 6, ty: 7, face: 'down', cond: async g => { if (g.f.call) return true; await g.say('Wren', 'That phone is not going to answer itself.'); return false; } }],
+  warps: [{ x: 8, y: 7, w: 2, dir: 'down', to: 'town', tx: 6, ty: 7, face: 'down', cond: async g => { if (g.f.call) return true; await g.say('Wren', 'That phone is not going to answer itself.'); return false; } }],
 };
 let lineN = 0; const pickLine = a => a[lineN++ % a.length];
 
@@ -155,7 +155,7 @@ const town = (() => {
 // ---------- ODIE'S GARAGE
 const garage = {
   name: "Odie's Garage", light: 'indoor', floor: 'wood', music: f => (f.ch1done ? 'day' : 'night'),
-  rows: ['WWWWWWWWW', 'Wek___keW', 'W_______W', 'W__cc___W', 'W__cc___W', 'W_______W', 'WWWWdWWWW'],
+  rows: ['WWWWWWWWW', 'Wek___keW', 'W_______W', 'W__cc___W', 'W__cc___W', 'W_______W', 'WWWWddWWW'],
   npcs: [
     { x: 5, y: 2, look: LOOK.odie, when: f => !f.odie, talk: async g => {
       const f = g.f;
@@ -177,28 +177,31 @@ const garage = {
     e: async g => g.say(null, 'Half a toaster, most of a walkie-talkie, and a label maker that has labelled itself "MINE".'),
     k: async g => g.say(null, '"So You Have Voided The Warranty", volumes one through nine.'),
   },
-  warps: [{ x: 4, y: 6, dir: 'down', to: 'town', tx: 23, ty: 7, face: 'down' }],
+  warps: [{ x: 4, y: 6, w: 2, dir: 'down', to: 'town', tx: 23, ty: 7, face: 'down' }],
 };
 
 // ---------- CORNER MART
 const shopTalk = async g => {
   await g.say('Gus', g.f.ch1done ? 'Welcome to Corner Mart! We found the mystery hour. It was behind the freezer.' : 'Welcome to Corner Mart, open 25 hours. We found an extra one. Nobody knows where it goes.');
   const stock = ['juice', 'pizza', 'mints', 'alarm', 'bandaid', 'hoodie', 'helmet'];
-  if (g.f.odieAsk && !g.f.odie && !g.has('battery')) stock.unshift('battery');
+  if (g.f.odieAsk && !g.f.odie && !g.has('battery')) {
+    if (g.s.money < 5) { await g.say('Gus', 'A nine-volt? For the kid with the slushie incident? ...You look broke. On the house. Tell nobody.'); await g.give('battery'); }
+    else stock.unshift('battery');
+  }
   if (g.f.odie) stock.push('bigwrench');
   await g.shop(stock);
   await g.say('Gus', 'Come back any hour. We have spares.');
 };
 const mart = {
   name: 'Corner Mart', light: 'indoor', floor: 'tile', music: f => (f.ch1done ? 'day' : 'night'),
-  rows: ['WWWWWWWWWWW', 'WkkqkkqkkqW', 'WqqqqqqqqqW', 'WkkqkkqrxqW', 'WqqqqqqqqqW', 'WqqqqqqqqqW', 'WWWWWdWWWWW'],
+  rows: ['WWWWWWWWWWW', 'WkkqkkqkkqW', 'WqqqqqqqqqW', 'WkkqkkqrxqW', 'WqqqqqqqqqW', 'WqqqqqqqqqW', 'WWWWWddWWWW'],
   npcs: [
     { x: 7, y: 2, dir: 'down', still: true, look: LOOK.gus, talk: shopTalk },
     { x: 2, y: 4, dir: 'up', look: LOOK.shopper, talk: async g => g.say('Shopper', ['I came in for one thing.', 'That was in March.']) },
   ],
   interact: { '7,3': shopTalk, '8,3': shopTalk },
   inspect: { k: async g => g.say(null, pickLine(['Canned soup, canned beans, canned laughter.', 'Cereal boxes. Every mascot is looking slightly to the left of you.', 'Batteries, band-aids, and birthday cards for nephews.'])) },
-  warps: [{ x: 5, y: 6, dir: 'down', to: 'town', tx: 7, ty: 17, face: 'down' }],
+  warps: [{ x: 5, y: 6, w: 2, dir: 'down', to: 'town', tx: 7, ty: 17, face: 'down' }],
 };
 
 // ---------- PINWHEEL WOODS
@@ -276,6 +279,21 @@ const hill = (() => {
 })();
 
 export const MAPS = { home, town, garage, mart, woods, hill };
+
+// The current objective, shown on screen so nobody gets lost.
+export function goal(g, map) {
+  const f = g.f;
+  if (!f.call) return 'Answer the phone in the living room.';
+  if (!f.mom) return 'Talk to Mom in the kitchen.';
+  if (!f.odie) {
+    if (g.has('battery')) return "Bring the battery to Odie's garage.";
+    if (f.odieAsk) return 'Buy a 9-volt battery at the Corner Mart, south of the road.';
+    return map === 'home' ? 'Go outside (door at the bottom of the living room).' : 'Find "the one who builds": the garage with lit windows, east of your house.';
+  }
+  if (!f.gate) return 'Talk to Officer Plum at the east end of the road.';
+  if (!f.ch1done) return map === 'hill' ? 'Climb to the radio tower at the top.' : map === 'woods' ? 'Cross the woods. Listening Hill is to the north-east.' : 'Head east into Pinwheel Woods.';
+  return 'Chapter 1 complete. Say good morning to the town.';
+}
 
 // Sanity check: every row of a map must be the same width.
 for (const [id, m] of Object.entries(MAPS)) m.rows.forEach((r, i) => { if (r.length !== m.rows[0].length) console.error(`map ${id}: row ${i} is ${r.length} wide, expected ${m.rows[0].length}`); });

@@ -4,13 +4,15 @@ import { audio } from './audio.js';
 import { CHARS, ITEMS, SKILLS } from './data.js';
 import { stat, maxHp, maxSp, xpNext, knownSkills, applyItem, clampChar } from './state.js';
 import { GESTURES } from './input.js';
+import { goal } from './maps.js';
+import { world } from './world.js';
 
 const bonusText = it => Object.entries(it.bonus || {}).map(([k, v]) => `${k.toUpperCase()}+${v}`).join(' ');
 
 export async function pauseMenu(g) {
   const s = g.s; let idx = 0;
   for (;;) {
-    idx = await ui.choose(['Party', 'Items', 'Equip', 'Sound: ' + (audio.muted ? 'Off' : 'On'), 'How to play'], { title: `$${s.money}`, cancel: true, cls: 'm-right', index: idx });
+    idx = await ui.choose(['Party', 'Items', 'Equip', 'Sound: ' + (audio.muted ? 'Off' : 'On'), 'How to play'], { title: `$${s.money}  |  ${goal(g, world.id)}`, cancel: true, cls: 'm-right', index: idx });
     if (idx < 0) return;
     if (idx === 0) await ui.info(s.party.map(id => {
       const c = s.chars[id], d = CHARS[id];

@@ -7,12 +7,12 @@ import { tick, wait } from './clock.js';
 import { world } from './world.js';
 import { battle, startBattle } from './battle.js';
 import { pauseMenu, shop, itemsMenu } from './menus.js';
-import { MAPS } from './maps.js';
+import { MAPS, goal } from './maps.js';
 import { CHARS, ITEMS } from './data.js';
 import { newState, loadGame, saveGame, mkChar, maxHp, maxSp } from './state.js';
 
 const $ = id => document.getElementById(id);
-let mode = 'title', titleBg = null;
+let mode = 'title', titleBg = null, goalText = '';
 
 const g = {
   s: null,
@@ -90,6 +90,7 @@ function frame(now) {
   const inWorld = mode === 'world' && !battle.active;
   document.body.classList.toggle('inworld', inWorld && !world.locked && !ui.busy());
   document.body.classList.toggle('ingame', mode === 'world');
+  if (inWorld && g.s) { const t = 'GOAL: ' + goal(g, world.id); if (t !== goalText) { goalText = t; $('goal').textContent = t; } }
   if (battle.active) { battle.update(dt); renderer.render(battle.scene, battle.camera); }
   else if (mode === 'world') { if (!world.locked && !ui.busy()) world.update(dt); world.sync(dt); renderer.render(world.scene, world.camera); }
   else { titleBg.update(dt); renderer.render(titleBg.scene, titleBg.camera); }

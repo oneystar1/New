@@ -139,8 +139,16 @@ export const world = {
       p.dir = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up');
       const sp = (input.run ? 5.4 : 3.5) * dt;
       const nx = p.x + dx * sp, ny = p.y + dy * sp;
-      if (!this.blocked(nx, p.y, p)) p.x = nx;
-      if (!this.blocked(p.x, ny, p)) p.y = ny;
+      const bx = this.blocked(nx, p.y, p), by = this.blocked(p.x, ny, p);
+      if (!bx) p.x = nx;
+      if (!by) p.y = ny;
+      // doorway assist: pushing at an opening while slightly off-centre slides you into it
+      if (bx && Math.abs(dx) > 0.3 && !this.solid(Math.floor(p.x + Math.sign(dx) * (R + 0.15)), Math.floor(p.y))) {
+        const c = Math.floor(p.y) + .5, y2 = p.y + Math.sign(c - p.y) * Math.min(Math.abs(c - p.y), sp); if (!this.blocked(p.x, y2, p)) p.y = y2;
+      }
+      if (by && Math.abs(dy) > 0.3 && !this.solid(Math.floor(p.x), Math.floor(p.y + Math.sign(dy) * (R + 0.15)))) {
+        const c = Math.floor(p.x) + .5, x2 = p.x + Math.sign(c - p.x) * Math.min(Math.abs(c - p.x), sp); if (!this.blocked(x2, p.y, p)) p.x = x2;
+      }
       const last = this.trail[this.trail.length - 1];
       if (!last || Math.hypot(last.x - p.x, last.y - p.y) > 0.08) { this.trail.push({ x: p.x, y: p.y, dir: p.dir }); if (this.trail.length > 120) this.trail.shift(); }
     }
