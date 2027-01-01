@@ -1135,3 +1135,14 @@ describe('streak risk line', () => {
     expect(streakRiskLine(s, evening(T0 + 2 * DAY))).toBeNull(); // claimed
   });
 });
+
+describe('start tab deep link', () => {
+  it('manifest shortcuts all name real tabs and every tab id is a valid shortcut target', async () => {
+    const { readFileSync } = await import('node:fs');
+    const man = JSON.parse(readFileSync(new URL('../public/manifest.webmanifest', import.meta.url), 'utf8'));
+    const ids = ['hunt', 'stores', 'deals', 'shelf', 'boost', 'shop'];
+    for (const sc of man.shortcuts) expect(ids).toContain(new URL(sc.url, 'https://x/').searchParams.get('tab'));
+    expect(man.screenshots.length).toBe(6);
+    for (const sc of man.screenshots) expect(sc.form_factor).toBe('narrow');
+  });
+});

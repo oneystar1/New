@@ -1,6 +1,6 @@
 // Accessibility and touch-target sweep: serves dist/, loads the game in headless Chromium with a rich save,
 // opens every tab and the main overlays, and fails on controls under 28px, controls with no accessible name,
-// images without alt text, heading-level jumps, or text under 14px with contrast below 4.5:1. Run: npm run build && node tests/smoke-a11y.mjs
+// images without alt text, heading-level jumps, or text below WCAG AA contrast (4.5:1, 3:1 for large text). Run: npm run build && node tests/smoke-a11y.mjs
 import { createRequire } from 'node:module';
 import { spawn } from 'node:child_process';
 const require = createRequire(import.meta.url);
@@ -28,8 +28,8 @@ const sweep = (screen) => page.evaluate(({ screen, MIN_PX }) => {
     if (r.height < MIN_PX || r.width < MIN_PX) out.push(`${screen}: ${Math.round(r.width)}x${Math.round(r.height)}px <${el.tagName.toLowerCase()} class="${el.className}"> "${name(el).slice(0, 30)}"`);
   }
   for (const img of document.querySelectorAll('img')) if (!img.hasAttribute('alt')) out.push(`${screen}: <img> without alt (${img.getAttribute('src')})`);
-  // Colour contrast for small text (under 14px): WCAG AA wants 4.5:1. Backgrounds are composited up the tree;
-  // elements over an image or gradient are skipped because the colour cannot be read from CSS alone.
+  // Colour contrast, WCAG AA: 4.5:1 for text, 3:1 for large text (24px+, or 18.66px+ bold). Backgrounds are
+  // composited up the tree; elements over an image or gradient are skipped because the colour cannot be read from CSS.
   const parse = (c) => { const m = /rgba?\(([^)]+)\)/.exec(c); if (!m) return null; const [r, g, b, a = '1'] = m[1].split(',').map((x) => x.trim()); return { r: +r, g: +g, b: +b, a: +a }; };
   const lum = ({ r, g, b }) => { const f = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }; return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b); };
   const over = (top, under) => ({ r: top.r * top.a + under.r * (1 - top.a), g: top.g * top.a + under.g * (1 - top.a), b: top.b * top.a + under.b * (1 - top.a), a: 1 });
@@ -49,13 +49,16 @@ const sweep = (screen) => page.evaluate(({ screen, MIN_PX }) => {
     if (!Array.from(el.childNodes).some((n) => n.nodeType === 3 && n.textContent.trim())) continue;
     const r = el.getBoundingClientRect(); if (r.width === 0 || r.height === 0) continue;
     const cs = getComputedStyle(el);
-    if (parseFloat(cs.fontSize) >= 14 || cs.opacity === '0') continue;
+    if (cs.opacity === '0') continue;
+    const px = parseFloat(cs.fontSize);
+    const large = px >= 24 || (px >= 18.66 && parseInt(cs.fontWeight, 10) >= 700);
+    const need = large ? 3 : 4.5;
     const fg = parse(cs.color); const bg = bgOf(el);
     if (!fg || !bg) continue;
     const f = fg.a < 1 ? over(fg, bg) : fg;
     const l1 = lum(f), l2 = lum(bg);
     const ratio = (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
-    if (ratio < 4.5) out.push(`${screen}: contrast ${ratio.toFixed(2)}:1 for ${cs.fontSize} text <${el.tagName.toLowerCase()} class="${el.className}"> "${el.textContent.trim().slice(0, 30)}"`);
+    if (ratio < need) out.push(`${screen}: contrast ${ratio.toFixed(2)}:1 (need ${need}:1) for ${cs.fontSize}${large ? ' large' : ''} text <${el.tagName.toLowerCase()} class="${el.className}"> "${el.textContent.trim().slice(0, 30)}"`);
   }
   const hs = Array.from(document.querySelectorAll('h1,h2,h3,h4,h5')).filter((h) => h.getBoundingClientRect().height > 0).map((h) => +h.tagName[1]);
   for (let i = 1; i < hs.length; i++) if (hs[i] - hs[i - 1] > 1) { out.push(`${screen}: heading jump h${hs[i - 1]} to h${hs[i]}`); break; }

@@ -8,8 +8,8 @@ Mark done with the date. Add anything noticed during a cycle.
 
 | # | Area | Item | Size | Added |
 | --- | --- | --- | --- | --- |
-| 132 | polish | Accessibility sweep: extend the contrast check to 14px+ text at 3:1 for bold and 4.5:1 otherwise | tiny | 2026-12-31 |
-| 133 | retention | Streak risk: a one-tap "remind me at 8pm" on the evening line when reminders are off | small | 2026-12-31 |
+| 136 | launch | Web manifest: a `wide` form-factor screenshot set for desktop install UI (1280x720 captures) | tiny | 2027-01-01 |
+| 137 | retention | Reminder toggle from the streak line should also offer "not tonight" that hides the button until tomorrow | tiny | 2027-01-01 |
 | 44 | launch | Landing page store badges: swap the "Coming to" placeholders for real App Store and Google Play links once the listings exist (public/press/index.html) | tiny | 2026-12-02 |
 
 ## Done
@@ -45,6 +45,9 @@ Mark done with the date. Add anything noticed during a cycle.
 | 129 | retention | Evening streak-risk line under the login calendar names the shield state (`streakRiskLine`) | 2026-12-31 |
 | 128 | polish | Accessibility sweep checks colour contrast of text under 14px (4.5:1); shop badges went from white-on-red 2.78:1 to dark-on-red 6.5:1 | 2026-12-31 |
 | 131 | launch | iOS workflow: TestFlight "What to test" comes from the listing doc's What's New, and an opt-in `fastlane ios metadata` step (variable `SS_ASC_UPLOAD_LISTING=true`) pushes listing text and review notes | 2026-12-31 |
+| 133 | retention | One-tap "Remind me at 8pm" on the evening streak line when reminders are off: asks permission and switches reminders on | 2027-01-01 |
+| 132 | polish | Accessibility sweep checks contrast for all text: 4.5:1, or 3:1 for large text (24px+, or bold 18.66px+) | 2027-01-01 |
+| 134 | launch | Web manifest has id, scope, lang, categories, six install-UI screenshots and three shortcuts (Hunt, Shelf, Messages) that open via `?tab=`; preflight checks both | 2027-01-01 |
 | 109 | polish | Haul screen says when the pity timer paid out (`PullView.pity`) | 2026-12-25 |
 | 108 | launch | RevenueCat refunds revoke: grants carry the original transaction id as `ref`; CANCELLATION by customer support and early EXPIRATION revoke still-active grants, plain unsubscribe keeps access | 2026-12-25 |
 | 106 | polish | Escape in gameplay overlays: haul screen and the done phase of a restock close, relocate sheet closes; live camp and doors phases ignore it | 2026-12-24 |

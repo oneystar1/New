@@ -878,3 +878,15 @@ track move without finishing missions.
 - iOS workflow: TestFlight notes come from the listing doc, and the listing
   text plus App Review notes can be pushed with an opt-in variable, the
   same shape as the Android workflow.
+
+## Jan 1 additions
+
+- The evening streak line offers "Remind me at 8pm" when reminders are
+  off. One tap asks for notification permission and switches reminders on
+  with the same rules as Settings; after 8pm the button reads "Remind me
+  tomorrow".
+- The accessibility sweep checks every text node's contrast: 4.5:1, or
+  3:1 for large text (24px+, or bold 18.66px+).
+- Web install: the manifest carries six narrow screenshots and three
+  shortcuts. `?tab=<id>` opens the game on that tab (`CONFIG.startTab`),
+  which the shortcuts and any deep link can use.

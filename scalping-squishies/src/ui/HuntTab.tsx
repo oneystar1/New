@@ -1,6 +1,7 @@
 import { useState, useCallback } from 'react';
 import { useGame } from '../engine/store';
-import { computeModifiers, tapValue, dailyAvailable, DAILY_REWARDS, highestUnlockedStore, streakShieldReady, nextStreakMilestone, rewardLabel, dailyCalendar, rewardIcon, nextDailyReward, streakRiskLine } from '../engine/sim';
+import { computeModifiers, tapValue, dailyAvailable, DAILY_REWARDS, highestUnlockedStore, streakShieldReady, nextStreakMilestone, rewardLabel, dailyCalendar, rewardIcon, nextDailyReward, streakRiskLine, STREAK_REMINDER_HOUR } from '../engine/sim';
+import { requestReminderPermission } from '../platform/native';
 import { MISSION_POOL } from '../engine/data/missions';
 import { STORE_BY_ID, STORES } from '../engine/data/stores';
 import { restockReady, isBanned } from '../engine/restock';
@@ -22,6 +23,15 @@ export function HuntTab() {
   const huntMeter = useGame((g) => g.huntMeter);
   const claimDailyReward = useGame((g) => g.claimDailyReward);
   const previewDailyReward = useGame((g) => g.previewDailyReward);
+  const setSetting = useGame((g) => g.setSetting);
+  const toast = useGame((g) => g.toast);
+  // One tap from the evening streak line: ask for permission and switch reminders on (same rules as Settings).
+  const remindMe = async () => {
+    const p = await requestReminderPermission();
+    if (p === 'granted') { setSetting('reminders', true); toast(`Reminders on: streak at ${STREAK_REMINDER_HOUR - 12}pm, restocks, season starts.`, '🔔', 'good'); }
+    else if (p === 'denied') toast('Notifications are blocked for this app. Allow them in your device or browser settings.', '🔕', 'bad');
+    else toast('Notifications are not available here.', '🔕', 'info');
+  };
   const claimMissionReward = useGame((g) => g.claimMissionReward);
   const restockStart = useGame((g) => g.restockStart);
   const onlineBoard = useGame((g) => g.onlineBoard);
@@ -127,7 +137,12 @@ export function HuntTab() {
         ))}
       </div>
       {!daily && (() => { const nx = nextDailyReward(s, now); return <div className="small center login-next">Come back tomorrow for {rewardIcon(nx.reward)} {rewardLabel(nx.reward)}.</div>; })()}
-      {daily && (() => { const line = streakRiskLine(s, now); return line ? <div className="small center login-next" style={{ color: 'var(--gold)' }}>🔥 {line}</div> : null; })()}
+      {daily && (() => { const line = streakRiskLine(s, now); return line ? (
+        <div className="small center login-next" style={{ color: 'var(--gold)' }}>
+          🔥 {line}
+          {!s.settings.reminders && <div style={{ marginTop: 6 }}><button className="btn sm" onClick={() => void remindMe()}>{new Date(now).getHours() < STREAK_REMINDER_HOUR ? `🔔 Remind me at ${STREAK_REMINDER_HOUR - 12}pm` : '🔔 Remind me tomorrow'}</button></div>}
+        </div>
+      ) : null; })()}
 
       <SeasonCard />
 

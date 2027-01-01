@@ -40,6 +40,13 @@ for (const id of ids) ok(`product ${id} documented`, checklist.includes(id) || /
   const pgen = path.join(root, 'fastlane/metadata/android/en-US/full_description.txt');
   ok('fastlane Play metadata matches docs/play-listing.md', existsSync(pgen) && readFileSync(pgen, 'utf8').trim() === (play.fields['Full description'] ?? '').trim(), 'run npm run store:metadata');
 }
+// Web manifest: install UI screenshots exist and shortcut urls name real tabs
+{
+  const man = JSON.parse(read('public/manifest.webmanifest'));
+  ok('manifest screenshots exist', Array.isArray(man.screenshots) && man.screenshots.length >= 3 && man.screenshots.every((sc) => existsSync(path.join(root, 'public', sc.src.replace(/^\.\//, '')))), (man.screenshots ?? []).map((sc) => sc.src).join(', '));
+  const tabIds = ['hunt', 'stores', 'deals', 'shelf', 'boost', 'shop'];
+  ok('manifest shortcuts open real tabs', Array.isArray(man.shortcuts) && man.shortcuts.length > 0 && man.shortcuts.every((sc) => tabIds.includes(new URL(sc.url, 'https://x/').searchParams.get('tab'))));
+}
 // Server treats per-season passes and clout packs as consumables
 ok('server consumable rule covers pass seasons', read('server/index.mjs').includes('ss_pass_s'));
 // Bundle id consistent

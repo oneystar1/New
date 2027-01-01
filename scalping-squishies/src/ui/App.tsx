@@ -54,7 +54,7 @@ interface AdReq { placement: AdPlacement; kind: 'rewarded' | 'interstitial'; res
 interface BuyReq { productId: string; price: string; resolve: (ok: boolean) => void }
 
 export function App() {
-  const [tab, setTab] = useState<Tab>('hunt');
+  const [tab, setTab] = useState<Tab>(() => (TABS.some((t) => t.id === CONFIG.startTab) ? (CONFIG.startTab as Tab) : 'hunt'));
   const [adReq, setAdReq] = useState<AdReq | null>(null);
   const [buyReq, setBuyReq] = useState<BuyReq | null>(null);
   const load = useGame((g) => g.load);

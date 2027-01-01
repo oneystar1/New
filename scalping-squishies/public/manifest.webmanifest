@@ -8,8 +8,112 @@
   "background_color": "#1a1030",
   "theme_color": "#1a1030",
   "icons": [
-    { "src": "./icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
-    { "src": "./icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "./icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "id": "./",
+  "scope": "./",
+  "lang": "en",
+  "categories": [
+    "games",
+    "entertainment"
+  ],
+  "screenshots": [
+    {
+      "src": "./press/01-camp.png",
+      "sizes": "540x1170",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "Camp the 6am restock line"
+    },
+    {
+      "src": "./press/02-flip.png",
+      "sizes": "540x1170",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "Flip the globs on the Marketplace"
+    },
+    {
+      "src": "./press/03-stores.png",
+      "sizes": "540x1170",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "Buy out ten stores"
+    },
+    {
+      "src": "./press/04-deals.png",
+      "sizes": "540x1170",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "Messages from buyers, Karens included"
+    },
+    {
+      "src": "./press/05-collect.png",
+      "sizes": "540x1170",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "Collect 87 parodies"
+    },
+    {
+      "src": "./press/06-grow.png",
+      "sizes": "540x1170",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "Seasons, pass and leaderboards"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Camp the line",
+      "short_name": "Hunt",
+      "description": "Restocks, daily login and missions",
+      "url": "./?tab=hunt",
+      "icons": [
+        {
+          "src": "./icons/icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "Shelf and pulls",
+      "short_name": "Shelf",
+      "description": "Mystery pulls, sets and the pity meter",
+      "url": "./?tab=shelf",
+      "icons": [
+        {
+          "src": "./icons/icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "Messages",
+      "short_name": "Messages",
+      "description": "Buyers waiting on the Marketplace",
+      "url": "./?tab=deals",
+      "icons": [
+        {
+          "src": "./icons/icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    }
   ]
 }
