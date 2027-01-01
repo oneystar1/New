@@ -100,6 +100,19 @@ const home = {
 let lineN = 0; const pickLine = a => a[lineN++ % a.length];
 
 // ---------- TOWN
+// Officer Plum guards the road east. He lets you through as soon as Odie is with you.
+const plumTalk = async g => {
+  const f = g.f;
+  if (f.gate) return g.say('Officer Plum', f.ch1done ? 'Whatever you two did up there, the paperwork is going to be incredible.' : 'Stay on the path. If a mailbox looks at you funny, you did not hear it from me.');
+  if (!f.odie) {
+    f.plumWarn = 1;
+    await g.say('Officer Plum', ["Road's closed, kid. Something in Pinwheel Woods has been chewing on the mailboxes. Or the mailboxes have been chewing on something. Reports vary.", 'No kids past this line on their own. Come back with a friend and I will move the barricade.']);
+    return g.say('Officer Plum', f.odieAsk ? 'That Odie kid in the garage would do. Sort out whatever he needs first.' : "Try the garage back west, the green roof with the lights on. That Odie kid never sleeps.");
+  }
+  await g.say('Officer Plum', ["Two kids? Well. That's accompanied. Says so right here in the handbook I have just forgotten the name of.", 'Go on. Stay on the path.']);
+  f.gate = 1; g.sfx('door'); g.refresh();
+  await g.say(null, 'Officer Plum drags the barricade aside. The road east is open.');
+};
 const town = (() => {
   const g = grid(36, 26, '.');
   rect(g, 0, 0, 36, 2, 'T'); rect(g, 0, 24, 36, 2, 'T'); rect(g, 0, 0, 1, 26, 'T'); rect(g, 35, 0, 1, 26, 'T');
@@ -127,13 +140,7 @@ const town = (() => {
         if (g.f.ch1done) return g.say('Ms. Okafor', 'The radio is playing our song. Harold would have complained about the reception. Thank you, dear.');
         await g.say('Ms. Okafor', ['I come here to feed the ducks. There have not been ducks in years. The bread and I have an understanding.', 'That tower up on Listening Hill used to play music all night long. My Harold proposed during the weather report.', "Funny. I can't remember the last time I heard it. I can't remember deciding to stop listening, either."]);
       } },
-      { x: 31, y: 9, dir: 'left', look: LOOK.plum, talk: async g => {
-        const f = g.f;
-        if (f.gate) return g.say('Officer Plum', f.ch1done ? 'Whatever you two did up there, the paperwork is going to be incredible.' : 'Stay on the path. If a mailbox looks at you funny, you did not hear it from me.');
-        if (!f.odie) return g.say('Officer Plum', ["Road's closed, kid. Something in Pinwheel Woods has been chewing on the mailboxes. Or the mailboxes have been chewing on something. Reports vary.", 'No kids past this line unaccompanied.']);
-        await g.say('Officer Plum', ["Two kids? Well. That's accompanied. Says so right here in the handbook I have just forgotten the name of.", 'Go on. Stay on the path.']);
-        f.gate = 1; g.sfx('door'); g.refresh();
-      } },
+      { x: 31, y: 9, dir: 'left', look: LOOK.plum, talk: plumTalk },
       { x: 32, y: 9, look: { model: 'barricade' }, when: f => !f.gate },
       { x: 32, y: 10, look: { model: 'barricade' }, when: f => !f.gate },
     ],
@@ -142,6 +149,8 @@ const town = (() => {
       '13,17': async g => g.say(null, 'CORNER MART. Open 25 hours. Ask about our mystery hour.'),
       '24,13': async g => g.say(null, 'A bench with a little plaque: "For Harold, who always knew the forecast."'),
     },
+    // walking up to the barricade starts the conversation, so nobody has to find the right spot to press A
+    triggers: [{ x: 29, y: 8, w: 3, h: 4, when: f => !f.gate && (f.odie || !f.plumWarn), run: plumTalk }],
     warps: [
       { x: 6, y: 7, dir: 'up', to: 'home', tx: 8, ty: 6, face: 'up' },
       { x: 14, y: 7, dir: 'up', to: 'town', tx: 14, ty: 7, cond: async g => { await g.say(null, g.f.ch1done ? 'Nobody home. A note says: "Gone to hear the radio."' : "It is 3 AM. Even the door is asleep."); return false; } },
@@ -288,9 +297,9 @@ export function goal(g, map) {
   if (!f.odie) {
     if (g.has('battery')) return "Bring the battery to Odie's garage.";
     if (f.odieAsk) return 'Buy a 9-volt battery at the Corner Mart, south of the road.';
-    return map === 'home' ? 'Go outside (door at the bottom of the living room).' : 'Find "the one who builds": the garage with lit windows, east of your house.';
+    return map === 'home' ? 'Go outside (door at the bottom of the living room).' : map === 'garage' ? 'Talk to Odie.' : 'You need a friend to get past the officer. Enter the green-roofed garage east of your house (small door, left side).';
   }
-  if (!f.gate) return 'Talk to Officer Plum at the east end of the road.';
+  if (!f.gate) return 'Walk east along the road to Officer Plum. He will let you both through.';
   if (!f.ch1done) return map === 'hill' ? 'Climb to the radio tower at the top.' : map === 'woods' ? 'Cross the woods. Listening Hill is to the north-east.' : 'Head east into Pinwheel Woods.';
   return 'Chapter 1 complete. Say good morning to the town.';
 }
