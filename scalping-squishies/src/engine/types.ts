@@ -421,6 +421,8 @@ export interface GameState {
   season: SeasonState;
   /** Season ids whose "what's new" card has been shown. */
   seasonSplashSeen: string[];
+  /** Date key when the player tapped "not tonight" on the streak reminder nudge; hides it for that day. */
+  reminderNudgeSnoozedOn: string;
   /** Today's trade board: NPC collectors swapping your dupes for missing pieces. */
   trades: { date: string; offers: import('./trades').TradeOffer[]; done: number[]; wanted: { itemId: string; postedOn: string } | null };
   stats: Stats;

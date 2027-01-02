@@ -44,6 +44,7 @@ for (const id of ids) ok(`product ${id} documented`, checklist.includes(id) || /
 {
   const man = JSON.parse(read('public/manifest.webmanifest'));
   ok('manifest screenshots exist', Array.isArray(man.screenshots) && man.screenshots.length >= 3 && man.screenshots.every((sc) => existsSync(path.join(root, 'public', sc.src.replace(/^\.\//, '')))), (man.screenshots ?? []).map((sc) => sc.src).join(', '));
+  ok('manifest has narrow and wide screenshots', ['narrow', 'wide'].every((ff) => (man.screenshots ?? []).some((sc) => sc.form_factor === ff)));
   const tabIds = ['hunt', 'stores', 'deals', 'shelf', 'boost', 'shop'];
   ok('manifest shortcuts open real tabs', Array.isArray(man.shortcuts) && man.shortcuts.length > 0 && man.shortcuts.every((sc) => tabIds.includes(new URL(sc.url, 'https://x/').searchParams.get('tab'))));
 }

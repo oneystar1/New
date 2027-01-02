@@ -155,6 +155,8 @@ interface GameStore {
   toast: (text: string, icon?: string, kind?: Toast['kind'], tab?: TabId, view?: ShelfView) => void;
   /** A sticky toast with a tap action; stays until tapped or dismissed. */
   toastAction: (text: string, icon: string, action: () => void) => void;
+  /** "Not tonight" on the streak reminder nudge: hides it until tomorrow. */
+  snoozeReminderNudge: () => void;
   /** Tap on a login-calendar day: says what that day pays, from the player's point in the cycle. */
   previewDailyReward: (day: number) => void;
   dismissToast: (id: number) => void;
@@ -880,6 +882,7 @@ export const useGame = create<GameStore>((set, get) => {
     fakeToss: (idx) => mutate((s) => { tossFake(s, idx); toast('Tossed. Integrity intact.', '🗑️'); }),
     fakeFlip: (idx) => mutate((s) => { const v = flipFake(s, idx, Date.now()); if (v > 0) toast('Sold a fake as real. +8 heat.', '😬', 'bad'); }),
     toast,
+    snoozeReminderNudge: () => { mutate((s) => { s.reminderNudgeSnoozedOn = todayKey(get().now); }); get().save(); },
     previewDailyReward: (day) => {
       const st = get();
       const entry = dailyCalendar(st.s, st.now).find((d) => d.day === day);

@@ -56,6 +56,7 @@ button:disabled { opacity: 0.45; cursor: default; }
 .daydots span.on { background: var(--mint, #7cf29a); color: #1a1030; }
 .banner.strip .t { min-width: 0; }
 .banner.strip .t b, .banner.strip .t .small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; }
+.season-teaser { border: 1px dashed var(--line); background: linear-gradient(180deg, rgba(255,255,255,0.03), transparent); }
 .login-cal { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin: 6px 0 2px; }
 .login-day { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 0 4px; border-radius: 8px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.08); font-size: 11px; color: var(--muted); font: inherit; font-size: 11px; cursor: pointer; min-height: 44px; }
 .login-next { margin: 2px 0 6px; color: var(--muted); }

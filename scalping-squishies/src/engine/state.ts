@@ -59,6 +59,7 @@ export function initialState(now = Date.now()): GameState {
     restockIntel: {},
     season: { id: null, tokens: 0, bought: [], missions: [], missionsDate: '' },
     seasonSplashSeen: [],
+    reminderNudgeSnoozedOn: '',
     trades: { date: '', offers: [], done: [], wanted: null },
     stats: {
       totalCashEarned: 0,
@@ -138,6 +139,7 @@ export function migrate(raw: unknown, now = Date.now()): GameState {
     restockIntel: s.restockIntel ?? {},
     season: { ...fresh.season, ...(s.season ?? {}), bought: Array.isArray(s.season?.bought) ? s.season!.bought : [], missions: Array.isArray(s.season?.missions) ? s.season!.missions : [] },
     seasonSplashSeen: Array.isArray(s.seasonSplashSeen) ? s.seasonSplashSeen : [],
+    reminderNudgeSnoozedOn: typeof s.reminderNudgeSnoozedOn === 'string' ? s.reminderNudgeSnoozedOn : '',
     streakShieldUsedOn: typeof s.streakShieldUsedOn === 'string' ? s.streakShieldUsedOn : '',
     remoteMessageSeen: typeof s.remoteMessageSeen === 'string' ? s.remoteMessageSeen : '',
     log: s.log && typeof s.log === 'object' ? Object.fromEntries(Object.entries(s.log).map(([k, d]) => [k, { pulls: 0, clout: 0, ...(d as object) }])) as GameState['log'] : {},

@@ -1142,7 +1142,29 @@ describe('start tab deep link', () => {
     const man = JSON.parse(readFileSync(new URL('../public/manifest.webmanifest', import.meta.url), 'utf8'));
     const ids = ['hunt', 'stores', 'deals', 'shelf', 'boost', 'shop'];
     for (const sc of man.shortcuts) expect(ids).toContain(new URL(sc.url, 'https://x/').searchParams.get('tab'));
-    expect(man.screenshots.length).toBe(6);
-    for (const sc of man.screenshots) expect(sc.form_factor).toBe('narrow');
+    expect(man.screenshots.filter((sc: { form_factor: string }) => sc.form_factor === 'narrow').length).toBe(6);
+    expect(man.screenshots.filter((sc: { form_factor: string }) => sc.form_factor === 'wide').length).toBe(3);
+  });
+});
+
+describe('reminder nudge snooze', () => {
+  it('shows with reminders off during a risky evening, hides for the day after "not tonight", and returns tomorrow', async () => {
+    const { reminderNudgeVisible, claimDaily, STREAK_RISK_HOUR } = await import('../src/engine/sim');
+    const { todayKey } = await import('../src/engine/math');
+    const DAY = 86_400_000;
+    const s = initialState(T0);
+    s.season.id = null;
+    s.settings.reminders = false; // default is on; the nudge is for players who left it off
+    const evening = (base: number) => { const d = new Date(base); d.setHours(STREAK_RISK_HOUR + 1, 0, 0, 0); return d.getTime(); };
+    claimDaily(s, T0, () => 0); claimDaily(s, T0 + DAY, () => 0);
+    const e2 = evening(T0 + 2 * DAY);
+    expect(reminderNudgeVisible(s, e2)).toBe(true);
+    s.reminderNudgeSnoozedOn = todayKey(e2);
+    expect(reminderNudgeVisible(s, e2)).toBe(false);
+    claimDaily(s, e2, () => 0);
+    expect(reminderNudgeVisible(s, evening(T0 + 3 * DAY))).toBe(true); // snooze was for one day only
+    s.settings.reminders = true;
+    expect(reminderNudgeVisible(s, evening(T0 + 3 * DAY))).toBe(false);
+    expect(migrate({ cash: 1 }, T0).reminderNudgeSnoozedOn).toBe('');
   });
 });

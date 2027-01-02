@@ -8,8 +8,8 @@ Mark done with the date. Add anything noticed during a cycle.
 
 | # | Area | Item | Size | Added |
 | --- | --- | --- | --- | --- |
-| 136 | launch | Web manifest: a `wide` form-factor screenshot set for desktop install UI (1280x720 captures) | tiny | 2027-01-01 |
-| 137 | retention | Reminder toggle from the streak line should also offer "not tonight" that hides the button until tomorrow | tiny | 2027-01-01 |
+| 140 | polish | Off-season teaser: count down in hours on the last day and link "remind me" straight to the reminders switch | tiny | 2027-01-02 |
+| 141 | launch | Wide screenshots: regenerate automatically in CI after the smoke run so they never go stale (like the store shots step) | tiny | 2027-01-02 |
 | 44 | launch | Landing page store badges: swap the "Coming to" placeholders for real App Store and Google Play links once the listings exist (public/press/index.html) | tiny | 2026-12-02 |
 
 ## Done
@@ -48,6 +48,9 @@ Mark done with the date. Add anything noticed during a cycle.
 | 133 | retention | One-tap "Remind me at 8pm" on the evening streak line when reminders are off: asks permission and switches reminders on | 2027-01-01 |
 | 132 | polish | Accessibility sweep checks contrast for all text: 4.5:1, or 3:1 for large text (24px+, or bold 18.66px+) | 2027-01-01 |
 | 134 | launch | Web manifest has id, scope, lang, categories, six install-UI screenshots and three shortcuts (Hunt, Shelf, Messages) that open via `?tab=`; preflight checks both | 2027-01-01 |
+| 137 | retention | "Not tonight" beside the one-tap reminder hides the nudge until tomorrow (`reminderNudgeSnoozedOn`, `reminderNudgeVisible`) | 2027-01-02 |
+| 138 | polish | Off-season, the Hunt tab's season slot teases the next season: name, days until it starts, blurb and a reminders hint (`nextSeasonStart`) | 2027-01-02 |
+| 136 | launch | Three 1280x720 wide screenshots (`npm run shots:wide`) composed from smoke captures, listed in the manifest with `form_factor: wide`; preflight checks both form factors exist | 2027-01-02 |
 | 109 | polish | Haul screen says when the pity timer paid out (`PullView.pity`) | 2026-12-25 |
 | 108 | launch | RevenueCat refunds revoke: grants carry the original transaction id as `ref`; CANCELLATION by customer support and early EXPIRATION revoke still-active grants, plain unsubscribe keeps access | 2026-12-25 |
 | 106 | polish | Escape in gameplay overlays: haul screen and the done phase of a restock close, relocate sheet closes; live camp and doors phases ignore it | 2026-12-24 |

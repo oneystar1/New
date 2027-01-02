@@ -76,6 +76,27 @@
       "type": "image/png",
       "form_factor": "narrow",
       "label": "Seasons, pass and leaderboards"
+    },
+    {
+      "src": "./press/wide-01.png",
+      "sizes": "1280x720",
+      "type": "image/png",
+      "form_factor": "wide",
+      "label": "Camp the line at 6am"
+    },
+    {
+      "src": "./press/wide-02.png",
+      "sizes": "1280x720",
+      "type": "image/png",
+      "form_factor": "wide",
+      "label": "Collect 87 parodies"
+    },
+    {
+      "src": "./press/wide-03.png",
+      "sizes": "1280x720",
+      "type": "image/png",
+      "form_factor": "wide",
+      "label": "Sell to Karens (or don't)"
     }
   ],
   "shortcuts": [

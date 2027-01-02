@@ -1,6 +1,6 @@
 import { useState, useCallback } from 'react';
 import { useGame } from '../engine/store';
-import { computeModifiers, tapValue, dailyAvailable, DAILY_REWARDS, highestUnlockedStore, streakShieldReady, nextStreakMilestone, rewardLabel, dailyCalendar, rewardIcon, nextDailyReward, streakRiskLine, STREAK_REMINDER_HOUR } from '../engine/sim';
+import { computeModifiers, tapValue, dailyAvailable, DAILY_REWARDS, highestUnlockedStore, streakShieldReady, nextStreakMilestone, rewardLabel, dailyCalendar, rewardIcon, nextDailyReward, streakRiskLine, reminderNudgeVisible, STREAK_REMINDER_HOUR } from '../engine/sim';
 import { requestReminderPermission } from '../platform/native';
 import { MISSION_POOL } from '../engine/data/missions';
 import { STORE_BY_ID, STORES } from '../engine/data/stores';
@@ -24,6 +24,7 @@ export function HuntTab() {
   const claimDailyReward = useGame((g) => g.claimDailyReward);
   const previewDailyReward = useGame((g) => g.previewDailyReward);
   const setSetting = useGame((g) => g.setSetting);
+  const snoozeReminderNudge = useGame((g) => g.snoozeReminderNudge);
   const toast = useGame((g) => g.toast);
   // One tap from the evening streak line: ask for permission and switch reminders on (same rules as Settings).
   const remindMe = async () => {
@@ -140,7 +141,12 @@ export function HuntTab() {
       {daily && (() => { const line = streakRiskLine(s, now); return line ? (
         <div className="small center login-next" style={{ color: 'var(--gold)' }}>
           🔥 {line}
-          {!s.settings.reminders && <div style={{ marginTop: 6 }}><button className="btn sm" onClick={() => void remindMe()}>{new Date(now).getHours() < STREAK_REMINDER_HOUR ? `🔔 Remind me at ${STREAK_REMINDER_HOUR - 12}pm` : '🔔 Remind me tomorrow'}</button></div>}
+          {reminderNudgeVisible(s, now) && (
+            <div className="row" style={{ marginTop: 6, justifyContent: 'center', gap: 8 }}>
+              <button className="btn sm" onClick={() => void remindMe()}>{new Date(now).getHours() < STREAK_REMINDER_HOUR ? `🔔 Remind me at ${STREAK_REMINDER_HOUR - 12}pm` : '🔔 Remind me tomorrow'}</button>
+              <button className="btn ghost sm" onClick={snoozeReminderNudge}>Not tonight</button>
+            </div>
+          )}
         </div>
       ) : null; })()}
 

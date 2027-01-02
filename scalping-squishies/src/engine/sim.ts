@@ -805,6 +805,10 @@ export function streakRiskLine(s: GameState, now: number): string | null {
   const shield = streakShieldReady(s, now) ? 'Shield ready: one missed day is forgiven.' : 'Shield recharging: a miss restarts the cycle at day 1.';
   return `Claim before midnight to keep your ${s.dailyStreak}-day streak. 🛡️ ${shield}`;
 }
+/** Whether the evening streak line should offer the one-tap reminder: reminders off, line showing, not snoozed today. */
+export function reminderNudgeVisible(s: GameState, now: number): boolean {
+  return !s.settings.reminders && streakRiskLine(s, now) !== null && s.reminderNudgeSnoozedOn !== todayKey(now);
+}
 export function rewardIcon(r: Reward): string {
   switch (r.kind) {
     case 'cash': return '💵';
