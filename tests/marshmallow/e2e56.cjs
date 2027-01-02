@@ -10,7 +10,7 @@ const {chromium}=require('playwright');const fs=require('fs');const os=require('
     const m=MAPS.dream;
     out.map=m.w===20&&m.h===60&&m.rooms.length===3&&m.dream===true&&m.objs.some(o=>o.type==='warp'&&o.to==='home'&&o.x===10&&o.y===59)&&m.objs.some(o=>o.type==='trigger'&&o.id==='dream')&&m.enemies.some(e=>e.kind==='boss')&&m.spawn.x===10&&m.spawn.y===57;
     out.gaps=['x','_'].includes(m.t[39][10])&&m.t[40][10]==='x'&&m.t[19][10]==='_'&&m.t[20][10]==='x'&&m.t[19][2]==='O';
-    out.tables=!!TOPPINGS.dream&&TOPPINGS.dream.slot==='glaze'&&BADGES.some(b=>b.id==='dream')&&BADGES.length===33&&!!ARRIVALS.dream&&m.t[ARRIVALS.dream.ty][ARRIVALS.dream.tx]==='x';
+    out.tables=!!TOPPINGS.dream&&TOPPINGS.dream.slot==='glaze'&&BADGES.some(b=>b.id==='dream')&&BADGES.length===34&&!!ARRIVALS.dream&&m.t[ARRIVALS.dream.ty][ARRIVALS.dream.tx]==='x';
     // 1. the bed: two options short of ready, three when ready
     G.badges={};G.flags.bossDead=false;out.locked=!questList().some(q=>q.id==='dream')&&!dreamReady();
     const bed=MAPS.home.objs.find(o=>o.type==='bed');loadMap('home',bed.x,bed.y+1,1);G.trans=null;G.msg=null;skipCut();P.x=bed.x*T+3;P.y=(bed.y+1)*T+3;P.dir=1;

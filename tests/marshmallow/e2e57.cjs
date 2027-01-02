@@ -31,7 +31,7 @@ const {chromium}=require('playwright');const fs=require('fs');const os=require('
     // 7. render on each map with hazards
     out.render=['cave','forest','coast','glacier','peaks','sky','tower','castle'].every(n=>{go(n,MAPS[n].spawn?MAPS[n].spawn.x:5,MAPS[n].spawn?MAPS[n].spawn.y:5);try{render();return G.hazards.length>0;}catch(e){return false;}});
     // 8. badge
-    out.badge=BADGES.length===33&&BADGES.some(x=>x.id==='twice'&&!x.cond());G.flags.ngClear=true;out.badgeOn=BADGES.find(x=>x.id==='twice').cond()===true;G.flags.ngClear=false;
+    out.badge=BADGES.length===34&&BADGES.some(x=>x.id==='twice'&&!x.cond());G.flags.ngClear=true;out.badgeOn=BADGES.find(x=>x.id==='twice').cond()===true;G.flags.ngClear=false;
     return out;});
   await page.evaluate(()=>{Math.random=window.__rnd;G.msg=null;G.banner=null;loadMap('glacier',5,10,1);G.trans=null;let g=0;while(G.cut&&g++<400){pressed.start=1;pressedT.start=performance.now();step();}P.x=5*T+3;P.y=10*T+3;P.hurt=0;for(let i=0;i<4;i++)step();G.banner=null;render();});
   await page.screenshot({path:'/tmp/mq_v50_icicle.png'});

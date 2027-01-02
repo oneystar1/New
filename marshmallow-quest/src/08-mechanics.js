@@ -37,13 +37,27 @@ function savePhoto(){const p=G.photo;p.hint=0;const wasHud=p.hud;renderPhotoClea
     try{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},2000);done();}catch(e){fail();}});p.hud=wasHud;}
 // ---------- scrapbook: a small print of every saved photo, kept by place, per save slot ----------
 const SCRAP_MAX=24,SCRAP_W=96,SCRAP_H=72;
+// ---------- postcards: villagers collect prints of the places they miss ----------
+const POSTCARDS={
+  baker:{who:'Baker',place:'The Great Oven',coins:15,wish:"If you ever see the GREAT OVEN up in the clouds, take a picture for me. I want to know what I am up against.",ask:"Is that... a print of the GREAT OVEN? Puff. Puff, I need that for the wall.",thanks:"Look at those coils. LOOK at them. I will never complain about my stove again. Here, for your trouble."},
+  granny:{who:'Granny',place:'Frosted Peaks',coins:15,wish:"I knitted on the FROSTED PEAKS as a girl, dearie. A picture of the snow would do my old eyes good.",ask:"Is that the PEAKS in your book, dearie? The snow! Oh, the snow.",thanks:"Just as I remember. Colder, maybe. Take these, and mind you wear a scarf up there."},
+  elder:{who:'Elder',place:'Ember Keep',coins:20,wish:"The old sword hung in EMBER KEEP once. I should like to see the throne room again, even in a picture.",ask:"That print. That is the keep, is it not? Let me see it.",thanks:"The same stones. The same bad carpet. Thank you, Puff. The village owes you, and so does this old marshmallow."},
+  mae:{who:'Mae',place:'Caramel Coast',coins:12,wish:"Bring me a picture of the CARAMEL COAST some time. I have not had a day off in years.",ask:"Is that the coast? Let me look. Oh, the tide is out in it, too.",thanks:"I can almost hear the gulls. Almost. Here, take a few sprinkles off the till, and do not tell Pim."},
+  nibs:{who:'Nibs',place:'Sky Bakery',coins:12,wish:"Is the SKY BAKERY real? Take a picture! Nobody believes me when I say the clouds are bread.",ask:"You HAVE one? A picture of the SKY BAKERY? Gimme gimme gimme.",thanks:"I KNEW it. Clouds are bread. Here, all my sprinkles. Well. Most of them."},
+  pim:{who:'Pim',place:'Fudge Swamp',coins:12,wish:"My cousin keeps a light in the FUDGE SWAMP. A picture of the place would tell me he is still at it.",ask:"The swamp! Is the light still lit in that print? It is. Good.",thanks:"He always did like the damp. Here, some sprinkles for the postage."},
+  stoker:{who:'Stoker Stan',place:'Sugar Mines',coins:12,wish:"I came up from the SUGAR MINES. A print of the old rails would go nicely over the firebox.",ask:"Is that the mines? The carts! Look at the carts.",thanks:"Every one of those rails, I laid. Or watched somebody lay. Here, take these."},
+  minty:{who:'Minty',place:'Gingerbread Manor',coins:15,wish:"The GINGERBREAD MANOR is behind the canes. I would like to see inside, but I would not like to go inside.",ask:"Is that the manor? Inside it? Let me see, let me see.",thanks:"All that icing, and nobody to eat it. Thank you, soft one. Here, something for the frame."}};
+function postSent(id){return !!(G.post&&G.post[id]);}
+function postCount(){return Object.keys(POSTCARDS).filter(postSent).length;}
+function printsOf(place){return loadScrap().filter(e=>e.place===place&&!e.sent);}
+function sendPostcard(id){const pc=POSTCARDS[id];const list=loadScrap();const e=list.find(x=>x.place===pc.place&&!x.sent);if(!e)return false;e.sent=id;saveScrap(list);G.scrapCache=null;G.post=G.post||{};G.post[id]=1;G.coins+=pc.coins;G.stats=G.stats||{};G.stats.sent=(G.stats.sent||0)+1;audio.sfx('item');saveGame();return true;}
 function scrapKey(){return 'marshmallow-quest-scrap-s'+curSlot();}
 function loadScrap(){try{const d=JSON.parse(localStorage.getItem(scrapKey()));return Array.isArray(d)?d:[];}catch(e){return [];}}
 function saveScrap(list){try{localStorage.setItem(scrapKey(),JSON.stringify(list));return true;}catch(e){return false;}}
 function scrapThumb(big){const c=document.createElement('canvas');const s=Math.min(SCRAP_W/big.width,SCRAP_H/big.height);c.width=Math.max(1,Math.round(big.width*s));c.height=Math.max(1,Math.round(big.height*s));const x=c.getContext('2d');x.imageSmoothingEnabled=true;x.drawImage(big,0,0,c.width,c.height);return c.toDataURL('image/png');}
 function addScrap(big){const list=loadScrap();list.push({id:list.reduce((m,x)=>Math.max(m,x.id||0),0)+1,d:scrapThumb(big),place:areaName(),cap:G.photo?photoCaption():'',at:Date.now(),night:nightAmount()>0.5});while(list.length>SCRAP_MAX)list.shift();
   while(list.length&&!saveScrap(list))list.shift(); // storage full: drop the oldest prints until it fits
-  G.scrapCache=null;return list.length;}
+  G.scrapCache=null;tip('postcard','Villagers collect PRINTS of the places they miss. Talk to them with one in the scrapbook.');return list.length;}
 function scrapList(){if(!G.scrapCache||G.scrapCache.key!==scrapKey()){const list=loadScrap();const places=[];for(const e of list)if(!places.includes(e.place))places.push(e.place);const sorted=[];for(const p of places)for(const e of list)if(e.place===p)sorted.push(e);
     G.scrapCache={key:scrapKey(),list:sorted,places,imgs:sorted.map(e=>{const im=new Image();im.src=e.d;return im;})};}return G.scrapCache;}
 function openScrap(){G.paused=false;G.scrap={i:0,view:false};G.scrapCache=null;audio.sfx('menu');}
@@ -59,11 +73,12 @@ function drawScrap(){const sc=G.scrap;const s=scrapList();const n=s.list.length;
   if(!n){text('No pictures yet.',W/2,66,'#e9d6c4','center');text('Take one in PHOTO MODE (pause,',W/2,86,'#b9a5c6','center');text('SYSTEM) and press A to keep it.',W/2,96,'#b9a5c6','center');text('B: back',W/2,H-HUD-12,'#ffb347','center');drawChoice();return;}
   sc.i=Math.min(sc.i,n-1);const e=s.list[sc.i],im=s.imgs[sc.i];const ok=im.complete&&im.naturalWidth>0;
   if(sc.view){const nw=im.naturalWidth||96,nh=im.naturalHeight||72;const sw=Math.min(W-40,nw*2,Math.round(118*nw/nh)),sh=Math.round(nh*(sw/nw));const x=Math.round((W-sw)/2),y=20;ctx.fillStyle='#fffaf0';ctx.fillRect(x-5,y-5,sw+10,sh+22);ctx.fillStyle='#17111c';ctx.fillRect(x,y,sw,sh);if(ok)ctx.drawImage(im,x,y,sw,sh);
-    text(e.place.toUpperCase(),x+sw/2,y+sh+5,'#3a2214','center');text((e.cap?e.cap+'  ':'')+(e.night?'night':'day'),W/2,y+sh+26,'#b9a5c6','center');text('A OR B: BACK',W/2,H-HUD-12,'#ffb347','center');drawChoice();return;}
+    text(e.place.toUpperCase(),x+sw/2,y+sh+5,'#3a2214','center');text((e.cap?e.cap+'  ':'')+(e.night?'night':'day')+(e.sent&&POSTCARDS[e.sent]?'  sent to '+POSTCARDS[e.sent].who:''),W/2,y+sh+26,'#b9a5c6','center');text('A OR B: BACK',W/2,H-HUD-12,'#ffb347','center');drawChoice();return;}
   const per=8,page=Math.floor(sc.i/per),pages=Math.ceil(n/per);
   for(let k=0;k<per;k++){const idx=page*per+k;if(idx>=n)break;const cx=10+(k%4)*60,cy=20+Math.floor(k/4)*58;const sel=idx===sc.i;const ent=s.list[idx],img=s.imgs[idx];
     ctx.fillStyle=sel?'#ffb347':'#fffaf0';ctx.fillRect(cx,cy,56,54);ctx.fillStyle='#17111c';ctx.fillRect(cx+3,cy+3,50,38);
     if(img.complete&&img.naturalWidth>0){const sc2=Math.min(50/img.naturalWidth,38/img.naturalHeight);const dw=Math.round(img.naturalWidth*sc2),dh=Math.round(img.naturalHeight*sc2);ctx.drawImage(img,cx+3+Math.round((50-dw)/2),cy+3+Math.round((38-dh)/2),dw,dh);}
+    if(ent.sent){ctx.fillStyle='rgba(200,60,60,0.9)';ctx.fillRect(cx+22,cy+29,32,10);text('SENT',cx+38,cy+30,'#fffaf0','center');} // a print given away stays in the book with a stamp
     text(ent.place.split(' ')[0].slice(0,7),cx+28,cy+44,sel?'#1a0d12':'#3a2214','center');}
   text(e.place+(e.cap?' / '+e.cap:''),W/2,140,'#e9d6c4','center');text('page '+(page+1)+'/'+pages+'   '+n+' of '+SCRAP_MAX+'   '+s.places.length+' place'+(s.places.length===1?'':'s'),W/2,152,'#b9a5c6','center');
   text('A: VIEW   '+pauseKey('item')+': TEAR OUT   B: BACK',W/2,H-HUD-12,'#ffb347','center');drawChoice();}

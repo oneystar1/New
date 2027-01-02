@@ -8,7 +8,7 @@ const {chromium}=require('playwright');const fs=require('fs');const os=require('
     window.__rnd=Math.random;Math.random=()=>0.5;if(G.demoOn)endDemo();G.scene='play';G.weather='clear';G.opts.attract=false;G.flags.sword=true;G.flags.spear=true;G.msg=null;G.snack=null;if(!G.lastHome)G.lastHome={map:'home',x:5,y:8};
     const m=MAPS.loft;
     out.map=m.w===32&&m.h===20&&m.wind.length===2&&m.objs.some(o=>o.type==='warp'&&o.to==='sky'&&o.x===1&&o.y===12)&&MAPS.sky.objs.some(o=>o.type==='warp'&&o.to==='loft'&&o.x===37&&o.y===12)&&m.objs.some(o=>o.type==='trigger'&&o.id==='regent')&&m.objs.some(o=>o.type==='chest'&&o.item==='capregent'&&o.needs==='regentDead')&&m.enemies.some(e=>e.kind==='regent');
-    out.tables=!!ARRIVALS.loft&&m.t[ARRIVALS.loft.ty][ARRIVALS.loft.tx]==='C'&&BADGES.length===33&&BADGES.some(b=>b.id==='loft')&&!!HATS.regent&&CAUSE_NAMES.regent==='Gull Regent'&&m.t[12][1]==='C'&&m.t[11][9]==='E'&&m.t[11][20]==='E';
+    out.tables=!!ARRIVALS.loft&&m.t[ARRIVALS.loft.ty][ARRIVALS.loft.tx]==='C'&&BADGES.length===34&&BADGES.some(b=>b.id==='loft')&&!!HATS.regent&&CAUSE_NAMES.regent==='Gull Regent'&&m.t[12][1]==='C'&&m.t[11][9]==='E'&&m.t[11][20]==='E';
     // 1. quest states and the walk up the stair
     G.visited={};out.locked=!questList().some(q=>q.id==='loft');
     loadMap('sky',36,12,1);G.trans=null;G.msg=null;skipCut();G.ents=[];out.fresh=questList().some(q=>q.id==='loft'&&q.status==='new');

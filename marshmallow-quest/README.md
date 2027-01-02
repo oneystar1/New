@@ -145,6 +145,13 @@ play the published page.
   him between trays. Reward: the Butler's Bow Tie (a hat worn at the
   collar), the Served Cold badge and a quest entry. The slot card now counts
   every boss and mini-boss.
+- **Postcards.** Eight villagers each miss a place: the Baker wants the
+  Great Oven, Granny the Frosted Peaks, the Elder the Ember Keep, Mae the
+  Caramel Coast, Nibs the Sky Bakery, Pim the Fudge Swamp, Stoker Stan the
+  Sugar Mines and Minty the Gingerbread Manor. Once Puff has taken a
+  picture they say so, and when the scrapbook holds a print of that place
+  they ask for it outright. Handing it over pays sprinkles and a line; the
+  print stays in the book with a SENT stamp. All eight earns a badge.
 - **Meringue Loft.** A crust stair off the east cloud of the Sky Bakery
   climbs to a higher cloud: three platforms joined by planks in gusting
   wind, crumbs and gulls, and the nest of the GULL REGENT, a gull the size

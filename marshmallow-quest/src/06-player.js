@@ -77,6 +77,7 @@ const SIDE={
   knit:{npc:'granny',hat:'bonnet',needs:()=>!!G.visited.peaks||!!G.items.mitten,start:"I was knitting on the FROSTED PEAKS when a gull made off with my YARN. It's up there by the campfire south of the glacier door. Fetch it, dearie?",hint:"My yarn is on the FROSTED PEAKS, by the campfire south of the glacier door.",found:"Puff found Granny's YARN, slightly gull-chewed. Back to the yellow house!",done:"My yarn! You dear thing. I finished this BONNET with the last of it. Wear it in good health.",thanks:"Knitting again. That bonnet is a proper fit on you."}};
 function talk(o){const first=!o.talked;o.talked=true;let lines=first?o.lines:o.after||o.lines;const pl=!first&&progressLine(o);if(pl)lines=[pl].concat(nightAmount()>0.5?["...It's late, Puff. Even marshmallows need sleep."]:[]);
   if(o.byHour&&!first&&!pl&&o.byHour[marketPhase()])lines=[o.byHour[marketPhase()]].concat(lines); // a shopkeeper who notices the clock
+  let postOffer=false;const pc=POSTCARDS[o.id];if(pc&&!postSent(o.id)){if(printsOf(pc.place).length){lines=lines.concat([pc.ask]);postOffer=true;}else if(!G.flags['postwish_'+o.id]&&G.stats&&G.stats.photos){G.flags['postwish_'+o.id]=true;lines=lines.concat([pc.wish]);}} // a villager who wants a print of somewhere asks once Puff has a camera habit, and asks for it outright when the book holds one
   // rescued buddies in the village can come along
   if(o.cond&&G.freed[o.cond]){const id=o.cond;
     if(G.follower===id){ask(BUDDY_NAMES[id]+' is following you.',['Keep following','Stay here'],i=>{if(i===1){G.follower=null;G.F=null;say([`${BUDDY_NAMES[id]} waves and heads home.`],null,BUDDY_NAMES[id]);saveGame();}});return;}
@@ -89,7 +90,8 @@ function talk(o){const first=!o.talked;o.talked=true;let lines=first?o.lines:o.a
     if(!st){if(q.needs()){lines=(first?o.lines:[]).concat([q.start]);G.q[id]=1;if(q.onStart)q.onStart();saveGame();}}
     else if(st===1||st===2){if(st===2||(q.ready&&q.ready())){lines=[q.done];G.q[id]=3;G.flags['hat_'+q.hat]=true;G.q[id+'Reward']=1;}else lines=[typeof q.hint==='function'?q.hint():q.hint];}
     else if(st===3&&!first&&!pl)lines=[q.thanks];}
-  say(lines,()=>{if(o.gives&&!G.flags[o.gives]){G.flags[o.gives]=true;audio.sfx('item');say(["Puff got the SWORD! Press A to swing it. Hit fire monsters, then back off before you toast."],null,'ITEM');saveGame();return;}
+  say(lines,()=>{if(postOffer){ask('Give '+o.name+' the postcard of '+pc.place+'?',['Give it','Keep it'],i=>{if(i===0&&sendPostcard(o.id)){say([pc.thanks,'Puff got '+pc.coins+' sprinkles. '+postCount()+' of '+Object.keys(POSTCARDS).length+' postcards sent.'],null,o.name);}});return;}
+    if(o.gives&&!G.flags[o.gives]){G.flags[o.gives]=true;audio.sfx('item');say(["Puff got the SWORD! Press A to swing it. Hit fire monsters, then back off before you toast."],null,'ITEM');saveGame();return;}
     for(const id in SIDE){const q=SIDE[id];if(q.npc===o.id&&G.q[id+'Reward']===1){G.q[id+'Reward']=2;audio.sfx('item');say(["Puff got the "+HATS[q.hat].name.toUpperCase()+"! Put it on from the GEAR tab or the badge wall."],null,'ITEM');saveGame();return;}}
     if(o.heal&&P.toast>0.05){P.toast=0;audio.sfx('glaze');puff(P.x+5,P.y+5,'#fff',10);}
     if(o.quest==='sprinkle'&&G.q.sprinkle===3&&!G.flags.sprinkleReward){G.flags.sprinkleReward=true;G.flags.hat_beanie=true;giveCap(0.25);audio.sfx('item');say(["Puff's TOAST meter grew! Extra-thick glaze means extra room before melting.","Nibs also pressed his spare BEANIE into Puff's hands. Put it on from the GEAR tab."],null,'ITEM');saveGame();return;}
@@ -259,6 +261,7 @@ const BADGES=[
   {id:'butler',name:'Served Cold',desc:'Dismiss the Gumdrop Butler.',col:'#8fe38f',cond:()=>!!G.flags.butlerDead},
   {id:'photo',name:'Say Cheese',desc:'Save a picture in photo mode.',col:'#ffd23f',cond:()=>!!(G.stats&&G.stats.photos>=1)},
   {id:'bog',name:'Bog Standard',desc:'Deflate the Bog Toad.',col:'#5fa84a',cond:()=>!!G.flags.bogtoadDead},
+  {id:'penpal',name:'Wish You Were Here',desc:'Send every villager the postcard they asked for.',col:'#ffd23f',cond:()=>postCount()>=Object.keys(POSTCARDS).length},
   {id:'loft',name:'Crown of Crust',desc:'Ground the Gull Regent in the Meringue Loft.',col:'#fffaf0',cond:()=>!!G.flags.regentDead},
   {id:'tower',name:'Sticky Fingers',desc:'Unseat Sir Chewy at the top of Toffee Tower.',col:'#e0a850',cond:()=>!!G.flags.chewyDead},
   {id:'yard',name:'Right of Way',desc:'Stop the Licorice Express.',col:'#3c3c52',cond:()=>!!G.flags.trainDead},
