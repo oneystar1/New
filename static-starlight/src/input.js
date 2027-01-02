@@ -72,10 +72,12 @@ if ((navigator.maxTouchPoints || 0) > 0 || 'ontouchstart' in window || (window.m
 
 // ---------- touch gestures
 // Each gesture is { name, test(g), fire(g) } evaluated when the last finger lifts.
-// g = { taps: number of fingers that went down, moved, ms, x, y }
+// g = { fingers: how many went down, moved, ms, x, y, dy: furthest downward travel in px }
 export const GESTURES = [
+  { name: 'two-finger swipe down: run from battle', test: g => g.fingers >= 2 && g.dy > 70 && g.ms < 900, fire: () => input.press('flee') },
   { name: 'two-finger tap: open menu', test: g => g.fingers >= 2 && !g.moved && g.ms < 450, fire: () => input.press('menu') },
   { name: 'tap: confirm / talk', test: g => g.fingers === 1 && !g.moved && g.ms < 350, fire: () => input.press('tap') },
+  { name: 'hold a menu row: read its description before picking', test: () => false, fire: () => {} },   // handled by the menu itself
 ];
 const pts = new Map();
 let gest = null, joyId = null;
@@ -95,6 +97,7 @@ addEventListener('pointermove', e => {
   const p = pts.get(e.pointerId); if (!p) return;
   const dx = e.clientX - p.x0, dy = e.clientY - p.y0, d = Math.hypot(dx, dy);
   if (d > 12) { p.moved = true; if (gest) gest.moved = true; }
+  if (gest) gest.dy = Math.max(gest.dy || 0, dy);
   if (e.pointerId === joyId && p.moved) {
     const R = 52, k = Math.min(1, d / R);
     document.body.classList.add('drag'); joy.on = true; joy.x = dx / (d || 1) * k; joy.y = dy / (d || 1) * k; joy.full = d > R * 1.25;

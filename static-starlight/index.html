@@ -78,6 +78,7 @@
   #ptr { position: absolute; transform: translate(-50%, -100%); color: var(--hi); font-size: 1.6em; display: none; animation: bob .5s steps(2) infinite; text-shadow: .1em .1em 0 #000; }
   #beat { position: absolute; width: 5em; height: 5em; margin: -2.5em 0 0 -2.5em; border-radius: 50%; border: .3em solid var(--ink); display: none; }
   #beat i { position: absolute; inset: -.3em; border-radius: 50%; border: .3em solid var(--hi); }
+  #beat.guard { border-color: var(--sp); } #beat.guard i { border-color: #fff; }
   #beat.hit { border-color: var(--ok); } #beat.miss { border-color: #777; }
   /* touch: stick bottom-left, Xbox-style diamond bottom-right (A bottom, B right, X left, Y top) */
   #pad { position: absolute; right: 14px; bottom: 22px; width: 176px; height: 176px; display: none; }
@@ -114,7 +115,7 @@
 <div id="fade"></div>
 <div id="ui">
   <div class="layer" id="layer">
-    <div id="title"><div class="logo">STATIC<br><span>&amp;</span> STARLIGHT</div><div class="tag">Chapter 1 &middot; The 3:17 Call</div><div class="ver">daily build 005</div></div>
+    <div id="title"><div class="logo">STATIC<br><span>&amp;</span> STARLIGHT</div><div class="tag">Chapter 1 &middot; The 3:17 Call</div><div class="ver">daily build 006</div></div>
     <div id="cards"></div>
     <div id="groove" class="win">GROOVE<div class="bar"><i></i></div></div>
     <div id="bmsg" class="win"></div>

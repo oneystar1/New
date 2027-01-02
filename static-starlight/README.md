@@ -42,11 +42,14 @@ Everyone picks a command, then the round plays out in speed order.
 
 - **Bash** – as the ring closes on the target, press confirm (or tap) to land
   it **on beat**: more damage, more Groove.
+- **Timed guard** – when an enemy swings, a blue ring closes on your party.
+  Press in time to take 40% less damage and gain Groove.
 - **Tunes** – skills that cost SP. Each enemy has a weak spot (Hum, Spark or
   Fizz) worth half again the damage.
 - **Groove** – a shared meter that fills from on-beat hits, weak spots and
   taking damage. Full meter unlocks **Encore**, one big group attack.
-- **Guard**, **Items**, **Run** do what they say.
+- **Guard**, **Items**, **Run** do what they say. On touch, a two-finger swipe
+  down also runs, and holding a menu row shows its description without picking it.
 
 Enemies walk around on the map; touch one to fight it. Blue mailboxes save,
 and the game also saves whenever you change area.

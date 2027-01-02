@@ -22,7 +22,7 @@ export const ui = {
   },
 
   // A vertical menu. options: strings or { label, right, disabled, desc }. Resolves to the index, or -1 on cancel.
-  choose(options, { title = '', cancel = false, cls = 'm-center', index = 0, onMove = null } = {}) {
+  choose(options, { title = '', cancel = false, cls = 'm-center', index = 0, onMove = null, hot = null } = {}) {
     return new Promise(res => {
       const opts = options.map(o => (typeof o === 'string' ? { label: o } : o));
       if (cancel) opts.push({ label: '< Back', back: true });
@@ -34,8 +34,10 @@ export const ui = {
         const r = document.createElement('div'); r.className = 'opt tap' + (o.disabled ? ' dis' : '');
         const a = document.createElement('span'); a.textContent = o.label; r.appendChild(a);
         if (o.right != null) { const b = document.createElement('span'); b.className = 'r'; b.textContent = o.right; r.appendChild(b); }
-        r.addEventListener('pointerdown', () => { if (sel !== i) { sel = i; paint(); } });
-        r.addEventListener('click', () => { sel = i; paint(); pick(); });
+        // a quick tap picks the row; holding it only highlights it, so its description can be read first
+        let downAt = 0;
+        r.addEventListener('pointerdown', () => { downAt = performance.now(); if (sel !== i) { sel = i; paint(); } });
+        r.addEventListener('click', () => { sel = i; paint(); if (hasDesc && performance.now() - downAt > 450) return; pick(); });
         box.appendChild(r); return r;
       });
       if (hasDesc) { descEl = document.createElement('div'); descEl.className = 'desc'; box.appendChild(descEl); }
@@ -54,6 +56,7 @@ export const ui = {
       };
       const w = {
         update() {
+          for (const k in hot || {}) if (input.pressed(k)) { sel = hot[k]; paint(); pick(); return; }
           if (input.pressed('up')) { sel = (sel + opts.length - 1) % opts.length; audio.sfx('move'); paint(); }
           else if (input.pressed('down')) { sel = (sel + 1) % opts.length; audio.sfx('move'); paint(); }
           else if (input.pressed('a')) pick();

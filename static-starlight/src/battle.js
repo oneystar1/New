@@ -26,7 +26,7 @@ export const battle = {
     if (beatState) {
       const b = beatState; b.t += dt;
       const k = Math.max(0, 1 - b.t / b.dur); beatEl.firstElementChild.style.transform = `scale(${1 + k * 1.6})`;
-      if (!b.done && input.confirm()) { b.done = true; b.hit = Math.abs(b.t - b.dur) < 0.13; beatEl.classList.add(b.hit ? 'hit' : 'miss'); if (b.hit) audio.sfx('beat'); }
+      if (!b.done && input.confirm()) { b.done = true; b.hit = Math.abs(b.t - b.dur) < 0.13; beatEl.classList.add(b.hit ? 'hit' : 'miss'); if (b.hit) audio.sfx(beatEl.classList.contains('guard') ? 'guard' : 'beat'); }
       if (b.t > b.dur + 0.14) { beatEl.style.display = 'none'; beatState = null; b.res(b.hit); }
     }
     if (msgSkip && input.confirm()) msgSkip();
@@ -53,11 +53,11 @@ async function msg(text, hold = 0.95) {
   await Promise.race([wait(hold), new Promise(r => { setTimeout(() => { msgSkip = r; }, 140); })]);
   msgSkip = null;
 }
-function beat(at) {
+function beat(at, dur = 0.62, guard = false) {   // `at` is a foe, or a screen position { x, y }
   return new Promise(res => {
-    const s = screenPos(at, at.h * 0.5); beatEl.style.left = s.x + 'px'; beatEl.style.top = s.y + 'px';
-    beatEl.className = ''; beatEl.style.display = 'block';
-    beatState = { t: 0, dur: 0.62, done: false, hit: false, res };
+    const s = at.obj ? screenPos(at, at.h * 0.5) : at; beatEl.style.left = s.x + 'px'; beatEl.style.top = s.y + 'px';
+    beatEl.className = guard ? 'guard' : ''; beatEl.style.display = 'block';
+    beatState = { t: 0, dur, done: false, hit: false, res };
   });
 }
 
@@ -109,6 +109,17 @@ export async function startBattle(g, ids, opts = {}) {
     e.obj.position.x = x0; m.emissive.setHex(0);
     if (e.hp <= 0) { audio.sfx('die'); await tween(0.4, k => { m.opacity = 1 - k; e.obj.scale.setScalar((e.d.scale || 1) * (1 - k * 0.3)); e.obj.rotation.y = k * 3; }); e.obj.visible = false; await msg(`${e.name} ${e.d.boss ? 'hangs up for good!' : 'stops being a problem!'}`, 0.7); }
   }
+  // Timed guard: a ring closes on the target's card while the enemy lunges. Press in time to soften the hit.
+  async function incoming(e, ts) {
+    const awake = ts.filter(x => !x.st.sleep);
+    if (!awake.length) { await lunge(e); return false; }
+    const p = cardPos(awake[0]); if (ts.length > 1) { const q = cardPos(awake[awake.length - 1]); p.x = (p.x + q.x) / 2; }
+    p.y += awake[0].el.offsetHeight / 2;
+    const ring = beat(p, 0.5, true); await wait(0.24); await lunge(e);
+    const ok = await ring; if (ok) { addGroove(8); floater({ x: p.x, y: p.y - awake[0].el.offsetHeight }, 'GUARD!', 'note'); }
+    return ok;
+  }
+  const soften = (dmg, ok, x) => (ok && !x.st.sleep ? Math.max(1, Math.round(dmg * 0.6)) : dmg);
   async function hurtAlly(m, dmg) {
     m.c.hp = Math.max(0, m.c.hp - dmg); audio.sfx('hurt'); floater(cardPos(m), dmg); m.el.classList.remove('hurt'); void m.el.offsetWidth; m.el.classList.add('hurt');
     if (m.st.sleep && Math.random() < 0.5) m.st.sleep = 0;
@@ -178,8 +189,8 @@ export async function startBattle(g, ids, opts = {}) {
     if (mv.t === 'sleep' && targets.every(t => t.st.sleep)) mv = e.d.moves[0];
     let t = pick(mv.t === 'sleep' ? targets.filter(x => !x.st.sleep) : targets);
     const text = mv.msg.replace('{n}', e.name).replace('{t}', t.name);
-    if (mv.t === 'atk') { await msg(text, 0.75); await lunge(e); camShake(); await hurtAlly(t, physical(e, t, mv.mult || 1)); }
-    else if (mv.t === 'all') { await msg(text, 0.8); await lunge(e); camShake(); for (const x of targets) await hurtAlly(x, physical(e, x, mv.mult || 1)); }
+    if (mv.t === 'atk') { await msg(text, 0.75); const ok = await incoming(e, [t]); camShake(); await hurtAlly(t, soften(physical(e, t, mv.mult || 1), ok, t)); }
+    else if (mv.t === 'all') { await msg(text, 0.8); const ok = await incoming(e, targets); camShake(); for (const x of targets) await hurtAlly(x, soften(physical(e, x, mv.mult || 1), ok, x)); }
     else if (mv.t === 'sleep') { await msg(text, 0.9); if (Math.random() < mv.chance && !t.st.guard) { t.st.sleep = 3; hud(); await msg(`${t.name} dozes off!`, 0.8); } else await msg(`${t.name} shakes it off!`, 0.7); }
     else if (mv.t === 'drain') { await msg(text, 0.9); audio.sfx('static'); for (const x of targets) x.c.sp = Math.max(0, x.c.sp - mv.amt); hud(); await msg(`Everyone lost ${mv.amt} SP!`, 0.7); }
     else if (mv.t === 'buff') { e.st[mv.stat] = 4; await msg(text, 0.9); }
@@ -195,7 +206,7 @@ export async function startBattle(g, ids, opts = {}) {
       party.forEach(p => p.el.classList.toggle('act', p === m)); msgEl.style.display = 'none';
       const encore = s.groove >= 100, opts = ['Bash', 'Tunes', 'Items', 'Guard', { label: 'Run', disabled: boss }];
       if (encore) opts.unshift({ label: 'ENCORE!', desc: 'Spend the whole Groove meter on one huge group attack.' });
-      const i = await ui.choose(opts, { cls: 'm-cmd', title: m.name, cancel: canBack, index: m.last || 0 });
+      const i = await ui.choose(opts, { cls: 'm-cmd', title: m.name, cancel: canBack, index: m.last || 0, hot: { flee: opts.length - 1 } });
       if (i < 0) return null;
       m.last = i; const sel = (encore ? ['encore'] : []).concat(['bash', 'tunes', 'items', 'guard', 'run'])[i];
       if (sel === 'encore') return { t: 'encore' };

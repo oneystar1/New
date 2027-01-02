@@ -14,11 +14,10 @@ has asked for something else; add new ideas to the bottom.
 | 003 | Xbox-style A/B/X/Y touch pad; dialogue and menus moved clear of thumbs |
 | 004 | On-screen GOAL line; two-tile doorways and doorway assist; free battery if broke |
 | 005 | Officer Plum talks when approached and opens the road once Odie joins |
+| 006 | Timed guard on enemy hits; gestures: two-finger swipe down to run, hold a menu row to read it |
 
 ## Backlog (top first)
 
-1. Timed guard: press confirm as an enemy hit lands to cut the damage.
-2. Gesture: swipe down with two fingers in battle to Run; hold on a menu row for its description.
 3. Chapter 2 part 1: the road east and Saltwick harbour town (new map, NPCs, shop, music).
 4. Chapter 2 part 2: the rain-goes-up dungeon, new enemies, third party member Juno.
 5. Chapter 2 part 3: second tower boss and chapter ending.

@@ -27,7 +27,7 @@ export async function pauseMenu(g) {
       <div>Touch: drag anywhere to walk (push far to run). A talks and confirms, B cancels (hold to run), X opens Items, Y opens this menu. You can also tap the screen to talk and tap menu rows to pick them.</div><div class="dim">${GESTURES.map(x => x.name).join('<br>')}</div><hr>
       <div>Keyboard: arrows or WASD to move, Z / Space to confirm, X / Shift to cancel or run, V for Items, Esc for this menu, M to mute.</div><hr>
       <div>Gamepad: stick or d-pad to move, A confirm, B cancel or run, X Items, Y / Start for this menu.</div><hr>
-      <div>In battle, press confirm (or tap) as the ring closes on a Bash to land it ON BEAT for extra damage and Groove. Fill the Groove meter for an ENCORE.</div>
+      <div>In battle, press confirm (or tap) as the ring closes on a Bash to land it ON BEAT for extra damage and Groove. When an enemy attacks, a blue ring closes on your party: press in time to GUARD and take much less damage. Fill the Groove meter for an ENCORE.</div>
       <div class="dim">Blue mailboxes save the game. It also saves whenever you change area.</div>`);
   }
 }

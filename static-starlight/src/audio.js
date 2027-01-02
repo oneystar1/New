@@ -90,6 +90,7 @@ const SFX = {
   flee: () => { for (let i = 0; i < 5; i++) tone(900 - i * 120, .05, { v: .07, t: i * .05 }); },
   level: () => [523, 659, 784, 1047, 784, 1047, 1319].forEach((f, i) => tone(f, .12, { v: .09, t: i * .08 })),
   win: () => { [659, 659, 659, 880, 784, 880, 1047].forEach((f, i) => tone(f, i === 6 ? .5 : .11, { v: .09, t: [0, .12, .24, .36, .52, .68, .84][i] })); [262, 330, 392].forEach(f => tone(f, .6, { type: 'triangle', v: .1, t: .84 })); },
+  guard: () => { tone(300, .06, { type: 'triangle', v: .14 }); tone(450, .12, { type: 'triangle', v: .14, t: .05 }); },
   beat: () => { tone(1320, .05, { v: .1 }); tone(1760, .1, { v: .1, t: .04 }); },
   static: () => noise(.5, { v: .1, hp: 2000 }),
   hum: () => { tone(220, 1.2, { type: 'sine', v: .2 }); tone(330, 1.2, { type: 'sine', v: .12, t: .1 }); tone(440, 1.1, { type: 'sine', v: .08, t: .2 }); },
